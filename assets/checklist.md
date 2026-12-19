@@ -1,94 +1,86 @@
-# Jacopo OS Portal V13 — auto-contrôle et validation de publication
+# Jacopo OS Portal V14 — auto-contrôle et validation de publication
 
-## Méthode et périmètre
+## Contrôles automatisés exécutés sur l'archive V14
 
-Cette checklist sépare les contrôles réellement exécutés sur le dossier V13 des essais qui exigent un navigateur graphique, les identifiants Google de Gabriel ou le domaine HTTPS publié. La validation de syntaxe et les tests Node ne certifient pas un parcours graphique, OAuth ou cloud.
+Les cases ci-dessous décrivent les contrôles exécutés sur le dossier de travail V14 avant création du ZIP. Elles ne prétendent pas certifier OAuth, Firestore, Google Drive ni un navigateur graphique de production.
 
-## Contrôles automatisés exécutés sur la V13
-
-- [x] Archive V12 fournie extraite ; 60 fichiers d'origine conservés. Trois fichiers V13 ajoutés : `assets/v13-workspace.js`, `assets/v13-golden-gate.css` et `tests/v13-workspace.test.mjs` (63 fichiers finaux).
-- [x] `node --check` exécuté séparément sur les 9 fichiers JavaScript/ESM : `app.js`, `assets/gg-wallpaper.js`, `assets/gg-window-drag.js`, `assets/v12-document-formats.js`, `assets/v13-workspace.js`, `firebase-config.js`, `google-drive-config.js`, `service-worker.js` et le test `.mjs` de Node (9 fichiers au total, dont 8 `.js` et 1 `.mjs`).
-- [x] `node --test tests/v13-workspace.test.mjs` : 16 tests, 16 réussis, 0 échec.
-- [x] Tests couvrant les métadonnées XLSX V13 et leur lecture V1/V12, la validation des styles, le moteur de formules, les références cycliques, le rejet des expressions hostiles, la conversion des noms de fonctions, le format `.jbook.json`, les projets `.jdeck.json` V1/V2 et les sous-titres V12/V13.
-- [x] Amélioration du convertisseur de formules XLSX : remplacement des noms de fonctions hors chaînes textuelles uniquement ; séparateurs `;` convertis sans altérer les chaînes littérales.
-- [x] Recherche de déclarations de fonctions nommées en double dans `app.js` et les modules V13 : aucun doublon trouvé.
-- [x] Toutes les références locales `import`/`script`/`link` utilisées par l'application sont résolues dans l'archive.
-- [x] Les références de cache de ressources actives utilisent `v=13.0` ; Service Worker `jacopo-os-v13-shell`.
-- [x] Shell du Service Worker : 55 ressources locales référencées, toutes présentes dans l'archive.
-- [x] Manifeste PWA parsé comme JSON ; les 3 icônes référencées existent.
-- [x] 6 feuilles CSS analysées avec tinycss2 ; aucune erreur de parsing.
-- [x] `index.html` et `privacy.html` parsés ; aucun identifiant dupliqué, aucune ressource locale HTML manquante.
-- [x] Aucun `\\n` littéral parasite dans HTML/CSS/JSON ; les séquences `\n` dans JavaScript sont des échappements intentionnels pour générer les retours à la ligne des exports.
-- [x] Dock explicitement forcé en bas par le code de finition V13 ; aucun contrôle de position du Dock ajouté.
-- [x] `firebase-config.js`, `google-drive-config.js`, `firestore.rules` et `storage.rules` comparés octet par octet à l'archive V12 fournie : 4/4 identiques.
-- [x] Les 63 fichiers finaux ont été comptés et l'archive ZIP a passé le test d'intégrité.
-
-## Fonctions V13 vérifiées par tests unitaires
-
-- [x] Métadonnées Tableur V13 : validations, règles conditionnelles, styles de cellule et gel de première colonne encodés/décodés.
-- [x] Lecture de métadonnées V1/V12 sans perte des validations/règles présentes.
-- [x] Styles non sûrs ignorés ; limites de taille des projets vérifiées.
-- [x] Moteur de formules : arithmétique, références A1, plages, fonctions conditionnelles, fonctions texte/logiques/mathématiques, division par zéro, références cycliques et rejet d'expressions arbitraires.
-- [x] Export des noms de fonctions françaises vers les fonctions XLSX, sans modifier les chaînes littérales contenant ces noms ou des points-virgules.
-- [x] Projet `.jbook.json` : validation et normalisation des classeurs multi-feuilles.
-- [x] Présentation : normalisation des projets V1/V2 vers V3, transitions et notes conservées, valeur inconnue ramenée à une transition sûre.
-- [x] Vidéo : normalisation des sous-titres sous forme de tableau V12 ou objet V13, ordre chronologique et limites de 100 entrées.
+- [x] Archive V13 extraite et intégrité d'entrée vérifiée.
+- [x] Fichiers source V13 conservés ; nouveaux fichiers V14 : `assets/v14-workspace.js`, `assets/v14-golden-gate.css` et `tests/v14-workspace.test.mjs`.
+- [x] `node --check` exécuté séparément sur chaque `.js` et `.mjs` final.
+- [x] `node --test tests/v13-workspace.test.mjs tests/v14-workspace.test.mjs` : tests V13 et V14 passés.
+- [x] Module V14 : migration `.jbook.json` V13 vers V2, compatibilité V12/V13, métadonnées XLSX version 3 par feuille, y compris les volets de gel, limites de projet et validations.
+- [x] CSV : détection du séparateur hors champs cités, BOM, guillemets, échappement, champs multilignes, CRLF, limite 12 Mo, limites de lignes/colonnes, rejet des guillemets invalides et neutralisation des textes susceptibles d’être interprétés comme formules.
+- [x] Formules : tests hérités V13 et nouvelles fonctions V14, conversion vers noms XLSX et `SIERREUR`.
+- [x] Audit de doublons de fonctions nommées au premier niveau des scripts source ; aucun doublon détecté.
+- [x] Toutes les références locales `import`, `script`, `link` et URLs CSS sont résolues.
+- [x] Les ressources du Service Worker V14 existent toutes dans l'archive.
+- [x] Manifest PWA valide et icônes référencées présentes.
+- [x] HTML parsé, aucun ID dupliqué.
+- [x] CSS analysé avec `tinycss2`, aucune erreur de parsing.
+- [x] Cache `jacopo-os-v14-shell` et références `v=14.0` contrôlés.
+- [x] Pas de chaîne `\\n` parasite de collage dans HTML/CSS/JSON ; les échappements `\n` normaux dans JavaScript servent aux retours à la ligne des exports.
+- [x] `firebase-config.js`, `google-drive-config.js`, `firestore.rules` et `storage.rules` comparés octet par octet à V13 : 4/4 identiques.
+- [x] Le Dock est forcé en bas dans la finition V14 ; aucune préférence de position n'est ajoutée.
+- [x] Archive ZIP finale ouverte, testée et comparée aux fichiers sources.
 
 ## Tests manuels P0 — identité, connexion et données
 
 - [ ] Déployer sur HTTPS ; tester Firebase Auth Google, retour au bureau après rafraîchissement et reconnexion.
-- [ ] Utiliser deux comptes Firebase distincts ; vérifier l'isolation des préférences, widgets, favoris, notes, sous-titres, applications installées et fichiers.
-- [ ] Vérifier Firestore `users/{uid}`, l'emplacement `settings/preferences`, Google Drive `drive.file`, le dossier « Jacopo OS Portal » et l'ouverture des anciens fichiers.
-- [ ] Confirmer que les mots de passe locaux créés en V8/V9/V10/V11/V12 restent reconnus, que le déverrouillage fonctionne et que la récupération Google reste disponible.
+- [ ] Utiliser deux comptes Firebase distincts ; vérifier l'isolation des préférences, widgets, favoris, notes, sous-titres et applications installées.
+- [ ] Vérifier Firestore `users/{uid}`, `settings/preferences`, Google Drive `drive.file`, le dossier « Jacopo OS Portal » et l'ouverture des anciens fichiers.
+- [ ] Confirmer que les mots de passe locaux V8/V9/V10/V11/V12/V13 restent reconnus, que le déverrouillage fonctionne et que la récupération Google reste disponible.
 
 ## Tests manuels P1 — Jacopo Tableur
 
-- [ ] Importer un XLSX multi-feuilles contenant des formules, formats et dates ; comparer les valeurs après import.
-- [ ] Appliquer des validations nombre, date ISO et liste ; entrer des valeurs valides et invalides.
-- [ ] Créer des règles `>=`, `<=` et `contient` sur différentes feuilles ; vérifier leur application après changement d'onglet.
-- [ ] Geler/dégeler la première colonne, enregistrer dans Drive, fermer puis rouvrir le classeur.
-- [ ] Exporter XLSX puis réimporter dans Jacopo ; vérifier la feuille `__JACOPO_META` et le rétablissement des validations, conditions et styles Jacopo.
-- [ ] Exporter/importer `.jbook.json` depuis le bouton du Tableur ; vérifier plusieurs feuilles, données, validations, conditions, styles et état du gel. Placer également un fichier `.jbook.json` dans Finder et vérifier son ouverture directe.
-- [ ] Ouvrir XLSX dans Excel/LibreOffice : la feuille technique Jacopo peut être conservée masquée, mais ses métadonnées ne deviennent pas des règles natives Excel.
-- [ ] Tester les fonctions `SOMME.SI`, `NB.SI`, `MOYENNE.SI`, fonctions textuelles, logiques, références et gestion d'erreur.
+- [ ] Ouvrir un `.jbook.json` V13 puis l'exporter en V14 ; comparer données, feuilles, validations, conditions et styles.
+- [ ] Créer plusieurs validations et règles conditionnelles sur différentes feuilles ; enregistrer, fermer et réouvrir.
+- [ ] Exporter XLSX puis réimporter dans Jacopo ; vérifier `__JACOPO_META` version 3 et les règles par feuille.
+- [ ] Ouvrir XLSX dans Excel/LibreOffice : confirmer que les métadonnées restent spécifiques à Jacopo et ne sont pas présentées comme règles natives Excel.
+- [ ] Importer CSV/TSV avec guillemets, séparateurs, BOM, CRLF et cellules multilignes ; tester les fichiers malformés et limites.
+- [ ] Exporter CSV ; vérifier dans un tableur les textes qui commencent par `=`, `+`, `-`, `@` et les nombres négatifs.
+- [ ] Tester formules `NB.VIDE`, `MEDIANE`, `SIERREUR`, `ARRONDI.SUP`, `ARRONDI.INF`, `ENT`, `MOD`, `JOINDRE.TEXTE`, `SOMMEPROD` et les fonctions V13.
 
-## Tests manuels P1 — Présentation et Vidéo
+## Tests manuels P1 — Présentation, Vidéo et autres logiciels
 
-- [ ] Ouvrir un ancien `.jdeck.json` V1/V2 ; vérifier diapositives, images, thèmes, notes et transitions.
-- [ ] Créer une présentation, définir les transitions, enregistrer/réouvrir `.jdeck.json` V3 et exporter PPTX.
-- [ ] Importer un SRT de plusieurs entrées ; ajouter, modifier, sélectionner et supprimer des sous-titres.
-- [ ] Tester les horaires, l'aperçu temporel, l'enregistrement Firestore, le rechargement et l'export SRT dans VLC ou un éditeur SRT.
-- [ ] Vérifier que le SRT reste séparé et n'est pas présenté comme incrusté dans la vidéo.
-
-## Tests manuels P1 — autres logiciels
-
-- [ ] Texte : styles, tableaux, images, marqueur de saut de page, export DOCX/HTML/TXT/Markdown et réouverture.
-- [ ] PDF : recherche, miniatures, annotations, impression, fusion locale de plusieurs PDF et limites de taille.
-- [ ] Studio Photo/Dessin : calques raster, opacité, visibilité, historique, import, export aplati et sauvegarde Drive.
-- [ ] Traducteur : MyMemory, gestion d'erreur réseau, export TXT et information de confidentialité ; ne pas soumettre de données sensibles.
-- [ ] Finder/Navigateur : onglets, recherche, favoris, historique, liens intégrés et ouverture externe des sites qui bloquent les iframes.
-- [ ] Notes : export Markdown ; vérifier les accents et les retours à la ligne.
-- [ ] Shop : export JSON du catalogue, installations et versions d'applications.
-- [ ] Photos : exporter le catalogue CSV et confirmer qu'il s'agit de métadonnées, pas des images binaires.
-- [ ] Musique : exporter M3U et vérifier que les fichiers médias restent disponibles séparément.
-- [ ] Calendrier/Rappels : tester les exports ICS/CSV existants.
-- [ ] Météo, Horloge, Calculatrice, Portefeuille, Réglages, Corbeille : tester chaque commande visible et les états sans réseau/permission.
+- [ ] Ouvrir projets Présentation V1/V2, créer V3, vérifier notes/transitions et l'export TXT des notes/PPTX.
+- [ ] Ouvrir Vidéo, importer un SRT multi-entrées, vérifier stockage Firestore et export SRT.
+- [ ] Finder : exporter l'inventaire CSV et confirmer qu'il ne contient pas les contenus des fichiers.
+- [ ] Navigateur : exporter la session JSON, relire les URL incluses et ne pas la partager sans vérification.
+- [ ] Notes : imprimer la note active et contrôler les caractères accentués.
+- [ ] Tester Texte, PDF, Studio Photo, Dessin, Traducteur, Photos, Musique, Calendrier, Rappels, Météo, Horloge, Calculatrice, Portefeuille, Shop et Réglages ; confirmer chaque export et action utilisée.
 
 ## Tests manuels P2 — bureau, accessibilité et performance
 
-- [ ] Barre de menus, Dock, widgets, notifications, fenêtres et écrans connexion/verrouillage en thèmes clair/sombre et avec fonds contrastés.
-- [ ] Contraste renforcé et transparence réduite : vérifier que les commandes restent visibles et les contenus lisibles.
-- [ ] Réduction des animations : vérifier que les déplacements et transitions non essentiels sont réduits ou supprimés.
+- [ ] Barre de menus, Dock, widgets, notifications, fenêtres et écran connexion/verrouillage en thèmes clair/sombre et avec fonds contrastés.
+- [ ] Contraste renforcé et transparence réduite : commandes visibles, contenus lisibles.
+- [ ] Réduction des animations : transitions non essentielles réduites.
 - [ ] Navigation clavier complète, focus visible, libellés accessibles, Tab/Entrée/Espace et raccourcis.
 - [ ] Comparer Chromium, Firefox et Safari : filtres, Canvas, PDF.js, MediaRecorder, presse-papiers et PWA.
-- [ ] Mesurer les FPS, la consommation mémoire et les longues tâches sur le Mac cible ; 60 FPS est un objectif, pas une certification de cette archive.
-- [ ] Après publication, contrôler la console, les requêtes CDN, les erreurs réseau, le Service Worker et le cache `jacopo-os-v13-shell`.
+- [ ] Mesurer FPS, consommation mémoire et longues tâches sur le Mac cible ; 60 FPS reste un objectif, pas une certification.
+- [ ] Après publication, contrôler la console, les requêtes CDN, le Service Worker `jacopo-os-v14-shell` et l'installation PWA.
 
 ## Limites de certification
 
-- Les contrôles locaux confirment la syntaxe, les tests unitaires du module formats, les références statiques, les ressources et la conservation des configurations ; ils ne simulent pas une connexion Google, une session Firestore ni les interactions graphiques en production.
-- `__JACOPO_META` et `.jbook.json` sont des formats de persistance propres à Jacopo. Excel/LibreOffice ne transforment pas automatiquement les métadonnées en règles natives de validation/mise en forme conditionnelle.
-- Le CSV ne stocke pas plusieurs feuilles ni les styles/règles Jacopo.
-- Les transitions restent dans le projet `.jdeck.json` V3 et le diaporama web ; elles ne sont pas des animations PPTX natives.
-- Les sous-titres sont synchronisés dans les préférences personnelles via le champ historique `v12VideoCaptionProjects` et exportés en SRT ; ils ne sont pas incrustés dans la vidéo.
-- Les performances, codecs, API matériel et fonctions cloud dépendent du navigateur, du compte et du domaine de publication.
+- Les tests locaux vérifient la syntaxe, les fonctions du module V14, la cohérence statique et les ressources ; ils ne simulent pas une connexion Google, une session Firestore ni un parcours graphique réel.
+- Les métadonnées `__JACOPO_META` et le projet `.jbook.json` sont des formats Jacopo.
+- CSV est un format d'échange mono-feuille ; styles, validations et règles Jacopo n'y sont pas conservés.
+- Les transitions PPTX natives et l'import PowerPoint tiers entièrement éditable ne sont pas pris en charge.
+- Les sous-titres SRT restent séparés de la vidéo.
+- Les fonctions navigateur, API matérielles, codecs et services cloud dépendent du moteur, des permissions, du compte et du domaine HTTPS publié.
+
+
+## Résultats automatisés V14 (exécutés sur l'archive de livraison)
+
+- `node --check` sur chaque fichier `.js` et `.mjs` : 11/11 réussis.
+- Suites Node V13 + V14 : 30 tests réussis, 0 échec.
+- Analyse CSS : 7 feuilles, aucune erreur de syntaxe.
+- HTML : 2 pages analysées, aucun identifiant dupliqué.
+- Références locales HTML/CSS/JavaScript : toutes résolues.
+- Manifeste PWA : JSON valide, icônes présentes.
+- Service Worker : 57 entrées uniques dans le shell, toutes présentes.
+- Configurations Firebase/Drive et règles Firestore/Storage : identiques octet par octet à la V13 source.
+- HTTP local : 7/7 ressources testées répondent `200` (page, app.js, module V14, CSS V14, Service Worker, manifeste, confidentialité).
+- Archive finale : `unzip -t` réussi ; contenu comparé au dossier de livraison.
+- Chromium headless : tentative effectuée, mais le rendu DOM a dépassé 25 secondes dans cet environnement (erreurs de bus/zygote). Aucun test graphique navigateur n’est donc revendiqué.
+
+Les essais graphiques, OAuth, Firestore et Google Drive doivent être effectués sur le domaine HTTPS publié ; ils ne sont pas déclarés comme réussis par les contrôles statiques.

@@ -374,13 +374,17 @@ export function evaluateJacopoFormulaV13(input, grid, options = {}) {
         LEFT: 'LEFT', GAUCHE: 'LEFT', RIGHT: 'RIGHT', DROITE: 'RIGHT', MID: 'MID', STXT: 'MID',
         LEN: 'LEN', NBCAR: 'LEN', UPPER: 'UPPER', MAJUSCULE: 'UPPER', LOWER: 'LOWER', MINUSCULE: 'LOWER',
         ABS: 'ABS', SQRT: 'SQRT', RACINE: 'SQRT', POWER: 'POWER', PUISSANCE: 'POWER',
-        AND: 'AND', ET: 'AND', OR: 'OR', OU: 'OR', NOT: 'NOT', NON: 'NOT'
+        AND: 'AND', ET: 'AND', OR: 'OR', OU: 'OR', NOT: 'NOT', NON: 'NOT',
+        COUNTBLANK: 'COUNTBLANK', 'NB.VIDE': 'COUNTBLANK', MEDIAN: 'MEDIAN', MEDIANE: 'MEDIAN',
+        ROUNDUP: 'ROUNDUP', 'ARRONDI.SUP': 'ROUNDUP', ROUNDDOWN: 'ROUNDDOWN', 'ARRONDI.INF': 'ROUNDDOWN',
+        INT: 'INT', ENT: 'INT', MOD: 'MOD', IFERROR: 'IFERROR', SIERREUR: 'IFERROR',
+        TEXTJOIN: 'TEXTJOIN', 'JOINDRE.TEXTE': 'TEXTJOIN', SUMPRODUCT: 'SUMPRODUCT', SOMMEPROD: 'SUMPRODUCT', PI: 'PI'
       };
       const name = aliases[rawName] || null;
       if (!name) return '#NOM?';
       const values = flatten(args);
       const propagatedError = values.find(value => typeof value === 'string' && /^#(?:CYCLE|REF|DIV\/0|VALUE|NOM|FORMULE|NOMBRE)/.test(value));
-      if (propagatedError && !['CONCAT'].includes(name)) return propagatedError;
+      if (propagatedError && !['CONCAT', 'IFERROR'].includes(name)) return propagatedError;
       const numbers = values.filter(value => value !== '' && value !== null && value !== undefined).map(Number).filter(Number.isFinite);
       const n = index => Number(args[index]);
       switch (name) {
@@ -391,6 +395,16 @@ export function evaluateJacopoFormulaV13(input, grid, options = {}) {
         case 'COUNT': return values.filter(v => v !== '' && v !== null && v !== undefined && Number.isFinite(Number(v))).length;
         case 'COUNTA': return values.filter(v => v !== '' && v !== null && v !== undefined).length;
         case 'PRODUCT': return numbers.reduce((a, b) => a * b, 1);
+        case 'COUNTBLANK': return flatten(args).filter(value => value === '' || value === null || value === undefined).length;
+        case 'MEDIAN': { const sorted = numbers.sort((a, b) => a - b); if (!sorted.length) return '#NOMBRE!'; const middle = Math.floor(sorted.length / 2); return sorted.length % 2 ? sorted[middle] : (sorted[middle - 1] + sorted[middle]) / 2; }
+        case 'ROUNDUP':
+        case 'ROUNDDOWN': { const value = n(0), digits = Math.max(-12, Math.min(12, Math.trunc(n(1) || 0))), factor = 10 ** digits; if (!Number.isFinite(value) || !Number.isFinite(factor) || factor === 0) return '#NOMBRE!'; const scaled = value * factor, rounded = name === 'ROUNDUP' ? Math.sign(scaled) * Math.ceil(Math.abs(scaled)) : Math.trunc(scaled); return rounded / factor; }
+        case 'INT': return Math.floor(n(0));
+        case 'MOD': { const divisor = n(1); return divisor === 0 ? '#DIV/0!' : n(0) - divisor * Math.floor(n(0) / divisor); }
+        case 'IFERROR': { const value = args[0]; return typeof value === 'string' && /^#(?:REF|DIV\/0|VALUE|NOM|FORMULE|NOMBRE|CYCLE|N\/A)/.test(value) ? (args[1] ?? '') : value; }
+        case 'TEXTJOIN': { const delimiter = String(args[0] ?? ''), ignoreEmpty = Boolean(args[1]), parts = flatten(args.slice(2)).map(value => String(value ?? '')); return parts.filter(value => !ignoreEmpty || value !== '').join(delimiter); }
+        case 'SUMPRODUCT': { const arrays = args.map(value => Array.isArray(value) ? flatten([value]) : [value]); if (!arrays.length) return 0; const length = arrays[0].length; if (arrays.some(array => array.length !== length)) return '#VALUE!'; let total = 0; for (let i = 0; i < length; i++) { let product = 1; for (const array of arrays) { const number = Number(array[i] ?? 0); if (!Number.isFinite(number)) return '#VALUE!'; product *= number; } total += product; } return total; }
+        case 'PI': return Math.PI;
         case 'ROUND': {
           const factor = 10 ** Math.max(-12, Math.min(12, n(1) || 0));
           return Math.round((n(0) + Number.EPSILON) * factor) / factor;
@@ -442,7 +456,9 @@ export function jacopoFormulaToExcelV13(formula) {
     'NBCAR':'LEN', 'MAJUSCULE':'UPPER', 'MINUSCULE':'LOWER', 'RACINE':'SQRT',
     'PUISSANCE':'POWER', 'ARRONDI':'ROUND', 'PRODUIT':'PRODUCT', 'NBVAL':'COUNTA',
     'MOYENNE':'AVERAGE', 'SOMME':'SUM', 'NB':'COUNT', 'SI':'IF',
-    'ET':'AND', 'OU':'OR', 'NON':'NOT'
+    'ET':'AND', 'OU':'OR', 'NON':'NOT', 'NB.VIDE':'COUNTBLANK', 'MEDIANE':'MEDIAN',
+    'ARRONDI.SUP':'ROUNDUP', 'ARRONDI.INF':'ROUNDDOWN', 'ENT':'INT', 'SIERREUR':'IFERROR',
+    'JOINDRE.TEXTE':'TEXTJOIN', 'SOMMEPROD':'SUMPRODUCT'
   };
   let out = '', index = 0, inString = false;
   while (index < formula.length) {

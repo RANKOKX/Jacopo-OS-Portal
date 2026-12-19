@@ -1,0 +1,234 @@
+/* Jacopo OS Portal V14 — cohérence des outils, contenu opaque, contrôles lisibles. */
+:root {
+  --v14-radius: 12px;
+  --v14-gap: 8px;
+  --v14-border-light: rgba(31, 48, 73, .16);
+  --v14-border-dark: rgba(230, 238, 250, .18);
+  --v14-ink-light: #18243a;
+  --v14-muted-light: #53627a;
+  --v14-surface-light: #fff;
+  --v14-surface-alt-light: #f4f6fa;
+  --v14-ink-dark: #f4f7fc;
+  --v14-muted-dark: #bdc8d8;
+  --v14-surface-dark: #1d2737;
+  --v14-surface-alt-dark: #263246;
+  --v14-focus: #397fe8;
+}
+
+/* Les panneaux de travail sont opaques ; le verre reste sur les commandes. */
+.v14-workspace .v14-professional-app {
+  color: var(--v14-ink-light);
+  background: var(--v14-surface-light);
+  color-scheme: light;
+}
+.v14-workspace .v14-professional-app :is(.v6-doc-editor, .v10-sheet-scroll, .v10-slides-workspace,
+  .v10-slide-workarea, .v10-slide-stage, .v9-browser-stage, .v8-photo-workspace,
+  .v8-draw-workspace, .v8-video-workspace, .v12-caption-editor, .v13-document-panel) {
+  background-color: var(--v14-surface-light);
+  color: var(--v14-ink-light);
+}
+.v14-workspace .v14-professional-app :is(.v6-doc-editor, .v10-slide-canvas, .v10-sheet-grid, .v12-caption-editor) {
+  color: var(--v14-ink-light);
+}
+
+/* Barres d'outils unifiées : groupes compacts, sans flou sur les zones éditables. */
+.v14-workspace .v14-toolbar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--v14-gap);
+  padding: 8px 10px;
+  border: 1px solid var(--v14-border-light);
+  border-radius: var(--v14-radius);
+  background: #f4f6fa;
+  color: var(--v14-ink-light);
+}
+.v14-workspace .v14-toolbar :is(button, .tool-button, .primary-button) {
+  min-height: 32px;
+  border-radius: 9px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  line-height: 1.15;
+  text-align: center;
+  transition: background-color .14s ease, border-color .14s ease, color .14s ease,
+    box-shadow .14s ease, transform .14s cubic-bezier(.2,.8,.2,1);
+}
+.v14-workspace .v14-toolbar button:active,
+.v14-workspace .v14-control:active {
+  transform: scale(.97);
+}
+.v14-workspace .v14-toolbar button[aria-pressed="true"],
+.v14-workspace .v14-control[aria-pressed="true"] {
+  background: #dce9fb;
+  color: #174b93;
+  border-color: rgba(45, 105, 190, .35);
+}
+.v14-workspace :is(button, input, textarea, select, [contenteditable="true"], [tabindex]):focus-visible {
+  outline: 2px solid var(--v14-focus);
+  outline-offset: 2px;
+}
+.v14-workspace button:disabled,
+.v14-workspace [aria-disabled="true"] {
+  opacity: .48;
+  cursor: not-allowed;
+  transform: none;
+}
+.v14-workspace .v14-window .window-content {
+  border-radius: 0 0 12px 12px;
+  overflow: auto;
+  scrollbar-gutter: stable;
+}
+
+/* Tableur : en-tête collant et repères de sélection nets. */
+.v14-workspace .v10-sheet-scroll {
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+.v14-workspace .v10-sheet-grid {
+  border-collapse: separate;
+  border-spacing: 0;
+  background: #fff;
+}
+.v14-workspace .v10-sheet-grid thead th {
+  position: static;
+  background: #edf1f7;
+  color: #263750;
+  box-shadow: inset 0 -1px rgba(31, 48, 73, .18);
+}
+.v14-workspace .v10-sheet-grid .v10-corner {
+  left: 0;
+  z-index: 6;
+}
+.v14-workspace .v10-sheet-grid.v11-freeze-first-col tbody td:first-of-type,
+.v14-workspace .v10-sheet-grid.v11-freeze-first-col tbody th {
+  position: sticky;
+  left: 0;
+  z-index: 2;
+  background: #f4f6fa;
+}
+.v14-workspace .v10-sheet-grid td input {
+  min-height: 32px;
+  color: #18243a;
+  background: #fff;
+  border-color: transparent;
+}
+.v14-workspace .v10-sheet-grid td.v10-cell-selected {
+  outline: 2px solid #347ce3;
+  outline-offset: -2px;
+}
+.v14-workspace .v10-sheet-grid.v14-freeze-header-row thead th {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+}
+.v14-workspace .v10-sheet-grid.v14-freeze-header-row .v10-corner {
+  position: sticky; left: 0; top: 0; z-index: 7;
+}
+.v14-workspace .v10-sheet-grid.v14-freeze-header-row tbody th:first-child {
+  position: sticky;
+  left: 0;
+  z-index: 3;
+}
+
+/* Navigation et panneaux : limites, séparateurs et états sélectionnés. */
+.v14-workspace :is(.finder-sidebar, .photos-sidebar, .notes-nav, .note-sidebar, .settings-nav) {
+  border-right: 1px solid var(--v14-border-light);
+  background: #f5f7fb;
+  color: var(--v14-ink-light);
+}
+.v14-workspace :is(.finder-sidebar, .photos-sidebar, .notes-nav, .note-sidebar, .settings-nav) :is(button, a)[aria-current="page"],
+.v14-workspace :is(.finder-sidebar, .photos-sidebar, .notes-nav, .note-sidebar, .settings-nav) .active {
+  background: #e5eefb;
+  color: #174b93;
+  border-radius: 9px;
+}
+.v14-workspace .v10-slide-inspector,
+.v14-workspace .v10-slides-rail {
+  background: #f5f7fb;
+  color: var(--v14-ink-light);
+  border-color: var(--v14-border-light);
+}
+
+/* Thème sombre : seuls les panneaux de commande deviennent sombres ; éditeurs lisibles. */
+body.dark-ui .v14-professional-app,
+:root[data-appearance="dark"].v14-workspace .v14-professional-app {
+  color: var(--v14-ink-dark);
+  background: var(--v14-surface-dark);
+  color-scheme: dark;
+}
+body.dark-ui .v14-professional-app :is(.v6-doc-editor, .v10-sheet-scroll, .v10-slides-workspace,
+  .v10-slide-workarea, .v10-slide-stage, .v8-photo-workspace, .v8-draw-workspace,
+  .v8-video-workspace, .v12-caption-editor, .v13-document-panel) {
+  background-color: var(--v14-surface-dark);
+  color: var(--v14-ink-dark);
+}
+body.dark-ui .v14-toolbar {
+  color: var(--v14-ink-dark);
+  background: #283448;
+  border-color: var(--v14-border-dark);
+}
+body.dark-ui .v14-toolbar button[aria-pressed="true"],
+body.dark-ui .v14-control[aria-pressed="true"] {
+  color: #dceaff;
+  background: #294a72;
+  border-color: rgba(140, 190, 255, .4);
+}
+body.dark-ui :is(.finder-sidebar, .photos-sidebar, .notes-nav, .note-sidebar, .settings-nav,
+  .v10-slide-inspector, .v10-slides-rail) {
+  background: var(--v14-surface-alt-dark);
+  color: var(--v14-ink-dark);
+  border-color: var(--v14-border-dark);
+}
+body.dark-ui .v10-sheet-grid,
+body.dark-ui .v10-sheet-grid td input {
+  background: #1f2a3a;
+  color: #f4f7fc;
+}
+body.dark-ui .v10-sheet-grid thead th,
+body.dark-ui .v10-sheet-grid tbody th {
+  background: #334258;
+  color: #f4f7fc;
+}
+body.dark-ui .v10-sheet-grid.v11-freeze-first-col tbody td:first-of-type,
+body.dark-ui .v10-sheet-grid.v11-freeze-first-col tbody th {
+  background: #2a384c;
+}
+body.dark-ui .v10-slide-canvas {
+  color: #172338;
+}
+
+/* Contraste renforcé et transparence réduite : aucune information ne dépend du flou. */
+.v10-high-contrast .v14-toolbar,
+.v11-high-contrast .v14-toolbar,
+.v14-workspace :is(.v14-toolbar, .v10-sheet-grid) {
+  border-width: 1px;
+}
+.v10-high-contrast .v14-toolbar,
+.v11-high-contrast .v14-toolbar {
+  border-color: currentColor;
+}
+.v10-reduce-transparency .v14-toolbar,
+.v11-reduce-transparency .v14-toolbar {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  background: #f4f6fa !important;
+}
+:root.v10-reduce-transparency body.dark-ui .v14-toolbar,
+:root.v11-reduce-transparency body.dark-ui .v14-toolbar {
+  background: #283448 !important;
+}
+
+@media (max-width: 720px) {
+  .v14-workspace .v14-toolbar { gap: 5px; padding: 6px; }
+  .v14-workspace .v14-toolbar :is(button, .tool-button, .primary-button) { min-height: 34px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .v14-workspace *, .v14-workspace *::before, .v14-workspace *::after {
+    scroll-behavior: auto !important;
+    animation-duration: .001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .001ms !important;
+  }
+}
