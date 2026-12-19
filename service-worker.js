@@ -1,8 +1,8 @@
-const VERSION='jacopo-os-v9-shell';
+const VERSION='jacopo-os-v10-shell';
 const SHELL=[
- './','./index.html','./privacy.html','./styles.css?v=9.0','./assets/golden-gate-tokens.css?v=9.0',
- './app.js?v=9.0','./firebase-config.js?v=9.0','./google-drive-config.js?v=9.0',
- './assets/gg-wallpaper.js?v=9.0','./assets/gg-window-drag.js?v=9.0',
+ './','./index.html','./privacy.html','./styles.css?v=10.0','./assets/golden-gate-tokens.css?v=10.0','./assets/v10-golden-gate.css?v=10.0',
+ './app.js?v=10.0','./firebase-config.js?v=10.0','./google-drive-config.js?v=10.0',
+ './assets/gg-wallpaper.js?v=10.0','./assets/gg-window-drag.js?v=10.0',
  './assets/icons/jacopo-mark.svg','./assets/icons/jacopo-pwa-192.png','./assets/icons/jacopo-pwa-512.png',
  './assets/icons/apps/browser.svg',
  './assets/icons/apps/calculator.svg',
@@ -10,6 +10,7 @@ const SHELL=[
  './assets/icons/apps/clock.svg',
  './assets/icons/apps/explorer.svg',
  './assets/icons/apps/jacopo-draw.svg',
+ './assets/icons/apps/jacopo-pack.svg',
  './assets/icons/apps/jacopo-pdf.svg',
  './assets/icons/apps/jacopo-sheet.svg',
  './assets/icons/apps/jacopo-slides.svg',
@@ -28,7 +29,7 @@ const SHELL=[
  './assets/icons/apps/trash.svg',
  './assets/icons/apps/wallet.svg',
  './assets/icons/apps/weather.svg',
- './manifest.webmanifest?v=9.0',
+ './manifest.webmanifest?v=10.0',
  './assets/wallpapers/golden-gate-sunset.jpg','./assets/wallpapers/golden-gate-bay.jpg',
  './assets/wallpapers/yosemite-valley.jpg','./assets/wallpapers/big-sur-mcway-falls.jpg','./assets/wallpapers/big-sur-fog.jpg',
  './assets/wallpapers/thumbs/golden-gate-sunset.jpg','./assets/wallpapers/thumbs/golden-gate-bay.jpg',
