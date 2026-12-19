@@ -1,22 +1,24 @@
-# Audit Golden Gate — Jacopo OS Portal V18
+# Audit Golden Gate — Jacopo OS Portal V19
 
-**Base comparée :** archive V17 fournie (`jacopo-os-portal-v17-current.zip`).  
-**Version livrée :** V18.0.0.  
+**Base comparée :** archive V18 fournie (`jacopo-os-portal-v18-current.zip`).  
+**Version livrée :** V19.0.0.  
 **Direction visuelle demandée :** macOS 27 Golden Gate / Liquid Glass. Cet audit compare des principes d'interface et de lisibilité ; il ne prétend pas reproduire le code, les composants ou les API Apple.
 
-## Synthèse de la V18
+## Synthèse de la V19
 
-La V18 ajoute un viewport paginé au Tableur et améliore la recherche/gestion du focus dans la palette globale. Les 21 applications sont conservées. Les changements de style V18 s'appliquent aux contrôles de pagination ; les surfaces de données restent opaques. Cette revue décrit le code livré et ses règles ; elle n'est pas une validation visuelle en navigateur.
+La V19 prolonge le Tableur avec `RECHERCHEV`, `RECHERCHEH`, `INDEX` et `EQUIV`, vérifie leur conversion dans le vrai chemin XLSX multi-feuilles et ajoute des raccourcis uniquement aux commandes qui existent dans la fenêtre active. Les 21 applications et la pagination V18 sont conservées. Les contrôles de l’aide clavier peuvent employer un matériau translucide, tandis que les documents et tableaux demeurent opaques. Cette revue décrit le code livré et ses règles ; elle n'est pas une validation visuelle en navigateur.
 
-| Surface | V18 / état livré | Limite honnête |
+| Surface | État V18 hérité / ajout V19 | Limite honnête |
 |---|---|---|
 | Tableur — volume | Vue de 100 lignes × 26 colonnes par page, jusqu'à 10 000 lignes × 200 colonnes (A–GR) par feuille. Pagination séparée, changement de page au déplacement clavier et accès par adresse de cellule. | Pas de virtualisation de lignes à granularité variable ni d'édition simultanée de plusieurs millions de cellules. La limite CPU/mémoire dépend du navigateur et du fichier. |
 | Tableur — données | Les pages affectent uniquement le rendu. Filtre, tri, sauvegarde, XLSX, CSV et impression travaillent sur le classeur complet. CSV/TSV bornés à 10 000 lignes, 200 colonnes et 500 000 cellules par le parseur existant ; XLSX supérieur aux limites feuille rejeté. | XLSX volumineux doit être vérifié sur l'appareil cible ; les fichiers dépassant les limites sont refusés explicitement. Les macros restent non exécutées. |
+| Tableur — formules de recherche | `RECHERCHEV`, `RECHERCHEH`, `INDEX` et `EQUIV` sont évaluées localement ; les références de plage sont bornées et les erreurs de référence sont explicites. Le chemin de construction XLSX traduit les alias en noms de fonctions Excel. | Sous-ensemble Excel : pas de RECHERCHEX, matrices dynamiques, noms de plage, références inter-feuilles ou moteur de recalcul XLSX complet. Les plages approximatives doivent être triées. |
+| Raccourcis contextuels | Aide clavier contextuelle et raccourcis Save/Open/New/Print/Undo/Redo uniquement si un vrai bouton disponible existe dans la fenêtre active. Le raccourci de palette globale reste Ctrl/Cmd+Maj+K. | Dépend des attributs `data-*` historiques ; les parcours complets clavier et lecteurs d’écran restent à valider dans les navigateurs cibles. |
 | Palette globale | Recherche sans accents, multi-termes et tolérante à une faute d'une édition ; les verbes génériques facilitent l'ouverture des applications. `aria-activedescendant`, état combobox, flèches/Entrée/Échap et piège de focus entre recherche et fermeture. | Le score heuristique ne remplace pas un moteur de recherche linguistique ; les commandes proposées sont celles connues/présentes dans le portail. |
 | Palette d'application | Le raccourci `Ctrl/Cmd + Maj + P` reste présent ; le piège de focus utilise maintenant sa propre référence au bouton Fermer et son propre état ARIA. | Les parcours clavier complets et lecteurs d'écran doivent être validés sur Safari, Chrome et Firefox. |
-| Version / diagnostic | Le diagnostic indique `18.0.0`, y compris après ouverture d'une application ; Dock forcé en bas. | La valeur affichée est un état local du code ; elle ne prouve pas qu'un déploiement GitHub Pages ou qu'un cache distant est à jour. |
-| Golden Gate | Barre de pagination avec surface opaque, contrôles discrets, focus visible, couleurs clair/sombre et prise en compte des modes forcés/réduction mouvement. | Analyse du CSS seulement ; aucune capture ou inspection visuelle réelle n'a été effectuée dans cette session. |
-| PWA | Cache shell `jacopo-os-v18-shell`, ressources locales `v=18.0`, ajout du module et de la feuille V18. | Le cache contient le shell statique, pas les sessions, les fichiers cloud, les API ou les bibliothèques distantes. |
+| Version / diagnostic | Le diagnostic indique `19.0.0`, y compris après ouverture d'une application ; Dock forcé en bas. | La valeur affichée est un état local du code ; elle ne prouve pas qu'un déploiement GitHub Pages ou qu'un cache distant est à jour. |
+| Golden Gate | Barre de pagination et aide clavier avec surface de contenu opaque, contrôles discrets, focus visible, clair/sombre, `forced-colors` et réduction de mouvement. | Analyse du CSS seulement ; aucune capture ou inspection visuelle réelle n'a été effectuée dans cette session. |
+| PWA | Cache shell `jacopo-os-v19-shell`, ressources locales `v=19.0`, module et feuille V19 référencés. | Le cache contient le shell statique, pas les sessions, les fichiers cloud, les API ou les bibliothèques distantes. |
 | Authentification et stockage | Firebase Auth Google, Firestore `users/{uid}`, Drive scope `drive.file`, règles et fichiers de config historiques préservés. | OAuth, règles distantes et isolation réelle multi-utilisateur restent à tester après publication. |
 
 ## Détails d'implémentation V18
@@ -108,3 +110,21 @@ Les résultats effectivement obtenus sont consignés dans `assets/checklist.md`.
 - Apple Developer — Adopting Liquid Glass: https://developer.apple.com/documentation/TechnologyOverviews/adopting-liquid-glass
 - SheetJS — Sheet visibility: https://docs.sheetjs.com/docs/csf/features/visibility/
 - Library of Congress — SubRip: https://www.loc.gov/preservation/digital/formats/fdd/fdd000569.shtml
+
+
+## Revue V19 — aide clavier et commandes d’application
+
+- L’aide des raccourcis est un panneau de navigation, pas une surface de travail ; le voile et ses contrôles peuvent employer un matériau translucide, tandis que le panneau de contenu reste opaque.
+- Le panneau est contextuel : les raccourcis Save/Open/New/Print/Undo/Redo n’apparaissent que si le contrôle correspondant existe, est connecté et utilisable dans la fenêtre active.
+- Le focus arrive sur le bouton de fermeture, Échap ferme le panneau, Tab reste dans la surface, et la fermeture restitue le focus au contrôle appelant.
+- Les raccourcis d’édition dans les champs texte sont laissés au navigateur ; les raccourcis d’action ne sont interceptés que si une commande réelle existe.
+- Les styles définissent états clair/sombre, focus visible, `prefers-reduced-motion` et `forced-colors`.
+- Les contrôles clavier ne modifient pas la position du Dock, la structure des fenêtres, les règles de compte ou les scopes OAuth.
+
+## Revue V19 — formules de recherche
+
+- Les fonctions de recherche analysent uniquement les formes de fonctions attendues et les références A1 ; elles ne passent jamais par `eval` ou `new Function`.
+- Les adresses sont limitées à 10 000 lignes et 200 colonnes ; les plages de recherche sont bornées à 250 000 cellules par évaluation.
+- `RECHERCHEV` et `RECHERCHEH` proposent recherche exacte ou approximative ; l’approximative doit utiliser des données triées conformément aux attentes de type Excel.
+- `INDEX` renvoie une valeur scalaire, les références multi-feuilles, noms de plage, matrices dynamiques et RECHERCHEX ne sont pas revendiqués.
+- Les valeurs des cellules référencées sont évaluées en conservant l’ensemble de références actives pour détecter les cycles ; les autres formules sont déléguées au moteur V15 sécurisé.

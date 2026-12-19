@@ -1,6 +1,6 @@
-# Notices des bibliothèques et services tiers — Jacopo OS Portal V18
+# Notices des bibliothèques et services tiers — Jacopo OS Portal V19
 
-La V18 n'ajoute aucune nouvelle bibliothèque, police, API distante, clé, service payant ou dépendance de calcul. Les fonctions V17 (catalogue des applications, recherche globale, palette et diagnostic) sont du JavaScript/CSS original Jacopo OS. Les outils de calcul hérités des versions précédentes ne s'appuient ni sur `eval`, ni sur `Function`, ni sur un moteur de calcul tiers.
+La V19 n’ajoute aucune nouvelle bibliothèque, police, API distante, clé, service payant ou dépendance de calcul. Les fonctions V17–V19 (catalogue des applications, recherche globale, palette, diagnostic, fonctions de recherche du Tableur et raccourcis) sont du JavaScript/CSS original Jacopo OS. Les outils de calcul hérités des versions précédentes ne s'appuient ni sur `eval`, ni sur `Function`, ni sur un moteur de calcul tiers.
 
 | Projet / service | Version utilisée | Licence / conditions | Source |
 |---|---:|---|---|
@@ -15,6 +15,13 @@ La V18 n'ajoute aucune nouvelle bibliothèque, police, API distante, clé, servi
 | MyMemory Translation API | Service HTTP distant, non embarqué | Conditions et quotas du fournisseur | https://mymemory.translated.net/doc/spec.php |
 | Open-Meteo | API HTTP distante | Conditions du fournisseur | https://open-meteo.com/en/terms |
 | Google Fonts (DM Sans, Manrope) | Chargement CSS distant | Polices sous SIL Open Font License | https://fonts.google.com/ |
+
+## Changements V19
+
+- `assets/v19-workspace.js` et `tests/v19-workspace.test.mjs` sont du code original Jacopo OS ; ils utilisent les API ES natives et `node:test` / `node:assert` intégrés à Node.js.
+- Les fonctions RECHERCHEV, RECHERCHEH, INDEX et EQUIV sont implémentées dans le module local, puis délèguent les autres fonctions à l’évaluateur V15 déjà licencié avec le projet.
+- Les raccourcis clavier déclenchent les boutons existants ; aucune bibliothèque de raccourcis ou d’interface supplémentaire n’est chargée.
+- `assets/v19-golden-gate.css` est une feuille de style originale. Aucun nouveau média, police ou service distant n’est embarqué.
 
 ## Changements V16
 

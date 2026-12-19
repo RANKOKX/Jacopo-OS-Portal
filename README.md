@@ -1,12 +1,69 @@
-# Jacopo OS Portal — V18 Golden Gate
+# Jacopo OS Portal — V19 Golden Gate
 
-**Version livrée :** 18.0.0  
+**Version livrée :** 19.0.0  
 **Langue :** français  
 **Hébergement visé :** GitHub Pages (site statique HTTPS)  
 **Dépôt :** `RANKOKX/Jacopo-OS-Portal`  
 **URL :** <https://rankokx.github.io/Jacopo-OS-Portal/>
 
 Jacopo OS Portal est un bureau web personnel inspiré de macOS. Il ne remplace pas macOS : il fonctionne dans un navigateur et reste soumis à ses API, permissions, quotas, codecs et limites de sécurité.
+
+## Nouveautés V19
+
+La V19 ajoute deux améliorations fonctionnelles autonomes, en conservant les applications et leurs moteurs historiques.
+
+### Tableur : fonctions de recherche de type Excel
+
+- `RECHERCHEV` / `VLOOKUP` : recherche dans la première colonne d’une plage et renvoie la colonne indiquée.
+- `RECHERCHEH` / `HLOOKUP` : recherche dans la première ligne et renvoie la ligne indiquée.
+- `INDEX` : renvoie une cellule à partir de sa position dans une plage.
+- `EQUIV` / `MATCH` : renvoie la position relative d’une valeur, en recherche exacte (`0`) ou approximative (`1` ou `-1`).
+- Les appels imbriqués courants, notamment `INDEX(...;EQUIV(...;...;0))`, sont pris en charge. À l’export XLSX, les noms français sont convertis en `VLOOKUP`, `HLOOKUP`, `MATCH`, `TRUE` et `FALSE` comme attendu dans les fichiers Excel.
+- Les formules historiques continuent d’être évaluées par le moteur sécurisé V15. Aucun `eval`, `new Function` ou code arbitraire depuis une cellule n’est ajouté.
+- Les plages de recherche sont bornées à 250 000 cellules par appel ; les adresses restent limitées à 10 000 lignes et 200 colonnes. En mode approximatif, la colonne/ligne de recherche doit être triée selon l’ordre attendu par Excel.
+- `INDEX` renvoie une valeur scalaire ; les formes matricielles (ligne/colonne égale à zéro), `RECHERCHEX`, références inter-feuilles et plages nommées ne sont pas promises.
+
+### Raccourcis réels dans les applications
+
+Un bouton clavier apparaît dans la barre de menus. Il ouvre une aide contextuelle qui ne liste que les commandes réellement présentes dans la fenêtre active. Les raccourcis sont déclenchés en cliquant les contrôles historiques existants ; aucune action fictive n’est annoncée.
+
+| Action disponible dans la fenêtre | macOS | Windows / Linux |
+|---|---|---|
+| Enregistrer | `⌘ S` | `Ctrl S` |
+| Ouvrir | `⌘ O` | `Ctrl O` |
+| Nouveau | `⌘ N` | `Ctrl N` |
+| Imprimer / PDF | `⌘ P` | `Ctrl P` |
+| Annuler (si un bouton existe) | `⌘ Z` | `Ctrl Z` |
+| Rétablir (si un bouton existe) | `⇧ ⌘ Z` | `Ctrl Maj Z` ou `Ctrl Y` |
+| Palette globale | `⌘ ⇧ K` | `Ctrl Maj K` |
+
+Un raccourci d’application n’intercepte pas la combinaison si le bouton correspondant est absent, désactivé ou masqué. Dans les champs texte, les raccourcis natifs d’édition restent prioritaires pour annuler/rétablir.
+
+### Interface, accessibilité et cache
+
+- Aide clavier accessible depuis la barre de menus, avec focus initial, fermeture par Échap et retour du focus au bouton appelant.
+- Contrôles de l’aide en matériau Liquid Glass ; le contenu et les documents restent opaques.
+- Styles clair/sombre, focus visible, `forced-colors` et réduction des animations.
+- Version applicative `19.0.0`, ressources actives `v=19.0` et cache `jacopo-os-v19-shell`.
+- Aucune nouvelle bibliothèque externe, police, API, permission OAuth ou dépendance de calcul.
+
+### Portée exacte
+
+La V19 améliore réellement les calculs du Tableur pour les quatre fonctions de recherche et ajoute des raccourcis à plusieurs applications lorsque leurs commandes existent. Elle ne réécrit pas les 21 moteurs applicatifs ; les capacités historiques de Présentation, Texte, PDF, Photo, Dessin, Vidéo, Traducteur, Finder, Navigateur, Notes, Photos, Musique, Calendrier, Rappels, Météo, Horloge, Calculatrice, Portefeuille, Shop et Réglages sont conservées sans prétendre à une équivalence totale avec les logiciels natifs.
+
+## Nouveaux fichiers V19
+
+```text
+V19_CHECKLIST.md
+V19_FILE_MANIFEST.txt
+assets/v19-golden-gate.css
+assets/v19-workspace.js
+tests/v19-workspace.test.mjs
+```
+
+**Fichiers modifiés (12) :** `README.md`, `THIRD_PARTY_NOTICES.md`, `app.js`, `assets/v14-workspace.js`, `assets/v15-workspace.js`, `assets/v16-workspace.js`, `assets/v18-workspace.js`, `hig-review.md`, `index.html`, `manifest.webmanifest`, `privacy.html` et `service-worker.js`. Les modules historiques conservent leurs API ; leurs URL de modules sont ré-étiquetées `v=19.0` pour éviter de réutiliser des graphes de modules en cache. Aucun fichier de la V18 n'est supprimé.
+
+La livraison comprend **88 fichiers** : 83 fichiers de la V18, 12 fichiers modifiés et 5 créations (les modifications ne changent pas le nombre de fichiers). Le manifeste `V19_FILE_MANIFEST.txt` donne le chemin exact, la taille et l'empreinte SHA-256 de chaque ressource ; seule l'empreinte du manifeste lui-même est omise pour éviter une référence circulaire.
 
 ## Nouveautés V18
 
@@ -126,7 +183,7 @@ Les fonctions historiques sont conservées dans la mesure des parcours déjà im
 2. Conserver les fichiers `firebase-config.js` et `google-drive-config.js` du projet, ainsi que les règles Firestore/Storage.
 3. Vérifier les domaines autorisés dans Firebase Authentication et les paramètres OAuth de Google ; l'URL de production doit être en HTTPS.
 4. Activer GitHub Pages sur la branche et le dossier configurés pour le dépôt.
-5. Publier, puis ouvrir le site en HTTPS. Le Service Worker V18 utilise `jacopo-os-v18-shell` et les ressources actives sont demandées avec `v=18.0`.
+5. Publier, puis ouvrir le site en HTTPS. Le Service Worker V19 utilise `jacopo-os-v19-shell` et les ressources actives sont demandées avec `v=19.0`.
 6. Si un ancien écran reste visible, fermer les anciens onglets du site puis recharger. Ne supprimez pas les fichiers de configuration pour résoudre un problème de cache.
 
 ## Formats et limites fonctionnelles
@@ -172,7 +229,7 @@ Les fonctions historiques sont conservées dans la mesure des parcours déjà im
 
 ## Dépendances et licences
 
-Aucune nouvelle bibliothèque, police, API distante ou dépendance de calcul n'est ajoutée par V18. Les bibliothèques déjà utilisées par les applications existantes continuent d'être chargées à la demande depuis leurs sources déclarées. Le code V17/V18, le catalogue de commandes et les tests V17/V18 sont du code original du projet et utilisent les API du navigateur et les modules natifs Node pour les tests. Voir [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md) et [`assets/wallpapers/CREDITS.md`](assets/wallpapers/CREDITS.md) pour les dépendances, licences et crédits déjà présents.
+Aucune nouvelle bibliothèque, police, API distante ou dépendance de calcul n'est ajoutée par V19. Les bibliothèques déjà utilisées par les applications existantes continuent d'être chargées à la demande depuis leurs sources déclarées. Le code V17/V18/V19, les fonctions de recherche de formules, les raccourcis et les tests sont du code original du projet et utilisent les API du navigateur et les modules natifs Node pour les tests. Voir [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md) et [`assets/wallpapers/CREDITS.md`](assets/wallpapers/CREDITS.md) pour les dépendances, licences et crédits déjà présents.
 
 ## Tests et auto-contrôle
 
@@ -181,11 +238,11 @@ Depuis la racine du projet, avec une version de Node.js qui prend en charge les 
 ```bash
 find . -type f \( -name '*.js' -o -name '*.mjs' \) -print0 | while IFS= read -r -d '' file; do node --check "$file" || exit 1; done
 node --test tests/*.test.mjs
-unzip -t ../Jacopo-OS-Portal-V18.zip
+unzip -t ../Jacopo-OS-Portal-V19.zip
 ```
 
-La livraison V18 est accompagnée de [`V18_CHECKLIST.md`](V18_CHECKLIST.md), qui distingue les vérifications exécutées des tests qui nécessitent encore un vrai compte et le navigateur de production. [`V18_FILE_MANIFEST.txt`](V18_FILE_MANIFEST.txt) donne la liste exhaustive des fichiers embarqués.
+La livraison V19 passe les contrôles de syntaxe `node --check` sur les 21 fichiers JavaScript/MJS et les 98 tests unitaires de toutes les suites V13 à V19. Les contrôles statiques du CSS, du HTML, des imports, du manifeste PWA, du Service Worker et de l'intégrité de l'archive sont consignés dans [`V19_CHECKLIST.md`](V19_CHECKLIST.md). Ces contrôles ne remplacent pas les tests OAuth, Firestore, Drive, lecteurs d'écran et navigateurs de production. [`V19_FILE_MANIFEST.txt`](V19_FILE_MANIFEST.txt) donne la liste exhaustive des fichiers embarqués.
 
 ## Historique de compatibilité
 
-La V18 est construite sur l'archive V17 fournie. Les versions V16 et V17 sont les bases fonctionnelles héritées. Les modules V13, V14 et V15, les formats historiques, les applications, les fonds/crédits, le Pack, les widgets, la PWA, la politique de confidentialité, le Dock fixe et les fonctionnalités existantes sont conservés sauf mention contraire explicite. Les fichiers de configuration Firebase/Drive et les règles Firestore/Storage sont inchangés octet par octet par rapport à la source V16 fournie.
+La V19 est construite sur l'archive V18 fournie. Les versions V16, V17 et V18 constituent les bases fonctionnelles héritées. Les modules V13 à V18, les formats historiques, les applications, les fonds/crédits, le Pack, les widgets, la PWA, la politique de confidentialité, le Dock fixe et les fonctionnalités existantes sont conservés sauf mention contraire explicite. Les fichiers de configuration Firebase/Drive et les règles Firestore/Storage sont inchangés octet par octet par rapport à la source V18 fournie.
