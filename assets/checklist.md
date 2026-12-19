@@ -1,75 +1,67 @@
-# Checklist de tests — Jacopo OS Portal V8
+# Checklist V9 — auto-contrôle et tests de publication
 
-## Contrôles automatisés de fabrication
+## Contrôles statiques exécutés avant livraison
 
-Les cases cochées correspondent uniquement à des contrôles exécutés sur les fichiers de cette archive. Les cases navigateur sont volontairement laissées à faire tant que le parcours réel n'a pas été vérifié sur l'hébergement de production.
+- [x] Tous les fichiers JavaScript locaux passent `node --check`.
+- [x] Le manifeste PWA est du JSON valide et ses icônes existent.
+- [x] Le Service Worker porte le cache `jacopo-os-v9-shell` et référence les ressources du shell ainsi que les 24 icônes d'applications.
+- [x] Les références de cache de l'application et du Service Worker sont en `v=9.0`.
+- [x] Les 24 fichiers SVG d'applications existent dans `assets/icons/apps/`.
+- [x] Les configurations Firebase et Google Drive et les règles Firestore/Storage sont conservées sans modification par rapport à V8.
+- [x] Le verrou V9 reconstruit le DOM et n'attache pas le gestionnaire clavier générique hérité à l'overlay.
+- [x] Les champs `algorithm`, `salt`, `hash` et `iterations` du vérificateur sont contrôlés avant la dérivation.
+- [x] Une empreinte V8 PBKDF2-SHA-256 de 600 000 itérations est acceptée ; la migration n'est tentée qu'après le bon mot de passe.
+- [x] Une erreur de synchronisation pendant la migration ne bloque plus l'accès lorsque le mot de passe a été validé.
+- [x] Un vérificateur corrompu propose la récupération Google plutôt qu'un champ de mot de passe impossible à valider.
+- [x] Les contrôles des widgets ajout/retirer, tailles et positions écrivent dans les préférences Firestore par compte.
+- [x] Le Dock reste positionné en bas ; les préférences de position sont neutralisées par les wrappers V8 antérieurs.
+- [x] Le moteur de recherche, les onglets, l'historique, les favoris et le bouton d'ouverture externe sont présents dans le Navigateur.
+- [x] Le routage des dépôts Finder vers Studio Photo, Jacopo Vidéo, Traducteur et Navigateur est défini.
 
-- [x] Syntaxe de tous les fichiers JavaScript : `node --check` réussi sur les 6 fichiers `.js`.
-- [x] Aucun nom de fonction déclaré en double dans un même fichier JavaScript (contrôle des déclarations ; les helpers homonymes encapsulés dans des scopes/fichiers séparés ne sont pas des collisions globales).
-- [x] Aucune séquence `\n` accidentelle dans l'interface : l'unique occurrence du code est un échappement JavaScript intentionnel pour produire des retours à la ligne dans une invite de sélection de fichier.
-- [x] IDs HTML uniques (58 IDs) et aucune référence locale HTML manquante.
-- [x] Feuille CSS analysée : 1 050 règles qualifiées, 0 erreur de parsing, 0 URL locale manquante.
-- [x] Manifeste PWA JSON valide ; ses 3 icônes existent.
-- [x] Service Worker : 24 ressources de shell vérifiées, aucune ressource locale manquante.
-- [x] 21 références de cache versionnées ; elles utilisent toutes `v=8.0`, aucun ancien jeton détecté.
-- [x] `firebase-config.js`, `google-drive-config.js`, `firestore.rules` et `storage.rules` comparés octet par octet à l'archive source : identiques.
-- [x] Pack Jacopo OS bundle toujours limité à Texte, Tableur, Présentation et PDF.
-- [x] Contrôle Node du helper PBKDF2 : déterminisme, sensibilité au sel, rejet d'un nombre d'itérations invalide et dérivation PBKDF2-SHA-256 réelle à 600 000 itérations (sortie 256 bits).
-- [x] Contrôle Node du découpage Traducteur : segments sous 470 octets UTF-8 et frontières de mots conservées.
-- [x] ZIP intégral : 31 entrées, archive ouverte et `testzip()` sans erreur (`None`).
+## Tests fonctionnels prioritaires sur le domaine GitHub Pages
 
-## Tests navigateur prioritaires avant publication
+### P0 — Bloquant
 
-### Démarrage, comptes et isolation
-1. Ouvrir le site sans session ; vérifier que le démarrage se termine et que l'écran Google apparaît.
-2. Tester une configuration Firebase invalide ou un CDN Firebase inaccessible ; vérifier le message de repli, le bouton Réessayer et l'absence de bureau bloqué.
-3. Se connecter avec Google ; vérifier avatar, nom, préférences et données.
-4. Tester avec deux comptes distincts ; confirmer que les préférences, le hash de verrouillage, les applications installées, les fichiers et l'historique Traducteur restent séparés par UID.
-5. Se déconnecter puis se reconnecter ; vérifier que l'espace utilisateur est correctement réinitialisé.
+- [ ] Se connecter à Google avec un compte réel ; vérifier l'ouverture du bureau sans mot de passe local.
+- [ ] Avec un utilisateur V8 déjà équipé d'un hash, verrouiller ; entrer le bon mot de passe avec le bouton puis avec Entrée ; confirmer un seul déverrouillage à chaque action.
+- [ ] Entrer un mauvais mot de passe : message, secousse et maintien de l'écran verrouillé.
+- [ ] Vérifier la migration V8 vers V2 dans Firestore après authentification réussie.
+- [ ] Couper brièvement le réseau pendant la migration : le bon mot de passe doit tout de même ouvrir le bureau.
+- [ ] Définir, changer puis retirer le mot de passe depuis Réglages > Jacopo OS.
+- [ ] Simuler un vérificateur corrompu sur un compte de test et confirmer la réauthentification Google sur le même UID, puis la suppression du verrou local.
+- [ ] Confirmer que le démarrage automatique verrouille seulement quand `v7LockOnStart` est activé.
+- [ ] Vérifier avec deux comptes que les widgets, préférences, favoris, historique et applications installées restent isolés.
 
-### Dock et barre de menus
-6. Vérifier le Dock en bas sur écran large, fenêtre étroite et affichage mobile ; changer de thème et recharger.
-7. Charger un compte V7.1 qui avait une position de Dock latérale ; vérifier qu'elle est ignorée. Confirmer qu'aucun contrôle de position n'existe dans Réglages.
-8. Vérifier que taille, magnification et masquage automatique agissent sans déplacer le Dock.
-9. Tester le magnétisme du Dock avec la souris, les étiquettes, le rebond de lancement et Genie réduction/restauration.
-10. Vérifier chaque élément de la barre supérieure en clair et sombre, sur fond clair et sombre : menus, Spotlight, Centre de contrôle, Notifications, compte, date, heure et état de synchronisation.
+### P1 — Fonctionnalités principales
 
-### Mot de passe local
-11. Définir un nouveau mot de passe depuis Réglages > Jacopo OS ; confirmer la sauvegarde du hash salé et l'absence du mot de passe en clair dans Firestore et l'export JSON.
-12. Verrouiller manuellement ; vérifier que le champ mot de passe apparaît et que le bon mot de passe déverrouille.
-13. Saisir un mauvais mot de passe ; vérifier message accessible, secousse et possibilité de réessayer.
-14. Changer le mot de passe ; vérifier que l'ancien échoue et que le nouveau fonctionne.
-15. Activer le verrouillage automatique au démarrage puis recharger ; vérifier qu'il est demandé. Retirer le mot de passe et confirmer que le verrouillage automatique est désactivé.
-16. Vérifier qu'une déconnexion Firebase est distincte du verrou local et que la page confidentialité annonce clairement ses limites.
+- [ ] Ajouter/retirer chaque widget ; modifier ses tailles ; déplacer puis recharger et vérifier la position persistée.
+- [ ] Tester météo après consentement et après refus ; tester le widget batterie dans un navigateur qui expose ou non `getBattery()`.
+- [ ] Vérifier la lisibilité de tous les éléments de la barre supérieure en clair et sombre, sur fonds clairs et foncés.
+- [ ] Réordonner, retirer et ajouter des applications au Dock ; clic droit, ouverture, réduction et fermeture.
+- [ ] Glisser un élément interne vers la Corbeille, Finder, Photos, Musique, Notes, applications du Pack et nouvelles applications compatibles.
+- [ ] Tester le dépôt de fichiers locaux ; vérifier que l'import Drive est demandé et qu'aucun fichier n'est faussement annoncé comme importé hors connexion.
+- [ ] Navigateur : recherche dans chaque moteur, URL directe, nouvel onglet, fermeture, retour, avance, rechargement, favori, historique, lien intégré et ouverture externe d'un site bloquant l'iframe.
+- [ ] Installer puis désinstaller les quatre applications de création depuis le Shop ; vérifier que l'état persiste au compte.
+- [ ] Ouvrir un élément image depuis Finder dans Studio Photo ; exporter PNG/JPG et sauvegarder sur Drive.
+- [ ] Ouvrir un élément vidéo/audio/image dans Jacopo Vidéo ; essayer un export MP4/WebM selon les codecs annoncés.
+- [ ] Déposer un texte dans Traducteur ; tester l'API MyMemory et l'état d'erreur réseau.
+- [ ] Tester les quatre applications du Pack et leurs imports/exports connus.
 
-### Fenêtres, Liquid Glass et accessibilité
-17. Survoler les feux tricolores et utiliser Tab/Entrée ; tester `×`, `−`, `+` et l'état d'une fenêtre inactive.
-18. Dans Chromium compatible, inspecter le filtre SVG, la carte générée, les contours et la réfraction sur le Dock, la barre de menus, les menus, popovers et Spotlight.
-19. Dans Safari et Firefox, confirmer le repli sans réfraction et l'absence de surface cassée.
-20. Modifier l'intensité du verre ; activer réduction de transparence ; vérifier le fond opaque lisible.
-21. Activer réduction des animations système puis préférence Jacopo OS ; contrôler ouverture/fermeture, Dock, notifications, Spotlight, popovers et Genie.
-22. Tester contraste renforcé, taille de texte, clavier, focus visible et `Échap`.
+### P2 — Qualité visuelle et performance
 
-### Réglages et Finder
-23. Vérifier l'ordre des catégories : Compte, Apparence, Bureau et Dock, Fond d'écran, Économiseur d'écran, Notifications, Sons, Concentration, Accessibilité, Clavier et raccourcis, Langue et région, Date et heure, Confidentialité et sécurité, Stockage, Sauvegarde et export, Mises à jour, À propos, Jacopo OS en dernier.
-24. Confirmer l'absence de catégorie Batterie et de réglage de position du Dock. Vérifier que chaque commande fonctionne ou décrit sa limite navigateur.
-25. Vérifier les onglets Finder, chemins, actions, favoris, récents, recherche, tags, sélection multiple, renommage par lot, glisser-déposer, corbeille, associations Pack et Quick Look.
+- [ ] Vérifier les menus qui apparaissent depuis leur bouton et les menus contextuels depuis leur point d'origine.
+- [ ] Vérifier les feux tricolores, symboles centrés, états actifs/inactifs et accès clavier.
+- [ ] Mesurer avec le panneau Performance du navigateur les animations du Dock et des fenêtres sur l'appareil cible ; 60 FPS est un objectif, non une garantie.
+- [ ] Activer « Réduire les animations » et la préférence système de réduction du mouvement ; confirmer l'absence d'animations décoratives importantes.
+- [ ] Activer « Réduire la transparence » ; vérifier le fallback visuel et les menus.
+- [ ] Tester au moins Chrome/Edge, Firefox et Safari (fallback Liquid Glass, iframe, MediaRecorder, presse-papiers et PWA).
+- [ ] Installer la PWA, actualiser la publication et vérifier la mise à jour du Service Worker `jacopo-os-v9-shell`.
 
-### Shop et applications créatives
-26. Vérifier que le Pack reste en vedette et que son bundle installe seulement Texte, Tableur, Présentation et PDF.
-27. Installer/désinstaller les quatre applications V8 depuis un compte ; vérifier leurs logos SVG, fiches, permissions, versions et apparition/disparition dans Launchpad, Spotlight et Dock.
-28. Studio Photo : importer PNG/JPG depuis l'appareil et un élément Drive/Finder ; tester recadrage, rotation, miroir, filtres, texte, rectangle, annuler/refaire, export PNG/JPG et sauvegarde Drive.
-29. Jacopo Dessin : tester pinceau, gomme, couleurs, épaisseur, ligne, rectangle, ellipse, texte, annuler/refaire, PNG et sauvegarde Drive ; confirmer le comportement mono-calque.
-30. Jacopo Vidéo : importer vidéo/audio/image ; tester pistes, sélection, déplacements, division, suppression, aperçu, titres, filtres, vitesse, volume, fondu et export MP4/WebM selon les codecs. Confirmer explicitement que l'audio n'est pas mixé dans le fichier exporté.
-31. Traducteur : tester les langues et une traduction réelle ; confirmer l'erreur explicite si MyMemory est hors ligne/limité, l'historique Firestore, copie et synthèse vocale si disponible. Vérifier que le texte quitte bien le navigateur uniquement au clic « Traduire ».
+## Limites non certifiables hors navigateur/services de production
 
-### Pack, services cloud et PWA
-32. Tester Jacopo Texte, Tableur, Présentation et PDF sans régression ; tester les exports DOCX/XLSX/CSV/PPTX/PDF.
-33. Vérifier Firebase Auth, Firestore multi-comptes, Google Drive `drive.file`, le dossier personnel « Jacopo OS Portal » et l'enregistrement de fichiers.
-34. Publier sur HTTPS GitHub Pages ; contrôler les ressources `v=8.0`, le Service Worker, le manifeste et l'installation PWA.
-35. Passer hors ligne ; confirmer l'ouverture du shell en cache et signaler l'indisponibilité des services distants sans promettre de synchronisation différée.
-36. Simuler une panne CDN ; le bureau doit démarrer et seule la fonction qui demande la bibliothèque doit échouer avec un message et une possibilité de réessayer.
-
-## Limites de certification de fabrication
-
-Une analyse statique ne certifie pas les parcours graphiques, les codecs vidéo, les quotas MyMemory, OAuth, l'isolation réelle Firestore à deux comptes, les sauvegardes Drive, la réfraction GPU ni l'installation PWA. Ces tests doivent être réalisés avec les comptes de test et sur le domaine de production avant d'annoncer une validation complète.
+- Aucun test de parcours OAuth/Firebase/Drive réel n'est simulé par le contrôle statique.
+- Les erreurs de navigation inter-domaines dans une iframe ne sont pas lisibles par JavaScript pour des raisons de sécurité du navigateur.
+- Le navigateur Jacopo est une vue intégrée : il ne devient pas Chrome et ne contourne pas `X-Frame-Options` ou CSP.
+- Le widget batterie est conditionnel à l'API exposée par le navigateur.
+- Le widget musique/Photos ouvre les applications du portail ; ce n'est pas une mini-application système isolée.
+- Le rendu 60 FPS, le filtre Liquid Glass, les codecs vidéo et les permissions géolocalisation dépendent du navigateur et du matériel.
