@@ -1,5 +1,5 @@
 /* Jacopo OS Portal V18 — recherche globale tolérante et grille paginée. */
-import { normalizeWorkspaceCommandsV17 } from './v17-workspace.js?v=18.0';
+import { normalizeWorkspaceCommandsV17 } from './v17-workspace.js?v=19.0';
 
 export const JACOPO_V18_VERSION = '18.0.0';
 export const JACOPO_V18_CACHE = 'jacopo-os-v18-shell';

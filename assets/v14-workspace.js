@@ -3,7 +3,7 @@ import {
   normalizeJacopoWorkbookProjectV13,
   encodeJacopoSheetMetadataV13,
   decodeJacopoSheetMetadataV13
-} from './v13-workspace.js?v=18.0';
+} from './v13-workspace.js?v=19.0';
 
 const MAX_PROJECT_BYTES = 8 * 1024 * 1024;
 const MAX_METADATA_BYTES = 60000;

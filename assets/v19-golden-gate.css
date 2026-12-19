@@ -1,0 +1,132 @@
+/* Jacopo OS Portal V19 — aide clavier et raccourcis visibles, sans vitrage sur le contenu. */
+:root {
+  --v19-ink: #17243a;
+  --v19-muted: #52627a;
+  --v19-surface: #fbfcff;
+  --v19-panel: #f0f4fa;
+  --v19-border: rgba(31, 49, 76, .18);
+  --v19-focus: #075fd2;
+  --v19-shadow: 0 24px 80px rgba(0, 0, 0, .30);
+}
+.v19-shortcut-launcher {
+  display: inline-grid;
+  place-items: center;
+  width: 31px;
+  height: 29px;
+  margin-inline: 2px;
+  border: 1px solid rgba(255,255,255,.32);
+  border-radius: 9px;
+  color: inherit;
+  background: rgba(255,255,255,.18);
+  -webkit-backdrop-filter: blur(14px) saturate(1.25);
+  backdrop-filter: blur(14px) saturate(1.25);
+}
+.v19-shortcut-launcher svg { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 1.65; stroke-linecap: round; stroke-linejoin: round; }
+.v19-shortcut-launcher:hover { background: rgba(255,255,255,.34); }
+.v19-shortcut-launcher:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+.v19-shortcut-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 21010;
+  display: grid;
+  place-items: center;
+  overflow: auto;
+  padding: 22px;
+  color: var(--v19-ink);
+  background: rgba(8, 15, 28, .48);
+  -webkit-backdrop-filter: blur(18px) saturate(1.15);
+  backdrop-filter: blur(18px) saturate(1.15);
+  animation: v19-backdrop-in .14s ease-out both;
+}
+.v19-shortcut-dialog {
+  width: min(570px, 100%);
+  max-height: min(76vh, 640px);
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  overflow: hidden;
+  border: 1px solid var(--v19-border);
+  border-radius: 19px;
+  color: var(--v19-ink);
+  background: var(--v19-surface);
+  box-shadow: var(--v19-shadow), inset 0 1px rgba(255,255,255,.9);
+  animation: v19-dialog-in .16s ease-out both;
+}
+.v19-shortcut-heading {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 17px 18px 14px;
+  border-bottom: 1px solid var(--v19-border);
+  background: var(--v19-surface);
+}
+.v19-shortcut-heading > div { display: grid; flex: 1; min-width: 0; gap: 4px; }
+.v19-shortcut-heading strong { font-size: 15px; font-weight: 760; }
+.v19-shortcut-heading small { color: var(--v19-muted); font-size: 11px; }
+.v19-shortcut-close {
+  width: 32px;
+  height: 32px;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--v19-border);
+  border-radius: 9px;
+  color: var(--v19-ink);
+  background: var(--v19-panel);
+  font-size: 19px;
+  cursor: pointer;
+}
+.v19-shortcut-close:focus-visible { outline: 2px solid var(--v19-focus); outline-offset: 2px; }
+.v19-shortcut-list { min-height: 80px; overflow: auto; padding: 9px 14px; background: var(--v19-surface); }
+.v19-shortcut-row {
+  min-height: 49px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(112px, auto);
+  align-items: center;
+  gap: 12px;
+  padding: 7px 5px;
+  border-bottom: 1px solid var(--v19-border);
+  font-size: 12px;
+}
+.v19-shortcut-row:last-child { border-bottom: 0; }
+.v19-shortcut-row kbd {
+  padding: 5px 8px;
+  border: 1px solid var(--v19-border);
+  border-radius: 7px;
+  color: var(--v19-ink);
+  background: var(--v19-panel);
+  font: 650 11px ui-monospace, SFMono-Regular, Menlo, monospace;
+  white-space: nowrap;
+}
+.v19-shortcut-row small { color: var(--v19-muted); text-align: right; font-size: 10px; }
+.v19-shortcut-note {
+  margin: 0;
+  padding: 12px 17px 14px;
+  border-top: 1px solid var(--v19-border);
+  color: var(--v19-muted);
+  background: var(--v19-panel);
+  font-size: 10px;
+  line-height: 1.5;
+}
+body.dark-ui .v19-shortcut-dialog { color: #eef4fc; background: #202d40; border-color: rgba(224,236,251,.2); }
+body.dark-ui .v19-shortcut-heading,
+body.dark-ui .v19-shortcut-list { color: #eef4fc; background: #202d40; }
+body.dark-ui .v19-shortcut-heading small,
+body.dark-ui .v19-shortcut-row small,
+body.dark-ui .v19-shortcut-note { color: #c1ccdc; }
+body.dark-ui .v19-shortcut-close,
+body.dark-ui .v19-shortcut-row kbd,
+body.dark-ui .v19-shortcut-note { color: #eef4fc; background: #29394f; border-color: rgba(224,236,251,.2); }
+body.dark-ui .v19-shortcut-row { border-color: rgba(224,236,251,.14); }
+@keyframes v19-backdrop-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes v19-dialog-in { from { opacity: 0; transform: translateY(8px) scale(.99); } to { opacity: 1; transform: translateY(0) scale(1); } }
+@media (max-width: 520px) {
+  .v19-shortcut-backdrop { padding: 12px; }
+  .v19-shortcut-row { grid-template-columns: minmax(0, 1fr) auto; gap: 8px; }
+  .v19-shortcut-row small { grid-column: 1 / -1; text-align: left; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .v19-shortcut-backdrop, .v19-shortcut-dialog { animation: none; }
+}
+@media (forced-colors: active) {
+  .v19-shortcut-dialog, .v19-shortcut-row kbd, .v19-shortcut-close { border: 1px solid CanvasText; }
+  .v19-shortcut-close:focus-visible, .v19-shortcut-launcher:focus-visible { outline: 2px solid Highlight; }
+}
