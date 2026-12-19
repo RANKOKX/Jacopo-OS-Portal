@@ -1,0 +1,86 @@
+JACOPO OS PORTAL V17 — MANIFESTE EXACT DES FICHIERS
+Version : 17.0.0
+Nombre total de fichiers dans le projet : 78
+Fichiers avec SHA-256 calculé : 77
+Le manifeste se référence lui-même dans la liste mais son propre hash est volontairement exclu (auto-référence circulaire).
+
+CHEMIN RELATIF | SHA-256
+----------------|--------
+README.md | 5a49ad1ec90d03e425217f7b80c72bd640d3e2b9839951b93fccbce9cb6b9bee
+THIRD_PARTY_NOTICES.md | 2f96b06d81e5896bf85ab7a5e648d05b4b8066057f2eb3ff23d56acd94c3cb4a
+V16_FILE_MANIFEST.txt | 4d7f414425b62e29794d18f42d41608f7d7b1fedcb71fc4e0cc76eef122f0547
+V17_CHECKLIST.md | e544cd9ac8c84b47a2ad37c613f167d01295b41ced56aca3c513835ddb86a942
+app.js | 0740429aa2b8d3eb0551762ec3d25b65a2a1e25d46a8503b9d6d1e4289a0561d
+assets/checklist.md | 846eb78efad50d642b598542f1daffefd7327a3630f193e09d79858daf6066a0
+assets/gg-wallpaper.js | 322559a08973ad8ec61cbb4032b99495055b04f11dbebf103a6859a9cd077d08
+assets/gg-window-drag.js | a950378a0de11def647b92f5a29425d121210d4edca18d021aed6013e64cb018
+assets/golden-gate-tokens.css | 74ac8b139066501b82c952a6400f39e03339bf6175ed1fc8109ac314cbbac894
+assets/icons/apps/browser.svg | 02a553ee85d37582c192df5749d18da5affe3494cafda420e9918a457886e1a9
+assets/icons/apps/calculator.svg | 7467e84cf3b2d8ebd15dcd18b2cc7e87fb3e8cc383761e5e47a10e637c4bf169
+assets/icons/apps/calendar.svg | a5a1eca1ce32be2d8700290d3d4495de547283ebea9c7abe0db367a5d85ea28d
+assets/icons/apps/clock.svg | 38a670b37bf678cbb63787949518419374207f8db9383714bf15b50b29a3bed9
+assets/icons/apps/explorer.svg | af8fb202811a5693345e6eb3a2df78158227968c851f27cecb93a3eb71c2620d
+assets/icons/apps/jacopo-draw.svg | 6f902f71c8df3a9113ece18e950352188811833e7cdd83d97a4ee8febecdd797
+assets/icons/apps/jacopo-pack.svg | 880b5370600f6c75f3312233d7e6c288f585fb06b2951c2a232317087b019f20
+assets/icons/apps/jacopo-pdf.svg | 2ae58a609bc84a42990550e1ab614bb7ee27076b807a5259ca4d8f385a1dbe5a
+assets/icons/apps/jacopo-sheet.svg | 1254921c30f8787ee9760633f771e54f56af8f20eda1f68404fab84bfb750bab
+assets/icons/apps/jacopo-slides.svg | 3145ff021c080e23ea58ec44ba1f001b7cd21e9501cd1922b956717183d4e30a
+assets/icons/apps/jacopo-text.svg | e7c4ff688272df0628c0198592132245c17b75ff5deb00e54c39cac106c1e4e7
+assets/icons/apps/jacopo-video.svg | aa8f8c1994bd1357a048a83083408e6897633c50e63b2ee01af9d5180384f1cd
+assets/icons/apps/music.svg | 22cca6c20593ed586c9de78ea9a753f3a517381833d646f1296c8e34e1ce2a6e
+assets/icons/apps/notes.svg | d4f76430610e090e15922a5d1bf7ea11b9cf820ab50fbaf70125f875b56010bd
+assets/icons/apps/notifications.svg | 4fd2a94b404e262841c13ad76bec8476bb1202a0f26c976495f90ff7e7cce83a
+assets/icons/apps/photos.svg | 49c5c24df94266db5adf0433f82774d67e148b4cbd06b6ede6f1b2ad5ec618aa
+assets/icons/apps/reminders.svg | 15a840594f80004a9fc6073ecb3e5fbe21f8785a60f9bb9e110d422172c866b6
+assets/icons/apps/settings.svg | 6bb39ea3d4402f610f3f2dd99feda2ef9ab3cf4f9e98dc22ce9240c4d7ef8ad8
+assets/icons/apps/shop.svg | 22b03b63e71c1a8a957c3e3f5b09c30756b3c6be7e2afcae6ce02d18743b1b3f
+assets/icons/apps/studio-photo.svg | b44cdaaede9a9883d7cbfecb2c158c440545cb9c50cb2c321572d9449f13b936
+assets/icons/apps/terminal.svg | bfebd3daf157c2226a7308927a557ad0d5dcd9d628a2db1bfe244adb8e9cda7e
+assets/icons/apps/translator.svg | 11687e66aa6c3636dcfbeeeb1ad9ec359de15dfbf5802c5e6d3962d5d68f46aa
+assets/icons/apps/trash.svg | 2a20cff0459d4ea908c43e28fd49e31e1bd2cf873a9f08de9f862163e3dc029e
+assets/icons/apps/wallet.svg | 056d1b825776b9cd9ff9a1d7d4fe7687bdc37ea96d70ea159229afa52993eb90
+assets/icons/apps/weather.svg | 7b40df6c74e46bdf329f56f8577a1a8aeb84c0607984b10576010b3b8add120d
+assets/icons/jacopo-mark.svg | de067eacee7732a7b4c279ed89cd5bb70a6be8f0484d38d95e21a819d96d58c3
+assets/icons/jacopo-pwa-192.png | a3a81a2a2ebfa8edbe7334d4fd1cf2872c36710975eceb31f9641adab3d6412b
+assets/icons/jacopo-pwa-512.png | dfc3a08f22ecb685fe437bd903aaad6b3437b0d374e3c1a95af070ccc296eacf
+assets/v10-golden-gate.css | 58fd97b9a3706e8a4bbe2f1b93bc7412013df3174a5fcbfc57c05db62e1fa07c
+assets/v11-golden-gate.css | 98f7efce159fab485dead1d86d04094b24d9b5361ac43aa67efb16d679d6669b
+assets/v12-document-formats.js | dcc6f73ee86324f5a01f2bf35176345ac404e57195dc4cb2d72a6cb0876bec5e
+assets/v12-golden-gate.css | 5e048218d2bd1b10ce00d5f4760ee718ded6ce66dfcd1766d149145041d35582
+assets/v13-golden-gate.css | 4ff8767183eb9d5dfd8c7d9e43d92a99c4dac27f0f1a516658d37fcf20683b70
+assets/v13-workspace.js | 51ef0309eeeca56eede1f132be784f182ed7d9d15c246289f1cf4d0d4f0a3224
+assets/v14-golden-gate.css | 13be3f0c4ac248a3422f1c4ac96cf43b64797da882a4aa2ab099a10503f40f19
+assets/v14-workspace.js | fb14338aac6c9103afbe8a221988465c84f57d5495c487f9629ca7e2bfae1d24
+assets/v15-golden-gate.css | 53606c08a67ae4979b854ed988f6f9eaaa1b76a5d5fa200d714c994263440947
+assets/v15-workspace.js | e4b5f4ff7cc60e9638706776771a9cbe6aff401c66158b14a008601251aad0d1
+assets/v16-golden-gate.css | 56bf3e96fd211e72bcd22c54986ff8c47d0289e1400923e896706b6cd723330f
+assets/v16-workspace.js | 464bf458ae528ecf60a480fdefa0c424147d89ce3b69f5fe013622ed17d28fe1
+assets/v17-golden-gate.css | 435b9820ddb365f244981b66486a062e1c0abe61116ab7bc703c2528a47886f8
+assets/v17-workspace.js | a5d64588fe545249d33fb4f315b7cdf53a3ffdf2b9eefba82f15f4ebd4f7299e
+assets/wallpapers/CREDITS.md | 957874832b4fae7c4ed7b05abb83765e9f43fd1ce4e31a3ce886ae30aaa9e1e0
+assets/wallpapers/big-sur-fog.jpg | b86be4f6e02d70167d851bbdd2850465493e4e32edd9832d549c8c5d4be5a721
+assets/wallpapers/big-sur-mcway-falls.jpg | c1794c604297e3221e678cacfce50570d0397b1648b5775ff176e60f45e28ae4
+assets/wallpapers/golden-gate-bay.jpg | 70dc00271ba79bba541e8f2aeb0354267053c000dea15c5c5a0d66a0e1f6250d
+assets/wallpapers/golden-gate-sunset.jpg | 6448d6d50e039e13323f01dec04a925f92170abe85eb97a0dd591d636fa8a180
+assets/wallpapers/thumbs/big-sur-fog.jpg | cc08881d9619035dce00920f57d180587718f1ad7c940cf7b657394abf18c8a1
+assets/wallpapers/thumbs/big-sur-mcway-falls.jpg | 6a8f3b6db9373a59a6d2c0ce124fc968d1a88c59c0201c91cab811bf1d492b29
+assets/wallpapers/thumbs/golden-gate-bay.jpg | 7be150fa0e1dfc8274514f97bf1032cf5bb7492f5426aac74a8d360e34ec41bd
+assets/wallpapers/thumbs/golden-gate-sunset.jpg | 1de7e466863ed7ef037d430362397aa89735be57f4ef37be2626556d28c35cc3
+assets/wallpapers/thumbs/yosemite-valley.jpg | dc548aaa2a34df2213f9895a3b0d070092ffc52828378d26788d9dc33d3ab8ba
+assets/wallpapers/yosemite-valley.jpg | 5912435989ad69c6dcb73141fabb4f6f82d76a0bfbc8bce3a8ba260c708ced07
+firebase-config.js | 5d3cdfb88368d5f53a45849d8e9c2a8508ec5fbb7c868a5f558578b5df5dab86
+firestore.rules | 7f54af5a9eae5299225cfda4cc164ed012bbf5441e811b5240e25478c55d6ff1
+google-drive-config.js | 6014392470cc127538815338aa4fa06d0114193b81d528a96e580a51e049b53e
+hig-review.md | 4fd707932d308a8d2c76712e71c0b264c9ddb30454249db3af957b60770b5ea2
+index.html | 545d078df79853eaa31b6449260d4db70bdcfa299c4379618b854308e1f44e53
+manifest.webmanifest | 19307b5de7384e27948ce13247f0af7000520d8025a521ee4b0dfdca02860031
+privacy.html | fdb83fd7225cd1aaa02b1ae5341c2e170eb7c253cce65cea8fe996803e9d9682
+service-worker.js | 479b7c296d2d017a27947d074e1773cc8cafe3d43d96cd04b32d174d98e5d4a6
+storage.rules | 7b1631366b223793c28655dd7c30428af10c33dc92d77684fa902679f03937c8
+styles.css | 12ba2d7c8f301c65204cd51a56544c84db8d3a4db633c6c50375ea79ed4843f5
+tests/v13-workspace.test.mjs | 6bb2b86011ef63c8bebc08095a4bdbbad0168219552c768a58611f65037c36f6
+tests/v14-workspace.test.mjs | 16631f407868f9982c33c88e7fae074f6aac78eb03b1d404c1a81bb4e73e7f54
+tests/v15-workspace.test.mjs | 313e96b427083b93c15c5f2728c2c779df47f032c03ff127ea93d4f82a4d54c3
+tests/v16-workspace.test.mjs | 8e3484b9e5c7ad87d84ff6afb53177a5661ab5bc582f91117cef718cb073abd5
+tests/v17-workspace.test.mjs | 5da69fbd1641e0a233d6ae2ad79949cc4210f9f037d091ebb66c3479785c85f8
+V17_FILE_MANIFEST.txt | AUTO-RÉFÉRENCE (hash exclu)

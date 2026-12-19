@@ -1,6 +1,6 @@
-# Jacopo OS Portal — V16 Golden Gate
+# Jacopo OS Portal — V17 Golden Gate
 
-**Version livrée :** 16.0.0  
+**Version livrée :** 17.0.0  
 **Langue :** français  
 **Hébergement visé :** GitHub Pages (site statique HTTPS)  
 **Dépôt :** `RANKOKX/Jacopo-OS-Portal`  
@@ -8,7 +8,45 @@
 
 Jacopo OS Portal est un bureau web personnel inspiré de macOS. Il ne remplace pas macOS : il fonctionne dans un navigateur et reste soumis à ses API, permissions, quotas, codecs et limites de sécurité.
 
-## Nouveautés V16
+
+
+## Nouveautés V17
+
+### Palette globale de commandes
+
+- Un bouton original dans la barre de menus ouvre une palette commune à l'ensemble du bureau. Raccourci : `Ctrl/Cmd + Maj + K`. La palette de commandes de la fenêtre active (`Ctrl/Cmd + Maj + P`) reste disponible et conserve son comportement V15.
+- Recherche des 21 applications demandées : Tableur, Présentation, Texte, PDF, Studio Photo, Dessin, Vidéo, Traducteur, Finder, Navigateur, Notes, Photos, Musique, Calendrier, Rappels, Météo, Horloge, Calculatrice, Portefeuille, Shop et Réglages.
+- Les synonymes usuels sont reconnus : Excel / classeur, PowerPoint / diaporama, Word / document, Finder / fichiers, Agenda / Calendrier, etc. La recherche ignore les accents, combine plusieurs termes, priorise les correspondances les plus fortes et reste bornée en nombre de résultats.
+- Les applications du Pack qui ne sont pas installées restent visibles comme « À installer ». Leur ouverture utilise le routage existant vers le Shop ; la palette ne contourne pas les contrôles d'installation personnels.
+- Lorsqu’une fenêtre applicative est active, la palette indexe aussi ses boutons et liens visibles (enregistrement, export, outils, navigation, etc.). La sélection déclenche le contrôle réel de cette fenêtre, sans inventer d'action absente de l'application.
+- Recherche jusqu'à 60 fichiers/notes connus dans l'espace courant (nom et métadonnées uniquement), avec priorité aux documents récents. Le contenu des fichiers n'est pas indexé ni copié dans la palette.
+- Actions globales : ouvrir Launchpad, basculer le thème clair/sombre, appeler les commandes de l'application active et ouvrir les diagnostics.
+- Navigation clavier par les flèches, validation avec Entrée, fermeture avec Échap, restitution du focus et libellés accessibles.
+
+### Diagnostic local
+
+- Le panneau indique la version, l'état réseau, la présence de configuration Firebase, la session, l'état de synchronisation Firestore, l'état Drive, le Service Worker, le nombre d'applications accessibles et le nombre de fichiers visibles dans l'espace courant.
+- Le rapport copiable est volontairement limité à ces états : il n'inclut ni adresse e-mail, ni UID, ni jeton OAuth, ni contenu de fichier, ni clé de configuration. Le panneau ne réalise pas de test réseau distant ou de transaction Firebase/Drive ; il affiche l'état disponible dans la session du navigateur.
+
+### Finition Golden Gate et cache
+
+- Nouvelle feuille `assets/v17-golden-gate.css` : palette, focus visible, contrastes clair/sombre, présentation opaque de la fenêtre et des résultats, surfaces translucides réservées aux contrôles de lancement, prise en compte de `prefers-reduced-motion`, des options de transparence réduite, du contraste renforcé et de `forced-colors`.
+- Version d'application `17.0.0`, ressources demandées avec `v=17.0` et cache PWA `jacopo-os-v17-shell`. Les anciens caches `jacopo-os-*` sont supprimés à l'activation du nouveau Service Worker selon la règle déjà utilisée.
+- Pas de nouvelle bibliothèque ou police externe. Aucun service Blaze, paiement, abonnement ou scope Google Drive plus large n'est ajouté. Le Dock est toujours ancré en bas.
+
+### Portée réelle de la V17
+
+La V17 ajoute une couche de recherche et de commandes transversale ; elle ne prétend pas réécrire en V17 les 21 moteurs d'applications. Les fonctionnalités de création, d'édition et d'export préexistantes V16 restent la base. Les versions et descriptions du catalogue sont actualisées, mais cela ne signifie pas que chaque application a reçu un nouveau moteur métier dans cette version.
+
+### Fichiers V17 ajoutés et modifiés
+
+**Ajoutés :** `V17_CHECKLIST.md`, `V17_FILE_MANIFEST.txt`, `assets/v17-golden-gate.css`, `assets/v17-workspace.js` et `tests/v17-workspace.test.mjs`.
+
+**Modifiés :** `README.md`, `THIRD_PARTY_NOTICES.md`, `app.js`, `index.html`, `manifest.webmanifest`, `service-worker.js`, `assets/v14-workspace.js`, `assets/v15-workspace.js`, `assets/v16-workspace.js` et `privacy.html`. Les requêtes des modules actifs et de la page de confidentialité sont alignées sur `v=17.0`.
+
+Aucun fichier V16 n'a été supprimé. Tous les autres fichiers d'origine sont conservés sans changement. `privacy.html` est conservée avec son contenu de politique et ses informations, et ses références de version/cache ont été actualisées en V17. Les fichiers `firebase-config.js`, `google-drive-config.js`, `firestore.rules` et `storage.rules` sont conservés octet par octet.
+
+## Fonctionnalités V16 héritées
 
 ### Tableur : calculs, remplissage et collage
 
@@ -31,8 +69,8 @@ Jacopo OS Portal est un bureau web personnel inspiré de macOS. Il ne remplace p
 - Feuille `assets/v16-golden-gate.css` : focus clavier visible, états de contraste renforcé et forced-colors, prise en compte de la réduction des animations et traitements clair/sombre pour la nouvelle surface des récents.
 - Les surfaces de travail des logiciels restent opaques ; les matériaux translucides sont réservés aux contrôles et éléments de navigation.
 - Le Dock demeure fixé en bas et aucun réglage de position du Dock n'est ajouté.
-- Version applicative, titre, description PWA, Service Worker et paramètres de cache sont passés en V16 (`v=16.0`, cache `jacopo-os-v16-shell`).
-- Les applications existantes reçoivent les métadonnées de catalogue `16.0.0`. Cela ne signifie pas que chaque moteur applicatif a été réécrit en V16 : les améliorations fonctionnelles spécifiques de cette version concernent surtout le Tableur, Launchpad et la recherche.
+- Dans la version historique V16, le titre, la PWA et le cache avaient été avancés à `v=16.0` ; la V17 les fait évoluer vers `v=17.0` et `jacopo-os-v17-shell`.
+- Les applications existantes reçoivent les métadonnées de catalogue `17.0.0`. Cela ne signifie pas que chaque moteur applicatif a été réécrit en V17 : les améliorations spécifiques de cette version concernent la palette globale, les diagnostics et l’accès centralisé aux commandes réellement présentes dans les fenêtres. Les évolutions du Tableur et des documents récents décrites ci-dessous sont héritées de V16.
 
 ## Applications conservées
 
@@ -42,10 +80,10 @@ Les fonctions historiques sont conservées dans la mesure des parcours déjà im
 
 ## Architecture, données et sécurité
 
-- Site statique : aucune API backend Jacopo n'est ajoutée par V16.
+- Site statique : aucune API backend Jacopo n'est ajoutée par V17.
 - **Firebase Authentication** assure la connexion Google. Les données utilisateur sont stockées dans l'espace Firestore personnel `users/{uid}` ; les règles existantes restent celles du dépôt et doivent être conservées telles quelles.
 - **Google Drive** est le stockage personnel des fichiers. Le scope OAuth reste `https://www.googleapis.com/auth/drive.file` ; aucun accès global au Drive n'est demandé.
-- Les préférences, dont la liste V16 des récents, restent liées au compte de l'utilisateur connecté.
+- Les préférences, dont la liste V16 des récents et l'index V17 reconstruit localement, restent liées au compte de l'utilisateur connecté.
 - Aucun service Firebase Blaze, moyen de paiement, abonnement ou nouveau secret n'est introduit.
 - `firebase-config.js` et `google-drive-config.js` sont les fichiers de configuration propres au projet : conservez vos exemplaires existants. Ne les remplacez pas par des fichiers d'exemple.
 - `firestore.rules` et `storage.rules` sont conservés sans modification dans cette livraison. Vérifiez-les dans la console du projet avant publication ; une archive statique ne peut pas garantir la configuration du projet Firebase distant.
@@ -57,7 +95,7 @@ Les fonctions historiques sont conservées dans la mesure des parcours déjà im
 2. Conserver les fichiers `firebase-config.js` et `google-drive-config.js` du projet, ainsi que les règles Firestore/Storage.
 3. Vérifier les domaines autorisés dans Firebase Authentication et les paramètres OAuth de Google ; l'URL de production doit être en HTTPS.
 4. Activer GitHub Pages sur la branche et le dossier configurés pour le dépôt.
-5. Publier, puis ouvrir le site en HTTPS. Le nouveau Service Worker utilise `jacopo-os-v16-shell` et les ressources applicatives sont demandées avec `v=16.0`.
+5. Publier, puis ouvrir le site en HTTPS. Le Service Worker V17 utilise `jacopo-os-v17-shell` et les ressources actives sont demandées avec `v=17.0`.
 6. Si un ancien écran reste visible, fermer les anciens onglets du site puis recharger. Ne supprimez pas les fichiers de configuration pour résoudre un problème de cache.
 
 ## Formats et limites fonctionnelles
@@ -101,7 +139,7 @@ Les fonctions historiques sont conservées dans la mesure des parcours déjà im
 
 ## Dépendances et licences
 
-Aucune nouvelle bibliothèque, police, API distante ou dépendance de calcul n'est ajoutée par V16. Les bibliothèques déjà utilisées par les applications existantes continuent d'être chargées à la demande depuis leurs sources déclarées. Le code V16, le parseur et les tests V16 sont du code original du projet et utilisent les API du navigateur et les modules natifs Node pour les tests. Voir [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md) et [`assets/wallpapers/CREDITS.md`](assets/wallpapers/CREDITS.md) pour les dépendances, licences et crédits déjà présents.
+Aucune nouvelle bibliothèque, police, API distante ou dépendance de calcul n'est ajoutée par V17. Les bibliothèques déjà utilisées par les applications existantes continuent d'être chargées à la demande depuis leurs sources déclarées. Le code V17, le catalogue de commandes et les tests V17 sont du code original du projet et utilisent les API du navigateur et les modules natifs Node pour les tests. Voir [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md) et [`assets/wallpapers/CREDITS.md`](assets/wallpapers/CREDITS.md) pour les dépendances, licences et crédits déjà présents.
 
 ## Tests et auto-contrôle
 
@@ -110,11 +148,11 @@ Depuis la racine du projet, avec une version de Node.js qui prend en charge les 
 ```bash
 find . -type f \( -name '*.js' -o -name '*.mjs' \) -print0 | while IFS= read -r -d '' file; do node --check "$file" || exit 1; done
 node --test tests/*.test.mjs
-unzip -t ../Jacopo-OS-Portal-V16.zip
+unzip -t ../Jacopo-OS-Portal-V17.zip
 ```
 
-La livraison V16 est accompagnée de [`assets/checklist.md`](assets/checklist.md), qui distingue les vérifications exécutées des tests qui nécessitent encore un vrai compte et le navigateur de production. [`V16_FILE_MANIFEST.txt`](V16_FILE_MANIFEST.txt) donne la liste exhaustive des 73 fichiers embarqués.
+La livraison V17 est accompagnée de [`V17_CHECKLIST.md`](V17_CHECKLIST.md), qui distingue les vérifications exécutées des tests qui nécessitent encore un vrai compte et le navigateur de production. [`V17_FILE_MANIFEST.txt`](V17_FILE_MANIFEST.txt) donne la liste exhaustive des fichiers embarqués.
 
 ## Historique de compatibilité
 
-La V16 est construite sur l'archive V15 fournie. Les modules V13, V14 et V15, les formats historiques, les applications, les fonds/crédits, le Pack, les widgets, la PWA, la politique de confidentialité, le Dock fixe et les fonctionnalités existantes sont conservés sauf mention contraire explicite. Les fichiers de configuration Firebase/Drive et les règles Firestore/Storage sont inchangés octet par octet par rapport à la source V15 fournie.
+La V17 est construite sur l'archive V16 fournie. Les modules V13, V14 et V15, les formats historiques, les applications, les fonds/crédits, le Pack, les widgets, la PWA, la politique de confidentialité, le Dock fixe et les fonctionnalités existantes sont conservés sauf mention contraire explicite. Les fichiers de configuration Firebase/Drive et les règles Firestore/Storage sont inchangés octet par octet par rapport à la source V16 fournie.

@@ -1,10 +1,11 @@
-import { firebaseConfig, firebaseConfigured } from './firebase-config.js?v=16.0';
-import { GOOGLE_DRIVE_CLIENT_ID } from './google-drive-config.js?v=16.0';
-import { JACOPO_META_SHEET, encodeJacopoSheetMetadata, decodeJacopoSheetMetadata, secondsToSrtTime, parseSrtDocument, buildSrtDocument } from './assets/v12-document-formats.js?v=16.0';
-import { encodeJacopoSheetMetadataV13, decodeJacopoSheetMetadataV13, normalizeJacopoWorkbookProjectV13, evaluateJacopoFormulaV13, jacopoFormulaToExcelV13 } from './assets/v13-workspace.js?v=16.0';
-import { encodeJacopoSheetMetadataV14, decodeJacopoSheetMetadataV14, normalizeJacopoWorkbookProjectV14, workbookProjectToLegacyV14, parseDelimitedTextV14, serializeDelimitedTextV14, detectDelimitedTextV14 } from './assets/v14-workspace.js?v=16.0';
-import { encodeJacopoSheetMetadataV15, decodeJacopoSheetMetadataV15, normalizeJacopoWorkbookProjectV15, normalizeJacopoDeckProjectV15, normalizeJacopoCaptionProjectV15, sanitizeConditionalRulesV15, evaluateConditionalRuleV15, evaluateJacopoFormulaV15, jacopoFormulaToExcelV15 } from './assets/v15-workspace.js?v=16.0';
-import { normalizeWorkspaceRecentsV16, recordWorkspaceRecentV16, searchWorkspaceItemsV16, parseCellAddressV16, translateFormulaReferencesV16 } from './assets/v16-workspace.js?v=16.0';
+import { firebaseConfig, firebaseConfigured } from './firebase-config.js?v=17.0';
+import { GOOGLE_DRIVE_CLIENT_ID } from './google-drive-config.js?v=17.0';
+import { JACOPO_META_SHEET, encodeJacopoSheetMetadata, decodeJacopoSheetMetadata, secondsToSrtTime, parseSrtDocument, buildSrtDocument } from './assets/v12-document-formats.js?v=17.0';
+import { encodeJacopoSheetMetadataV13, decodeJacopoSheetMetadataV13, normalizeJacopoWorkbookProjectV13, evaluateJacopoFormulaV13, jacopoFormulaToExcelV13 } from './assets/v13-workspace.js?v=17.0';
+import { encodeJacopoSheetMetadataV14, decodeJacopoSheetMetadataV14, normalizeJacopoWorkbookProjectV14, workbookProjectToLegacyV14, parseDelimitedTextV14, serializeDelimitedTextV14, detectDelimitedTextV14 } from './assets/v14-workspace.js?v=17.0';
+import { encodeJacopoSheetMetadataV15, decodeJacopoSheetMetadataV15, normalizeJacopoWorkbookProjectV15, normalizeJacopoDeckProjectV15, normalizeJacopoCaptionProjectV15, sanitizeConditionalRulesV15, evaluateConditionalRuleV15, evaluateJacopoFormulaV15, jacopoFormulaToExcelV15 } from './assets/v15-workspace.js?v=17.0';
+import { normalizeWorkspaceRecentsV16, recordWorkspaceRecentV16, searchWorkspaceItemsV16, parseCellAddressV16, translateFormulaReferencesV16 } from './assets/v16-workspace.js?v=17.0';
+import { JACOPO_V17_VERSION, V17_APPLICATIONS, normalizeWorkspaceCommandsV17, searchWorkspaceCommandsV17, formatWorkspaceDiagnosticsV17 } from './assets/v17-workspace.js?v=17.0';
 
 const $ = (id) => document.getElementById(id);
 const state = {
@@ -1622,7 +1623,7 @@ const v7SetStatus=(text,kind='info')=>{const el=document.querySelector('[data-v7
 
 function v7InstallPWA(){
  if('serviceWorker' in navigator && location.protocol!=='file:'){
-  navigator.serviceWorker.register(new URL('service-worker.js?v=16.0',document.baseURI)).then(reg=>{reg.update().catch(()=>{});}).catch(err=>console.warn('Service Worker non disponible',err));
+  navigator.serviceWorker.register(new URL('service-worker.js?v=17.0',document.baseURI)).then(reg=>{reg.update().catch(()=>{});}).catch(err=>console.warn('Service Worker non disponible',err));
  }
  const update=()=>{if(!navigator.onLine)v7SetStatus('Hors ligne · les fichiers déjà chargés restent visibles, les services cloud sont indisponibles.','warning');else v7SetStatus('');};
  window.addEventListener('online',update);window.addEventListener('offline',update);update();
@@ -4017,3 +4018,166 @@ initializeWorkspace=async function(){
  return result;
 };
 setTimeout(()=>{try{document.documentElement.dataset.jacopoVersion=JACOPO_V16_VERSION;document.documentElement.classList.add('v16-workspace');v16RenderRecentPanel('');}catch{}},420);
+
+
+/* ═════════════════════════════════ Jacopo OS Portal 17.0 ═════════════════════════════════
+   Palette globale de lancement/recherche et diagnostics locaux non sensibles.
+   Les applications existantes et leurs règles d'installation restent les moteurs d'exécution.
+*/
+const V17_APP_SUMMARIES={
+ 'jacopo-sheet':'Tableur multi-feuilles, formules, graphiques et exports XLSX/CSV/JSON Jacopo.',
+ 'jacopo-slides':'Création de diapositives et exports PPTX, PDF et projet Jacopo.',
+ 'jacopo-text':'Édition de documents avec mise en forme et exports DOCX, PDF, HTML, TXT et Markdown.',
+ 'jacopo-pdf':'Lecture et outils PDF selon les capacités du navigateur et des bibliothèques chargées à la demande.',
+ 'studio-photo':'Retouche photo raster et export image aplati.',
+ 'jacopo-draw':'Dessin sur toile avec outils raster et export PNG.',
+ 'jacopo-video':'Montage web sur timeline et sous-titres SRT ; encodage selon les codecs du navigateur.',
+ 'translator':'Traduction en ligne via MyMemory ; le texte envoyé est transmis à ce service externe.',
+ 'explorer':'Finder : fichiers, dossiers, recherche, onglets, favoris et récents.',
+ 'browser':'Navigateur intégré avec onglets, historique et favoris ; certains sites doivent s’ouvrir à l’extérieur.',
+ 'notes':'Notes personnelles synchronisées dans l’espace de compte.',
+ 'photos':'Photothèque personnelle et ouverture des images dans Studio Photo.',
+ 'music':'Lecteur musical et gestion de la file de lecture.',
+ 'calendar':'Calendrier personnel avec export ICS.',
+ 'reminders':'Rappels personnels avec export CSV.',
+ 'weather':'Prévisions via Open-Meteo et autorisations de localisation disponibles.',
+ 'clock':'Horloge, minuteur et chronomètre du navigateur.',
+ 'calculator':'Calculatrice scientifique et fonctions mathématiques.',
+ 'wallet':'Cartes et passes personnels ; aucun paiement ni stockage de données bancaires complètes.',
+ 'shop':'Catalogue d’applications avec installation par compte.',
+ 'settings':'Préférences, apparence, accessibilité, confidentialité et synchronisation.'
+};
+for(const entry of V17_APPLICATIONS){
+ V7_APP_VERSIONS[entry.id]=JACOPO_V17_VERSION;
+ const info=V6_APP_INFO[entry.id];if(info){info.version=JACOPO_V17_VERSION;if(V17_APP_SUMMARIES[entry.id])info.description=V17_APP_SUMMARIES[entry.id];}
+ const catalog=V6_CATALOG.find(item=>item.id===entry.id);if(catalog){catalog.version=JACOPO_V17_VERSION;if(V17_APP_SUMMARIES[entry.id])catalog.description=V17_APP_SUMMARIES[entry.id];}
+}
+const v17PackCatalog=V6_CATALOG.find(item=>item.id==='jacopo-pack');if(v17PackCatalog){v17PackCatalog.version=JACOPO_V17_VERSION;v17PackCatalog.description='Pack Jacopo OS V17 : applications de productivité et de création installables par utilisateur.';}
+V7_APP_VERSIONS['jacopo-pack']=JACOPO_V17_VERSION;
+function v17BuildDiagnostics(){
+ let drive='Non connecté';try{drive=typeof driveReady==='function'&&driveReady()?'Connecté':'Non connecté';}catch{drive='Indisponible';}
+ const installed=V17_APPLICATIONS.filter(entry=>!V6_PACK_APPS.includes(entry.id)||v6IsInstalled(entry.id)).length;
+ const serviceWorker=typeof navigator==='undefined'||!('serviceWorker'in navigator)?'Non disponible':navigator.serviceWorker.controller?'Contrôlé':'Pas de contrôleur actif';
+ return {
+  version:JACOPO_V17_VERSION,
+  online:typeof navigator!=='undefined'&&navigator.onLine?'En ligne':'Hors ligne',
+  firebase:firebaseConfigured?'Configuration présente':'Configuration absente',
+  account:state.user?'Connectée':'Non connectée',
+  firestore:state.ownerReady?'Synchronisé':state.user?'En attente':'Non connecté',
+  drive,
+  serviceWorker,
+  applications:`${installed} / ${V17_APPLICATIONS.length}`,
+  documents:String((state.items||[]).filter(item=>item&&!item.deleted&&item.type!=='folder').length)
+ };
+}
+function v17CopyText(text){
+ if(navigator.clipboard?.writeText)return navigator.clipboard.writeText(text).then(()=>true);
+ const field=document.createElement('textarea');field.value=text;field.setAttribute('readonly','');field.style.position='fixed';field.style.opacity='0';document.body.append(field);field.select();let copied=false;try{copied=document.execCommand('copy');}catch{}field.remove();return Promise.resolve(copied);
+}
+function v17ShowDiagnostics(){
+ const backdrop=document.createElement('div');backdrop.className='v17-diagnostic-backdrop';
+ const dialog=document.createElement('section');dialog.className='v17-diagnostic-dialog';dialog.setAttribute('role','dialog');dialog.setAttribute('aria-modal','true');dialog.setAttribute('aria-labelledby','v17-diagnostic-title');
+ const report=v17BuildDiagnostics(),reportText=formatWorkspaceDiagnosticsV17(report),returnFocus=document.activeElement;
+ const heading=document.createElement('header');heading.className='v17-diagnostic-heading';
+ const title=document.createElement('div');const strong=document.createElement('strong');strong.id='v17-diagnostic-title';strong.textContent='Diagnostic Jacopo OS';const subtitle=document.createElement('small');subtitle.textContent='État local · aucune donnée personnelle incluse';title.append(strong,subtitle);
+ const closeButton=document.createElement('button');closeButton.type='button';closeButton.className='v17-diagnostic-close';closeButton.textContent='×';closeButton.setAttribute('aria-label','Fermer le diagnostic');heading.append(title,closeButton);
+ const grid=document.createElement('div');grid.className='v17-diagnostic-grid';
+ for(const [label,value] of [['Version',report.version],['Réseau',report.online],['Firebase',report.firebase],['Compte',report.account],['Firestore',report.firestore],['Google Drive',report.drive],['Service Worker',report.serviceWorker],['Applications',report.applications],['Fichiers connus',report.documents]]){
+  const item=document.createElement('div');item.className='v17-diagnostic-item';const name=document.createElement('small');name.textContent=label;const output=document.createElement('strong');output.textContent=value;item.append(name,output);grid.append(item);
+ }
+ const footer=document.createElement('footer');footer.className='v17-diagnostic-footer';const hint=document.createElement('span');hint.textContent='Ces indicateurs ne remplacent pas un test Firebase / Drive réel.';const copy=document.createElement('button');copy.type='button';copy.className='v17-diagnostic-copy';copy.textContent='Copier le rapport';
+ const close=()=>{backdrop.remove();document.removeEventListener('keydown',onKey,true);returnFocus?.focus?.();};
+ const onKey=event=>{if(event.key==='Escape'){event.preventDefault();close();}};
+ closeButton.addEventListener('click',close);backdrop.addEventListener('pointerdown',event=>{if(event.target===backdrop)close();});copy.addEventListener('click',async()=>{try{const ok=await v17CopyText(reportText);notify('Diagnostic',ok?'Rapport copié.':'Copie non disponible dans ce navigateur.',ok?'success':'error');}catch{notify('Diagnostic','La copie a été refusée par le navigateur.','error');}});
+ footer.append(hint,copy);dialog.append(heading,grid,footer);backdrop.append(dialog);document.body.append(backdrop);document.addEventListener('keydown',onKey,true);closeButton.focus();
+}
+const v17CommandPalette=(()=>{
+ let overlay=null,input=null,list=null,selection=0,commands=[],returnFocus=null;
+ const close=()=>{if(!overlay||overlay.hidden)return;overlay.hidden=true;returnFocus?.focus?.();returnFocus=null;};
+ const commandIndex=()=>{
+  const actions=[
+   {id:'action:launchpad',title:'Ouvrir Launchpad',subtitle:'Afficher toutes les applications',type:'action',keywords:['applications','menu','lancement'],action:()=>openLaunchpad()},
+   {id:'action:appearance',title:'Basculer clair / sombre',subtitle:'Changer immédiatement l’apparence du bureau',type:'action',keywords:['thème','apparence','mode nuit','dark','light'],action:()=>{const current=state.prefs.theme==='auto'?(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'):state.prefs.theme;return savePrefs({theme:current==='dark'?'light':'dark'});}},
+   {id:'action:app-commands',title:'Commandes de l’application active',subtitle:'Rechercher les boutons disponibles dans la fenêtre ouverte',type:'action',keywords:['commandes','raccourcis','outils'],action:()=>{const win=activeWindow();if(win?.el)v15CommandPalette.open(win.el);else notify('Commandes','Ouvrez une application avant d’afficher ses commandes.');}},
+   {id:'action:diagnostics',title:'Diagnostic technique',subtitle:'État réseau, Firebase, Drive, cache et applications',type:'action',keywords:['état','santé','vérification','aide'],action:()=>v17ShowDiagnostics()}
+  ];
+  const apps=V17_APPLICATIONS.filter(entry=>Boolean(APP_NAMES[entry.id])).map(entry=>{
+   const requiresInstall=V6_PACK_APPS.includes(entry.id),installed=!requiresInstall||v6IsInstalled(entry.id);
+   return {id:`app:${entry.id}`,title:entry.id==='explorer'?'Finder':(APP_NAMES[entry.id]||entry.name),subtitle:`${entry.category} · ${installed?'Disponible':'À installer depuis le Shop'}`,type:'app',appId:entry.id,keywords:[...entry.aliases,entry.category,'application',...(installed?[]:['installer','pack'])],action:()=>openApp(entry.id)};
+  });
+  const recentMap=new Map((state.prefs.v16RecentDocuments||[]).map(entry=>[String(entry.id),entry]));
+  const docs=(state.items||[]).filter(item=>item&&!item.deleted&&item.id&&item.type!=='folder').map(item=>({item,recent:recentMap.get(String(item.id))}));
+  docs.sort((a,b)=>Number(b.recent?.openedAt||0)-Number(a.recent?.openedAt||0)||String(b.item.updatedAt||'').localeCompare(String(a.item.updatedAt||'')));
+  const documents=docs.slice(0,60).map(({item,recent})=>({id:`document:${item.id}`,title:String(item.name||'Document sans titre'),subtitle:`${recent?'Récemment ouvert · ':''}Ouvrir dans Jacopo OS`,type:'document',keywords:['document','fichier','ouvrir',item.type||''],action:()=>openItem(item.id)}));
+  const active=activeWindow(),windowCommands=[],seenLabels=new Set();
+  if(active?.el){
+   const activeName=APP_NAMES[active.app]||active.app;
+   const controls=[...active.el.querySelectorAll('.window-content button,.window-content a[href]')];
+   controls.forEach((element,index)=>{
+    if(element.disabled||element.hidden||element.getAttribute('aria-disabled')==='true'||element.classList.contains('v15-command-trigger')||element.classList.contains('v17-command-launcher')||!element.getClientRects().length||element.closest('[hidden],.hidden,[aria-hidden="true"]'))return;
+    const label=String(element.getAttribute('aria-label')||element.title||element.innerText||element.textContent||'').trim().replace(/\s+/g,' ').slice(0,100);
+    if(label.length<2||seenLabels.has(label.toLocaleLowerCase('fr')))return;
+    seenLabels.add(label.toLocaleLowerCase('fr'));
+    windowCommands.push({id:`window:${active.app}:${index}`,title:label,subtitle:`${activeName} · Action disponible dans la fenêtre active`,type:'action',keywords:['commande','action','outil',activeName,active.app],action:()=>{if(!element.isConnected||element.disabled){notify('Commande indisponible','Cette action n’est plus disponible dans la fenêtre active.','error');return;}element.click();}});
+   });
+  }
+  return normalizeWorkspaceCommandsV17([...actions,...apps,...documents,...windowCommands],160);
+ };
+ const render=()=>{
+  if(!input||!list)return;commands=searchWorkspaceCommandsV17(commandIndex(),input.value,14);selection=0;list.replaceChildren();
+  if(!commands.length){const empty=document.createElement('p');empty.className='v17-command-empty';empty.textContent='Aucun résultat. Essayez un autre nom ou un synonyme.';list.append(empty);return;}
+  commands.forEach((command,index)=>{
+   const button=document.createElement('button');button.type='button';button.className='v17-command-option';button.setAttribute('role','option');button.setAttribute('aria-selected',String(index===selection));
+   const copy=document.createElement('span');copy.className='v17-command-copy';const name=document.createElement('strong');name.textContent=command.title;const detail=document.createElement('small');detail.textContent=command.subtitle||({app:'Application',document:'Document',action:'Commande'}[command.type]||'Commande');copy.append(name,detail);
+   const kind=document.createElement('span');kind.className='v17-command-kind';kind.textContent=command.type==='app'?'Ouvrir':command.type==='document'?'Fichier':'Action';button.append(copy,kind);
+   button.addEventListener('mouseenter',()=>{selection=index;syncSelection();});button.addEventListener('click',()=>execute(command));list.append(button);
+  });
+ };
+ const syncSelection=()=>{list.querySelectorAll('.v17-command-option').forEach((button,index)=>{button.setAttribute('aria-selected',String(index===selection));if(index===selection)button.scrollIntoView({block:'nearest'});});};
+ const execute=command=>{close();try{const result=command.action?.();if(result&&typeof result.then==='function')result.catch(error=>notify('Commande impossible',error?.message||'Une erreur est survenue.','error'));}catch(error){notify('Commande impossible',error?.message||'Une erreur est survenue.','error');}};
+ const ensure=()=>{
+  if(overlay)return;
+  overlay=document.createElement('div');overlay.className='v17-command-backdrop';overlay.hidden=true;
+  const dialog=document.createElement('section');dialog.className='v17-command-dialog';dialog.setAttribute('role','dialog');dialog.setAttribute('aria-modal','true');dialog.setAttribute('aria-labelledby','v17-command-title');
+  const heading=document.createElement('header');heading.className='v17-command-heading';const badge=document.createElement('span');badge.className='v17-command-mark';badge.textContent='⌘';const text=document.createElement('div');const strong=document.createElement('strong');strong.id='v17-command-title';strong.textContent='Commandes Jacopo';const small=document.createElement('small');small.textContent='Applications, documents et actions de votre espace';text.append(strong,small);const closeButton=document.createElement('button');closeButton.type='button';closeButton.className='v17-command-close';closeButton.textContent='×';closeButton.setAttribute('aria-label','Fermer');heading.append(badge,text,closeButton);
+  input=document.createElement('input');input.type='search';input.className='v17-command-search';input.placeholder='Rechercher Tableur, PowerPoint, un document…';input.autocomplete='off';input.setAttribute('aria-label','Rechercher des applications, documents et commandes');input.setAttribute('aria-controls','v17-command-list');
+  list=document.createElement('div');list.id='v17-command-list';list.className='v17-command-list';list.setAttribute('role','listbox');const footer=document.createElement('footer');footer.className='v17-command-footer';footer.innerHTML='<span>↑ ↓ Naviguer</span><span>↵ Ouvrir</span><span>Échap Fermer</span><kbd>⌘ ⇧ K</kbd>';
+  dialog.append(heading,input,list,footer);overlay.append(dialog);document.body.append(overlay);closeButton.addEventListener('click',close);overlay.addEventListener('pointerdown',event=>{if(event.target===overlay)close();});input.addEventListener('input',render);
+ };
+ const open=()=>{if($('desktop-shell')?.classList.contains('hidden'))return;ensure();returnFocus=document.activeElement;input.value='';render();overlay.hidden=false;input.focus();};
+ document.addEventListener('keydown',event=>{
+  if(overlay&&!overlay.hidden){
+   if(event.key==='Escape'){event.preventDefault();event.stopImmediatePropagation();close();return;}
+   if(event.key==='ArrowDown'||event.key==='ArrowUp'){event.preventDefault();event.stopImmediatePropagation();if(commands.length){selection=(selection+(event.key==='ArrowDown'?1:-1)+commands.length)%commands.length;syncSelection();}return;}
+   if(event.key==='Enter'){event.preventDefault();event.stopImmediatePropagation();const command=commands[selection];if(command)execute(command);return;}
+   if(event.key==='Tab'){event.preventDefault();input.focus();return;}
+  }
+  if((event.metaKey||event.ctrlKey)&&event.shiftKey&&!event.altKey&&event.key.toLowerCase()==='k'){
+   event.preventDefault();event.stopImmediatePropagation();open();
+  }
+ },true);
+ return {open,close,ensure};
+})();
+function v17EnsureLauncher(){
+ const menu=$('menubar')?.querySelector('.menu-right'),spotlight=$('search-open');if(!menu||!spotlight)return;
+ if(!$('v17-command-open')){
+  const button=document.createElement('button');button.type='button';button.id='v17-command-open';button.className='status-button v17-command-launcher';button.setAttribute('aria-label','Ouvrir les commandes globales');button.title='Commandes globales · Ctrl/⌘ + Maj + K';button.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="6" height="6" rx="1.5"></rect><rect x="14" y="4" width="6" height="6" rx="1.5"></rect><rect x="4" y="14" width="6" height="6" rx="1.5"></rect><rect x="14" y="14" width="6" height="6" rx="1.5"></rect></svg>';
+  button.addEventListener('click',()=>v17CommandPalette.open());menu.insertBefore(button,spotlight.nextSibling);
+ }
+}
+function v17ApplyPolish(){
+ const root=document.documentElement;root.dataset.jacopoVersion=JACOPO_V17_VERSION;root.classList.add('v17-workspace');v17EnsureLauncher();
+ document.querySelectorAll('.os-window .window-content').forEach(content=>content.classList.add('v17-professional-app'));
+ const dock=$('dock');if(dock){dock.style.setProperty('top','auto','important');dock.style.setProperty('bottom','13px','important');dock.dataset.position='bottom';}
+}
+const v17RenderAppBase=renderApp;
+renderApp=function(app,extra={}){
+ const result=v17RenderAppBase(app,extra);const apply=()=>{try{v17ApplyPolish();const content=$(`content-${app}`);if(content)content.classList.add('v17-professional-app');}catch(error){console.warn('Finition V17 partielle',error);}};
+ if(result&&typeof result.then==='function')return result.then(value=>{requestAnimationFrame(apply);setTimeout(apply,180);return value;});
+ requestAnimationFrame(apply);setTimeout(apply,180);return result;
+};
+const v17ApplyPrefsBase=applyPrefs;
+applyPrefs=function(){const result=v17ApplyPrefsBase();try{v17ApplyPolish();}catch(error){console.warn('Apparence V17 partielle',error);}return result;};
+const v17InitializeBase=initializeWorkspace;
+initializeWorkspace=async function(){const result=await v17InitializeBase();try{v17ApplyPolish();v17CommandPalette.ensure();}catch(error){console.warn('Initialisation V17 partielle',error);}return result;};
+setTimeout(()=>{try{v17ApplyPolish();}catch{}},520);
