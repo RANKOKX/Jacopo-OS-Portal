@@ -1,0 +1,80 @@
+/* Jacopo OS Portal V18 — contrôles de pagination sobres et cohérents Golden Gate. */
+.v18-workspace .v18-sheet-paging {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 7px 12px;
+  min-height: 39px;
+  padding: 5px 10px;
+  border-bottom: 1px solid var(--v17-border, rgba(100, 116, 139, .2));
+  color: var(--v17-ink, #25344a);
+  background: var(--v17-panel, #f3f6fb);
+  font-size: 11px;
+}
+.v18-workspace .v18-page-group {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+}
+.v18-workspace .v18-page-group span {
+  min-width: 114px;
+  color: var(--v17-muted, #617089);
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.v18-workspace .v18-page-group button {
+  min-height: 27px;
+  padding: 4px 8px;
+  border: 1px solid var(--v17-border, rgba(100, 116, 139, .24));
+  border-radius: 8px;
+  color: inherit;
+  background: var(--v17-surface, #fff);
+  font: inherit;
+  font-weight: 650;
+  cursor: pointer;
+  transition: background .12s ease, border-color .12s ease, opacity .12s ease;
+}
+.v18-workspace .v18-page-group button:hover:not(:disabled) {
+  border-color: var(--v17-focus, #2878d6);
+  background: color-mix(in srgb, var(--v17-focus, #2878d6) 9%, var(--v17-surface, #fff));
+}
+.v18-workspace .v18-page-group button:disabled {
+  opacity: .42;
+  cursor: not-allowed;
+}
+.v18-workspace .v18-page-group button:focus-visible {
+  outline: 2px solid var(--v17-focus, #2878d6);
+  outline-offset: 2px;
+}
+.v18-workspace .v10-sheet-scroll {
+  min-height: 0;
+}
+html.v18-workspace body.dark-ui .v18-sheet-paging {
+  color: #eef4fc;
+  border-color: rgba(224, 236, 251, .16);
+  background: #202d40;
+}
+html.v18-workspace body.dark-ui .v18-page-group span { color: #c1ccdc; }
+html.v18-workspace body.dark-ui .v18-page-group button {
+  color: #eef4fc;
+  border-color: rgba(224, 236, 251, .2);
+  background: #29394f;
+}
+html.v18-workspace body.dark-ui .v18-page-group button:hover:not(:disabled) { background: #344c6b; }
+:root.v11-high-contrast .v18-page-group button { border: 2px solid currentColor; }
+@media (max-width: 680px) {
+  .v18-workspace .v18-sheet-paging { align-items: stretch; }
+  .v18-workspace .v18-page-group { justify-content: space-between; width: 100%; }
+  .v18-workspace .v18-page-group span { flex: 1; min-width: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .v18-workspace .v18-page-group button { transition: none; }
+}
+@media (forced-colors: active) {
+  .v18-workspace .v18-sheet-paging,
+  .v18-workspace .v18-page-group button { border: 1px solid CanvasText; }
+  .v18-workspace .v18-page-group button:focus-visible { outline: 2px solid Highlight; }
+}

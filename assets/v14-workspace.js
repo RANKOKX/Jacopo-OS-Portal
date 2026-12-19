@@ -3,7 +3,7 @@ import {
   normalizeJacopoWorkbookProjectV13,
   encodeJacopoSheetMetadataV13,
   decodeJacopoSheetMetadataV13
-} from './v13-workspace.js?v=17.0';
+} from './v13-workspace.js?v=18.0';
 
 const MAX_PROJECT_BYTES = 8 * 1024 * 1024;
 const MAX_METADATA_BYTES = 60000;
@@ -228,6 +228,7 @@ export function parseDelimitedTextV14(input, delimiter = ';', options = {}) {
   if (field.length || row.length || quoteClosed) {
     pushField();
     if (row.length > maxColumns) throw new RangeError(`Une ligne dépasse ${maxColumns} colonnes.`);
+    if (rows.length >= maxRows) throw new RangeError(`Le fichier dépasse ${maxRows} lignes.`);
     rows.push(row);
   }
   const cells = rows.reduce((sum, current) => sum + current.length, 0);

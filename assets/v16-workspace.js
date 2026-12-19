@@ -1,5 +1,5 @@
 /* Jacopo OS Portal V16 — fonctions de calcul, références relatives et récents sûrs. */
-import { evaluateJacopoFormulaV15, jacopoFormulaToExcelV15 } from './v15-workspace.js?v=17.0';
+import { evaluateJacopoFormulaV15, jacopoFormulaToExcelV15 } from './v15-workspace.js?v=18.0';
 
 const MAX_RECENTS = 12;
 const MAX_ROWS = 10000;
