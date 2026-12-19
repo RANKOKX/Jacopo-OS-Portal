@@ -1,8 +1,42 @@
-# Audit Golden Gate — Jacopo OS Portal V16
+# Audit Golden Gate — Jacopo OS Portal V18
 
-**Base comparée :** archive V15 fournie (`jacopo-os-portal-v15-current.zip`).  
-**Version livrée :** V16.0.0.  
+**Base comparée :** archive V17 fournie (`jacopo-os-portal-v17-current.zip`).  
+**Version livrée :** V18.0.0.  
 **Direction visuelle demandée :** macOS 27 Golden Gate / Liquid Glass. Cet audit compare des principes d'interface et de lisibilité ; il ne prétend pas reproduire le code, les composants ou les API Apple.
+
+## Synthèse de la V18
+
+La V18 ajoute un viewport paginé au Tableur et améliore la recherche/gestion du focus dans la palette globale. Les 21 applications sont conservées. Les changements de style V18 s'appliquent aux contrôles de pagination ; les surfaces de données restent opaques. Cette revue décrit le code livré et ses règles ; elle n'est pas une validation visuelle en navigateur.
+
+| Surface | V18 / état livré | Limite honnête |
+|---|---|---|
+| Tableur — volume | Vue de 100 lignes × 26 colonnes par page, jusqu'à 10 000 lignes × 200 colonnes (A–GR) par feuille. Pagination séparée, changement de page au déplacement clavier et accès par adresse de cellule. | Pas de virtualisation de lignes à granularité variable ni d'édition simultanée de plusieurs millions de cellules. La limite CPU/mémoire dépend du navigateur et du fichier. |
+| Tableur — données | Les pages affectent uniquement le rendu. Filtre, tri, sauvegarde, XLSX, CSV et impression travaillent sur le classeur complet. CSV/TSV bornés à 10 000 lignes, 200 colonnes et 500 000 cellules par le parseur existant ; XLSX supérieur aux limites feuille rejeté. | XLSX volumineux doit être vérifié sur l'appareil cible ; les fichiers dépassant les limites sont refusés explicitement. Les macros restent non exécutées. |
+| Palette globale | Recherche sans accents, multi-termes et tolérante à une faute d'une édition ; les verbes génériques facilitent l'ouverture des applications. `aria-activedescendant`, état combobox, flèches/Entrée/Échap et piège de focus entre recherche et fermeture. | Le score heuristique ne remplace pas un moteur de recherche linguistique ; les commandes proposées sont celles connues/présentes dans le portail. |
+| Palette d'application | Le raccourci `Ctrl/Cmd + Maj + P` reste présent ; le piège de focus utilise maintenant sa propre référence au bouton Fermer et son propre état ARIA. | Les parcours clavier complets et lecteurs d'écran doivent être validés sur Safari, Chrome et Firefox. |
+| Version / diagnostic | Le diagnostic indique `18.0.0`, y compris après ouverture d'une application ; Dock forcé en bas. | La valeur affichée est un état local du code ; elle ne prouve pas qu'un déploiement GitHub Pages ou qu'un cache distant est à jour. |
+| Golden Gate | Barre de pagination avec surface opaque, contrôles discrets, focus visible, couleurs clair/sombre et prise en compte des modes forcés/réduction mouvement. | Analyse du CSS seulement ; aucune capture ou inspection visuelle réelle n'a été effectuée dans cette session. |
+| PWA | Cache shell `jacopo-os-v18-shell`, ressources locales `v=18.0`, ajout du module et de la feuille V18. | Le cache contient le shell statique, pas les sessions, les fichiers cloud, les API ou les bibliothèques distantes. |
+| Authentification et stockage | Firebase Auth Google, Firestore `users/{uid}`, Drive scope `drive.file`, règles et fichiers de config historiques préservés. | OAuth, règles distantes et isolation réelle multi-utilisateur restent à tester après publication. |
+
+## Détails d'implémentation V18
+
+### Pagination de la grille
+
+- `assets/v18-workspace.js` exporte les limites, le calcul du viewport, la conversion index-vers-page et l'étiquetage des colonnes A à GR.
+- `v10RenderSheet` n'insère que les cellules de la page active. La sélection appelle le calcul de page quand une adresse est hors écran ; le focus est restauré après le rendu.
+- Les exports construisent le classeur depuis `sheets`, jamais depuis les seules cellules du DOM visible. Le filtre et la pagination de rendu ne suppriment pas les autres données.
+- Le parseur CSV/TSV historique est réutilisé avec des limites strictes. L'import XLSX est contrôlé feuille par feuille avant de rendre la grille ; aucune extension Office tierce n'est ajoutée par V18.
+
+### Palette globale et focus
+
+- `searchWorkspaceCommandsV18` réutilise la normalisation existante, normalise les accents et scores les termes du titre, des synonymes et du contexte ; une faute d'une édition est tolérée pour les mots d'au moins quatre caractères.
+- Les commandes désactivées sont ignorées et la liste est bornée à 14 résultats dans l'interface.
+- Les états ARIA sont mis à jour à l'ouverture/fermeture ; le focus reste dans le dialogue et revient à son déclencheur à la fermeture.
+
+## Vérification de la portée de l'audit
+
+Les sections qui suivent documentent les bases héritées V16 et sont conservées comme historique de conception. Pour les contrôles V18 réellement exécutés, voir `V18_CHECKLIST.md`. Cette revue n'affirme pas un contrôle visuel, OAuth, Firebase ou Drive sur le site publié.
 
 ## Synthèse de la V16
 

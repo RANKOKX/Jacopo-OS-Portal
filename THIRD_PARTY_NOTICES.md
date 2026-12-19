@@ -1,6 +1,6 @@
-# Notices des bibliothèques et services tiers — Jacopo OS Portal V17
+# Notices des bibliothèques et services tiers — Jacopo OS Portal V18
 
-La V17 n'ajoute aucune nouvelle bibliothèque, police, API distante, clé, service payant ou dépendance de calcul. Les fonctions V17 (catalogue des applications, recherche globale, palette et diagnostic) sont du JavaScript/CSS original Jacopo OS. Les outils de calcul hérités des versions précédentes ne s'appuient ni sur `eval`, ni sur `Function`, ni sur un moteur de calcul tiers.
+La V18 n'ajoute aucune nouvelle bibliothèque, police, API distante, clé, service payant ou dépendance de calcul. Les fonctions V17 (catalogue des applications, recherche globale, palette et diagnostic) sont du JavaScript/CSS original Jacopo OS. Les outils de calcul hérités des versions précédentes ne s'appuient ni sur `eval`, ni sur `Function`, ni sur un moteur de calcul tiers.
 
 | Projet / service | Version utilisée | Licence / conditions | Source |
 |---|---:|---|---|
@@ -48,3 +48,10 @@ Les SVG d'applications, logos Jacopo et fonds d'écran sont les ressources origi
 ## Ajouts V17
 
 La V17 n'ajoute aucune bibliothèque tierce, police, ressource distante ou API externe. Les nouveaux fichiers `assets/v17-workspace.js` et `tests/v17-workspace.test.mjs` sont du code original du projet et n'utilisent que les API natives JavaScript / Node.js. La finition `assets/v17-golden-gate.css` est une feuille de style originale. Les dépendances historiques des applications V13 à V16 restent régies par les notices et licences référencées ci-dessus.
+
+
+## Ajouts V18
+
+La V18 n'ajoute aucune bibliothèque tierce, police, API distante, ressource exécutable téléchargée, permission OAuth ou service payant. `assets/v18-workspace.js` (recherche globale et pagination de grille), `assets/v18-golden-gate.css` et `tests/v18-workspace.test.mjs` sont des créations originales du projet. Les tests utilisent uniquement `node:test`, `node:assert/strict` et le parseur CSV Jacopo déjà présent en V14. Le module V18 importe le normaliseur V17 du projet ; il ne charge aucune dépendance externe.
+
+Les bibliothèques héritées restent chargées à la demande par les parcours applicatifs existants. La V18 ne modifie ni leurs versions ni leurs obligations de licence. Les polices, Firebase, Google Drive, MyMemory et Open-Meteo conservent leurs conditions et flux existants. Les fichiers `firebase-config.js` et `google-drive-config.js` et les règles Firestore/Storage ne sont pas modifiés.

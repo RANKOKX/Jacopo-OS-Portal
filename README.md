@@ -1,6 +1,6 @@
-# Jacopo OS Portal — V17 Golden Gate
+# Jacopo OS Portal — V18 Golden Gate
 
-**Version livrée :** 17.0.0  
+**Version livrée :** 18.0.0  
 **Langue :** français  
 **Hébergement visé :** GitHub Pages (site statique HTTPS)  
 **Dépôt :** `RANKOKX/Jacopo-OS-Portal`  
@@ -8,9 +8,40 @@
 
 Jacopo OS Portal est un bureau web personnel inspiré de macOS. Il ne remplace pas macOS : il fonctionne dans un navigateur et reste soumis à ses API, permissions, quotas, codecs et limites de sécurité.
 
+## Nouveautés V18
 
+### Tableur : pagination réelle de la grille
 
-## Nouveautés V17
+- La grille du Tableur affiche maintenant un viewport de **100 lignes × 26 colonnes** au maximum, avec navigation par pages séparées pour les lignes et les colonnes. Cela évite de créer les 2 millions de contrôles DOM d'une feuille de 10 000 × 200.
+- Limites par feuille : **10 000 lignes et 200 colonnes** (A à GR). Les imports CSV/TSV utilisent le parseur borné existant ; les imports XLSX dépassant ces limites sont refusés explicitement au lieu de laisser des données importées hors de la zone visible.
+- Les boutons de pagination indiquent la plage affichée, respectent les limites et sont utilisables au clavier. La navigation par cellule, le champ d'adresse (ex. `GR10000`) et les déplacements avec Entrée, Tab et flèches changent automatiquement de page lorsque nécessaire.
+- Le filtrage conserve une pagination de résultats ; le tri repart de la première page. Les opérations d'import, d'export XLSX/CSV, d'impression et d'enregistrement continuent de porter sur le classeur complet, pas seulement sur la page affichée.
+- Les pages sont limitées en taille pour préserver la fluidité. Les limites s'appliquent à chaque feuille ; les macros et la grammaire complète d'Excel ne sont pas prises en charge.
+
+### Palette globale : recherche plus tolérante et accessibilité
+
+- Le raccourci `Ctrl/Cmd + Maj + K` et le bouton de la barre des menus conservent leur rôle. La recherche V18 ignore accents et ponctuation, combine tous les termes, accepte une petite faute de frappe (une édition sur un mot d'au moins quatre caractères) et comprend les verbes génériques `ouvrir`, `lancer`, `application` et `logiciel` pour les applications.
+- Le classement favorise les titres et mots-clés exacts avant les préfixes, correspondances partielles et fautes proches. Les commandes désactivées sont exclues et les résultats restent bornés.
+- Le dialogue expose son état de combobox/liste de résultats, suit l'élément actif avec `aria-activedescendant`, conserve les commandes clavier et piège le focus entre le champ de recherche et le bouton Fermer. La palette locale des applications (`Ctrl/Cmd + Maj + P`) conserve ses commandes disponibles.
+- Le diagnostic local affiche maintenant la version V18, y compris après ouverture d'une application. Il demeure un rapport d'état local et ne réalise pas de transaction distante.
+
+### Finition, cache et portée réelle
+
+- Nouvelle feuille `assets/v18-golden-gate.css` pour les contrôles de pagination : surface de feuille opaque, contrôles sobres, focus visible, couleurs distinctes en clair/sombre, réduction des animations et prise en compte de `forced-colors`.
+- Le marqueur de version actif est `18.0.0`, les ressources versionnées utilisent `v=18.0` et le cache PWA est `jacopo-os-v18-shell`. Les scripts et bibliothèques nécessaires aux fonctions historiques restent chargés selon les parcours déjà existants ; aucune bibliothèque supplémentaire n'est ajoutée par V18.
+- Le Dock reste ancré en bas. Les quatre fichiers de configuration/règles et le contenu de la politique de confidentialité sont préservés ; la politique n'a reçu que ses libellés de version/cache V18.
+
+### Portée réelle de la V18
+
+La V18 apporte une vraie pagination à la grille du Tableur, une recherche globale plus tolérante et des corrections d'accessibilité/versionnage. Les 21 applications demandées restent présentes et leurs fonctions V17/V16/V15 antérieures sont conservées ; **elles n'ont pas toutes reçu un nouveau moteur métier en V18**. Cette livraison n'est pas une réécriture complète d'Excel, PowerPoint ou des logiciels natifs macOS.
+
+### Fichiers V18 ajoutés et modifiés
+
+**Ajoutés :** `V18_CHECKLIST.md`, `V18_FILE_MANIFEST.txt`, `assets/v18-golden-gate.css`, `assets/v18-workspace.js` et `tests/v18-workspace.test.mjs`.
+
+**Modifiés :** `README.md`, `THIRD_PARTY_NOTICES.md`, `hig-review.md`, `app.js`, `index.html`, `manifest.webmanifest`, `service-worker.js`, `privacy.html`, `assets/v14-workspace.js`, `assets/v15-workspace.js` et `assets/v16-workspace.js`. Les trois modules historiques sont actualisés pour les URL de ressources `v=18.0` ; V14 reçoit aussi un correctif de borne sur le dernier enregistrement CSV sans saut de ligne. La liste exhaustive du contenu et les empreintes des fichiers sont dans `V18_FILE_MANIFEST.txt`.
+
+## Fonctionnalités V17 conservées
 
 ### Palette globale de commandes
 
@@ -95,13 +126,15 @@ Les fonctions historiques sont conservées dans la mesure des parcours déjà im
 2. Conserver les fichiers `firebase-config.js` et `google-drive-config.js` du projet, ainsi que les règles Firestore/Storage.
 3. Vérifier les domaines autorisés dans Firebase Authentication et les paramètres OAuth de Google ; l'URL de production doit être en HTTPS.
 4. Activer GitHub Pages sur la branche et le dossier configurés pour le dépôt.
-5. Publier, puis ouvrir le site en HTTPS. Le Service Worker V17 utilise `jacopo-os-v17-shell` et les ressources actives sont demandées avec `v=17.0`.
+5. Publier, puis ouvrir le site en HTTPS. Le Service Worker V18 utilise `jacopo-os-v18-shell` et les ressources actives sont demandées avec `v=18.0`.
 6. Si un ancien écran reste visible, fermer les anciens onglets du site puis recharger. Ne supprimez pas les fichiers de configuration pour résoudre un problème de cache.
 
 ## Formats et limites fonctionnelles
 
 ### Tableur
 
+- La grille affiche 100 lignes et 26 colonnes par page ; les feuilles sont limitées à 10 000 lignes et 200 colonnes (A–GR). Les exports et sauvegardes portent sur toutes les données du classeur, même quand une seule page est visible.
+- Les imports CSV/TSV sont bornés par le parseur partagé (taille, nombre de lignes, colonnes et cellules). Un XLSX qui dépasse 10 000 lignes ou 200 colonnes sur une feuille est refusé avec un message ; il n'est pas importé partiellement.
 - L'évaluateur est un parseur Jacopo sécurisé, pas un moteur Excel complet. Il n'exécute pas de macros et n'utilise pas `eval` ou `new Function`.
 - Le remplissage V16 reconnaît les références A1 et les marqueurs absolus `$A$1`, `$A1`, `A$1`. Les références structurées Excel, noms de plages, références 3D, références inter-feuilles et toute la grammaire Excel ne sont pas garanties.
 - Les fonctions répertoriées plus haut sont celles ajoutées ou étendues en V16 ; d'autres fonctions présentes dans les versions précédentes sont conservées.
@@ -139,7 +172,7 @@ Les fonctions historiques sont conservées dans la mesure des parcours déjà im
 
 ## Dépendances et licences
 
-Aucune nouvelle bibliothèque, police, API distante ou dépendance de calcul n'est ajoutée par V17. Les bibliothèques déjà utilisées par les applications existantes continuent d'être chargées à la demande depuis leurs sources déclarées. Le code V17, le catalogue de commandes et les tests V17 sont du code original du projet et utilisent les API du navigateur et les modules natifs Node pour les tests. Voir [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md) et [`assets/wallpapers/CREDITS.md`](assets/wallpapers/CREDITS.md) pour les dépendances, licences et crédits déjà présents.
+Aucune nouvelle bibliothèque, police, API distante ou dépendance de calcul n'est ajoutée par V18. Les bibliothèques déjà utilisées par les applications existantes continuent d'être chargées à la demande depuis leurs sources déclarées. Le code V17/V18, le catalogue de commandes et les tests V17/V18 sont du code original du projet et utilisent les API du navigateur et les modules natifs Node pour les tests. Voir [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md) et [`assets/wallpapers/CREDITS.md`](assets/wallpapers/CREDITS.md) pour les dépendances, licences et crédits déjà présents.
 
 ## Tests et auto-contrôle
 
@@ -148,11 +181,11 @@ Depuis la racine du projet, avec une version de Node.js qui prend en charge les 
 ```bash
 find . -type f \( -name '*.js' -o -name '*.mjs' \) -print0 | while IFS= read -r -d '' file; do node --check "$file" || exit 1; done
 node --test tests/*.test.mjs
-unzip -t ../Jacopo-OS-Portal-V17.zip
+unzip -t ../Jacopo-OS-Portal-V18.zip
 ```
 
-La livraison V17 est accompagnée de [`V17_CHECKLIST.md`](V17_CHECKLIST.md), qui distingue les vérifications exécutées des tests qui nécessitent encore un vrai compte et le navigateur de production. [`V17_FILE_MANIFEST.txt`](V17_FILE_MANIFEST.txt) donne la liste exhaustive des fichiers embarqués.
+La livraison V18 est accompagnée de [`V18_CHECKLIST.md`](V18_CHECKLIST.md), qui distingue les vérifications exécutées des tests qui nécessitent encore un vrai compte et le navigateur de production. [`V18_FILE_MANIFEST.txt`](V18_FILE_MANIFEST.txt) donne la liste exhaustive des fichiers embarqués.
 
 ## Historique de compatibilité
 
-La V17 est construite sur l'archive V16 fournie. Les modules V13, V14 et V15, les formats historiques, les applications, les fonds/crédits, le Pack, les widgets, la PWA, la politique de confidentialité, le Dock fixe et les fonctionnalités existantes sont conservés sauf mention contraire explicite. Les fichiers de configuration Firebase/Drive et les règles Firestore/Storage sont inchangés octet par octet par rapport à la source V16 fournie.
+La V18 est construite sur l'archive V17 fournie. Les versions V16 et V17 sont les bases fonctionnelles héritées. Les modules V13, V14 et V15, les formats historiques, les applications, les fonds/crédits, le Pack, les widgets, la PWA, la politique de confidentialité, le Dock fixe et les fonctionnalités existantes sont conservés sauf mention contraire explicite. Les fichiers de configuration Firebase/Drive et les règles Firestore/Storage sont inchangés octet par octet par rapport à la source V16 fournie.
