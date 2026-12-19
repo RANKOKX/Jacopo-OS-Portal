@@ -1,6 +1,6 @@
-# Notices des bibliothèques et services tiers — Jacopo OS Portal V8
+# Notices des bibliothèques et services tiers — Jacopo OS Portal V9
 
-Les bibliothèques de documents et de capture sont chargées à la demande depuis jsDelivr. Le SDK Firebase JavaScript est importé depuis gstatic.com pour l'authentification et Firestore. Ces dépendances ne sont pas intégrées dans l'archive et ne sont pas nécessaires au rendu initial du shell. Les nouvelles applications Studio Photo, Jacopo Dessin et Jacopo Vidéo utilisent les API natives du navigateur (Canvas, MediaRecorder, URL, Web Crypto) et n'ajoutent pas de bibliothèque tierce.
+Les bibliothèques de documents et de capture sont chargées à la demande depuis jsDelivr. Le SDK Firebase JavaScript est importé depuis gstatic.com pour l'authentification et Firestore. Ces dépendances ne sont pas intégrées dans l'archive et ne sont pas nécessaires au rendu initial du shell. Studio Photo, Jacopo Dessin et Jacopo Vidéo utilisent les API natives du navigateur (Canvas, MediaRecorder, URL, Web Crypto) et n’ajoutent pas de bibliothèque tierce. La V9 ajoute une vue navigateur intégrée, une sélection de moteurs de recherche et des widgets sans embarquer de moteur de rendu Web supplémentaire.
 
 | Projet / service | Version utilisée | Licence / conditions | Source |
 |---|---:|---|---|
@@ -24,3 +24,11 @@ Les bibliothèques de documents et de capture sont chargées à la demande depui
 - **MyMemory** : le texte soumis est envoyé au service distant. Ses limites de requêtes, sa disponibilité et ses conditions peuvent évoluer ; voir la politique du fournisseur avant un usage sensible ou intensif.
 
 Ces bibliothèques ne sont pas copiées dans cette archive ; elles sont importées dynamiquement à l'exécution. Les notices sont fournies pour transparence et attribution. Vérifier les conditions exactes de chaque version au moment d'une redistribution ou d'une modification du mode d'intégration.
+
+## Services utilisés par les nouvelles fonctions V9
+
+- **Open-Meteo** : API météo publique interrogée après l'action explicite de l'utilisateur et autorisation de géolocalisation. Les coordonnées sont transmises au service pour récupérer les conditions actuelles. Voir https://open-meteo.com/en/terms.
+- **Google, DuckDuckGo, Bing et Ecosia** : le moteur choisi reçoit les recherches saisies dans le Navigateur. Les pages Web sont affichées dans une iframe si elles le permettent ; sinon l'ouverture se fait dans le navigateur système.
+- **Firebase Authentication** : la récupération du verrou peut invoquer une réauthentification Google via le SDK Firebase existant ; aucune nouvelle bibliothèque n'est ajoutée.
+
+Les icônes SVG Jacopo OS dans `assets/icons/apps/` sont des créations originales dérivées des dessins vectoriels déjà intégrés au projet V8. Elles ne contiennent pas de marque tierce.

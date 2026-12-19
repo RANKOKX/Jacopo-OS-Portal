@@ -1,7 +1,7 @@
 {
   "name": "Jacopo OS Portal",
   "short_name": "Jacopo OS",
-  "description": "Un bureau web personnel Jacopo OS avec applications et créations.",
+  "description": "Jacopo OS Portal V9 — bureau web personnel, widgets interactifs et applications synchronisées.",
   "lang": "fr-FR",
   "start_url": "./",
   "scope": "./",
@@ -27,5 +27,6 @@
       "type": "image/svg+xml",
       "purpose": "any"
     }
-  ]
+  ],
+  "id": "./"
 }
