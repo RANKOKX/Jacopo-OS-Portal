@@ -1,4 +1,4 @@
-# Notices des bibliothèques et services tiers — Jacopo OS Portal V19
+# Notices des bibliothèques et services tiers — Jacopo OS Portal V20
 
 La V19 n’ajoute aucune nouvelle bibliothèque, police, API distante, clé, service payant ou dépendance de calcul. Les fonctions V17–V19 (catalogue des applications, recherche globale, palette, diagnostic, fonctions de recherche du Tableur et raccourcis) sont du JavaScript/CSS original Jacopo OS. Les outils de calcul hérités des versions précédentes ne s'appuient ni sur `eval`, ni sur `Function`, ni sur un moteur de calcul tiers.
 
@@ -62,3 +62,10 @@ La V17 n'ajoute aucune bibliothèque tierce, police, ressource distante ou API e
 La V18 n'ajoute aucune bibliothèque tierce, police, API distante, ressource exécutable téléchargée, permission OAuth ou service payant. `assets/v18-workspace.js` (recherche globale et pagination de grille), `assets/v18-golden-gate.css` et `tests/v18-workspace.test.mjs` sont des créations originales du projet. Les tests utilisent uniquement `node:test`, `node:assert/strict` et le parseur CSV Jacopo déjà présent en V14. Le module V18 importe le normaliseur V17 du projet ; il ne charge aucune dépendance externe.
 
 Les bibliothèques héritées restent chargées à la demande par les parcours applicatifs existants. La V18 ne modifie ni leurs versions ni leurs obligations de licence. Les polices, Firebase, Google Drive, MyMemory et Open-Meteo conservent leurs conditions et flux existants. Les fichiers `firebase-config.js` et `google-drive-config.js` et les règles Firestore/Storage ne sont pas modifiés.
+
+
+## Changements V20
+
+- `assets/v20-workspace.js` et `tests/v20-workspace.test.mjs` sont du code original Jacopo OS ; ils utilisent les API JavaScript natives et les modules intégrés `node:test` / `node:assert`.
+- `assets/v20-golden-gate.css` est une feuille de style originale pour le guide des formules du Tableur.
+- La V20 n'ajoute aucune bibliothèque, police, API distante, clé, permission OAuth, service payant ou dépendance de calcul. Les fonctions de texte, maths et trigonométrie utilisent les API JavaScript natives.

@@ -1,7 +1,7 @@
 {
   "name": "Jacopo OS Portal",
   "short_name": "Jacopo OS",
-  "description": "Jacopo OS Portal V19 — bureau web personnel, productivité et raccourcis clavier.",
+  "description": "Jacopo OS Portal V20 — bureau web personnel, tableur enrichi et aide aux formules.",
   "lang": "fr-FR",
   "start_url": "./",
   "scope": "./",

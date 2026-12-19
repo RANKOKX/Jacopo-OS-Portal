@@ -1,12 +1,77 @@
-# Jacopo OS Portal — V19 Golden Gate
+# Jacopo OS Portal — V20 Golden Gate
 
-**Version livrée :** 19.0.0  
+**Version livrée :** 20.0.0  
 **Langue :** français  
 **Hébergement visé :** GitHub Pages (site statique HTTPS)  
 **Dépôt :** `RANKOKX/Jacopo-OS-Portal`  
 **URL :** <https://rankokx.github.io/Jacopo-OS-Portal/>
 
 Jacopo OS Portal est un bureau web personnel inspiré de macOS. Il ne remplace pas macOS : il fonctionne dans un navigateur et reste soumis à ses API, permissions, quotas, codecs et limites de sécurité.
+
+## Nouveautés V20
+
+La V20 prolonge le moteur sécurisé du Tableur sans remplacer les formats ni les applications existants. Elle ajoute 23 fonctions, une aide contextuelle avec recherche et insertion d’exemples, et actualise la version/PWA.
+
+### Tableur : 23 fonctions supplémentaires
+
+| Catégorie | Fonctions françaises | Équivalent Excel |
+|---|---|---|
+| Texte | `NOMPROPRE`, `EXACT`, `REMPLACER`, `REPETER`, `EPURAGE`, `CAR`, `CODE` | `PROPER`, `EXACT`, `REPLACE`, `REPT`, `CLEAN`, `CHAR`, `CODE` |
+| Maths | `SIGNE`, `TRONQUE`, `FACT`, `COMBIN`, `PGCD`, `PPCM`, `LOG10` | `SIGN`, `TRUNC`, `FACT`, `COMBIN`, `GCD`, `LCM`, `LOG10` |
+| Trigonométrie | `DEGRES`, `RADIANS`, `SIN`, `COS`, `TAN`, `ASIN`, `ACOS`, `ATAN`, `ATAN2` | Fonctions Excel correspondantes |
+
+Exemples :
+```excel
+=NOMPROPRE("jacopo os portal")
+=REMPLACER("ABCD";2;2;"xy")
+=COMBIN(5;2)
+=PGCD(24;18)
+=PPCM(4;6;8)
+=DEGRES(ATAN2(1;1))
+=SIN(RADIANS(30))
+```
+
+- Les arguments du Tableur en français sont séparés par des points-virgules ; dans les constantes de formule, le séparateur décimal accepté est le point (ex. `12.987`).
+- Les fonctions trigonométriques utilisent des radians ; `DEGRES` et `RADIANS` assurent la conversion.
+- Les calculs sont bornés et les erreurs d’arguments renvoient des erreurs de formule, plutôt que d’exécuter du code.
+- Les formules V13 à V19 restent disponibles. Les alias V20 sont convertis en noms anglais lors de la construction XLSX.
+- La factorielle est limitée à 170 ; les textes produits sont limités à 32 767 caractères ; PGCD/PPCM utilisent des entiers sûrs ; TRONQUE est limité à ±12 décimales.
+- Les nouvelles fonctions peuvent être imbriquées entre elles et lire des cellules simples ou calculées. Les formules mixtes où une fonction V20 est imbriquée dans une expression legacy V13–V19 ne sont pas garanties.
+- Pas de macros, de matrice dynamique, de noms de plage ni de parité complète avec la grammaire Excel.
+
+### Guide de formules
+
+Le bouton **Guide formules** dans le ruban du Tableur affiche un dialogue accessible avec recherche, description, syntaxe et exemple. **Insérer** remplace le contenu de la cellule sélectionnée par l’exemple et marque le classeur comme modifié. Les exemples sont de vraies formules évaluées par le moteur V20.
+
+### Interface, accessibilité et cache
+
+- Le guide utilise une surface de travail opaque ; seul l’arrière-plan de fenêtre utilise un effet de verre discret.
+- Recherche des fonctions sans dépendance distante ; focus visible, retour au bouton appelant, fermeture par Échap, thème clair/sombre et prise en compte du contraste forcé.
+- Version applicative `20.0.0`, ressources actives `v=20.0` et cache PWA `jacopo-os-v20-shell`.
+- Aucun nouveau CDN, paquet externe, police, service cloud ou droit OAuth n’est ajouté.
+
+### Portée exacte
+
+La V20 apporte un vrai ajout au moteur du Tableur et un guide associé. Les 21 applications, le Pack, les widgets, le Dock fixe en bas, Firebase Auth, Firestore `users/{uid}`, le stockage Drive `drive.file`, les fonds et leurs crédits, les règles et la politique de confidentialité sont conservés. Les autres applications héritent de leurs capacités V19 et antérieures ; cette version ne réécrit pas les moteurs de Présentation, PDF, Photo, Dessin, Vidéo ou des autres logiciels.
+
+## Fichiers V20 ajoutés et modifiés
+
+**Ajoutés :**
+```text
+V20_CHECKLIST.md
+V20_FILE_MANIFEST.txt
+assets/v20-golden-gate.css
+assets/v20-workspace.js
+tests/v20-workspace.test.mjs
+```
+
+**Modifiés :** `README.md`, `THIRD_PARTY_NOTICES.md`, `app.js`, `hig-review.md`, `index.html`, `manifest.webmanifest`, `privacy.html` et `service-worker.js`. Les fichiers de configuration Firebase/Drive et les règles Firestore/Storage ne sont pas modifiés. Les autres fichiers de la V19 sont conservés.
+
+Le manifeste `V20_FILE_MANIFEST.txt` contient la liste exacte des fichiers, leurs tailles et les SHA-256. L’empreinte du manifeste est omise dans ce même fichier afin d’éviter une référence circulaire.
+
+---
+
+## Historique des versions précédentes
 
 ## Nouveautés V19
 

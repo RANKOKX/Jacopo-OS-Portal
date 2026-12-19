@@ -128,3 +128,15 @@ Les résultats effectivement obtenus sont consignés dans `assets/checklist.md`.
 - `RECHERCHEV` et `RECHERCHEH` proposent recherche exacte ou approximative ; l’approximative doit utiliser des données triées conformément aux attentes de type Excel.
 - `INDEX` renvoie une valeur scalaire, les références multi-feuilles, noms de plage, matrices dynamiques et RECHERCHEX ne sont pas revendiqués.
 - Les valeurs des cellules référencées sont évaluées en conservant l’ensemble de références actives pour détecter les cycles ; les autres formules sont déléguées au moteur V15 sécurisé.
+
+
+## Revue V20 — fonctions supplémentaires du Tableur et guide contextuel
+
+- Le moteur V20 ajoute 23 fonctions de texte, maths et trigonométrie au moteur sécurisé du Tableur : `NOMPROPRE`, `EXACT`, `REMPLACER`, `REPETER`, `EPURAGE`, `CAR`, `CODE`, `SIGNE`, `TRONQUE`, `FACT`, `COMBIN`, `PGCD`, `PPCM`, `DEGRES`, `RADIANS`, `SIN`, `COS`, `TAN`, `ASIN`, `ACOS`, `ATAN`, `ATAN2` et `LOG10`.
+- Les fonctions V20 peuvent s’imbriquer entre elles et lire des cellules qui contiennent des valeurs ou formules V20. Les anciennes fonctions restent déléguées au moteur V19/V15. Une fonction V20 imbriquée dans une expression héritée plus complexe n’est pas garantie.
+- Le guide contextuel est construit avec `textContent` et des nœuds DOM ; aucune chaîne provenant du classeur n’est interprétée comme HTML. Il filtre localement le catalogue, expose un dialogue ARIA, rend le focus au déclencheur et ferme sur Échap.
+- Les boutons « Insérer » écrivent un exemple dans la cellule sélectionnée, appellent le rendu existant et marquent le classeur comme modifié ; ils ne prétendent pas sauvegarder dans Drive automatiquement. L’enregistrement demeure celui de l’application.
+- Le document, le tableau et le guide sont opaques ; le voile derrière le dialogue peut utiliser un flou léger. Les états clair/sombre, le focus visible, `forced-colors` et `prefers-reduced-motion` sont déclarés dans la couche V20.
+- La V20 actualise le numéro de version des applications et du Pack, le marqueur HTML, les ressources `v=20.0` et le cache `jacopo-os-v20-shell`. Le Dock est réappliqué en bas sans option de déplacement.
+- Contrôles effectués pour la livraison : `node --check` sur chaque fichier JavaScript/MJS, suites de tests node, vérification des ressources du Service Worker, parsing HTML/CSS/JSON, vérification des imports locaux, serveur HTTP local et CRC du ZIP. Ces contrôles statiques ne remplacent pas une validation OAuth/Firebase/Drive ni un test graphique en navigateur.
+- Aucune nouvelle bibliothèque ou ressource distante n’est ajoutée. Aucune modification du scope Drive, des règles, des fichiers de configuration ou du modèle Firestore n’est effectuée.
