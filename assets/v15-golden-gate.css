@@ -1,0 +1,145 @@
+/* Jacopo OS Portal V15 — finition des commandes et outils professionnels. */
+:root {
+  --v15-ink: #17243a;
+  --v15-muted: #52627a;
+  --v15-surface: #ffffff;
+  --v15-panel: #f3f6fb;
+  --v15-border: rgba(31, 49, 76, .16);
+  --v15-accent: #286bd0;
+  --v15-accent-soft: #e6efff;
+  --v15-shadow: 0 12px 32px rgba(16, 29, 49, .14);
+  --v15-motion: cubic-bezier(.2, .8, .2, 1);
+}
+.v15-workspace .v15-professional-app {
+  color: var(--v15-ink);
+  background: var(--v15-surface);
+  color-scheme: light;
+}
+.v15-workspace .v15-professional-app :is(.v10-sheet-scroll,.v10-slides-workspace,.v10-slide-stage,.v10-slide-workarea,.v6-doc-editor,.v9-browser-stage,.v8-photo-workspace,.v8-draw-workspace,.v8-video-workspace,.v12-caption-editor,.v15-rule-panel) {
+  background: var(--v15-surface);
+  color: var(--v15-ink);
+}
+.v15-workspace .v15-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 7px;
+  padding: 8px 10px;
+  color: var(--v15-ink);
+  background: var(--v15-panel);
+  border: 1px solid var(--v15-border);
+  border-radius: 12px;
+}
+.v15-workspace .v15-toolbar :is(button,.tool-button,.primary-button),
+.v15-workspace .v15-control {
+  min-height: 32px;
+  border-radius: 9px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  text-align: center;
+  transition: background-color .14s var(--v15-motion), border-color .14s var(--v15-motion), color .14s var(--v15-motion), transform .14s var(--v15-motion), box-shadow .14s var(--v15-motion);
+}
+.v15-workspace .v15-toolbar :is(button,.tool-button):hover,
+.v15-workspace .v15-control:hover { transform: translateY(-1px); }
+.v15-workspace .v15-toolbar :is(button,.tool-button):active,
+.v15-workspace .v15-control:active { transform: scale(.97); }
+.v15-workspace .v15-command-trigger { margin-left: auto; white-space: nowrap; }
+.v15-workspace :is(button,input,textarea,select,[contenteditable="true"],[tabindex]):focus-visible {
+  outline: 2px solid var(--v15-accent);
+  outline-offset: 2px;
+}
+.v15-workspace :is(button:disabled,[aria-disabled="true"]) { opacity: .48; cursor: not-allowed; transform: none; }
+.v15-workspace .v10-sheet-grid thead th { position: static; background: #e9eff8; color: #233753; }
+.v15-workspace .v10-sheet-grid.v14-freeze-header-row thead th { position: sticky; top: 0; z-index: 5; }
+.v15-workspace .v10-sheet-grid .v15-condition-match input {
+  background: color-mix(in srgb, var(--v15-condition-color, #dceaff) 24%, #fff);
+  box-shadow: inset 0 0 0 2px var(--v15-condition-color, #dceaff);
+  border-radius: 3px;
+  color: #17243a;
+}
+.v15-rule-panel {
+  display: grid;
+  gap: 10px;
+  padding: 12px;
+  margin: 8px 0;
+  border: 1px solid var(--v15-border);
+  border-radius: 12px;
+  color: var(--v15-ink);
+  background: #f7f9fc;
+}
+.v15-rule-panel[hidden] { display: none; }
+.v15-rule-heading { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+.v15-rule-heading > div { display: grid; gap: 2px; }
+.v15-rule-heading small,.v15-rule-foot,.v15-rule-empty { color: var(--v15-muted); font-size: 12px; }
+.v15-rule-heading output { font-size: 12px; font-variant-numeric: tabular-nums; color: var(--v15-muted); }
+.v15-rule-panel form { display: flex; flex-wrap: wrap; align-items: end; gap: 9px; }
+.v15-rule-panel form label { display: grid; gap: 4px; font-size: 12px; color: var(--v15-muted); }
+.v15-rule-panel form select,.v15-rule-panel form input:not([type="color"]) { min-height: 34px; min-width: 180px; padding: 6px 9px; border: 1px solid var(--v15-border); border-radius: 8px; color: var(--v15-ink); background: #fff; }
+.v15-rule-panel form input[type="color"] { width: 42px; height: 34px; border: 1px solid var(--v15-border); border-radius: 8px; padding: 2px; background: #fff; }
+.v15-rule-list { display: grid; gap: 5px; }
+.v15-rule-item { display: flex; align-items: center; gap: 9px; min-height: 34px; padding: 4px 7px; border: 1px solid var(--v15-border); border-radius: 8px; background: #fff; }
+.v15-rule-item > span:nth-child(2) { flex: 1; font-size: 13px; }
+.v15-rule-swatch { width: 16px; height: 16px; border: 1px solid rgba(0,0,0,.2); border-radius: 5px; flex: 0 0 auto; }
+.v15-rule-foot { margin: 0; }
+.v15-command-backdrop {
+  position: fixed;
+  z-index: 100000;
+  inset: 0;
+  display: grid;
+  align-items: start;
+  justify-items: center;
+  padding: min(14vh, 110px) 18px 24px;
+  background: rgba(10, 18, 31, .30);
+  backdrop-filter: blur(7px) saturate(1.12);
+  -webkit-backdrop-filter: blur(7px) saturate(1.12);
+  animation: v15-backdrop-in .14s ease-out both;
+}
+.v15-command-backdrop[hidden] { display: none; }
+.v15-command-dialog {
+  width: min(680px, 100%);
+  max-height: min(72vh, 680px);
+  display: grid;
+  grid-template-rows: auto auto minmax(0,1fr) auto;
+  overflow: hidden;
+  color: #17243a;
+  background: rgba(250,252,255,.97);
+  border: 1px solid rgba(255,255,255,.78);
+  border-radius: 18px;
+  box-shadow: 0 24px 80px rgba(0,0,0,.30), inset 0 1px rgba(255,255,255,.9);
+  transform-origin: 50% 0;
+  animation: v15-dialog-in .18s var(--v15-motion) both;
+}
+.v15-command-top { display: flex; align-items: center; gap: 10px; padding: 14px 16px 10px; }
+.v15-command-top > div { display: grid; gap: 2px; flex: 1; }
+.v15-command-top small { color: #596a83; font-size: 12px; }
+.v15-command-mark { width: 34px; height: 34px; display: grid; place-items: center; border-radius: 10px; color: #174f9d; background: #e4efff; font-size: 20px; font-weight: 700; }
+.v15-command-close { width: 30px; height: 30px; border: 0; border-radius: 9px; background: #e9edf3; color: #293a52; font-size: 20px; }
+.v15-command-search { width: calc(100% - 28px); margin: 0 14px 10px; padding: 12px 14px; border: 1px solid #cbd5e2; border-radius: 11px; outline: none; color: #15243b; background: #fff; font: inherit; }
+.v15-command-list { overflow: auto; display: grid; align-content: start; padding: 0 10px 10px; }
+.v15-command-option { width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 10px 12px; border: 0; border-radius: 9px; background: transparent; color: #17243a; text-align: left; }
+.v15-command-option[aria-selected="true"],.v15-command-option:hover { background: #e6efff; color: #123f80; }
+.v15-command-option small { color: #6a7890; font-size: 11px; }
+.v15-command-empty { margin: 14px; color: #65738a; font-size: 13px; }
+.v15-command-dialog footer { display: flex; flex-wrap: wrap; justify-content: center; gap: 18px; padding: 9px 12px; border-top: 1px solid #dfe5ed; color: #66748a; background: #f4f6f9; font-size: 11px; }
+@keyframes v15-dialog-in { from { opacity: 0; transform: translateY(-8px) scale(.985); } to { opacity: 1; transform: translateY(0) scale(1); } }
+@keyframes v15-backdrop-in { from { opacity: 0; } to { opacity: 1; } }
+body.dark-ui .v15-professional-app,
+:root[data-appearance="dark"].v15-workspace .v15-professional-app { color: #f3f6fc; background: #1d2737; color-scheme: dark; }
+body.dark-ui .v15-professional-app :is(.v10-sheet-scroll,.v10-slides-workspace,.v10-slide-stage,.v10-slide-workarea,.v6-doc-editor,.v9-browser-stage,.v8-photo-workspace,.v8-draw-workspace,.v8-video-workspace,.v12-caption-editor,.v15-rule-panel) { color: #f3f6fc; background: #1d2737; }
+body.dark-ui .v15-toolbar { color: #f3f6fc; background: #283448; border-color: rgba(230,238,250,.18); }
+body.dark-ui .v15-rule-panel { color: #edf3fc; background: #253247; border-color: rgba(230,238,250,.18); }
+body.dark-ui .v10-sheet-grid .v15-condition-match input { color: #17243a; }
+body.dark-ui .v15-rule-panel form :is(select,input:not([type="color"])) { color: #17243a; background: #fff; }
+body.dark-ui .v15-rule-item { color: #17243a; background: #fff; }
+body.dark-ui .v15-rule-heading small,body.dark-ui .v15-rule-foot,body.dark-ui .v15-rule-empty { color: #c1ccdc; }
+body.dark-ui .v15-rule-heading output { color: #c1ccdc; }
+@media (prefers-reduced-motion: reduce) {
+  .v15-command-backdrop,.v15-command-dialog { animation: none !important; }
+  .v15-workspace .v15-control,.v15-workspace .v15-toolbar :is(button,.tool-button) { transition: none !important; }
+}
+:root.v11-reduced-motion .v15-command-backdrop,
+:root.v11-reduced-motion .v15-command-dialog { animation: none !important; }
+:root.v11-reduce-transparency .v15-command-backdrop { backdrop-filter: none; -webkit-backdrop-filter: none; background: rgba(10,18,31,.65); }
+:root.v11-high-contrast .v15-command-dialog { border: 2px solid currentColor; }

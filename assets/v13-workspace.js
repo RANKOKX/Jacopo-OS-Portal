@@ -378,7 +378,13 @@ export function evaluateJacopoFormulaV13(input, grid, options = {}) {
         COUNTBLANK: 'COUNTBLANK', 'NB.VIDE': 'COUNTBLANK', MEDIAN: 'MEDIAN', MEDIANE: 'MEDIAN',
         ROUNDUP: 'ROUNDUP', 'ARRONDI.SUP': 'ROUNDUP', ROUNDDOWN: 'ROUNDDOWN', 'ARRONDI.INF': 'ROUNDDOWN',
         INT: 'INT', ENT: 'INT', MOD: 'MOD', IFERROR: 'IFERROR', SIERREUR: 'IFERROR',
-        TEXTJOIN: 'TEXTJOIN', 'JOINDRE.TEXTE': 'TEXTJOIN', SUMPRODUCT: 'SUMPRODUCT', SOMMEPROD: 'SUMPRODUCT', PI: 'PI'
+        TEXTJOIN: 'TEXTJOIN', 'JOINDRE.TEXTE': 'TEXTJOIN', SUMPRODUCT: 'SUMPRODUCT', SOMMEPROD: 'SUMPRODUCT', PI: 'PI',
+        COUNTIFS: 'COUNTIFS', 'NB.SI.ENS': 'COUNTIFS', SUMIFS: 'SUMIFS', 'SOMME.SI.ENS': 'SUMIFS',
+        AVERAGEIFS: 'AVERAGEIFS', 'MOYENNE.SI.ENS': 'AVERAGEIFS', SUBSTITUTE: 'SUBSTITUTE', SUBSTITUE: 'SUBSTITUTE',
+        TRIM: 'TRIM', SUPPRESPACE: 'TRIM', SEARCH: 'SEARCH', CHERCHE: 'SEARCH', FIND: 'FIND', TROUVE: 'FIND',
+        ISNUMBER: 'ISNUMBER', ESTNUM: 'ISNUMBER', ISBLANK: 'ISBLANK', ESTVIDE: 'ISBLANK', TEXT: 'TEXT', TEXTE: 'TEXT',
+        LARGE: 'LARGE', 'GRANDE.VALEUR': 'LARGE', SMALL: 'SMALL', 'PETITE.VALEUR': 'SMALL',
+        FLOOR: 'FLOOR', PLANCHER: 'FLOOR', CEILING: 'CEILING', PLAFOND: 'CEILING', MROUND: 'MROUND', 'ARRONDI.AU.MULTIPLE': 'MROUND'
       };
       const name = aliases[rawName] || null;
       if (!name) return '#NOM?';
@@ -404,6 +410,62 @@ export function evaluateJacopoFormulaV13(input, grid, options = {}) {
         case 'IFERROR': { const value = args[0]; return typeof value === 'string' && /^#(?:REF|DIV\/0|VALUE|NOM|FORMULE|NOMBRE|CYCLE|N\/A)/.test(value) ? (args[1] ?? '') : value; }
         case 'TEXTJOIN': { const delimiter = String(args[0] ?? ''), ignoreEmpty = Boolean(args[1]), parts = flatten(args.slice(2)).map(value => String(value ?? '')); return parts.filter(value => !ignoreEmpty || value !== '').join(delimiter); }
         case 'SUMPRODUCT': { const arrays = args.map(value => Array.isArray(value) ? flatten([value]) : [value]); if (!arrays.length) return 0; const length = arrays[0].length; if (arrays.some(array => array.length !== length)) return '#VALUE!'; let total = 0; for (let i = 0; i < length; i++) { let product = 1; for (const array of arrays) { const number = Number(array[i] ?? 0); if (!Number.isFinite(number)) return '#VALUE!'; product *= number; } total += product; } return total; }
+        case 'COUNTIFS': {
+          if (args.length < 2 || args.length % 2 !== 0) return '#N/A';
+          const ranges = []; for (let i = 0; i < args.length; i += 2) ranges.push(flatten([args[i] ?? []]));
+          const length = ranges[0]?.length || 0; if (ranges.some(range => range.length !== length)) return '#VALUE!';
+          let count = 0; for (let row = 0; row < length; row++) if (ranges.every((range, index) => criterionMatches(range[row], args[index * 2 + 1]))) count++;
+          return count;
+        }
+        case 'SUMIFS':
+        case 'AVERAGEIFS': {
+          if (args.length < 3 || args.length % 2 !== 1) return '#N/A';
+          const sumRange = flatten([args[0] ?? []]), criteriaRanges = [];
+          for (let i = 1; i < args.length; i += 2) criteriaRanges.push(flatten([args[i] ?? []]));
+          if (criteriaRanges.some(range => range.length !== sumRange.length)) return '#VALUE!';
+          const selected = [];
+          for (let row = 0; row < sumRange.length; row++) {
+            let matches = true;
+            for (let index = 0; index < criteriaRanges.length; index++) if (!criterionMatches(criteriaRanges[index][row], args[index * 2 + 2])) { matches = false; break; }
+            if (matches && sumRange[row] !== '' && sumRange[row] !== null && sumRange[row] !== undefined) {
+              const number = Number(sumRange[row]); if (Number.isFinite(number)) selected.push(number);
+            }
+          }
+          return name === 'SUMIFS' ? selected.reduce((sum, value) => sum + value, 0) : (selected.length ? selected.reduce((sum, value) => sum + value, 0) / selected.length : '#DIV/0!');
+        }
+        case 'SUBSTITUTE': {
+          const source = String(args[0] ?? ''), search = String(args[1] ?? ''), replacement = String(args[2] ?? '');
+          if (!search) return source;
+          const occurrence = Math.trunc(Number(args[3]) || 0);
+          if (occurrence <= 0) return source.split(search).join(replacement);
+          let from = 0, count = 0, output = '';
+          while (true) { const at = source.indexOf(search, from); if (at < 0) break; count++; output += source.slice(from, at) + (count === occurrence ? replacement : search); from = at + search.length; }
+          return output + source.slice(from);
+        }
+        case 'TRIM': return String(args[0] ?? '').replace(/\s+/g, ' ').trim();
+        case 'SEARCH':
+        case 'FIND': {
+          const needle = String(args[0] ?? ''), source = String(args[1] ?? ''), start = Math.max(1, Math.trunc(Number(args[2]) || 1)) - 1;
+          const haystack = name === 'SEARCH' ? source.toLocaleLowerCase('fr') : source;
+          const query = name === 'SEARCH' ? needle.toLocaleLowerCase('fr') : needle;
+          const found = haystack.indexOf(query, start); return found < 0 ? '#VALUE!' : found + 1;
+        }
+        case 'ISNUMBER': return args[0] !== '' && args[0] !== null && args[0] !== undefined && Number.isFinite(Number(args[0]));
+        case 'ISBLANK': return args[0] === '' || args[0] === null || args[0] === undefined;
+        case 'TEXT': {
+          const value = args[0], format = String(args[1] ?? 'General').trim();
+          if (format === 'General' || !format) return String(value ?? '');
+          const number = Number(value); if (!Number.isFinite(number)) return String(value ?? '');
+          const decimals = (format.match(/[.,]([0#]+)/)?.[1] || '').length;
+          if (format.includes('%')) return `${(number * 100).toFixed(decimals).replace('.', ',')}%`;
+          if (/[€$£]/.test(format)) return new Intl.NumberFormat('fr-FR', { style: 'currency', currency: format.includes('$') ? 'USD' : format.includes('£') ? 'GBP' : 'EUR', minimumFractionDigits: decimals, maximumFractionDigits: decimals }).format(number);
+          return new Intl.NumberFormat('fr-FR', { useGrouping: /,/.test(format), minimumFractionDigits: decimals, maximumFractionDigits: decimals }).format(number);
+        }
+        case 'LARGE':
+        case 'SMALL': { const sorted = numbers.slice().sort((a, b) => name === 'LARGE' ? b - a : a - b); const k = Math.trunc(n(1)); return k < 1 || k > sorted.length ? '#NOMBRE!' : sorted[k - 1]; }
+        case 'FLOOR':
+        case 'CEILING':
+        case 'MROUND': { const value = n(0), significance = n(1); if (!Number.isFinite(value) || !Number.isFinite(significance) || significance === 0) return '#NOMBRE!'; const ratio = value / Math.abs(significance); return (name === 'FLOOR' ? Math.floor(ratio) : name === 'CEILING' ? Math.ceil(ratio) : Math.round(ratio)) * Math.abs(significance); }
         case 'PI': return Math.PI;
         case 'ROUND': {
           const factor = 10 ** Math.max(-12, Math.min(12, n(1) || 0));
@@ -458,7 +520,10 @@ export function jacopoFormulaToExcelV13(formula) {
     'MOYENNE':'AVERAGE', 'SOMME':'SUM', 'NB':'COUNT', 'SI':'IF',
     'ET':'AND', 'OU':'OR', 'NON':'NOT', 'NB.VIDE':'COUNTBLANK', 'MEDIANE':'MEDIAN',
     'ARRONDI.SUP':'ROUNDUP', 'ARRONDI.INF':'ROUNDDOWN', 'ENT':'INT', 'SIERREUR':'IFERROR',
-    'JOINDRE.TEXTE':'TEXTJOIN', 'SOMMEPROD':'SUMPRODUCT'
+    'JOINDRE.TEXTE':'TEXTJOIN', 'SOMMEPROD':'SUMPRODUCT', 'NB.SI.ENS':'COUNTIFS', 'SOMME.SI.ENS':'SUMIFS',
+    'MOYENNE.SI.ENS':'AVERAGEIFS', 'SUBSTITUE':'SUBSTITUTE', 'SUPPRESPACE':'TRIM', 'CHERCHE':'SEARCH', 'TROUVE':'FIND',
+    'ESTNUM':'ISNUMBER', 'ESTVIDE':'ISBLANK', 'TEXTE':'TEXT', 'GRANDE.VALEUR':'LARGE', 'PETITE.VALEUR':'SMALL',
+    'PLANCHER':'FLOOR', 'PLAFOND':'CEILING', 'ARRONDI.AU.MULTIPLE':'MROUND'
   };
   let out = '', index = 0, inString = false;
   while (index < formula.length) {
