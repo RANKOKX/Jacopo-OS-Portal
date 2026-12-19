@@ -1,7 +1,17 @@
-const VERSION='jacopo-os-v7-shell';
-const SHELL=['./','./index.html','./styles.css?v=7.1','./assets/golden-gate-tokens.css?v=7.1','./app.js?v=7.1','./firebase-config.js?v=7.1','./google-drive-config.js?v=7.1','./assets/gg-wallpaper.js?v=7.1','./assets/gg-window-drag.js?v=7.1','./assets/icons/jacopo-mark.svg','./assets/icons/jacopo-pwa-192.png','./assets/icons/jacopo-pwa-512.png','./manifest.webmanifest?v=7.1'];
+const VERSION='jacopo-os-v8-shell';
+const SHELL=[
+ './','./index.html','./privacy.html','./styles.css?v=8.0','./assets/golden-gate-tokens.css?v=8.0',
+ './app.js?v=8.0','./firebase-config.js?v=8.0','./google-drive-config.js?v=8.0',
+ './assets/gg-wallpaper.js?v=8.0','./assets/gg-window-drag.js?v=8.0',
+ './assets/icons/jacopo-mark.svg','./assets/icons/jacopo-pwa-192.png','./assets/icons/jacopo-pwa-512.png',
+ './manifest.webmanifest?v=8.0',
+ './assets/wallpapers/golden-gate-sunset.jpg','./assets/wallpapers/golden-gate-bay.jpg',
+ './assets/wallpapers/yosemite-valley.jpg','./assets/wallpapers/big-sur-mcway-falls.jpg','./assets/wallpapers/big-sur-fog.jpg',
+ './assets/wallpapers/thumbs/golden-gate-sunset.jpg','./assets/wallpapers/thumbs/golden-gate-bay.jpg',
+ './assets/wallpapers/thumbs/yosemite-valley.jpg','./assets/wallpapers/thumbs/big-sur-mcway-falls.jpg','./assets/wallpapers/thumbs/big-sur-fog.jpg'
+];
 self.addEventListener('install',event=>{
- event.waitUntil((async()=>{const cache=await caches.open(VERSION);for(const path of SHELL){try{await cache.add(new Request(new URL(path,self.registration.scope),{cache:'reload'}));}catch(error){console.warn('Ressource hors cache:',path,error);}}await self.skipWaiting();})());
+ event.waitUntil((async()=>{const cache=await caches.open(VERSION);for(const path of SHELL){try{await cache.add(new Request(new URL(path,self.registration.scope),{cache:'reload'}));}catch(error){console.warn('Ressource hors cache :',path,error);}}await self.skipWaiting();})());
 });
 self.addEventListener('activate',event=>{
  event.waitUntil((async()=>{for(const key of await caches.keys())if(key.startsWith('jacopo-os-')&&key!==VERSION)await caches.delete(key);await self.clients.claim();})());
@@ -10,8 +20,7 @@ self.addEventListener('fetch',event=>{
  const req=event.request,url=new URL(req.url);
  if(req.method!=='GET'||url.origin!==self.location.origin)return;
  event.respondWith((async()=>{
-  const cache=await caches.open(VERSION);
-  const cached=await cache.match(req,{ignoreSearch:true});
+  const cache=await caches.open(VERSION),cached=await cache.match(req,{ignoreSearch:true});
   try{const response=await fetch(req);if(response.ok&&req.destination!=='document')cache.put(req,response.clone());return response;}
   catch(error){if(cached)return cached;if(req.mode==='navigate'){const shell=await cache.match(new URL('./index.html',self.registration.scope));if(shell)return shell;}return new Response('Connexion indisponible. Connectez-vous au réseau pour utiliser les services cloud.',{status:503,headers:{'Content-Type':'text/plain; charset=utf-8'}});}
  })());

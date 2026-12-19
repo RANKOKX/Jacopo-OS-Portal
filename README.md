@@ -1,150 +1,108 @@
-# Jacopo OS Portal V7
+# Jacopo OS Portal V8
 
-**Thème V7 : beau, rapide, cohérent, utile tous les jours.**
+**V8.0 — Un bureau web plus proche de macOS, avec création photo, dessin, vidéo et traduction.**
 
-Jacopo OS Portal V7 est un bureau web statique HTML/CSS/JavaScript destiné à GitHub Pages. La V7 affine le bureau V6 plutôt que d'empiler des applications fictives. Elle conserve Liquid Glass, Genie, Dock, les logos Jacopo OS, les fonds d'écran, les sons, le Portefeuille, Réglages, Shop, Pack Jacopo OS, Firebase et Google Drive.
+Jacopo OS Portal est un site statique HTML/CSS/JavaScript publié sur GitHub Pages. L'interface reste en français. Firebase Authentication Google et Cloud Firestore gèrent les comptes et les préférences isolées par UID ; Google Drive utilise le scope OAuth `drive.file` et le dossier personnel « Jacopo OS Portal ».
 
-## Nouveautés V7
+La V8 reprend les fonctionnalités stables de la V7.1 et conserve les configurations Firebase/Drive, les règles de sécurité, le Shop, le Pack, les fonds d'écran/crédits, Genie, Dock drop, sons, Portefeuille et PWA. Aucun secret, paiement ou service Firebase Blaze n'est ajouté.
 
-### Design et identité
-- Hiérarchie visuelle, arrondis, ombres, boutons, menus et états de focus harmonisés.
-- Liquid Glass conservé avec des effets courts et un repli pour les préférences de réduction de transparence et de mouvement.
-- Logos SVG Jacopo OS de la V6 conservés dans le Dock, Launchpad, Spotlight, le Shop et les fenêtres.
-- États d'erreur d'application isolés avec une commande Réessayer ; les erreurs asynchrones ne doivent pas arrêter le bureau.
+## Nouveautés V8
 
-### Écran de verrouillage
-- Verrouillage manuel depuis le cadenas de la barre de menus ou `Ctrl/⌘ + Alt + L`.
-- Heure, date, avatar Google, nom du compte et petits indicateurs de l'espace personnel.
-- Déverrouillage par bouton et retour au bureau.
-- Réglage facultatif de verrouillage au démarrage.
+### Bureau et Dock
+- Dock centré et fixé en bas de l'écran pour tous les comptes. Les anciennes préférences `dockPosition`/`dockSide` sont ignorées et la V8 ne propose aucun réglage haut/gauche/droite.
+- Taille, magnification et masquage automatique restent réglables ; ces options n'affectent pas sa position.
+- Magnification du Dock calculée avec une courbe cosinus et `requestAnimationFrame`, étiquette au survol et rebond au lancement.
+- Feux tricolores de fenêtres avec fermeture `×`, réduction `−` et agrandissement `+`, symboles visibles au survol/focus, commandes accessibles au clavier et état grisé des fenêtres inactives.
+- Barre de menus renforcée en clair et sombre : icônes SVG, date, heure, notifications, recherche, Centre de contrôle et compte conservent une couleur contrastée.
+- Les animations héritées de Genie, ouverture/fermeture de fenêtres, Launchpad, Spotlight, menus, notifications et tuilage sont conservées et harmonisées. La réduction des animations système ou utilisateur coupe les transitions décoratives.
 
-**Limite de sécurité :** c'est un verrouillage visuel de l'interface web, pas une authentification supplémentaire ni un verrouillage de l'ordinateur. Une personne ayant accès à l'onglet peut déverrouiller le portail.
+### Verrouillage local
+- Réglages > Jacopo OS : définir, changer ou retirer un mot de passe, verrouiller immédiatement et demander le verrouillage automatique au démarrage.
+- Le navigateur calcule un hash `PBKDF2-SHA-256` avec sel aléatoire (600 000 itérations). Seul l'enregistrement salé est stocké dans les préférences Firestore de l'UID connecté ; le mot de passe en clair n'est jamais envoyé ni enregistré.
+- Une saisie incorrecte déclenche un retour visuel et une courte secousse.
 
-### Bureau vivant
-- Widgets déplaçables : heure/date, calendrier, rappels, espace Drive, accès Météo, accès Musique et fichiers récemment modifiés.
-- Positions enregistrées dans les préférences Firestore de l'utilisateur.
-- Le calendrier et les rappels reprennent les données V5 disponibles ; le stockage indique l'usage Drive lorsque l'API le fournit.
-- Clic droit sur le fond du bureau : nouveau dossier, nouveau document, widgets, piles, Finder, Spotlight, verrouillage et actualisation.
-- Piles intelligentes V6 conservées.
+**Limite de sécurité essentielle :** le verrouillage est une barrière visuelle locale de l'interface, pas une authentification serveur, pas le verrouillage du système hôte, et pas une protection des données déjà chargées dans le navigateur. Une personne contrôlant le profil du navigateur ou les outils de développement peut contourner ce verrou. Il ne faut pas utiliser ce mot de passe comme mot de passe de compte ni comme protection de données sensibles.
 
-**Limites des widgets :** les cartes Météo et Musique ouvrent leurs applications ; elles ne reproduisent pas un flux météo ou un lecteur musical indépendant. Les données de stockage exactes dépendent de la réponse Google Drive.
+### Liquid Glass et animations
+- Matériau de base avec flou, saturation, luminosité, bord lumineux, reflet spéculaire et ombres internes/externes.
+- Sous Chromium compatible, une carte de déplacement Canvas calculée depuis une distance signée de rectangle arrondi alimente un filtre SVG `feDisplacementMap`, appliqué aux surfaces ciblées par `backdrop-filter: url(#lens)`.
+- Safari, Firefox et les moteurs ne prenant pas en charge cette chaîne reçoivent un repli propre en verre dépoli CSS. L'intensité est réglable ; la réduction de transparence neutralise les effets de réfraction.
+- Les surfaces fortement réfractives sont limitées aux commandes et panneaux système, pas à tout le contenu des fenêtres.
 
-### Fenêtres et session
-- Tuilage par glisser vers les bords avec aperçu visuel.
-- Raccourcis `Ctrl/⌘ + Alt + ←/→/↑/↓`.
-- Restauration des fenêtres ouvertes et de leur bureau virtuel après rechargement, si l'option est activée.
-- Bureaux virtuels et groupes Stage Manager V6 conservés.
-- Géométrie des fenêtres conservée par les préférences existantes.
+### Réglages système
+La nouvelle présentation reprend une barre latérale de catégories avec recherche et icônes colorées originales. Ordre : Compte, Apparence, Bureau et Dock, Fond d'écran, Économiseur d'écran, Notifications, Sons, Concentration, Accessibilité, Clavier et raccourcis, Langue et région, Date et heure, Confidentialité et sécurité, Stockage, Sauvegarde et export, Mises à jour, À propos, puis **Jacopo OS en dernier**.
 
-Les bureaux et le tuilage sont des espaces internes à Jacopo OS, pas des espaces de travail du système hôte.
+Les catégories matérielles inutiles pour un bureau web, dont la batterie, sont retirées. Les réglages de Dock ne contiennent aucun choix de position. Lorsque le navigateur ne contrôle pas un matériel ou une fonction système, l'interface le précise au lieu d'afficher un faux interrupteur. Le choix « English (partiel) » n'internationalise pas l'interface : Jacopo OS Portal reste en français.
 
 ### Finder
-- Onglets persistants, barre de chemin cliquable, favoris et accès aux récents.
-- Recherche avancée, étiquettes, sélection multiple et renommage par lot conservés.
-- Aperçu rapide avec la barre d'espace sur un élément sélectionné.
-- Corbeille avec restauration et vidage confirmé.
+- Organisation visuelle affinée : sidebar translucide, barre d'outils unifiée, chemin visible, actions et recherche clairement identifiées.
+- Onglets, favoris, récents, tags, recherche, renommage par lot, corbeille, glisser-déposer et associations avec le Pack sont conservés.
+- Quick Look et actions clavier hérités restent disponibles.
 
-Les favoris sont des métadonnées sur les éléments de l'espace personnel. Les onglets sont synchronisés dans les préférences utilisateur.
+### Quatre nouvelles applications du Shop
+Les applications sont installées/désinstallées par utilisateur et synchronisées avec `users/{uid}`. Leurs identifiants sont dans la liste blanche du code ; aucune application arbitraire issue de Firestore n'est exécutée. Leurs icônes SVG sont originales.
 
-### Spotlight
-- Recherche des applications disponibles et des fichiers personnels.
-- Résultats groupés et navigation clavier avec les flèches et Entrée.
-- Calculatrice locale avec opérations arithmétiques simples et parenthèses.
-- Conversions de longueur, masse, volume et température.
-- Définitions locales courantes et actions rapides : Réglages, Shop, widgets et verrouillage.
+| Application | Fonctionnalités V8 | Permissions / limites |
+|---|---|---|
+| **Studio Photo** | Import d'images locales ou depuis les éléments Finder/Drive disponibles dans la session ; recadrage par coordonnées, rotation, miroir, luminosité, contraste, saturation, N&B, sépia, flou, texte, rectangle, annuler/refaire, export PNG/JPG, sauvegarde Drive. | Traitement Canvas local. Sauvegarde Drive uniquement après action et connexion. Les fonctions d'édition sont volontairement simples ; pas de détourage automatique ni de retouche IA. |
+| **Jacopo Dessin** | Toile Canvas, pinceau, gomme, couleur, épaisseur, ligne, rectangle, ellipse, texte, annuler/refaire, effacer, export PNG et sauvegarde Drive. | Une seule toile/calque dans cette version ; pas de gestion multi-calques. |
+| **Jacopo Vidéo** | Import local de clips vidéo, audio et images ; pistes visuelle/audio/texte, sélection, déplacement dans l'ordre, division et suppression, aperçu du clip, titre/sous-titre, vitesse, volume d'aperçu, filtre, fondu simple, export avec MediaRecorder. | Timeline simple : aperçu par clip, sans lecture continue synchronisée de toute la séquence. La piste audio est listée et prévisualisable, mais n'est **pas mixée dans l'export**. Découpe par division à la position de lecture ou au milieu, pas de poignées de trim. MP4 dépend du navigateur ; WebM est souvent le repli. Aucun export si le navigateur n'expose pas MediaRecorder/captureStream ou un codec pris en charge. Ce n'est pas un remplacement de CapCut ou d'un logiciel de montage natif. |
+| **Traducteur** | Traduction par MyMemory dans 12 langues principales, copie, synthèse vocale si disponible, historique récent synchronisé dans les préférences, raccourci Spotlight `traduire …`. | Langue source choisie manuellement ; pas de détection automatique. Le texte est transmis à MyMemory et les quotas/disponibilités dépendent de ce service tiers. En cas d'échec, aucune traduction fictive n'est affichée. |
 
-Le dictionnaire est volontairement réduit et les conversions ne comprennent pas les taux de change actualisés.
+Le Pack Jacopo OS conserve uniquement ses quatre applications : Texte, Tableur, Présentation et PDF. L'ajout des quatre outils de création au catalogue n'étend pas le bundle du Pack.
 
-### Shop V2
-- Pack Jacopo OS conservé en première position et en vedette.
-- Visuels des applications, catégories, recommandations et historique d'installation/désinstallation.
-- Badge de version et action de mise à jour pour les applications déjà installées avec un ancien marqueur de version.
-- Pas de fausses notes, de faux compteurs de téléchargements ni de code arbitraire chargé depuis Firestore.
-
-**Limite importante :** les applications sont servies par le même portail statique. Le bouton de mise à jour synchronise le marqueur de version et les métadonnées d'installation dans Firestore ; il ne télécharge pas un binaire séparé. La mise à jour réelle du code se fait lors de la publication d'une nouvelle version du site.
-
-### Pack Jacopo OS
-- Modèles de document (compte rendu, cours, lettre), modèles de tableur (budget, suivi de projet) et modèle de présentation.
-- Liste de documents Office récents dans les applications du Pack.
-- État d'enregistrement visible et sauvegarde automatique Drive existante.
-- Tableur : fonctions supplémentaires `NB`/`COUNT`, `NBVAL`/`COUNTA`, `PRODUIT`/`PRODUCT`, `ARRONDI`/`ROUND`, plus fonctions V6 ; graphiques histogramme et courbe affichés dans le portail.
-- Export DOCX, XLSX, CSV, PPTX et PDF selon l'application.
-
-**PPTX :** l'import et l'édition de présentations PPTX existantes ne sont pas pris en charge. La création et l'export PPTX restent disponibles. Les formules et graphiques Tableur ne remplacent pas Excel.
-
-### PWA et mode hors ligne
-- `manifest.webmanifest` et `service-worker.js` ajoutés pour proposer l'installation PWA lorsque le navigateur et l'hébergement le permettent.
-- Le Service Worker met en cache le shell statique et les ressources locales du portail.
-- Une indication réseau distingue l'état hors ligne.
-
-**Limite hors ligne :** le cache ne rend pas Firebase Authentication, Firestore, Google Drive ni les bibliothèques CDN disponibles sans réseau. Il n'y a pas de file d'attente de modifications cloud hors ligne ni de synchronisation différée garantie. Le mode hors ligne permet surtout de retrouver le shell statique et d'afficher clairement l'indisponibilité des services distants.
+### Pack et services V7.1 conservés
+- Texte, Tableur, Présentation et PDF restent des applications distinctes du Pack ; seules des retouches visuelles légères sont incluses.
+- Les fonctionnalités précédentes de Shop, Portefeuille, Genie, Dock drop, fonds d'écran, sons, widgets, sauvegarde Drive, Finder, Spotlight, fenêtres, bureaux virtuels et historique d'installation sont conservées.
+- Les marqueurs de version du Shop sont des métadonnées d'installation, pas des binaires indépendants : le code des applications est servi avec le portail statique et se met à jour lors de la publication du site.
 
 ## Raccourcis principaux
 
 | Raccourci | Action |
 |---|---|
-| `Ctrl/⌘ + K` | Spotlight |
-| `Ctrl/⌘ + N` | Nouvelle note (raccourci V5) |
-| `Ctrl/⌘ + W` | Fermer la fenêtre active (raccourci V5) |
+| `Ctrl/⌘ + K` ou `Ctrl/⌘ + Espace` | Spotlight |
+| `Ctrl/⌘ + N` | Nouvelle note |
+| `Ctrl/⌘ + W` | Fermer la fenêtre active |
 | `Ctrl/⌘ + Alt + L` | Verrouiller Jacopo OS |
 | `Ctrl/⌘ + Alt + ←/→/↑/↓` | Tuiler la fenêtre active |
 | `Ctrl/⌘ + Shift + V` | Historique du presse-papiers V6 |
 | `Ctrl/⌘ + Shift + S` | Capture PNG V6 |
 | `Ctrl/⌘ + Shift + M` | Stage Manager V6 |
-| `Ctrl/⌘ + Alt + 1…6` | Changer de bureau virtuel V6 |
-| `Ctrl/⌘ + Shift + W` | Widgets V6 |
+| `Ctrl/⌘ + Alt + 1…6` | Changer de bureau virtuel |
+| `Ctrl/⌘ + Shift + W` | Widgets |
 | `F3` | Mission Control |
 | `F4` | Launchpad |
-| `Espace` | Aperçu rapide du fichier sélectionné |
+| `Espace` | Quick Look dans Finder |
 | `Échap` | Fermer les panneaux temporaires |
 
-## Architecture et compatibilité
+## Architecture, données et compatibilité
 
-- Site statique publié à la racine d'un dépôt GitHub Pages.
-- Firebase Authentication Google et Firestore sous `users/{uid}`.
-- Les données des utilisateurs restent séparées par UID via `firestore.rules`.
-- `installedApps` et `installedAppVersions` sont conservés sur le document `users/{uid}`.
-- Les préférences (widgets, onglets Finder, session, apparence, etc.) sont enregistrées dans `users/{uid}/settings/preferences`.
-- Google Drive API v3 avec scope `drive.file` et dossier personnel `Jacopo OS Portal`.
-- Les fichiers du Pack sont enregistrés dans le Drive de l'utilisateur lorsque Drive est connecté.
-- `firebase-config.js` et `google-drive-config.js` sont conservés byte-for-byte depuis l'archive V6 reçue. Gardez les configurations de production si elles sont plus récentes.
-- Aucun secret, paiement, service Blaze ou Firebase Storage ajouté.
-- `storage.rules` reste en refus d'accès.
+- Site statique à publier à la racine d'un dépôt GitHub Pages, en HTTPS.
+- Firebase Authentication Google et Firestore sous `users/{uid}` ; les préférences vont dans `users/{uid}/settings/preferences`.
+- Les règles Firestore existantes limitent les données à l'UID authentifié. Les configurations Firebase et OAuth Drive de l'archive source sont conservées sans modification.
+- Google Drive API v3 avec scope `drive.file` et dossier « Jacopo OS Portal ».
+- Les nouveaux outils Photo/Dessin/Vidéo travaillent localement dans l'onglet jusqu'à une action d'enregistrement explicite. Traducteur transmet les textes à MyMemory ; l'historique revient dans les préférences personnelles.
+- Les bibliothèques du Pack sont chargées à la demande depuis CDN ; leur indisponibilité ne doit pas bloquer le démarrage du bureau.
+- Aucun secret, service Blaze, paiement ou stockage Firebase Storage ajouté. `storage.rules` est conservé.
 
 ## Publication GitHub Pages
 
-1. Décompresser l'intégralité de `Jacopo-OS-Portal-V7.zip` à la racine du dépôt.
-2. Conserver les configurations Firebase et Google Drive de production si elles sont plus récentes que celles de l'archive.
-3. Publier `firestore.rules` dans Firebase Console si la version de production n'est pas déjà identique.
-4. Vérifier le domaine GitHub Pages dans Firebase Authentication et les origines OAuth Google.
-5. Publier depuis la racine du dépôt en HTTPS.
-6. Recharger sans cache ; les ressources locales utilisent `v=7.0`.
-7. Tester l'authentification, les préférences Firestore, l'installation des applications et l'enregistrement Drive avec des comptes de test.
-8. Autoriser le Service Worker et tester l'installation PWA sur un navigateur compatible.
+1. Décompresser l'intégralité de `Jacopo-OS-Portal-V8.zip` à la racine du dépôt, sans aplatir ni omettre les dossiers `assets/`.
+2. Garder `firebase-config.js` et `google-drive-config.js` intacts ; vérifier qu'ils contiennent les configurations de production attendues.
+3. Vérifier le domaine GitHub Pages dans Firebase Authentication et les origines OAuth de Google Drive.
+4. Vérifier ou publier `firestore.rules` dans Firebase Console ; ne pas élargir les règles à tous les utilisateurs.
+5. Publier depuis la racine du dépôt avec HTTPS.
+6. Recharger sans cache ; les ressources versionnées utilisent `v=8.0` et le Service Worker a le nom `jacopo-os-v8-shell`.
+7. Effectuer les tests prioritaires de `assets/checklist.md`, notamment les comptes séparés, le mot de passe, les exports, les services CDN et les navigateurs cibles.
 
-## Bibliothèques tierces
+## Dépendances et licences
 
-Les bibliothèques du Pack et de capture sont chargées à la demande depuis jsDelivr. Elles ne sont pas nécessaires au démarrage du bureau. Voir `THIRD_PARTY_NOTICES.md` pour les versions et licences. Une panne CDN doit affecter uniquement la fonction qui demande la bibliothèque.
+Les dépendances du Pack sont importées à la demande depuis des CDN et ne sont pas incluses dans l'archive. Le SDK Firebase est importé depuis gstatic. Traducteur utilise un service HTTP tiers MyMemory sans clé API ; ce n'est pas une bibliothèque embarquée. Voir `THIRD_PARTY_NOTICES.md`.
 
-## Tests prioritaires
+## Tests et limites de certification
 
-Voir `assets/checklist.md`. Les parcours graphiques, OAuth, Firestore multi-comptes, Drive, Service Worker et PWA doivent être testés sur le domaine de production.
-
-## Limites honnêtes
-
-- Le verrouillage est visuel, pas une protection d'accès sécurisée.
-- Les widgets Météo et Musique sont des raccourcis vers les applications existantes.
-- Les bureaux virtuels et le tuilage sont internes au navigateur.
-- Le presse-papiers système et les API de partage restent soumis aux permissions et capacités du navigateur.
-- Le dictionnaire local n'est pas exhaustif ; aucune conversion monétaire live n'est proposée.
-- Le Shop ne télécharge pas de binaires distincts : les mises à jour de code arrivent avec la publication du portail.
-- PPTX existant : import/édition non pris en charge.
-- Tableur : moteur de formules et graphiques simplifiés, une seule feuille active ; ne remplace pas Excel.
-- Le PWA cache le shell, pas les services cloud ; les écritures hors ligne ne sont pas mises en file d'attente.
-- Les images externes, iframes et ressources soumises à CORS peuvent ne pas être présentes dans les captures.
-- Les services Firebase, Google Drive et les CDN nécessitent une connexion réseau.
-- Les animations Liquid Glass et Genie dépendent du navigateur, du GPU et des préférences d'accessibilité.
+Les contrôles statiques, l'intégrité de l'archive et les tests unitaires locaux sont listés dans `assets/checklist.md`. Les parcours graphiques, OAuth, Firestore multi-comptes, Drive, Service Worker, codecs vidéo et PWA doivent être testés sur le domaine de production. Une analyse statique ne prouve pas l'absence de régression visuelle ou de problème de quota externe.
 
 ## Fichiers
 
-L'archive contient les sources complètes, les règles, les notices de licences, le Service Worker, le manifeste PWA, les fonds d'écran et leurs crédits. La liste exacte est fournie dans la réponse de livraison.
+L'archive fournit le site complet, les configurations et règles source, les notices, le manifeste PWA, le Service Worker, les icônes Jacopo, les fonds d'écran et leurs crédits. La liste exacte figure dans le récapitulatif de livraison.

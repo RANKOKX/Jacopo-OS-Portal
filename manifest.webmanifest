@@ -1,7 +1,7 @@
 {
   "name": "Jacopo OS Portal",
   "short_name": "Jacopo OS",
-  "description": "Votre bureau personnel Jacopo OS",
+  "description": "Un bureau web personnel Jacopo OS avec applications et créations.",
   "lang": "fr-FR",
   "start_url": "./",
   "scope": "./",

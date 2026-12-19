@@ -1,8 +1,8 @@
-# Notices des bibliothèques tierces — Jacopo OS Portal V7
+# Notices des bibliothèques et services tiers — Jacopo OS Portal V8
 
-Les bibliothèques de documents et de capture sont chargées à la demande depuis jsDelivr. Le SDK Firebase JavaScript est importé depuis gstatic.com pour l'authentification et Firestore. Ces dépendances ne sont pas intégrées dans l'archive et ne sont pas nécessaires au rendu initial du shell. La PWA et le Service Worker n'ajoutent pas de bibliothèque tierce.
+Les bibliothèques de documents et de capture sont chargées à la demande depuis jsDelivr. Le SDK Firebase JavaScript est importé depuis gstatic.com pour l'authentification et Firestore. Ces dépendances ne sont pas intégrées dans l'archive et ne sont pas nécessaires au rendu initial du shell. Les nouvelles applications Studio Photo, Jacopo Dessin et Jacopo Vidéo utilisent les API natives du navigateur (Canvas, MediaRecorder, URL, Web Crypto) et n'ajoutent pas de bibliothèque tierce.
 
-| Projet | Version utilisée | Licence | Source officielle |
+| Projet / service | Version utilisée | Licence / conditions | Source |
 |---|---:|---|---|
 | SheetJS Community Edition | 0.18.5 | Apache License 2.0 | https://docs.sheetjs.com/docs/miscellany/license/ |
 | Mammoth.js | 1.8.0 | BSD-2-Clause | https://github.com/mwilliamson/mammoth.js |
@@ -12,11 +12,15 @@ Les bibliothèques de documents et de capture sont chargées à la demande depui
 | pdf-lib | 1.17.1 | MIT | https://github.com/Hopding/pdf-lib |
 | html2canvas | 1.4.1 | MIT | https://github.com/niklasvh/html2canvas |
 | Firebase JavaScript SDK | 10.14.1 | Apache License 2.0 | https://github.com/firebase/firebase-js-sdk |
+| MyMemory Translation API | Service HTTP distant, non embarqué | Conditions et quotas du fournisseur | https://mymemory.translated.net/doc/spec.php |
+| Google Fonts (DM Sans, Manrope) | Chargement CSS distant | Polices sous SIL Open Font License | https://fonts.google.com/ |
 
 ## Résumé des obligations
 
-- **Apache-2.0** : conserver les notices de copyright/licence applicables et joindre le texte de licence lors d'une redistribution de copies du logiciel.
+- **Apache-2.0** : conserver les notices de copyright/licence applicables et joindre le texte de licence lors d'une redistribution des copies du logiciel.
 - **BSD-2-Clause** : conserver l'avis de copyright, les conditions et l'avertissement dans les redistributions source ou binaire.
 - **MIT** : conserver l'avis de copyright et le texte de licence dans les copies ou parties substantielles.
+- **SIL Open Font License** : respecter la licence de la police si les fichiers de polices sont redistribués. Ici, les polices sont demandées au service Google Fonts ; elles ne sont pas incluses dans l'archive.
+- **MyMemory** : le texte soumis est envoyé au service distant. Ses limites de requêtes, sa disponibilité et ses conditions peuvent évoluer ; voir la politique du fournisseur avant un usage sensible ou intensif.
 
 Ces bibliothèques ne sont pas copiées dans cette archive ; elles sont importées dynamiquement à l'exécution. Les notices sont fournies pour transparence et attribution. Vérifier les conditions exactes de chaque version au moment d'une redistribution ou d'une modification du mode d'intégration.

@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
   <meta charset="utf-8">
-  <link rel="manifest" href="manifest.webmanifest?v=7.1">
+  <link rel="manifest" href="manifest.webmanifest?v=8.0">
 <link rel="apple-touch-icon" href="assets/icons/jacopo-pwa-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#101a30">
@@ -10,8 +10,8 @@
   <meta name="theme-color" content="#101629">
   <meta name="description" content="Jacopo OS Portal — votre bureau personnel synchronisé.">
   <title>Jacopo OS Portal</title>
-  <link rel="stylesheet" href="assets/golden-gate-tokens.css?v=7.1">
-  <link rel="stylesheet" href="styles.css?v=7.1">
+  <link rel="stylesheet" href="assets/golden-gate-tokens.css?v=8.0">
+  <link rel="stylesheet" href="styles.css?v=8.0">
   <link rel="privacy-policy" href="privacy.html">
   <script src="https://accounts.google.com/gsi/client" async defer></script>
 </head>
@@ -62,6 +62,7 @@
         <span class="sync-indicator" id="sync-indicator"><i></i><span id="sync-label">Hors ligne</span></span>
         <button class="status-button" id="search-open" aria-label="Spotlight" title="Spotlight (⌘ Espace)"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 5 5"/></svg></button>
         <button class="status-button" id="control-open" aria-label="Centre de contrôle" title="Centre de contrôle"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 17h16"/><circle cx="9" cy="7" r="2.2"/><circle cx="15" cy="17" r="2.2"/></svg></button>
+        <button class="status-button" id="notifications-open" aria-label="Notifications" title="Notifications"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></svg></button>
         <span id="menu-date"></span><span id="menu-time"></span>
         <button id="account-menu" class="account-chip" aria-label="Compte"><img id="menu-avatar" alt=""></button>
       </div>
@@ -107,8 +108,8 @@
   <input id="file-picker" type="file" multiple hidden>
   <input id="wallpaper-picker-v5" type="file" accept="image/*" hidden>
   <audio id="audio-player" preload="metadata"></audio>
-  <script src="assets/gg-wallpaper.js?v=7.1" defer></script>
-  <script src="assets/gg-window-drag.js?v=7.1" defer></script>
-  <script type="module" src="app.js?v=7.1"></script>
+  <script src="assets/gg-wallpaper.js?v=8.0" defer></script>
+  <script src="assets/gg-window-drag.js?v=8.0" defer></script>
+  <script type="module" src="app.js?v=8.0"></script>
 </body>
 </html>

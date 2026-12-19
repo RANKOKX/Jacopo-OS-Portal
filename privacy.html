@@ -4,12 +4,12 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#101629">
-  <meta name="description" content="Politique de confidentialité de Jacopo OS Portal.">
+  <meta name="description" content="Politique de confidentialité de Jacopo OS Portal V8.">
   <title>Confidentialité — Jacopo OS Portal</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="styles.css?v=8.0">
   <style>
     body{min-height:100vh;background:radial-gradient(ellipse at 18% 8%,#344b8a 0,transparent 42%),radial-gradient(ellipse at 88% 90%,#553c78 0,transparent 38%),#101629;color:#f5f6ff;font-family:'DM Sans',sans-serif;padding:42px 18px}
     .privacy-card{max-width:850px;margin:0 auto;padding:clamp(24px,5vw,54px);border:1px solid #ffffff24;border-radius:26px;background:#ffffff12;backdrop-filter:blur(24px);box-shadow:0 28px 90px #0005}
@@ -22,37 +22,47 @@
     <a class="privacy-back" href="./">← Retour à Jacopo OS Portal</a>
     <div class="privacy-mark" aria-hidden="true">J</div>
     <h1>Politique de confidentialité</h1>
-    <p><strong>Dernière mise à jour : 19 décembre 2026</strong></p>
-    <p>Jacopo OS Portal est un bureau web personnel. Cette page explique quelles données sont utilisées et où elles sont stockées.</p>
+    <p><strong>Dernière mise à jour : 19 décembre 2026 — V8.0</strong></p>
+    <p>Jacopo OS Portal est un bureau web personnel. Cette page décrit les données utilisées, leur destination et les limites des protections proposées. L'interface est hébergée comme un site statique ; les services Firebase, Google et les services tiers restent soumis à leurs propres conditions.</p>
+
     <h2>1. Données utilisées</h2>
     <ul>
       <li><strong>Identité Google :</strong> nom, adresse e-mail et photo de profil fournis par Firebase Authentication pour ouvrir votre session.</li>
       <li><strong>Données du portail :</strong> bureau, positions des icônes et fenêtres, notes, réglages, favoris, arborescence et métadonnées des fichiers, enregistrés dans Cloud Firestore sous votre identifiant utilisateur.</li>
-      <li><strong>Applications personnelles V5 :</strong> cartes de fidélité et passes (nom, type, quatre derniers chiffres facultatifs, expiration facultative et code-barres/QR textuel facultatif), événements du calendrier, rappels et historique des notifications. Ces informations sont enregistrées sous votre espace Firestore personnel. N'enregistrez jamais de numéro bancaire complet, CVV, PIN ou mot de passe.</li>
-      <li><strong>Applications personnelles V5 :</strong> cartes de fidélité et passes, événements, rappels et notifications sont stockés sous votre espace Firestore personnel.</li>
-      <li><strong>Applications installées V6 :</strong> la liste des identifiants d'applications du catalogue que vous avez installées est enregistrée dans le document Firestore <code>users/{uid}</code>.</li>
-      <li><strong>Documents du Pack V6 :</strong> les documents Texte, Tableur et Présentation que vous enregistrez sont envoyés dans le dossier Jacopo OS Portal de votre Google Drive. Les PDF ouverts et annotés restent dans votre navigateur jusqu'à export.</li>
-      <li><strong>Fonds d'écran personnels :</strong> une image importée comme fond d'écran est envoyée dans le dossier Jacopo OS Portal de votre Google Drive si vous choisissez de la synchroniser.</li>
+      <li><strong>Applications personnelles :</strong> cartes de fidélité et passes, événements du calendrier, rappels et historique des notifications, lorsqu'ils sont utilisés. N'enregistrez jamais de numéro bancaire complet, CVV, PIN ou mot de passe de compte.</li>
+      <li><strong>Applications installées :</strong> la liste des identifiants d'applications du catalogue installées est enregistrée dans le document Firestore <code>users/{uid}</code>.</li>
+      <li><strong>Documents du Pack :</strong> les documents Texte, Tableur et Présentation enregistrés sont envoyés dans le dossier Jacopo OS Portal de votre Google Drive. Les PDF ouverts et annotés restent dans le navigateur jusqu'à export.</li>
+      <li><strong>Images et créations :</strong> Studio Photo, Jacopo Dessin et Jacopo Vidéo traitent les fichiers importés localement dans l'onglet. Les images et dessins restent locaux jusqu'à ce que vous choisissiez explicitement « Enregistrer dans Drive ». L'export vidéo télécharge un fichier sur l'appareil ; il n'est pas envoyé automatiquement dans Drive.</li>
+      <li><strong>Historique Traducteur :</strong> les extraits source et résultat des traductions récentes peuvent être enregistrés dans vos préférences Firestore personnelles pour synchroniser l'historique.</li>
+      <li><strong>Verrouillage local :</strong> si vous définissez un mot de passe, le portail génère un sel aléatoire et un hash PBKDF2-SHA-256 (600 000 itérations). Seul cet enregistrement dérivé, accompagné du sel et des paramètres nécessaires à la vérification, est stocké dans vos préférences Firestore. Le mot de passe en clair n'est ni conservé ni transmis à Firestore.</li>
+      <li><strong>Fonds d'écran personnels :</strong> une image importée comme fond d'écran est envoyée au dossier Jacopo OS Portal de votre Drive si vous choisissez de la synchroniser.</li>
       <li><strong>Fichiers Google Drive :</strong> Jacopo OS Portal utilise l'autorisation OAuth limitée <code>drive.file</code> pour créer et gérer les fichiers et le dossier « Jacopo OS Portal » associés à l'application.</li>
     </ul>
+
     <h2>2. Accès à Google Drive</h2>
     <p>L'application n'utilise pas l'autorisation générale d'accès à tout votre Drive. Elle ne demande pas à lire les autres fichiers personnels qui ne sont pas créés par l'application ou explicitement ouverts avec celle-ci. Les fichiers envoyés depuis Jacopo OS Portal sont stockés dans votre propre compte Google Drive et utilisent votre quota Google.</p>
-    <p>Le jeton d'accès Google Drive est conservé temporairement en mémoire dans votre navigateur. Il n'est pas enregistré dans Firestore ni dans le code source du site.</p>
+    <p>Le jeton d'accès Google Drive est conservé temporairement en mémoire dans votre navigateur. Il n'est pas enregistré dans Firestore ni dans le code source du site. La connexion Drive est distincte de la connexion Firebase Authentication.</p>
+
     <h2>3. Stockage et séparation des utilisateurs</h2>
-    <p>Chaque utilisateur connecté dispose de son propre espace Firestore, séparé par son identifiant Firebase. Les règles de sécurité empêchent un compte d'accéder aux données Firestore d'un autre compte. Les fichiers binaires restent dans le Google Drive du compte qui a autorisé l'application.</p>
-    <h2>4. Partage et vente</h2>
-    <p>Jacopo OS Portal ne vend pas les données personnelles et ne les utilise pas à des fins publicitaires. Les données ne sont pas partagées volontairement avec d'autres utilisateurs du portail.</p>
-    <h2>5. Suppression des données</h2>
-    <p>Vous pouvez supprimer les éléments depuis Jacopo OS Portal. Pour retirer définitivement un fichier, vérifiez également la corbeille et le dossier Jacopo OS Portal dans votre Google Drive. Vous pouvez révoquer l'accès OAuth depuis les paramètres de sécurité de votre compte Google. Les notes, réglages et métadonnées Firestore peuvent être supprimés depuis l'application ou sur demande au contact ci-dessous.</p>
-    <h2>6. Bibliothèques de documents et services externes</h2>
-    <p>Les applications Jacopo Texte, Tableur, Présentation et PDF chargent à la demande des bibliothèques libres depuis le CDN jsDelivr. Ces requêtes nécessitent une connexion réseau et transmettent au fournisseur CDN les informations techniques habituelles de connexion (notamment l'adresse IP et les métadonnées de requête). Les bibliothèques ne sont pas téléchargées au démarrage du bureau. Consultez <a href="THIRD_PARTY_NOTICES.md">les notices des bibliothèques</a>.</p>
-    <p>L'application Météo utilise le service public Open-Meteo. Une recherche de ville transmet le nom de la ville au service. La géolocalisation du navigateur n'est demandée qu'après votre clic sur « Ma position » ; si vous l'autorisez, les coordonnées sont utilisées pour demander les prévisions. La météo peut être indisponible en cas de panne ou de perte de connexion.</p>
-    <p>Les fonctions de partage et de presse-papiers utilisent les API du navigateur uniquement après votre action.</p>
-    <p>Les nouvelles fonctions de bureau (historique du presse-papiers, capture d’écran, partage, dictionnaire et conversions) ne sont activées qu’à la demande. L’historique du presse-papiers reste local à l’onglet et n’est pas synchronisé avec Firestore.</p>
-    <h2>7. Fonctions de bureau V7 et mode hors ligne</h2>
-    <p>Les widgets, onglets Finder, dispositions de fenêtres et historiques d'installation sont enregistrés dans les préférences ou métadonnées Firestore de votre compte connecté, sous votre chemin utilisateur. Les positions des widgets sont synchronisées dans vos préférences personnelles.</p>
-    <p>L'écran de verrouillage V7 est un verrouillage visuel de l'interface et ne constitue pas une protection de l'appareil ni une authentification supplémentaire. Le presse-papiers conserve un historique local à l'onglet ; l'accès au presse-papiers système est demandé uniquement après une action de l'utilisateur.</p>
-    <p>Le manifeste PWA et le Service Worker peuvent mettre en cache les ressources statiques du portail sur le même appareil. Ils ne mettent pas en cache les jetons d'authentification, les fichiers Drive ou les données Firestore. Les services cloud et les bibliothèques hébergées sur CDN nécessitent une connexion réseau.</p>
+    <p>Chaque utilisateur connecté dispose de son propre espace Firestore, séparé par son identifiant Firebase. Les règles Firestore présentes dans l'archive limitent l'accès au compte authentifié correspondant. Les fichiers binaires restent dans le Google Drive du compte qui a autorisé l'application.</p>
+
+    <h2>4. Services externes et transfert de données</h2>
+    <p><strong>Traducteur / MyMemory :</strong> lorsque vous cliquez sur « Traduire », le texte source est transmis à l'API distante MyMemory, par requêtes successives limitées à 470 octets chacune. La langue source et la langue cible sont transmises avec le texte. Le portail ne propose pas de détection automatique de la langue dans cette version. Évitez d'envoyer des données personnelles, confidentielles ou sensibles. La qualité, la conservation éventuelle, les quotas et la disponibilité dépendent des conditions du fournisseur.</p>
+    <p><strong>Bibliothèques du Pack :</strong> Jacopo Texte, Tableur, Présentation, PDF et certaines fonctions de capture chargent à la demande des bibliothèques libres depuis le CDN jsDelivr. Le SDK Firebase JavaScript est importé depuis gstatic.com. Ces requêtes nécessitent une connexion réseau et transmettent aux fournisseurs CDN les informations techniques habituelles (notamment adresse IP et métadonnées de requête). Voir <a href="THIRD_PARTY_NOTICES.md">les notices des bibliothèques et services tiers</a>.</p>
+    <p><strong>Météo :</strong> le service Open-Meteo peut recevoir le nom de ville recherché. La géolocalisation du navigateur n'est demandée qu'après votre clic sur « Ma position » ; si vous l'autorisez, les coordonnées sont utilisées pour demander les prévisions.</p>
+    <p><strong>Polices :</strong> DM Sans et Manrope sont chargées depuis Google Fonts lorsqu'une connexion est disponible. Les fonctions de partage et de presse-papiers utilisent les API du navigateur uniquement après votre action.</p>
+
+    <h2>5. Verrouillage et sécurité</h2>
+    <p>Le mot de passe Jacopo OS sert uniquement à afficher ou masquer l'interface locale. Il ne constitue pas une authentification serveur, ne remplace pas le verrouillage de l'ordinateur et ne protège pas les données déjà chargées dans la mémoire du navigateur. Une personne ayant accès au profil du navigateur, aux outils de développement ou au contexte d'exécution peut contourner ce verrou. Ne réutilisez pas le mot de passe d'un autre compte et ne considérez pas cette fonction comme un coffre-fort.</p>
+    <p>Le hash salé est stocké dans le document de préférences personnel de l'utilisateur. Il est exclu de l'export JSON des préférences. La déconnexion Firebase n'efface pas les fichiers que vous avez déjà enregistrés dans votre Google Drive.</p>
+
+    <h2>6. Partage, vente et suppression</h2>
+    <p>Jacopo OS Portal ne vend pas les données personnelles et ne les utilise pas à des fins publicitaires. Les données Firestore sont séparées par utilisateur et ne sont pas partagées volontairement avec les autres utilisateurs du portail.</p>
+    <p>Vous pouvez supprimer les éléments depuis Jacopo OS Portal. Pour retirer définitivement un fichier, vérifiez également la corbeille et le dossier Jacopo OS Portal dans votre Google Drive. Vous pouvez révoquer l'accès OAuth depuis les paramètres de sécurité de votre compte Google. Les notes, réglages et métadonnées Firestore peuvent être supprimés depuis l'application ou via les procédures associées au compte.</p>
+
+    <h2>7. Mode hors ligne et PWA</h2>
+    <p>Le manifeste PWA et le Service Worker V8 peuvent mettre en cache le shell statique, les icônes, les styles, les scripts et certains fonds d'écran sur le même appareil. Ils ne mettent pas en cache les jetons d'authentification, les fichiers Drive ou les données Firestore. Les services cloud, MyMemory et les bibliothèques hébergées sur CDN nécessitent une connexion réseau. Aucune file d'attente générale d'écritures cloud hors ligne n'est promise.</p>
+
     <h2>8. Contact</h2>
     <p>Pour toute question relative à la confidentialité : <a href="mailto:gabrielpezzoli03@gmail.com">gabrielpezzoli03@gmail.com</a>.</p>
   </main>
