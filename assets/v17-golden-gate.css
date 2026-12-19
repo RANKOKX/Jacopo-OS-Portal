@@ -1,0 +1,193 @@
+/* Jacopo OS Portal V17 — palette globale, diagnostics accessibles, surfaces opaques. */
+:root {
+  --v17-ink: #17243a;
+  --v17-muted: #52627a;
+  --v17-surface: #fbfcff;
+  --v17-panel: #f0f4fa;
+  --v17-border: rgba(31, 49, 76, .18);
+  --v17-accent: #1769d2;
+  --v17-focus: #075fd2;
+  --v17-shadow: 0 24px 80px rgba(0, 0, 0, .30);
+}
+.v17-command-launcher {
+  display: inline-grid;
+  place-items: center;
+  width: 31px;
+  height: 29px;
+  margin-inline: 2px;
+  border: 1px solid rgba(255,255,255,.32);
+  border-radius: 9px;
+  color: inherit;
+  background: rgba(255,255,255,.18);
+  -webkit-backdrop-filter: blur(14px) saturate(1.25);
+  backdrop-filter: blur(14px) saturate(1.25);
+}
+.v17-command-launcher svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.8; }
+.v17-command-launcher:hover { background: rgba(255,255,255,.34); }
+.v17-command-backdrop,
+.v17-diagnostic-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 21000;
+  display: grid;
+  place-items: start center;
+  overflow: auto;
+  padding: min(11vh, 92px) 18px 24px;
+  background: rgba(8, 15, 28, .46);
+  -webkit-backdrop-filter: blur(18px) saturate(1.2);
+  backdrop-filter: blur(18px) saturate(1.2);
+  animation: v17-backdrop-in .14s ease-out both;
+}
+.v17-command-backdrop[hidden] { display: none; }
+.v17-command-dialog,
+.v17-diagnostic-dialog {
+  width: min(720px, 100%);
+  max-height: min(76vh, 720px);
+  display: grid;
+  grid-template-rows: auto auto minmax(0, 1fr) auto;
+  overflow: hidden;
+  color: var(--v17-ink);
+  background: var(--v17-surface);
+  border: 1px solid var(--v17-border);
+  border-radius: 19px;
+  box-shadow: var(--v17-shadow), inset 0 1px rgba(255,255,255,.9);
+  animation: v17-dialog-in .16s ease-out both;
+}
+.v17-command-heading,
+.v17-diagnostic-heading {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  padding: 15px 17px 12px;
+  color: var(--v17-ink);
+  background: var(--v17-surface);
+}
+.v17-command-heading > div,
+.v17-diagnostic-heading > div { display: grid; flex: 1; min-width: 0; gap: 3px; }
+.v17-command-heading strong,
+.v17-diagnostic-heading strong { font-size: 14px; font-weight: 760; }
+.v17-command-heading small,
+.v17-diagnostic-heading small { color: var(--v17-muted); font-size: 11px; }
+.v17-command-mark {
+  width: 35px;
+  height: 35px;
+  display: grid;
+  place-items: center;
+  flex: 0 0 auto;
+  border-radius: 10px;
+  color: #174f9d;
+  background: #e2edfc;
+  font-size: 21px;
+  font-weight: 750;
+}
+.v17-command-close,
+.v17-diagnostic-close {
+  width: 31px;
+  height: 31px;
+  display: grid;
+  place-items: center;
+  flex: 0 0 auto;
+  border: 1px solid var(--v17-border);
+  border-radius: 9px;
+  color: var(--v17-ink);
+  background: var(--v17-panel);
+  font-size: 19px;
+  cursor: pointer;
+}
+.v17-command-search {
+  width: calc(100% - 30px);
+  min-height: 44px;
+  margin: 0 15px 11px;
+  padding: 10px 13px;
+  border: 1px solid #b9c7d9;
+  border-radius: 11px;
+  outline: none;
+  color: #17243a;
+  background: #fff;
+  font: inherit;
+  font-size: 14px;
+}
+.v17-command-search:focus-visible { outline: 2px solid var(--v17-focus); outline-offset: 2px; }
+.v17-command-list { min-height: 96px; overflow: auto; display: grid; align-content: start; gap: 2px; padding: 0 10px 10px; background: var(--v17-surface); }
+.v17-command-option {
+  width: 100%;
+  min-height: 50px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 8px 11px;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  color: var(--v17-ink);
+  background: var(--v17-surface);
+  text-align: left;
+  cursor: pointer;
+}
+.v17-command-option[aria-selected="true"],
+.v17-command-option:hover { border-color: rgba(23,105,210,.16); color: #123f80; background: #eaf2ff; }
+.v17-command-copy { display: grid; min-width: 0; gap: 3px; }
+.v17-command-copy strong { overflow: hidden; font-size: 12px; font-weight: 720; text-overflow: ellipsis; white-space: nowrap; }
+.v17-command-copy small { overflow: hidden; color: var(--v17-muted); font-size: 10px; text-overflow: ellipsis; white-space: nowrap; }
+.v17-command-kind { flex: 0 0 auto; color: #526781; font-size: 10px; }
+.v17-command-empty { margin: 16px 12px; color: var(--v17-muted); font-size: 12px; }
+.v17-command-footer,
+.v17-diagnostic-footer {
+  min-height: 36px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 13px;
+  padding: 8px 12px;
+  border-top: 1px solid var(--v17-border);
+  color: var(--v17-muted);
+  background: var(--v17-panel);
+  font-size: 10px;
+}
+.v17-command-footer kbd { padding: 2px 6px; border: 1px solid var(--v17-border); border-radius: 5px; background: var(--v17-surface); font: inherit; }
+.v17-diagnostic-backdrop { place-items: center; padding-top: 24px; }
+.v17-diagnostic-dialog { grid-template-rows: auto minmax(0, 1fr) auto; width: min(680px, 100%); }
+.v17-diagnostic-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 9px; overflow: auto; padding: 5px 16px 17px; background: var(--v17-surface); }
+.v17-diagnostic-item { min-width: 0; display: grid; gap: 5px; padding: 11px 12px; border: 1px solid var(--v17-border); border-radius: 11px; background: #f4f7fc; }
+.v17-diagnostic-item small { color: var(--v17-muted); font-size: 10px; }
+.v17-diagnostic-item strong { overflow-wrap: anywhere; color: var(--v17-ink); font-size: 12px; }
+.v17-diagnostic-footer { justify-content: space-between; }
+.v17-diagnostic-footer span { max-width: 68%; }
+.v17-diagnostic-copy { padding: 7px 10px; border: 1px solid rgba(23,105,210,.25); border-radius: 8px; color: #174b8d; background: #eaf2ff; font: inherit; font-weight: 700; cursor: pointer; }
+.v17-workspace :is(button,input,textarea,select,[contenteditable="true"],[tabindex]):focus-visible { outline: 2px solid var(--v17-focus); outline-offset: 2px; }
+body.dark-ui .v17-command-dialog,
+body.dark-ui .v17-diagnostic-dialog { color: #eef4fc; background: #1d2737; border-color: rgba(224,236,251,.2); }
+body.dark-ui :is(.v17-command-heading,.v17-diagnostic-heading,.v17-command-list) { color: #eef4fc; background: #1d2737; }
+body.dark-ui :is(.v17-command-heading small,.v17-diagnostic-heading small,.v17-command-copy small,.v17-command-empty,.v17-command-kind,.v17-diagnostic-item small) { color: #bdcadd; }
+body.dark-ui .v17-command-mark { color: #d7e8ff; background: #304768; }
+body.dark-ui :is(.v17-command-close,.v17-diagnostic-close) { color: #f0f5fc; background: #2b394e; border-color: rgba(224,236,251,.2); }
+body.dark-ui .v17-command-search { color: #17243a; background: #fff; }
+body.dark-ui .v17-command-option { color: #eef4fc; background: #1d2737; }
+body.dark-ui .v17-command-option[aria-selected="true"],
+body.dark-ui .v17-command-option:hover { color: #fff; background: #304768; border-color: rgba(153,190,239,.3); }
+body.dark-ui :is(.v17-command-footer,.v17-diagnostic-footer) { color: #c1ccdc; background: #253247; border-color: rgba(224,236,251,.17); }
+body.dark-ui .v17-command-footer kbd { color: #e8eff9; background: #1d2737; }
+body.dark-ui .v17-diagnostic-item { background: #27364b; border-color: rgba(224,236,251,.17); }
+body.dark-ui .v17-diagnostic-item strong { color: #f0f5fc; }
+body.dark-ui .v17-diagnostic-copy { color: #e2efff; background: #304768; border-color: rgba(153,190,239,.35); }
+@media (max-width: 600px) {
+  .v17-command-backdrop { padding: 7vh 9px 14px; }
+  .v17-command-dialog { max-height: 82vh; border-radius: 15px; }
+  .v17-command-footer { gap: 8px; }
+  .v17-diagnostic-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .v17-diagnostic-footer { align-items: stretch; }
+  .v17-diagnostic-footer span { max-width: 100%; width: 100%; text-align: center; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .v17-command-backdrop,.v17-diagnostic-backdrop,.v17-command-dialog,.v17-diagnostic-dialog { animation: none !important; }
+}
+:root.v11-reduced-motion :is(.v17-command-backdrop,.v17-diagnostic-backdrop,.v17-command-dialog,.v17-diagnostic-dialog) { animation: none !important; }
+:root.v11-reduce-transparency :is(.v17-command-backdrop,.v17-diagnostic-backdrop) { -webkit-backdrop-filter: none; backdrop-filter: none; background: rgba(8,15,28,.78); }
+:root.v11-high-contrast :is(.v17-command-dialog,.v17-diagnostic-dialog,.v17-command-option,.v17-diagnostic-item) { border: 2px solid currentColor; }
+@media (forced-colors: active) {
+  .v17-command-dialog,.v17-diagnostic-dialog,.v17-command-option,.v17-diagnostic-item { border: 1px solid CanvasText; }
+  .v17-command-option[aria-selected="true"] { outline: 2px solid Highlight; }
+}
+@keyframes v17-dialog-in { from { opacity: 0; transform: translateY(-7px) scale(.99); } to { opacity: 1; transform: translateY(0) scale(1); } }
+@keyframes v17-backdrop-in { from { opacity: 0; } to { opacity: 1; } }
