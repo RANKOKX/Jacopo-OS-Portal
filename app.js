@@ -1,5 +1,5 @@
-import { firebaseConfig, firebaseConfigured } from './firebase-config.js?v=7.0';
-import { GOOGLE_DRIVE_CLIENT_ID } from './google-drive-config.js?v=7.0';
+import { firebaseConfig, firebaseConfigured } from './firebase-config.js?v=7.1';
+import { GOOGLE_DRIVE_CLIENT_ID } from './google-drive-config.js?v=7.1';
 
 const $ = (id) => document.getElementById(id);
 const state = {
@@ -760,7 +760,7 @@ state.v6Libs=state.v6Libs||new Map();
 state.v6OpenDocuments=state.v6OpenDocuments||new Map();
 state.v6DefaultApps=state.v6DefaultApps||state.prefs.defaultApps||{};
 state.v6SettingsSection='general';
-Object.assign(state.prefs,{glassIntensity:state.prefs.glassIntensity??Math.round((state.prefs.glass??.48)*100),soundVolume:state.prefs.soundVolume??55,textScale:state.prefs.textScale??100,dockMagnification:state.prefs.dockMagnification??38,dockPosition:state.prefs.dockPosition??'bottom',notificationsEnabled:state.prefs.notificationsEnabled??true});
+Object.assign(state.prefs,{glassIntensity:state.prefs.glassIntensity??Math.round((state.prefs.glass??.48)*100),soundVolume:state.prefs.soundVolume??55,textScale:state.prefs.textScale??100,dockMagnification:state.prefs.dockMagnification??38,dockPosition:'bottom',notificationsEnabled:state.prefs.notificationsEnabled??true});
 state.v6ShopCategory='Tout';
 state.v6ShopQuery='';
 state.v6PendingFile=null;
@@ -1164,7 +1164,7 @@ const V6_SETTINGS_COPY={
  accessibility:'Options de lisibilité et de mouvement.',
  wallpaper:'Fonds intégrés et image personnelle.',
  screensaver:'Économiseur d’écran du portail, actif lorsque le bureau est inactif.',
- dock:'Taille, position, magnification et masquage du Dock.',
+ dock:'Taille, magnification et masquage du Dock, toujours en bas.',
  displays:'Informations d’affichage détectées par le navigateur.',
  keyboard:'Raccourcis modifiables pour les actions principales.',
  mouse:'Options de pointeur prises en charge dans le portail.',
@@ -1198,7 +1198,7 @@ function v6SettingsContent(id){
  if(id==='accessibility')return `${v6SettingsControl('Réduire les animations','reducedMotion')}${v6SettingsControl('Réduire la transparence','reduceTransparency')}${v6SettingsControl('Contraste renforcé','highContrast')}${v6SettingsControl('Taille du texte','textScale','range',[85,125])}`;
  if(id==='wallpaper')return `<div class="wallpaper-settings-grid"><button data-v6-wall="golden-gate"><img src="assets/wallpapers/thumbs/golden-gate-sunset.jpg"><span>Golden Gate</span></button><button data-v6-wall="golden-bay"><img src="assets/wallpapers/thumbs/golden-gate-bay.jpg"><span>Baie</span></button><button data-v6-wall="yosemite"><img src="assets/wallpapers/thumbs/yosemite-valley.jpg"><span>Yosemite</span></button><button data-v6-wall="big-sur"><img src="assets/wallpapers/thumbs/big-sur-mcway-falls.jpg"><span>Big Sur</span></button><button data-v6-wall="fog"><img src="assets/wallpapers/thumbs/big-sur-fog.jpg"><span>Brume</span></button></div><button class="primary-button" id="v6-wall-import">Importer une image</button><input type="file" id="v6-wall-file" accept="image/*" hidden>`;
  if(id==='screensaver')return `${v6SettingsControl('Activer l’économiseur','screensaverEnabled')}${v6SettingsControl('Délai avant activation (minutes)','screensaverDelay','select',[[1,'1 minute'],[2,'2 minutes'],[5,'5 minutes'],[10,'10 minutes'],[15,'15 minutes']])}<button class="tool-button" id="v6-saver-preview">Aperçu</button>`;
- if(id==='dock')return `${v6SettingsControl('Taille du Dock','dockSize','range',[70,130])}${v6SettingsControl('Magnification','dockMagnification','range',[0,70])}${v6SettingsControl('Masquer automatiquement','dockAutoHide')}${v6SettingsControl('Position','dockPosition','select',[['bottom','Bas'],['left','Gauche'],['right','Droite']])}`;
+ if(id==='dock')return `${v6SettingsControl('Taille du Dock','dockSize','range',[70,130])}${v6SettingsControl('Magnification','dockMagnification','range',[0,70])}${v6SettingsControl('Masquer automatiquement','dockAutoHide')}`;
  if(id==='displays')return `<div class="v6-status-card"><b>${screen.width} × ${screen.height}</b><p>Fenêtre : ${innerWidth} × ${innerHeight} · Échelle : ${devicePixelRatio}×</p></div><p>La luminosité matérielle et la fréquence de rafraîchissement ne sont pas modifiables par une page web.</p>`;
  if(id==='keyboard')return `<p>Choisissez un raccourci simple. Les combinaisons Ctrl/⌘ + lettre sont prises en charge hors des champs de saisie.</p>${[['spotlight','Spotlight'],['launchpad','Launchpad'],['explorer','Explorateur'],['shop','Shop'],['settings','Réglages']].map(([key,label])=>`<label class="v6-setting-row"><span>${label}</span><select data-shortcut="${key}">${['Space','KeyE','KeyJ','KeyK','KeyL','KeyO','KeyS','KeyT'].map(v=>`<option value="${v}" ${(p.shortcuts?.[key]||({spotlight:'Space',launchpad:'KeyL',explorer:'KeyE',shop:'KeyJ',settings:'KeyS'}[key]))===v?'selected':''}>${v.replace('Key','')}</option>`).join('')}</select></label>`).join('')}`;
  if(id==='mouse')return `<div class="v6-status-card"><b>Contrôles du pointeur gérés par votre système</b><p>Le navigateur ne permet pas de modifier la vitesse matérielle de la souris ou du trackpad. Les clics, le glisser-déposer et la magnification du Dock restent disponibles dans Jacopo OS.</p></div>`;
@@ -1248,9 +1248,7 @@ applyPrefs=function(){
  document.documentElement.style.setProperty('--v6-dock-magnify',String(1+(p.dockMagnification||38)/100));
  document.documentElement.classList.toggle('v6-reduced-transparency',!!p.reduceTransparency);
  document.documentElement.classList.toggle('v6-high-contrast',!!p.highContrast);
- $('dock')?.classList.toggle('v6-dock-left',p.dockPosition==='left');
- $('dock')?.classList.toggle('v6-dock-right',p.dockPosition==='right');
- if(p.dockPosition!=='left'&&p.dockPosition!=='right')$('dock')?.classList.remove('v6-dock-left','v6-dock-right');
+ $('dock')?.classList.remove('v6-dock-left','v6-dock-right');
  $('dock')?.style.setProperty('--v6-dock-magnify',String(1+(p.dockMagnification||38)/100));
  if(p.language==='en')document.documentElement.lang='en';else document.documentElement.lang='fr';
  const locale=p.dateFormat|| (p.language==='en'?'en-GB':'fr-FR'),now=new Date();if($('menu-time'))$('menu-time').textContent=now.toLocaleTimeString(locale,{hour:'2-digit',minute:'2-digit',hour12:p.timeFormat==='12'});if($('menu-date'))$('menu-date').textContent=now.toLocaleDateString(locale,{weekday:'short',day:'numeric',month:'short'});
@@ -1618,7 +1616,7 @@ const v7SetStatus=(text,kind='info')=>{const el=document.querySelector('[data-v7
 
 function v7InstallPWA(){
  if('serviceWorker' in navigator && location.protocol!=='file:'){
-  navigator.serviceWorker.register(new URL('service-worker.js?v=7.0',document.baseURI)).then(reg=>{reg.update().catch(()=>{});}).catch(err=>console.warn('Service Worker non disponible',err));
+  navigator.serviceWorker.register(new URL('service-worker.js?v=7.1',document.baseURI)).then(reg=>{reg.update().catch(()=>{});}).catch(err=>console.warn('Service Worker non disponible',err));
  }
  const update=()=>{if(!navigator.onLine)v7SetStatus('Hors ligne · les fichiers déjà chargés restent visibles, les services cloud sont indisponibles.','warning');else v7SetStatus('');};
  window.addEventListener('online',update);window.addEventListener('offline',update);update();

@@ -1,5 +1,5 @@
 const VERSION='jacopo-os-v7-shell';
-const SHELL=['./','./index.html','./styles.css?v=7.0','./assets/golden-gate-tokens.css?v=7.0','./app.js?v=7.0','./firebase-config.js?v=7.0','./google-drive-config.js?v=7.0','./assets/gg-wallpaper.js?v=7.0','./assets/gg-window-drag.js?v=7.0','./assets/icons/jacopo-mark.svg','./assets/icons/jacopo-pwa-192.png','./assets/icons/jacopo-pwa-512.png','./manifest.webmanifest?v=7.0'];
+const SHELL=['./','./index.html','./styles.css?v=7.1','./assets/golden-gate-tokens.css?v=7.1','./app.js?v=7.1','./firebase-config.js?v=7.1','./google-drive-config.js?v=7.1','./assets/gg-wallpaper.js?v=7.1','./assets/gg-window-drag.js?v=7.1','./assets/icons/jacopo-mark.svg','./assets/icons/jacopo-pwa-192.png','./assets/icons/jacopo-pwa-512.png','./manifest.webmanifest?v=7.1'];
 self.addEventListener('install',event=>{
  event.waitUntil((async()=>{const cache=await caches.open(VERSION);for(const path of SHELL){try{await cache.add(new Request(new URL(path,self.registration.scope),{cache:'reload'}));}catch(error){console.warn('Ressource hors cache:',path,error);}}await self.skipWaiting();})());
 });

@@ -643,3 +643,6 @@ body.light-ui .v7-chart-card{background:#f7f8fb;color:#263247}
 .v7-lock-screen:not(.hidden){animation:v7LockIn .24s var(--v7-motion) both}
 @keyframes v7LockIn{from{opacity:0}to{opacity:1}}
 @media(prefers-reduced-motion:reduce){.v7-lock-screen{transition:none!important;animation:none!important}}
+
+/* V7.1 — Dock toujours en bas, non modifiable (Gabriel) */
+#dock,.dock{top:auto!important;bottom:13px!important;left:50%!important;right:auto!important;transform:translateX(-50%)!important;flex-direction:row!important}
