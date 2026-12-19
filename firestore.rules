@@ -6,7 +6,7 @@ service cloud.firestore {
     }
 
     // Chaque utilisateur ne peut accéder qu'à son propre espace.
-    // Les sous-collections settings, items, bookmarks et appData héritent de cette règle.
+    // Le document users/{uid} (installedApps) et ses sous-collections sont accessibles uniquement par le même UID.
     match /users/{uid}/{document=**} {
       allow read, create, update, delete: if signedInAs(uid);
     }

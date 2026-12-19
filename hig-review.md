@@ -63,7 +63,7 @@ Les valeurs géométriques du fichier de tokens sont des approximations de maque
 ## Contrôles exécutables effectués avant livraison
 
 - `node --check app.js` : syntaxe valide.
-- Vérification des imports versionnés `firebase-config.js?v=5.0` et `google-drive-config.js?v=5.0`.
+- Vérification des imports versionnés `firebase-config.js?v=6.0` et `google-drive-config.js?v=6.0`.
 - Vérification des chemins CSS/JS versionnés dans `index.html`.
 - Vérification du Client ID Drive exporté et des règles Firestore par UID.
 - Vérification de l'absence de séquences littérales retours à la ligne échappés dans les fichiers du projet (les fins de ligne sont de vrais retours à la ligne).
@@ -94,9 +94,72 @@ Les tests de rendu visuel, OAuth, quotas, transferts Drive, synchronisation entr
 
 ### Vérifications
 - Syntaxe JavaScript vérifiée avec `node --check`.
-- Les chemins d'import Firebase/Drive sont versionnés `v=5.0`.
+- Les chemins d'import Firebase/Drive sont versionnés `v=6.0`.
 - Les configurations Firebase et Drive sont identiques à celles de l'archive V4 fournie.
 - Les règles Firestore continuent à isoler les utilisateurs par UID et couvrent `appData`.
 - L'intégrité ZIP et les chemins des assets sont contrôlés avant livraison.
 
 Les tests réels OAuth, Drive, multi-navigateurs et animations GPU doivent encore être effectués dans Chrome/Edge avec le projet Firebase de production.
+
+
+## Revue V6 — Réglages, Shop et Pack Jacopo OS
+
+### Réglages
+- [x] 23 sections et recherche.
+- [x] Thème, accent, Liquid Glass, transparence, contraste, taille du texte, sons/volume.
+- [x] Dock : taille, magnification, position, masquage auto.
+- [x] Économiseur d'écran local, notifications, concentration, langue principale, date/heure, raccourcis.
+- [x] Réseau, Bluetooth, écran et stockage : état détectable ou limites matérielles expliquées sans faux interrupteur.
+
+### Shop
+- [x] Pack Jacopo OS en première position.
+- [x] Quatre applications séparées, installation et désinstallation par UID.
+- [x] Catalogue en liste blanche dans le code ; aucun script utilisateur.
+- [x] Launchpad, Spotlight et Dock reflètent les applications installées.
+
+### Pack
+- [x] Jacopo Texte : lecture DOCX/TXT/MD, édition riche, DOCX/PDF, Drive.
+- [x] Jacopo Tableur : XLSX/CSV, formules simples, tri/filtre/graphique, export.
+- [x] Jacopo Présentation : création de slides, ordre, image URL, forme simple, PPTX, plein écran.
+- [x] Jacopo PDF : PDF.js, navigation, zoom, recherche, texte/surlignage/signature tapée, export annoté pdf-lib.
+- [x] Bibliothèques chargées à la demande, hors chemin de démarrage.
+
+### Limites connues
+- Tableur : une feuille active, moteur de formule restreint, styles avancés incomplets.
+- Présentation : ouverture/édition de PPTX existant non prise en charge.
+- PDF : signature dessinée et sauvegarde automatique des annotations non prises en charge.
+- Les images DOCX et la fidélité de mise en page complexe ne sont pas garanties.
+- La compatibilité des imports ESM CDN et les flux réels Drive/OAuth doivent être testés sur le domaine de production.
+
+### Vérifications techniques
+- Syntaxe Node.js et déclarations de fonctions contrôlées.
+- Formules essentielles testées indépendamment, y compris rejet de code arbitraire.
+- Les tests graphiques et réseau n'ont pas pu être effectués dans le navigateur headless de fabrication.
+
+
+## Complément V6 — Identité des applications et outils de bureau
+
+### Identité visuelle
+- [x] Logos SVG Jacopo OS distincts pour les applications système, les applications V5 et les quatre applications du Pack.
+- [x] Logos réutilisés dans Dock, Launchpad, Spotlight, Shop et les barres de titre des fenêtres.
+- [x] Aucun logo Apple/Microsoft ni emoji utilisé comme icône d'application.
+
+### Outils de bureau web
+- [x] Coins actifs configurables dans Réglages > Bureau avancé.
+- [x] Stage Manager web et groupes de fenêtres mémorisés dans les préférences.
+- [x] Bureaux virtuels internes au portail (jusqu'à six).
+- [x] Piles de fichiers regroupées par type.
+- [x] Widgets et Centre de notifications.
+- [x] Historique de presse-papiers local à l'onglet, lecture système sur action explicite.
+- [x] Capture PNG du bureau et de la barre de menus par html2canvas chargé à la demande.
+- [x] Définitions locales et conversions d'unités dans Spotlight.
+- [x] Finder : sélection multiple, renommage par lot, étiquettes et recherche avancée.
+- [x] Partage via Web Share lorsque disponible.
+
+### Limites techniques documentées
+- [x] Bureaux virtuels et Stage Manager restent internes au portail.
+- [x] Coins actifs limités à la fenêtre du navigateur.
+- [x] Presse-papiers non surveillé en arrière-plan ; lecture explicite.
+- [x] Capture html2canvas susceptible d'omettre les iframes et ressources cross-origin.
+- [x] Dictionnaire local limité et absence de taux de change live.
+- [x] Terminal simulé retiré du Dock par défaut.

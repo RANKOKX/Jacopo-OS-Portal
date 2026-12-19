@@ -1,5 +1,5 @@
-import { firebaseConfig, firebaseConfigured } from './firebase-config.js?v=5.0';
-import { GOOGLE_DRIVE_CLIENT_ID } from './google-drive-config.js?v=5.0';
+import { firebaseConfig, firebaseConfigured } from './firebase-config.js?v=6.0';
+import { GOOGLE_DRIVE_CLIENT_ID } from './google-drive-config.js?v=6.0';
 
 const $ = (id) => document.getElementById(id);
 const state = {
@@ -8,7 +8,7 @@ const state = {
   noteRemoteUpdate:false, noteSaveTimer:null, selectedFile:null, musicIndex:0, musicQueue:[], repeat:false, shuffle:false, browserUrl:'https://www.google.com/webhp?igu=1', browserHistory:[], browserHistoryIndex:-1, settingsTab:'general', explorerOptions:{parentId:null,query:'',sort:'name',view:'grid'}, browserTabs:[], activeBrowserTab:null, desktopDrag:null, desktopSuppressClick:false
 };
 const APP_NAMES={explorer:'Explorateur',notes:'Bloc-notes',photos:'Photos',music:'Musique',browser:'Navigateur',settings:'Réglages',trash:'Corbeille'};const WINDOW_TITLES={explorer:'Mon espace',notes:'Notes',photos:'Photothèque',music:'Bibliothèque',browser:'Web',settings:'Général',trash:'Corbeille'};
-const iconSvg=(name)=>({
+let iconSvg=(name)=>({
   folder:'<svg viewBox="0 0 64 64" aria-hidden="true"><path fill="#f6c95d" d="M5 17a6 6 0 0 1 6-6h15l7 7h20a6 6 0 0 1 6 6v24a6 6 0 0 1-6 6H11a6 6 0 0 1-6-6z"/><path fill="#ffe59a" d="M5 25h54l-5 24a6 6 0 0 1-6 5H11a6 6 0 0 1-6-5z"/></svg>',
   text:'<svg viewBox="0 0 64 64" aria-hidden="true"><path fill="#f8fafc" d="M15 5h24l12 12v39a4 4 0 0 1-4 4H15a4 4 0 0 1-4-4V9a4 4 0 0 1 4-4"/><path fill="#cbd5e1" d="M39 5v13h12"/><path stroke="#7c8ba1" stroke-width="3" stroke-linecap="round" d="M20 30h25M20 39h25M20 48h18"/></svg>',
   image:'<svg viewBox="0 0 64 64" aria-hidden="true"><rect x="5" y="8" width="54" height="48" rx="8" fill="#8bd7c5"/><circle cx="42" cy="22" r="6" fill="#fff1b8"/><path d="m8 48 15-17 10 10 8-8 15 18H8z" fill="#338b83"/></svg>',
@@ -31,7 +31,7 @@ function notify(title,message,kind='info'){
 function escapeHtml(value=''){return String(value).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 function setSync(status,label){const el=$('sync-indicator');el.className='sync-indicator '+status;$('sync-label').textContent=label;$('control-sync').textContent='État de synchronisation : '+label.toLowerCase();}
 function updateClock(){const d=new Date();$('menu-time').textContent=d.toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'});$('menu-date').textContent=d.toLocaleDateString('fr-FR',{weekday:'short',day:'numeric',month:'short'});$('login-clock').textContent=d.toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'});$('login-date').textContent=d.toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'});}
-function sound(freq=560){if(!state.prefs.sounds)return;try{const C=window.AudioContext||window.webkitAudioContext;if(!C)return;const ctx=new C(),o=ctx.createOscillator(),g=ctx.createGain();o.frequency.value=freq;o.type='sine';g.gain.setValueAtTime(.035,ctx.currentTime);g.gain.exponentialRampToValueAtTime(.001,ctx.currentTime+.09);o.connect(g);g.connect(ctx.destination);o.start();o.stop(ctx.currentTime+.1);o.onended=()=>ctx.close();}catch{}}
+function sound(freq=560){if(!state.prefs.sounds)return;try{const C=window.AudioContext||window.webkitAudioContext;if(!C)return;const ctx=new C(),o=ctx.createOscillator(),g=ctx.createGain(),tones={open:660,close:420,notify:560,success:780,error:220,trash:180};const hz=typeof freq==='number'?freq:(tones[freq]||560),volume=Math.max(0,Math.min(1,Number(state.prefs.soundVolume??55)/100));if(!volume){ctx.close();return;}o.frequency.value=hz;o.type='sine';g.gain.setValueAtTime(.035*volume,ctx.currentTime);g.gain.exponentialRampToValueAtTime(.001,ctx.currentTime+.09);o.connect(g);g.connect(ctx.destination);o.start();o.stop(ctx.currentTime+.1);o.onended=()=>ctx.close();}catch{}}
 function applyPrefs(){const actualTheme=state.prefs.theme==='auto'?(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'):state.prefs.theme;document.body.classList.toggle('dark-ui',actualTheme==='dark');document.body.classList.toggle('light-ui',actualTheme==='light');document.documentElement.dataset.appearance=actualTheme;document.documentElement.style.setProperty('--gg-glass',String(state.prefs.glass??.48));document.documentElement.classList.toggle('reduce-motion-user',!!state.prefs.reducedMotion);$('dock').classList.toggle('dock-auto-hide',!!state.prefs.dockAutoHide);$('desktop').className='desktop wallpaper-'+(state.prefs.wallpaper||'aurora');$('desktop').style.setProperty('--photo-wallpaper',state.prefs.wallpaperImage?`url("${state.prefs.wallpaperImage}")`:'none');if(state.prefs.wallpaper==='photo'&&state.prefs.wallpaperDriveFileId&&state.driveToken){loadWallpaperFromDrive();}else if(state.prefs.wallpaper!=='photo')$('desktop').style.setProperty('--photo-wallpaper','none');if(state.prefs.wallpaperAsset&&window.ggWallpaper){try{window.ggWallpaper.set(state.prefs.wallpaperAsset);}catch{}}$('dock').style.zoom=String((state.prefs.dockSize||100)/100);if($('dock-size'))$('dock-size').value=state.prefs.dockSize||100;if($('control-glass'))$('control-glass').value=Math.round((state.prefs.glass??.48)*100);if($('control-drive')?.querySelector('small'))$('control-drive').querySelector('small').textContent=driveReady()?'Connecté':'Non connecté';$('theme-label').textContent=state.prefs.theme==='auto'?'Automatique':state.prefs.theme==='dark'?'Sombre':'Clair';$('sound-label').textContent=state.prefs.sounds?'Activés':'Désactivés';$('sound-toggle').classList.toggle('active',state.prefs.sounds);document.documentElement.style.setProperty('--gg-accent',state.prefs.accent||'#0a84ff');}
 async function loadWallpaperFromDrive(){try{const item={id:'__wallpaper__',driveFileId:state.prefs.wallpaperDriveFileId};const blob=await driveBlob(item);if(state.wallpaperObjectUrl)URL.revokeObjectURL(state.wallpaperObjectUrl);state.wallpaperObjectUrl=URL.createObjectURL(blob);$('desktop').style.setProperty('--photo-wallpaper',`url(\"${state.wallpaperObjectUrl}\")`);}catch(e){console.warn('Fond Drive indisponible',e);}}
 function showLogin(){ clearTimeout(window.__jacopoBootGuard);$('boot').classList.add('hidden');$('login-screen').classList.remove('hidden');$('desktop-shell').classList.add('hidden'); }
@@ -133,7 +133,7 @@ function bindDesktopIconInteractions(el){
     button.addEventListener('contextmenu',e=>{e.preventDefault();e.stopPropagation();if(button.dataset.kind==='item')showItemContext(e.clientX,e.clientY,button.dataset.id);else showContext(e.clientX,e.clientY,[['Ouvrir',()=>openApp(button.dataset.id)],['Réinitialiser la position',async()=>{const p={...(state.prefs.desktopPositions||{})};delete p[`app:${button.dataset.id}`];await savePrefs({desktopPositions:p});renderDesktopIcons();}]]);});
   });
 }
-function openApp(app,extra={}){if(!APP_NAMES[app])return;const existing=state.windows.get(app);if(existing){existing.el.classList.remove('minimized');existing.el.style.display='flex';requestAnimationFrame(()=>existing.el.classList.add('window-ready'));focusWindow(existing.el);if(extra.itemId)existing.refresh?.(extra);return;}const id='window-'+app,el=document.createElement('section');el.className='os-window gg-window';el.id=id;el.dataset.app=app;el.dataset.ggDragPersist='jacopo-window-'+app;el.style.left=`${Math.max(25,Math.min(window.innerWidth-750,110+state.windows.size*28))}px`;el.style.top=`${Math.max(52,Math.min(window.innerHeight-560,65+state.windows.size*22))}px`;el.style.zIndex=++state.z;el.innerHTML=`<div class="window-titlebar gg-toolbar"><div class="traffic"><button class="close" aria-label="Fermer" title="Fermer"><span></span></button><button class="min" aria-label="Réduire" title="Réduire"><span></span></button><button class="max" aria-label="Agrandir" title="Agrandir"><span></span></button></div><div class="window-title">${WINDOW_TITLES[app]||APP_NAMES[app]}</div><span class="window-toolbar-spacer"></span><button class="window-tool-search" data-window-search aria-label="Rechercher" title="Rechercher">⌕</button></div><div class="window-content" id="content-${app}"></div><div class="window-resize" aria-hidden="true"></div>`;$('window-layer').append(el);const win={el,app,refresh:null};state.windows.set(app,win);el.querySelector('.close').onclick=()=>closeWindow(app);el.querySelector('.min').onclick=()=>minimizeWindow(app);el.querySelector('.max').onclick=()=>toggleWindowZoom(el);el.querySelector('.window-titlebar').addEventListener('dblclick',e=>{if(!e.target.closest('.traffic,button'))toggleWindowZoom(el);});el.querySelector('[data-window-search]').onclick=()=>{const f=el.querySelector('input[type=search],input[placeholder*="Rechercher"],#browser-address');if(f)f.focus();else openSearch();};el.addEventListener('pointerdown',()=>focusWindow(el));if(window.ggWindowDrag){window.ggWindowDrag(el);el.addEventListener('pointerup',()=>saveWindowGeometry(app,el));}else makeDraggable(el,el.querySelector('.window-titlebar'));makeResizable(el,el.querySelector('.window-resize'));renderApp(app,extra);focusWindow(el);updateDock();$('dock').querySelector(`[data-app="${app}"]`)?.classList.add('dock-launching');setTimeout(()=>$('dock').querySelector(`[data-app="${app}"]`)?.classList.remove('dock-launching'),620);sound('open');requestAnimationFrame(()=>el.classList.add('window-ready'));restoreWindowGeometry(app,el);}
+function openApp(app,extra={}){if(!APP_NAMES[app])return;const existing=state.windows.get(app);if(existing){existing.el.classList.remove('minimized');existing.el.style.display='flex';requestAnimationFrame(()=>existing.el.classList.add('window-ready'));focusWindow(existing.el);if(extra.itemId)existing.refresh?.(extra);return;}const id='window-'+app,el=document.createElement('section');el.className='os-window gg-window';el.id=id;el.dataset.app=app;el.dataset.ggDragPersist='jacopo-window-'+app;el.style.left=`${Math.max(25,Math.min(window.innerWidth-750,110+state.windows.size*28))}px`;el.style.top=`${Math.max(52,Math.min(window.innerHeight-560,65+state.windows.size*22))}px`;el.style.zIndex=++state.z;el.innerHTML=`<div class="window-titlebar gg-toolbar"><div class="traffic"><button class="close" aria-label="Fermer" title="Fermer"><span></span></button><button class="min" aria-label="Réduire" title="Réduire"><span></span></button><button class="max" aria-label="Agrandir" title="Agrandir"><span></span></button></div><div class="window-title"><span class="window-app-mark">${iconSvg(app)}</span>${WINDOW_TITLES[app]||APP_NAMES[app]}</div><span class="window-toolbar-spacer"></span><button class="window-tool-search" data-window-search aria-label="Rechercher" title="Rechercher">⌕</button></div><div class="window-content" id="content-${app}"></div><div class="window-resize" aria-hidden="true"></div>`;$('window-layer').append(el);const win={el,app,refresh:null};state.windows.set(app,win);el.querySelector('.close').onclick=()=>closeWindow(app);el.querySelector('.min').onclick=()=>minimizeWindow(app);el.querySelector('.max').onclick=()=>toggleWindowZoom(el);el.querySelector('.window-titlebar').addEventListener('dblclick',e=>{if(!e.target.closest('.traffic,button'))toggleWindowZoom(el);});el.querySelector('[data-window-search]').onclick=()=>{const f=el.querySelector('input[type=search],input[placeholder*="Rechercher"],#browser-address');if(f)f.focus();else openSearch();};el.addEventListener('pointerdown',()=>focusWindow(el));if(window.ggWindowDrag){window.ggWindowDrag(el);el.addEventListener('pointerup',()=>saveWindowGeometry(app,el));}else makeDraggable(el,el.querySelector('.window-titlebar'));makeResizable(el,el.querySelector('.window-resize'));renderApp(app,extra);focusWindow(el);updateDock();$('dock').querySelector(`[data-app="${app}"]`)?.classList.add('dock-launching');setTimeout(()=>$('dock').querySelector(`[data-app="${app}"]`)?.classList.remove('dock-launching'),620);sound('open');requestAnimationFrame(()=>el.classList.add('window-ready'));restoreWindowGeometry(app,el);}
 function focusWindow(el){state.windows.forEach(w=>w.el.classList.toggle('is-active',w.el===el));el.style.zIndex=++state.z;$('active-app-name').textContent=APP_NAMES[el.dataset.app]||'Bureau';}
 function closeWindow(app){const win=state.windows.get(app);if(!win)return;win.el.classList.add('window-closing');setTimeout(()=>{win.el.remove();state.windows.delete(app);updateDock();const top=activeWindow();if(top)focusWindow(top.el);else $('active-app-name').textContent='Bureau';},150);}
 function makeDraggable(el,handle){let start=null,raf=0,last=null;handle.addEventListener('pointerdown',e=>{if(e.button!==0||e.target.closest('.traffic,button,input')||el.classList.contains('maximized'))return;start={x:e.clientX,y:e.clientY,left:el.offsetLeft,top:el.offsetTop,id:e.pointerId};handle.setPointerCapture(e.pointerId);});handle.addEventListener('pointermove',e=>{if(!start||e.pointerId!==start.id)return;last={x:Math.max(0,Math.min(innerWidth-120,start.left+e.clientX-start.x)),y:Math.max(38,Math.min(innerHeight-80,start.top+e.clientY-start.y))};if(!raf)raf=requestAnimationFrame(()=>{raf=0;if(last){el.style.left=last.x+'px';el.style.top=last.y+'px';}});});const end=e=>{if(!start||e.pointerId!==start.id)return;start=null;if(raf){cancelAnimationFrame(raf);raf=0;}if(last){el.style.left=last.x+'px';el.style.top=last.y+'px';}saveWindowGeometry(el.dataset.app,el);};handle.addEventListener('pointerup',end);handle.addEventListener('pointercancel',end);handle.addEventListener('dblclick',e=>{if(!e.target.closest('.traffic,button'))toggleWindowZoom(el);});}
@@ -165,7 +165,7 @@ function dateValue(value){if(!value)return 0;if(typeof value.toDate==='function'
 function formatDate(value){const n=dateValue(value);return n?new Date(n).toLocaleDateString('fr-FR'):'—';}
 function openItem(id){const item=state.items.find(i=>i.id===id);if(!item)return;if(item.type==='folder'){openApp('explorer',{parentId:id});return;}const kind=fileKind(item);if(item.type==='note'||kind==='text')openApp('notes',{itemId:id});else if(kind==='image')openApp('photos',{itemId:id});else if(kind==='audio')openApp('music',{itemId:id});else if(item.driveFileId)downloadItem(item);else notify('Fichier', 'Aucun aperçu disponible pour ce type de fichier.');}
 function isDescendantFolder(candidateId,parentId){let node=state.items.find(i=>i.id===candidateId);while(node?.parentId){if(node.parentId===parentId)return true;node=state.items.find(i=>i.id===node.parentId);}return false;}
-function showItemContext(x,y,id){const item=state.items.find(i=>i.id===id);if(!item)return;showContext(x,y,[['Ouvrir',()=>openItem(id)],['Renommer',async()=>{const name=prompt('Nouveau nom :',item.name);if(name?.trim())await updateItem(id,{name:name.trim()});}],['Déplacer dans un dossier…',async()=>{const folders=state.items.filter(f=>!f.deleted&&f.type==='folder'&&f.id!==id&&!isDescendantFolder(f.id,id));const list=folders.map((f,i)=>`${i+1}. ${f.name}`).join(String.fromCharCode(10));const answer=prompt(`Choisissez le numéro du dossier destination (0 = Mon espace) :${String.fromCharCode(10)}${list}`, '0');if(answer===null)return;const index=Number(answer);if(index===0)await updateItem(id,{parentId:null});else if(Number.isInteger(index)&&folders[index-1])await updateItem(id,{parentId:folders[index-1].id});else notify('Déplacement','Choix de dossier invalide.');}],['Déplacer sur le bureau',()=>updateItem(id,{parentId:null})],['Télécharger',()=>downloadItem(item)],['Mettre à la corbeille',()=>trashItem(id)]]);}
+function showItemContext(x,y,id){const item=state.items.find(i=>i.id===id);if(!item)return;showContext(x,y,[['Ouvrir',()=>openItem(id)],['Ouvrir avec…',()=>{const choices=[['jacopo-text','Jacopo Texte'],['jacopo-sheet','Jacopo Tableur'],['jacopo-slides','Jacopo Présentation'],['jacopo-pdf','Jacopo PDF']];const choice=prompt('Ouvrir avec :'+String.fromCharCode(10)+choices.map((x,i)=>`${i+1}. ${x[1]}`).join(String.fromCharCode(10)));const selected=choices[Number(choice)-1];if(selected){if(!v6IsInstalled(selected[0])){state.v6PendingFile={itemId:id,app:selected[0]};openApp('shop',{detail:selected[0]});}else openApp(selected[0],{itemId:id});}}],['Renommer',async()=>{const name=prompt('Nouveau nom :',item.name);if(name?.trim())await updateItem(id,{name:name.trim()});}],['Déplacer dans un dossier…',async()=>{const folders=state.items.filter(f=>!f.deleted&&f.type==='folder'&&f.id!==id&&!isDescendantFolder(f.id,id));const list=folders.map((f,i)=>`${i+1}. ${f.name}`).join(String.fromCharCode(10));const answer=prompt(`Choisissez le numéro du dossier destination (0 = Mon espace) :${String.fromCharCode(10)}${list}`, '0');if(answer===null)return;const index=Number(answer);if(index===0)await updateItem(id,{parentId:null});else if(Number.isInteger(index)&&folders[index-1])await updateItem(id,{parentId:folders[index-1].id});else notify('Déplacement','Choix de dossier invalide.');}],['Déplacer sur le bureau',()=>updateItem(id,{parentId:null})],['Télécharger',()=>downloadItem(item)],['Mettre à la corbeille',()=>trashItem(id)]]);}
 function showContext(x,y,actions){const menu=$('context-menu');menu.innerHTML=actions.map((a,i)=>`<button data-index="${i}">${escapeHtml(a[0])}</button>`).join('');menu.style.left=Math.min(x,window.innerWidth-205)+'px';menu.style.top=Math.min(y,window.innerHeight-220)+'px';menu.classList.remove('hidden');menu.querySelectorAll('button').forEach(b=>b.onclick=()=>{menu.classList.add('hidden');actions[Number(b.dataset.index)][1]();});}
 function driveReady(){return !!state.driveToken;}
 function driveHeaders(extra={}){if(!state.driveToken)throw new Error('Connectez Google Drive dans Réglages > Synchronisation.');return {'Authorization':`Bearer ${state.driveToken}`,...extra};}
@@ -180,7 +180,7 @@ function setDriveObjectUrl(key,blob){const old=state.driveObjects.get(key);if(ol
 function revokeDriveObjectUrl(key){const old=state.driveObjects.get(key);if(old)URL.revokeObjectURL(old);state.driveObjects.delete(key);}
 function clearDriveObjectUrls(prefix){for(const key of [...state.driveObjects.keys()])if(key.startsWith(prefix))revokeDriveObjectUrl(key);}
 
-async function chooseFiles(parentId=null){if(!driveReady()){notify('Google Drive non connecté','Ouvrez Réglages > Synchronisation et cliquez sur Connecter Google Drive. Vos notes restent disponibles.');return;}const picker=$('file-picker');picker.value='';picker.onchange=async()=>{for(const file of [...picker.files]){let createdDriveId=null;try{const folderId=await ensureDriveFolder();const metadata={name:file.name,parents:[folderId],description:'Fichier personnel Jacopo OS Portal'};const boundary='-------jacopo'+crypto.randomUUID().replace(/-/g,''),crlf=String.fromCharCode(13,10);const body=new Blob([`--${boundary}${crlf}Content-Type: application/json; charset=UTF-8${crlf}${crlf}${JSON.stringify(metadata)}${crlf}--${boundary}${crlf}Content-Type: ${file.type||'application/octet-stream'}${crlf}${crlf}`,file,`${crlf}--${boundary}--`]);let result;if(file.size<=5*1024*1024){result=await driveXhrUpload('https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&fields=id,name,mimeType,size,modifiedTime',{method:'POST',headers:driveHeaders({'Content-Type':`multipart/related; boundary=${boundary}`}),body,label:file.name});}else{const init=await fetch('https://www.googleapis.com/upload/drive/v3/files?uploadType=resumable&fields=id,name,mimeType,size,modifiedTime',{method:'POST',headers:driveHeaders({'Content-Type':'application/json; charset=UTF-8','X-Upload-Content-Type':file.type||'application/octet-stream','X-Upload-Content-Length':String(file.size)}),body:JSON.stringify(metadata)});if(!init.ok)throw new Error(`Initialisation de l’envoi impossible (${init.status}).`);const uploadUrl=init.headers.get('Location');if(!uploadUrl)throw new Error('URL de transfert Drive absente.');result=await driveXhrUpload(uploadUrl,{method:'PUT',headers:{'Content-Type':file.type||'application/octet-stream'},body:file,label:file.name});}createdDriveId=result.id;let content;if((file.type.startsWith('text/')||/\.(txt|md|csv|json)$/i.test(file.name))&&file.size<=700000)content=await file.text();await addItem({type:'file',name:file.name,mime:file.type||'',size:file.size,driveFileId:result.id,driveParentId:folderId,driveModifiedTime:result.modifiedTime||null,...(content!==undefined?{content}:{}),parentId});notify('Import terminé',`${file.name} a été ajouté à votre Google Drive.`);}catch(err){if(createdDriveId){try{await driveApi(`files/${createdDriveId}`,{method:'DELETE'});}catch{}}console.error(err);notify('Échec de l’import',`${file.name} : ${err.message||codeMessage(err)}`);}}picker.value='';};picker.click();}
+async function chooseFiles(parentId=null){if(!driveReady()){notify('Google Drive non connecté','Ouvrez Réglages > Synchronisation et cliquez sur Connecter Google Drive. Vos notes restent disponibles.');return;}const picker=$('file-picker');picker.value='';picker.onchange=async()=>{for(const file of [...picker.files]){let createdDriveId=null;try{const folderId=await ensureDriveFolder();const metadata={name:file.name,parents:[folderId],description:'Fichier personnel Jacopo OS Portal'};const boundary='-------jacopo'+crypto.randomUUID().replace(/-/g,''),crlf=String.fromCharCode(13,10);const body=new Blob([`--${boundary}${crlf}Content-Type: application/json; charset=UTF-8${crlf}${crlf}${JSON.stringify(metadata)}${crlf}--${boundary}${crlf}Content-Type: ${file.type||'application/octet-stream'}${crlf}${crlf}`,file,`${crlf}--${boundary}--`]);let result;if(file.size<=5*1024*1024){result=await driveXhrUpload('https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&fields=id,name,mimeType,size,modifiedTime',{method:'POST',headers:driveHeaders({'Content-Type':`multipart/related; boundary=${boundary}`}),body,label:file.name});}else{const init=await fetch('https://www.googleapis.com/upload/drive/v3/files?uploadType=resumable&fields=id,name,mimeType,size,modifiedTime',{method:'POST',headers:driveHeaders({'Content-Type':'application/json; charset=UTF-8','X-Upload-Content-Type':file.type||'application/octet-stream','X-Upload-Content-Length':String(file.size)}),body:JSON.stringify(metadata)});if(!init.ok)throw new Error(`Initialisation de l’envoi impossible (${init.status}).`);const uploadUrl=init.headers.get('Location');if(!uploadUrl)throw new Error('URL de transfert Drive absente.');result=await driveXhrUpload(uploadUrl,{method:'PUT',headers:{'Content-Type':file.type||'application/octet-stream'},body:file,label:file.name});}createdDriveId=result.id;let content;if((file.type.startsWith('text/')||/\.(txt|md|csv|json)$/i.test(file.name))&&file.size<=700000)content=await file.text();const createdItemId=await addItem({type:'file',name:file.name,mime:file.type||'',size:file.size,driveFileId:result.id,driveParentId:folderId,driveModifiedTime:result.modifiedTime||null,...(content!==undefined?{content}:{}),parentId});(state.v6ImportedFiles||(state.v6ImportedFiles=[])).push(createdItemId);notify('Import terminé',`${file.name} a été ajouté à votre Google Drive.`);}catch(err){if(createdDriveId){try{await driveApi(`files/${createdDriveId}`,{method:'DELETE'});}catch{}}console.error(err);notify('Échec de l’import',`${file.name} : ${err.message||codeMessage(err)}`);}}picker.value='';};picker.click();}
 async function downloadItem(item){try{if(item.content!==undefined){const blob=new Blob([item.content],{type:item.mime||'text/plain'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=item.name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}else{const blob=await driveBlob(item);const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=item.name;a.click();setTimeout(()=>URL.revokeObjectURL(url),30000);}}catch(e){notify('Téléchargement impossible',e.message);}}
 
 function renderNotes(target,opts={}){const notes=state.items.filter(i=>!i.deleted&&(i.type==='note'||(i.type==='file'&&fileKind(i)==='text')));let selected=opts.itemId||state.activeNote||notes[0]?.id||null;if(selected&&!notes.some(n=>n.id===selected))selected=notes[0]?.id||null;state.activeNote=selected;const note=notes.find(n=>n.id===selected);target.innerHTML=`<div class="note-layout"><aside class="notes-nav"><div class="notes-nav-title">Bibliothèque</div><button data-note-scope="all">Toutes les notes</button><button data-note-scope="trash">Supprimées</button></aside><aside class="note-sidebar"><div class="note-sidebar-head">Mes notes <button class="tool-button" id="note-new">＋</button></div><div id="note-list">${notes.map(n=>`<div class="note-entry ${n.id===selected?'active':''}" data-id="${n.id}"><b>${escapeHtml(n.name||'Sans titre')}</b><small>${escapeHtml((n.content||'').slice(0,55)||'Nouvelle note')}</small></div>`).join('')}</div></aside><section class="note-editor">${note?`<input id="note-title" class="note-title" value="${escapeHtml(note.name||'Sans titre')}"><textarea id="note-text" class="note-text" placeholder="Commencez à écrire…">${escapeHtml(note.content||'')}</textarea><div class="note-status"><span id="note-save-status">Synchronisé</span><span id="note-count">0 mot · 0 caractère</span></div>`:`<div class="empty-state"><div class="empty-icon">${iconSvg("notes")}</div><h3>Aucune note sélectionnée</h3><p>Créez votre première note avec le bouton +.</p></div>`}</section></div>`;
@@ -245,7 +245,7 @@ window.__jacopoBootGuard=setTimeout(()=>{if(!$('boot').classList.contains('hidde
 let progress=0;const bootTimer=setInterval(()=>{progress=Math.min(88,progress+Math.random()*18);$('boot-progress').style.width=progress+'%';if(progress>=88)clearInterval(bootTimer);},130);bootFirebase();
 
 
-/* ───────────────── Jacopo OS Portal 5.0 — Golden Gate interaction layer ───────────────── */
+/* ───────────────── Jacopo OS Portal 6.0 — Golden Gate interaction layer ───────────────── */
 function saveWindowGeometry(app,el){if(!state.user||!state.fb)return;const wins={...(state.prefs.windowGeometry||{}),[app]:{left:Math.round(el.offsetLeft),top:Math.round(el.offsetTop),width:Math.round(el.offsetWidth),height:Math.round(el.offsetHeight)}};savePrefs({windowGeometry:wins});}
 function restoreWindowGeometry(app,el){const g=state.prefs.windowGeometry?.[app];if(!g)return;const w=Math.min(g.width||el.offsetWidth,innerWidth-24),h=Math.min(g.height||el.offsetHeight,innerHeight-70);el.style.width=w+'px';el.style.height=h+'px';el.style.left=Math.max(8,Math.min(innerWidth-w-8,g.left||80))+'px';el.style.top=Math.max(38,Math.min(innerHeight-h-70,g.top||70))+'px';}
 function toggleWindowZoom(el){if(!el.dataset.restoreRect){el.dataset.restoreRect=JSON.stringify({left:el.style.left,top:el.style.top,width:el.style.width,height:el.style.height});el.classList.add('maximized');el.style.left='18px';el.style.top='42px';el.style.width='calc(100vw - 36px)';el.style.height='calc(100vh - 128px)';}else{try{const r=JSON.parse(el.dataset.restoreRect);Object.assign(el.style,{left:r.left,top:r.top,width:r.width,height:r.height});}catch{}delete el.dataset.restoreRect;el.classList.remove('maximized');}saveWindowGeometry(el.dataset.app,el);}
@@ -280,7 +280,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 /* ─────────────────────────────────────────────────────────────────────────────────────── */
 
 
-/* ═════════════════════════════════ Jacopo OS Portal 5.0 ═════════════════════════════════
+/* ═════════════════════════════════ Jacopo OS Portal 6.0 ═════════════════════════════════
    Liquid Glass réfractif, Genie Dock, interactions de dépôt et applications personnelles.
    Les données V5 résident sous users/{uid}/appData : aucun changement aux collections V4.
 */
@@ -696,7 +696,7 @@ openApp=function(app,extra={}){
 function setupV5DockApps(){
  const dock=$('dock');if(!dock)return;
  if(!dock.dataset.v5ContextMenu){dock.dataset.v5ContextMenu='1';dock.addEventListener('contextmenu',e=>{const b=e.target.closest('.dock-app[data-app]');if(!b)return;e.preventDefault();e.stopImmediatePropagation();const app=b.dataset.app,win=state.windows.get(app);showContext(e.clientX,e.clientY,[['Ouvrir',()=>openApp(app)],...(win?[['Réduire',()=>minimizeWindow(app)],['Fermer',()=>closeWindow(app)]]:[]),['Retirer du Dock',()=>{b.remove();savePrefs({dockApps:[...dock.querySelectorAll('.dock-app[data-app]')].map(x=>x.dataset.app)}); }]]);},true);}
- const dockApps=state.prefs.dockApps||['explorer','notes','photos','music','browser','settings','wallet','calendar','reminders','calculator'];
+ const dockApps=(state.prefs.dockApps||['explorer','notes','photos','music','browser','settings','wallet','calendar','reminders','calculator']).filter(app=>app!=='terminal');
  dock.querySelectorAll('.dock-app[data-app]').forEach(b=>{if(!dockApps.includes(b.dataset.app))b.remove();});
  for(const app of dockApps){if(!APP_NAMES[app]||dock.querySelector(`[data-app="${app}"]`))continue;const b=document.createElement('button');b.className='dock-app';b.dataset.app=app;b.draggable=true;b.title=APP_NAMES[app];b.innerHTML=`<span class="app-glyph">${iconSvg(app)}</span>`;b.onclick=()=>{const w=state.windows.get(app);if(w&&w.el.style.display!=='none')minimizeWindow(app);else if(w)restoreWindowFromDock(app);else openApp(app);};dock.insertBefore(b,$('dock-minimized'));}
  const systemAnchor=dock.querySelector('.dock-system');if(systemAnchor){const fragment=document.createDocumentFragment();dockApps.forEach(app=>{const button=dock.querySelector(`.dock-app[data-app="${app}"]`);if(button)fragment.append(button);});dock.insertBefore(fragment,systemAnchor);}
@@ -748,3 +748,847 @@ function v5SetupMenuExtensions(){
 }
 setupV5();
 setTimeout(()=>{if(state.user){setupV5DockApps();buildLiquidLens();}},800);
+
+
+/* ───────────────── Jacopo OS Portal V6 — Réglages, Shop et Pack ───────────────── */
+Object.assign(APP_NAMES,{shop:'Shop Jacopo', 'jacopo-text':'Jacopo Texte','jacopo-sheet':'Jacopo Tableur','jacopo-slides':'Jacopo Présentation','jacopo-pdf':'Jacopo PDF'});
+Object.assign(WINDOW_TITLES,{shop:'Shop Jacopo','jacopo-text':'Jacopo Texte','jacopo-sheet':'Jacopo Tableur','jacopo-slides':'Jacopo Présentation','jacopo-pdf':'Jacopo PDF'});
+state.installedApps=state.installedApps||[];
+state.v6SessionStart=Date.now();
+state.v6DocTimers=state.v6DocTimers||new Map();
+state.v6Libs=state.v6Libs||new Map();
+state.v6OpenDocuments=state.v6OpenDocuments||new Map();
+state.v6DefaultApps=state.v6DefaultApps||state.prefs.defaultApps||{};
+state.v6SettingsSection='general';
+Object.assign(state.prefs,{glassIntensity:state.prefs.glassIntensity??Math.round((state.prefs.glass??.48)*100),soundVolume:state.prefs.soundVolume??55,textScale:state.prefs.textScale??100,dockMagnification:state.prefs.dockMagnification??38,dockPosition:state.prefs.dockPosition??'bottom',notificationsEnabled:state.prefs.notificationsEnabled??true});
+state.v6ShopCategory='Tout';
+state.v6ShopQuery='';
+state.v6PendingFile=null;
+
+const V6_SYSTEM_APPS=['explorer','notes','photos','music','browser','settings','trash','shop'];
+const V6_PACK_APPS=['jacopo-text','jacopo-sheet','jacopo-slides','jacopo-pdf'];
+const v6IconSvgBase=iconSvg;
+iconSvg=function(name){return name==='shop'||V6_PACK_APPS.includes(name)?v6Icon(name):v6IconSvgBase(name);};
+const V6_APP_INFO={
+ 'jacopo-text':{name:'Jacopo Texte',short:'Texte',tag:'DOC',description:'Rédigez des documents, structurez vos idées et exportez en DOCX ou PDF.',category:'Productivité',version:'1.0.0',size:'~1,2 Mo + bibliothèque à la demande',permissions:'Fichiers choisis, Google Drive personnel',color:'#3978d8',new:true},
+ 'jacopo-sheet':{name:'Jacopo Tableur',short:'Tableur',tag:'XLS',description:'Organisez vos données, utilisez des formules et créez des graphiques simples.',category:'Productivité',version:'1.0.0',size:'~2,5 Mo + bibliothèque à la demande',permissions:'Fichiers choisis, Google Drive personnel',color:'#27865b',new:true},
+ 'jacopo-slides':{name:'Jacopo Présentation',short:'Présentation',tag:'PRE',description:'Créez des diapositives claires, ajoutez des visuels et présentez en plein écran.',category:'Productivité',version:'1.0.0',size:'~1,8 Mo + bibliothèque à la demande',permissions:'Fichiers choisis, Google Drive personnel',color:'#d16b42',new:true},
+ 'jacopo-pdf':{name:'Jacopo PDF',short:'PDF',tag:'PDF',description:'Lisez vos PDF, annotez-les, ajoutez une signature et exportez une copie.',category:'Productivité',version:'1.0.0',size:'~3 Mo + bibliothèque à la demande',permissions:'Fichiers PDF choisis, Google Drive personnel',color:'#c34d55',new:true}
+};
+const V6_CATALOG=[
+ {id:'jacopo-pack',name:'Pack Jacopo OS',subtitle:'Texte · Tableur · Présentation · PDF',description:'Les quatre outils essentiels de création et de lecture de documents, conçus pour fonctionner ensemble dans Jacopo OS.',category:'Productivité',version:'1.0.0',size:'~8,5 Mo au total, chargement à la demande',permissions:'Fichiers sélectionnés et Google Drive personnel',new:true,bundle:V6_PACK_APPS,featured:true,color:'#536fbd'},
+ ...V6_PACK_APPS.map(id=>({id,...V6_APP_INFO[id]}))
+];
+const V6_LIB_URLS={
+ xlsx:'https://cdn.jsdelivr.net/npm/xlsx@0.18.5/+esm',
+ mammoth:'https://cdn.jsdelivr.net/npm/mammoth@1.8.0/+esm',
+ docx:'https://cdn.jsdelivr.net/npm/docx@8.5.0/+esm',
+ pptxgen:'https://cdn.jsdelivr.net/npm/pptxgenjs@3.12.0/+esm',
+ pdfjs:'https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/build/pdf.min.mjs',
+ pdflib:'https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/+esm'
+};
+async function v6LoadLib(name){
+ if(state.v6Libs.has(name))return state.v6Libs.get(name);
+ const url=V6_LIB_URLS[name];if(!url)throw new Error('Bibliothèque non référencée.');
+ const promise=import(url);state.v6Libs.set(name,promise);
+ try{return await promise;}catch(e){state.v6Libs.delete(name);throw new Error(`La bibliothèque ${name} n’a pas pu être chargée. Vérifiez la connexion ou le CDN puis réessayez.`);}
+}
+function v6IsInstalled(id){return V6_SYSTEM_APPS.includes(id)||state.installedApps.includes(id);}
+const V6_LOGO_COLORS={shop:['#667eea','#344b91'],explorer:['#f5c45b','#d58a32'],notes:['#f3d56b','#b58b32'],photos:['#ee8b7b','#8b65cf'],music:['#aa91ed','#5d4cb5'],browser:['#64c3df','#3177bb'],settings:['#aebbd0','#586a88'],trash:['#a8b5c5','#637187'],wallet:['#58b4d8','#236d9b'],calendar:['#ed8d82','#b84c60'],reminders:['#8cc6a0','#428a6a'],calculator:['#9caec7','#4b617e'],clock:['#7fb4d5','#426a9a'],weather:['#f3c76e','#5598cb'],terminal:['#65748a','#202b3d'],notifications:['#d6a5ca','#77558e'],'jacopo-text':['#5d9af0','#244caa'],'jacopo-sheet':['#56b989','#176a4a'],'jacopo-slides':['#ef9868','#a94736'],'jacopo-pdf':['#e87983','#922f48']};
+const V6_LOGO_SHAPES={
+ shop:'<path d="M18 22h28l-3 25H21z" fill="#fff"/><path d="M24 22v-5a8 8 0 0 1 16 0v5" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"/><path d="M25 33h14" stroke="#667eea" stroke-width="3" stroke-linecap="round"/>',
+ explorer:'<path d="M9 22a5 5 0 0 1 5-5h14l6 6h16a5 5 0 0 1 5 5v17a5 5 0 0 1-5 5H14a5 5 0 0 1-5-5z" fill="#fff"/><path d="M10 30h44l-4 14a5 5 0 0 1-5 4H15a5 5 0 0 1-5-4z" fill="#d9eaff"/>',
+ notes:'<rect x="17" y="11" width="30" height="42" rx="5" fill="#fff"/><path d="M23 23h18M23 31h18M23 39h13" stroke="#d1a13d" stroke-width="3" stroke-linecap="round"/><path d="M17 18h30" stroke="#ed8b72" stroke-width="4"/>',
+ photos:'<circle cx="32" cy="32" r="19" fill="none" stroke="#fff" stroke-width="8"/><path d="M32 13v19l16-10M51 32H32l10 17M32 51V32L16 42M13 32h19L22 15" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round"/>',
+ music:'<path d="M39 13v27a8 8 0 1 1-6-7.7V21l17-4v20a8 8 0 1 1-6-7.7V13z" fill="#fff"/>',
+ browser:'<circle cx="32" cy="32" r="20" fill="none" stroke="#fff" stroke-width="4"/><path d="M12 32h40M32 12c10 10 10 30 0 40M32 12c-10 10-10 30 0 40" fill="none" stroke="#fff" stroke-width="3"/>',
+ settings:'<path d="m28 10 8 0 2 7 6 3 6-3 5 8-5 5v6l5 5-5 8-6-3-6 3-2 7h-8l-2-7-6-3-6 3-5-8 5-5v-6l-5-5 5-8 6 3 6-3z" fill="#fff"/><circle cx="32" cy="32" r="7" fill="#64748b"/>',
+ trash:'<path d="M17 21h30l-3 31H20z" fill="#fff"/><path d="M14 17h36M25 13h14" stroke="#fff" stroke-width="4" stroke-linecap="round"/><path d="M26 27v18M38 27v18" stroke="#8293a8" stroke-width="3"/>',
+ wallet:'<rect x="11" y="17" width="42" height="31" rx="6" fill="#fff"/><path d="M11 25h42" stroke="#bcecff" stroke-width="4"/><rect x="34" y="30" width="19" height="11" rx="4" fill="#d9f4ff"/><circle cx="40" cy="35.5" r="2" fill="#236d9b"/>',
+ calendar:'<rect x="12" y="15" width="40" height="36" rx="6" fill="#fff"/><path d="M12 25h40M23 11v9M41 11v9" stroke="#fff" stroke-width="4" stroke-linecap="round"/><path d="M22 33h6v6h-6zM35 33h6v6h-6z" fill="#d66b72"/>',
+ reminders:'<path d="M32 12 51 47H13z" fill="#fff"/><path d="M32 24v11M32 41v1" stroke="#428a6a" stroke-width="4" stroke-linecap="round"/>',
+ calculator:'<rect x="14" y="10" width="36" height="44" rx="7" fill="#fff"/><rect x="20" y="16" width="24" height="9" rx="2" fill="#d7e3f2"/><path d="M22 33h4m-2-2v4M34 33h7M34 43h7M22 43h4" stroke="#60758f" stroke-width="3" stroke-linecap="round"/>',
+ clock:'<circle cx="32" cy="32" r="20" fill="none" stroke="#fff" stroke-width="5"/><path d="M32 19v14l10 6" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"/>',
+ weather:'<circle cx="24" cy="25" r="10" fill="#ffe59a"/><path d="M22 46h25a9 9 0 0 0 0-18 14 14 0 0 0-26-2 10 10 0 0 0 1 20z" fill="#fff"/>',
+ terminal:'<rect x="10" y="14" width="44" height="36" rx="6" fill="#fff"/><path d="m19 26 7 6-7 6M31 39h13" stroke="#34465f" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/>',
+ notifications:'<path d="M18 43h28l-4-6V27a10 10 0 0 0-20 0v10z" fill="#fff"/><path d="M27 48a5 5 0 0 0 10 0" fill="none" stroke="#fff" stroke-width="3"/>',
+ 'jacopo-text':'<path d="M17 10h22l10 10v34H17z" fill="#fff"/><path d="M39 10v12h10M24 30h18M24 38h18M24 46h13" stroke="#3978d8" stroke-width="3" fill="none" stroke-linecap="round"/>',
+ 'jacopo-sheet':'<rect x="12" y="12" width="40" height="40" rx="5" fill="#fff"/><path d="M12 25h40M12 38h40M25 12v40M38 12v40" stroke="#27865b" stroke-width="2.5"/><path d="m19 19 3 3 4-5" fill="none" stroke="#27865b" stroke-width="2"/>',
+ 'jacopo-slides':'<rect x="10" y="14" width="44" height="32" rx="5" fill="#fff"/><path d="M32 46v8M22 54h20" stroke="#fff" stroke-width="4" stroke-linecap="round"/><path d="M18 22h28M18 29h17" stroke="#d16b42" stroke-width="3" stroke-linecap="round"/><path d="m37 34 8 5-8 5z" fill="#d16b42"/>',
+ 'jacopo-pdf':'<path d="M17 9h22l10 10v36H17z" fill="#fff"/><path d="M39 9v12h10M23 33h18M23 40h14" stroke="#c34d55" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M23 26h17" stroke="#c34d55" stroke-width="4"/>'
+};
+function v6Logo(id){
+ const colors=V6_LOGO_COLORS[id]||['#8294ad','#43536d'],shape=V6_LOGO_SHAPES[id]||'<circle cx="32" cy="32" r="15" fill="none" stroke="#fff" stroke-width="5"/>';
+ return `<svg class="jacopo-app-logo" viewBox="0 0 64 64" role="img" aria-label="${escapeHtml(v6AppLabel(id))}"><defs><linearGradient id="jacopo-logo-${id}" x1="0" y1="0" x2="1" y2="1"><stop stop-color="${colors[0]}"/><stop offset="1" stop-color="${colors[1]}"/></linearGradient></defs><rect x="2" y="2" width="60" height="60" rx="17" fill="url(#jacopo-logo-${id})"/><path d="M8 14Q8 8 16 8h32q8 0 8 8v10H8z" fill="#fff" opacity=".12"/>${shape}<circle cx="51" cy="12" r="2" fill="#fff" opacity=".55"/></svg>`;
+}
+function v6Icon(id){return v6Logo(id);}
+const v6IconSvgOriginal=iconSvg;
+iconSvg=function(name){
+ if(V6_LOGO_COLORS[name])return v6Logo(name);
+ return v6IconSvgOriginal(name);
+};
+function v6ApplyAllAppLogos(){
+ document.querySelectorAll('.desktop-icon[data-app],#dock .dock-app[data-app]').forEach(button=>{
+  const id=button.dataset.app,host=button.querySelector('.app-glyph');if(host&&V6_LOGO_COLORS[id])host.innerHTML=v6Logo(id);
+ });
+ document.querySelectorAll('.launch-app[data-launch]').forEach(button=>{
+  const id=button.dataset.launch,host=button.querySelector('.launch-icon');if(host&&V6_LOGO_COLORS[id])host.innerHTML=v6Logo(id);
+ });
+ document.querySelectorAll('.os-window[data-app]').forEach(win=>{
+  const id=win.dataset.app,title=win.querySelector('.window-title');
+  if(title&&V6_LOGO_COLORS[id]&&!title.querySelector('.jacopo-app-logo'))title.insertAdjacentHTML('afterbegin',v6Logo(id));
+ });
+}
+
+function v6AppLabel(id){return V6_APP_INFO[id]?.name||APP_NAMES[id]||id;}
+function v6UpdateAppsInUI(){
+ for(const id of V6_PACK_APPS){if(!v6IsInstalled(id)){const win=state.windows.get(id);if(win)closeWindow(id);}}
+ if(typeof setupV5DockApps==='function')setupV5DockApps();
+ renderLaunchpadV6($('launchpad-search')?.value||'');
+}
+async function v6LoadUserData(){
+ if(!state.user||!state.fb)return;
+ try{
+  const ref=state.fb.doc(state.db,'users',state.user.uid);
+  const snap=await state.fb.getDoc(ref);
+  const data=snap.exists()?snap.data():{};
+  state.installedApps=Array.isArray(data.installedApps)?data.installedApps.filter(id=>V6_PACK_APPS.includes(id)): [];
+  if(!snap.exists())await state.fb.setDoc(ref,{installedApps:state.installedApps},{merge:true});
+  state.unsubInstalledApps?.();state.unsubInstalledApps=state.fb.onSnapshot(ref,docSnap=>{const remote=docSnap.exists()?docSnap.data().installedApps:[];state.installedApps=Array.isArray(remote)?remote.filter(id=>V6_PACK_APPS.includes(id)):[];v6UpdateAppsInUI();},err=>console.warn('Synchronisation des applications installées indisponible',err));
+  const prefRef=state.fb.doc(state.db,'users',state.user.uid,'settings','preferences'),prefSnap=await state.fb.getDoc(prefRef);
+  if(prefSnap.exists())state.prefs={...state.prefs,...prefSnap.data()};
+  state.v6DefaultApps=state.prefs.defaultApps||{};
+  const dockApps=[...(state.prefs.dockApps||['explorer','notes','photos','music','browser','settings'])];
+  if(!dockApps.includes('shop'))dockApps.push('shop');
+  state.installedApps.forEach(id=>{if(!dockApps.includes(id))dockApps.push(id);});
+  if(!Array.isArray(state.prefs.dockApps)||dockApps.length!==(state.prefs.dockApps||[]).length)await savePrefs({dockApps});
+  v6UpdateAppsInUI();
+ }catch(e){console.warn('Chargement du catalogue installé impossible',e);state.installedApps=[];v6UpdateAppsInUI();}
+}
+async function v6PersistInstalled(){
+ if(!state.user||!state.fb)throw new Error('Connectez-vous pour synchroniser vos applications.');
+ const ref=state.fb.doc(state.db,'users',state.user.uid);
+ await state.fb.setDoc(ref,{installedApps:state.installedApps,installedAppsUpdatedAt:state.fb.serverTimestamp()},{merge:true});
+}
+async function v6Install(id){
+ const entry=V6_CATALOG.find(x=>x.id===id);if(!entry)throw new Error('Cette application ne fait pas partie du catalogue officiel.');
+ const ids=entry.bundle||[id];const before=[...state.installedApps];
+ ids.forEach(app=>{if(V6_PACK_APPS.includes(app)&&!state.installedApps.includes(app))state.installedApps.push(app);});
+ try{await v6PersistInstalled();}catch(e){state.installedApps=before;throw e;}
+ const dockApps=[...(state.prefs.dockApps||['explorer','notes','photos','music','browser','settings','shop'])];
+ ids.forEach(app=>{if(!dockApps.includes(app))dockApps.push(app);});
+ await savePrefs({dockApps});
+ v6UpdateAppsInUI();
+}
+async function v6Uninstall(id){
+ if(!V6_PACK_APPS.includes(id))throw new Error('Cette application système ne peut pas être désinstallée.');
+ if(!confirm(`Désinstaller ${v6AppLabel(id)} ? Vos documents personnels seront conservés.`))return;
+ state.installedApps=state.installedApps.filter(x=>x!==id);
+ await v6PersistInstalled();
+ const dockApps=(state.prefs.dockApps||[]).filter(x=>x!==id);
+ await savePrefs({dockApps});
+ const win=state.windows.get(id);if(win)closeWindow(id);
+ v6UpdateAppsInUI();
+}
+function renderLaunchpadV6(q=''){
+ const grid=$('launchpad-grid');if(!grid)return;
+ const ids=[...V6_SYSTEM_APPS,...state.installedApps].filter((id,i,a)=>a.indexOf(id)===i);
+ const visible=ids.filter(id=>v6AppLabel(id).toLocaleLowerCase('fr').includes(q.toLocaleLowerCase('fr')));
+ grid.innerHTML=visible.map(id=>`<button class="launch-app v6-launch-app" data-launch="${id}"><span class="launch-icon">${V6_APP_INFO[id]?v6Icon(id):iconSvg(id)}</span><span>${escapeHtml(v6AppLabel(id))}</span></button>`).join('');
+ grid.querySelectorAll('[data-launch]').forEach(b=>{b.onclick=()=>{openApp(b.dataset.launch);$('launchpad').classList.add('hidden');};b.addEventListener('contextmenu',e=>{e.preventDefault();const app=b.dataset.launch;showContext(e.clientX,e.clientY,[['Ouvrir',()=>openApp(app)],['Ajouter au Dock',()=>{const current=[...(state.prefs.dockApps||[])];if(!current.includes(app)){current.push(app);savePrefs({dockApps:current}).then(()=>{v6UpdateAppsInUI();notify('Dock',`${v6AppLabel(app)} ajouté au Dock.`);});}}]]);});});
+}
+renderLaunchpadV5=renderLaunchpadV6;
+renderLaunchpadV6('');
+if($('launchpad-search'))$('launchpad-search').oninput=e=>renderLaunchpadV6(e.target.value);
+
+const v6OpenAppBase=openApp;
+openApp=function(app,extra={}){
+ if(V6_PACK_APPS.includes(app)&&!v6IsInstalled(app)){
+  state.v6PendingFile=extra.itemId?{itemId:extra.itemId,app}:null;
+  openApp('shop',{detail:app});
+  notify('Application non installée',`Installez ${v6AppLabel(app)} depuis le Shop pour ouvrir ce document.`);
+  return;
+ }
+ return v6OpenAppBase(app,extra);
+};
+const v6RenderAppBase=renderApp;
+renderApp=function(app,extra={}){
+ if(V6_PACK_APPS.includes(app)){const target=$('content-'+app);if(target){v6RenderPackApp(app,target,extra);const win=state.windows.get(app);if(win)win.refresh=(args)=>renderApp(app,args||{});return;}}
+ if(app==='shop'){const target=$('content-shop');if(target){v6RenderShop(target,extra);const win=state.windows.get(app);if(win)win.refresh=(args)=>renderApp(app,args||{});return;}}
+ return v6RenderAppBase(app,extra);
+};
+const v6OpenItemBase=openItem;
+openItem=function(id){
+ const item=state.items.find(i=>i.id===id);if(!item)return v6OpenItemBase(id);
+ const ext=(item.name||'').split('.').pop().toLowerCase();
+ const app=({docx:'jacopo-text',txt:'jacopo-text',md:'jacopo-text',rtf:'jacopo-text',xlsx:'jacopo-sheet',xls:'jacopo-sheet',csv:'jacopo-sheet',pptx:'jacopo-slides',pdf:'jacopo-pdf'})[ext];
+ if(app){if(!v6IsInstalled(app)){state.v6PendingFile={itemId:id,app};openApp('shop',{detail:app});notify('Installer pour ouvrir',`Installez ${v6AppLabel(app)} pour ouvrir ${item.name}.`);return;}openApp(app,{itemId:id});return;}
+ return v6OpenItemBase(id);
+};
+const v6DropBase=v5HandleItemDrop;
+v5HandleItemDrop=async function(itemId,target){
+ if(target?.type==='app'&&V6_PACK_APPS.includes(target.app)){
+  const item=state.items.find(x=>x.id===itemId);if(!item)return;
+  const ext=(item.name||'').split('.').pop().toLowerCase();
+  const valid=target.app==='jacopo-text'?['docx','txt','md','rtf'].includes(ext):target.app==='jacopo-sheet'?['xlsx','xls','csv'].includes(ext):target.app==='jacopo-slides'?['pptx'].includes(ext):['pdf'].includes(ext);
+  if(!valid){notify('Type de fichier incompatible',`${item.name} ne peut pas être ouvert dans ${v6AppLabel(target.app)}.`);return;}
+  if(!v6IsInstalled(target.app)){state.v6PendingFile={itemId,app:target.app};openApp('shop',{detail:target.app});return;}
+  openApp(target.app,{itemId});return;
+ }
+ return v6DropBase(itemId,target);
+};
+
+function v6RenderShop(target,extra={}){
+ const q=state.v6ShopQuery||'',category=state.v6ShopCategory||'Tout';
+ const entries=V6_CATALOG.filter(x=>(category==='Tout'||x.category===category)&&`${x.name} ${x.description} ${x.category}`.toLocaleLowerCase('fr').includes(q.toLocaleLowerCase('fr')));
+ target.innerHTML=`<div class="v6-shop-head"><div><span class="v6-eyebrow">CATALOGUE OFFICIEL</span><h2>Shop Jacopo</h2><p>Des applications conçues pour votre bureau personnel.</p></div><div class="v6-shop-search"><input id="v6-shop-search" class="tool-input" placeholder="Rechercher une application…" value="${escapeHtml(q)}"></div></div>
+ <div class="v6-categories">${['Tout','Productivité'].map(c=>`<button class="${category===c?'active':''}" data-category="${c}">${c}</button>`).join('')}</div>
+ <div class="v6-shop-grid">${entries.map((x,index)=>{const installed=x.bundle?x.bundle.every(v6IsInstalled):v6IsInstalled(x.id);return `<article class="v6-store-card ${x.featured?'featured':''}">${x.featured?'<div class="v6-featured-label">CHOIX DE GABRIEL · EN VEDETTE</div>':''}<div class="v6-card-icon">${x.bundle?'<div class="v6-pack-icons">'+x.bundle.map(v6Icon).join('')+'</div>':v6Icon(x.id)}</div><div class="v6-card-title"><div><h3>${escapeHtml(x.name)}</h3><span>${escapeHtml(x.subtitle||x.category)}</span></div>${x.new?'<b class="v6-new">NOUVEAU</b>':''}</div><p>${escapeHtml(x.description)}</p><div class="v6-card-meta"><span>Version ${x.version}</span><span>${escapeHtml(x.size)}</span></div><div class="v6-card-actions"><button class="tool-button" data-detail="${x.id}">Détails</button>${installed?`<button class="primary-button" data-open="${x.id}">Ouvrir</button>${x.bundle?'':`<button class="tool-button" data-uninstall="${x.id}">Désinstaller</button>`}`:`<button class="primary-button" data-install="${x.id}">Installer</button>`}</div></article>`;}).join('')||'<p class="muted">Aucune application trouvée.</p>'}</div>
+ <section class="v6-system-apps"><h3>Applications incluses dans Jacopo OS</h3><div>${V6_SYSTEM_APPS.filter(id=>id!=='shop').map(id=>`<div class="v6-system-app-row"><span class="v6-system-app-icon">${iconSvg(id)}</span><b>${escapeHtml(v6AppLabel(id))}</b><span>Application système · non désinstallable</span></div>`).join('')}</div></section><div class="v6-shop-foot"><b>Catalogue géré par Gabriel et Jacopo</b><span>Les applications installées sont enregistrées dans votre espace Firestore personnel. Aucun code externe n’est installé.</span></div>`;
+ target.querySelector('#v6-shop-search').oninput=e=>{state.v6ShopQuery=e.target.value;v6RenderShop(target,extra);const input=target.querySelector('#v6-shop-search');input.focus();input.setSelectionRange(input.value.length,input.value.length);};
+ target.querySelectorAll('[data-category]').forEach(b=>b.onclick=()=>{state.v6ShopCategory=b.dataset.category;v6RenderShop(target,extra);});
+ target.querySelectorAll('[data-detail]').forEach(b=>b.onclick=()=>v6ShopDetail(target,b.dataset.detail));
+ target.querySelectorAll('[data-install]').forEach(b=>b.onclick=()=>v6InstallFlow(target,b.dataset.install));
+ target.querySelectorAll('[data-uninstall]').forEach(b=>b.onclick=async()=>{try{await v6Uninstall(b.dataset.uninstall);v6RenderShop(target,extra);}catch(e){notify('Désinstallation',e.message,'error');}});
+ target.querySelectorAll('[data-open]').forEach(b=>b.onclick=()=>{const id=b.dataset.open;if(id==='jacopo-pack')openApp('jacopo-text');else openApp(id);});
+ if(extra.detail)v6ShopDetail(target,extra.detail);
+}
+function v6ShopDetail(target,id){
+ const x=V6_CATALOG.find(v=>v.id===id);if(!x)return;
+ const installed=x.bundle?x.bundle.every(v6IsInstalled):v6IsInstalled(id);
+ const detail=document.createElement('section');detail.className='v6-detail-panel';
+ detail.innerHTML=`<button class="tool-button" id="v6-back">← Retour au Shop</button><div class="v6-detail-hero"><div class="v6-detail-icon">${x.bundle?'<div class="v6-pack-icons">'+x.bundle.map(v6Icon).join('')+'</div>':v6Icon(x.id)}</div><div><span class="v6-eyebrow">JACOPO OS · ${escapeHtml(x.category)}</span><h2>${escapeHtml(x.name)}</h2><p>${escapeHtml(x.description)}</p><b>Version ${x.version}</b></div></div><h3>Dans cette application</h3><p>${x.bundle?'Quatre outils : Jacopo Texte, Jacopo Tableur, Jacopo Présentation et Jacopo PDF. Chaque application peut aussi être installée séparément.':escapeHtml(x.description)}</p><div class="v6-permissions"><b>Permissions</b><p>${escapeHtml(x.permissions)}</p><b>Taille indicative</b><p>${escapeHtml(x.size)}</p><b>Confidentialité</b><p>Aucun code arbitraire. Vos fichiers restent dans votre espace Google Drive personnel.</p></div><div class="v6-card-actions">${installed?'<b>Installé</b>':`<button class="primary-button" id="v6-detail-install">Installer ${escapeHtml(x.name)}</button>`}</div>`;
+ target.innerHTML='';target.append(detail);
+ detail.querySelector('#v6-back').onclick=()=>v6RenderShop(target);
+ detail.querySelector('#v6-detail-install')?.addEventListener('click',()=>v6InstallFlow(target,id));
+}
+async function v6InstallFlow(target,id){
+ const button=target.querySelector(`[data-install="${id}"],#v6-detail-install`);if(button){button.disabled=true;button.textContent='Installation…';}
+ const progress=document.createElement('div');progress.className='v6-install-progress';progress.innerHTML='<span></span>';target.append(progress);
+ try{await new Promise(r=>setTimeout(r,450));await v6Install(id);progress.querySelector('span').style.width='100%';await new Promise(r=>setTimeout(r,180));notify('Installation terminée',`${V6_CATALOG.find(x=>x.id===id)?.name||id} est disponible.`,'success');v6RenderShop(target);if(state.v6PendingFile){const p=state.v6PendingFile;state.v6PendingFile=null;setTimeout(()=>openApp(p.app,{itemId:p.itemId}),100);}if(state.v6PendingLocalFiles?.length){const files=state.v6PendingLocalFiles,app=state.v6PendingLocalApp;state.v6PendingLocalFiles=null;state.v6PendingLocalApp=null;state.v6ImportedFiles=[];await importDroppedFiles(files);await new Promise(r=>setTimeout(r,700));const imported=state.items.find(x=>state.v6ImportedFiles.includes(x.id));if(imported)openApp(app,{itemId:imported.id});}}
+ catch(e){progress.remove();if(button){button.disabled=false;button.textContent='Réessayer';}notify('Installation impossible',e.message,'error');}
+}
+
+function v6ToolButton(label,action,attrs=''){return `<button class="tool-button" data-v6-action="${action}" ${attrs}>${label}</button>`;}
+function v6DocumentHeader(title,extra=''){return `<div class="v6-doc-toolbar"><div><span class="v6-eyebrow">PACK JACOPO OS</span><b>${title}</b></div><span class="v6-save-state" data-save-state>Prêt</span><span class="v6-toolbar-spacer"></span>${extra}</div>`;}
+function v6GetItemBlob(item){return item.driveFileId?driveBlob(item):Promise.resolve(new Blob([item.content||''],{type:item.mime||'text/plain'}));}
+async function v6DriveSave(name,blob,mime,existingId=null){
+ if(!driveReady())throw new Error('Connectez Google Drive dans Réglages > Compte Google pour enregistrer dans votre Drive personnel.');
+ const folderId=await ensureDriveFolder();let result;
+ if(existingId){
+  const response=await fetch(`https://www.googleapis.com/upload/drive/v3/files/${encodeURIComponent(existingId)}?uploadType=media`,{method:'PATCH',headers:driveHeaders({'Content-Type':mime}),body:blob});
+  if(!response.ok)throw new Error(`Enregistrement Drive impossible (${response.status}).`);
+  result=await driveApi(`files/${encodeURIComponent(existingId)}?fields=id,name,mimeType,size,modifiedTime`);
+ }else{
+  const boundary='----jacopo-v6-'+crypto.randomUUID().replace(/-/g,''),crlf=String.fromCharCode(13,10);
+  const metadata={name,parents:[folderId],description:'Document créé avec le Pack Jacopo OS'};
+  const body=new Blob([`--${boundary}${crlf}Content-Type: application/json; charset=UTF-8${crlf}${crlf}${JSON.stringify(metadata)}${crlf}--${boundary}${crlf}Content-Type: ${mime}${crlf}${crlf}`,blob,`${crlf}--${boundary}--`]);
+  result=await driveXhrUpload('https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&fields=id,name,mimeType,size,modifiedTime',{method:'POST',headers:driveHeaders({'Content-Type':`multipart/related; boundary=${boundary}`}),body,label:name});
+ }
+ const found=state.items.find(x=>x.driveFileId===result.id);
+ if(found)await updateItem(found.id,{name,mime,size:blob.size,updatedAt:state.fb.serverTimestamp()});
+ else await addItem({type:'file',name,mime,size:blob.size,driveFileId:result.id,driveParentId:folderId,parentId:null});
+ return result.id;
+}
+function v6Download(blob,name){const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1200);}
+function v6FileName(extra,ext){const item=extra.itemId?state.items.find(x=>x.id===extra.itemId):null;return item?.name||`Sans titre.${ext}`;}
+function v6EditorToolbar(){return `<div class="v6-formatbar"><select data-format="formatBlock" aria-label="Style"><option value="p">Paragraphe</option><option value="h1">Titre 1</option><option value="h2">Titre 2</option><option value="h3">Titre 3</option></select><button data-cmd="bold"><b>G</b></button><button data-cmd="italic"><i>I</i></button><button data-cmd="underline"><u>S</u></button><button data-cmd="insertUnorderedList">Liste</button><button data-cmd="justifyLeft">Gauche</button><button data-cmd="justifyCenter">Centrer</button><button data-cmd="justifyRight">Droite</button><button data-v6-insert-table>Tableau</button><button data-v6-link>Lien</button><button data-v6-find>Rechercher</button><button data-v6-image>Image URL</button><button data-v6-photo>Photo Drive</button></div>`;}
+function v6SanitizeHtml(html){
+ const doc=new DOMParser().parseFromString(String(html),'text/html');
+ const allowed=new Set(['P','DIV','H1','H2','H3','STRONG','B','EM','I','U','UL','OL','LI','TABLE','TBODY','THEAD','TR','TD','TH','BR','A','IMG','BLOCKQUOTE']);
+ const walk=node=>{[...node.children].forEach(child=>{
+  if(!allowed.has(child.tagName)){child.replaceWith(...child.childNodes);return;}
+  for(const attr of [...child.attributes]){
+   const value=attr.value,tag=child.tagName;
+   const safeLink=tag==='A'&&attr.name==='href'&&/^(https?:|mailto:)/i.test(value);
+   const safeImage=tag==='IMG'&&attr.name==='src'&&(/^(https?:\/\/|data:image\/(?:png|jpeg|gif|webp);base64,)/i.test(value));
+   const safeMeta=['alt','title','colspan','rowspan'].includes(attr.name);
+   if(!(safeLink||safeImage||safeMeta))child.removeAttribute(attr.name);
+  }
+  walk(child);
+ });};
+ walk(doc.body);return doc.body.innerHTML;
+}
+async function v6BuildDocxBlob(d,editor){
+ const children=[];
+ for(const node of [...editor.children]){
+  const tag=node.tagName.toLowerCase(),text=node.innerText||'';
+  if(tag==='table'){
+   const rows=[...node.querySelectorAll('tr')].map(tr=>new d.TableRow({children:[...tr.children].map(td=>new d.TableCell({children:[new d.Paragraph(td.innerText||'')]}))}));
+   children.push(new d.Table({rows,width:{size:100,type:d.WidthType.PERCENTAGE}}));continue;
+  }
+  if(tag==='ul'||tag==='ol'){[...node.querySelectorAll(':scope > li')].forEach(li=>children.push(new d.Paragraph({text:li.innerText,bullet:{indent:360}})));continue;}
+  const heading=tag==='h1'?d.HeadingLevel.HEADING_1:tag==='h2'?d.HeadingLevel.HEADING_2:tag==='h3'?d.HeadingLevel.HEADING_3:undefined;
+  const run=new d.TextRun({text,bold:!!node.querySelector('b,strong'),italics:!!node.querySelector('i,em'),underline:node.querySelector('u')?{}:undefined});
+  children.push(new d.Paragraph({children:[run],heading}));
+ }
+ if(!children.length)children.push(new d.Paragraph(''));
+ return d.Packer.toBlob(new d.Document({sections:[{children}]}));
+}
+async function v6RenderText(target,extra={}){
+ target.innerHTML=`${v6DocumentHeader('Jacopo Texte',`${v6ToolButton('Nouveau','new')}${v6ToolButton('Ouvrir','open')}${v6ToolButton('Enregistrer','save')}<button class="tool-button" data-v6-copy-doc>Copier</button>${v6ToolButton('DOCX','docx')}${v6ToolButton('PDF','print')}`)}${v6EditorToolbar()}<div class="v6-doc-meta"><input data-doc-name value="${escapeHtml(v6FileName(extra,'docx'))}" aria-label="Nom du document"><span data-word-count>0 mots</span></div><article class="v6-rich-editor" contenteditable="true" spellcheck="true" data-editor><h1>Bienvenue dans Jacopo Texte</h1><p>Commencez à rédiger votre document…</p></article><input type="file" data-local-file accept=".docx,.txt,.md" hidden><div class="v6-doc-foot">Enregistrement dans Google Drive personnel · export PDF via impression</div>`;
+ const editor=target.querySelector('[data-editor]'),name=target.querySelector('[data-doc-name]'),status=target.querySelector('[data-save-state]'),count=target.querySelector('[data-word-count]');
+ const item=extra.itemId?state.items.find(x=>x.id===extra.itemId):null;let savedDriveId=item?.driveFileId||null;
+ if(item){try{const blob=extra.blob||await v6GetItemBlob(item);if(/\.docx$/i.test(item.name)){const mammothModule=await v6LoadLib('mammoth'),mammoth=mammothModule.default||mammothModule;const out=await mammoth.convertToHtml({arrayBuffer:await blob.arrayBuffer()});editor.innerHTML=v6SanitizeHtml(out.value||'<p></p>');}else{const txt=await blob.text();editor.innerHTML=escapeHtml(txt).replace(/\r?\x0a/g,'<br>');}name.value=item.name;}catch(e){status.textContent='Ouverture impossible';editor.innerHTML=`<p>${escapeHtml(e.message)}</p>`;}}
+ const updateCount=()=>{count.textContent=`${editor.innerText.trim()?editor.innerText.trim().split(/\s+/).length:0} mots`;};
+ const save=async()=>{const ext=(name.value.split('.').pop()||'docx').toLowerCase();const text=editor.innerText;const html=editor.innerHTML;status.textContent='Enregistrement…';try{let blob,mime;if(ext==='txt'||ext==='md'){blob=new Blob([text],{type:'text/plain;charset=utf-8'});mime='text/plain';}else{const d=await v6LoadLib('docx');blob=await v6BuildDocxBlob(d,editor);mime='application/vnd.openxmlformats-officedocument.wordprocessingml.document';}savedDriveId=await v6DriveSave(name.value||'Document.docx',blob,mime,savedDriveId);status.textContent='Enregistré dans Drive';notify('Jacopo Texte','Document enregistré.','success');}catch(e){status.textContent='Non enregistré';notify('Jacopo Texte',e.message,'error');}};
+ const schedule=()=>{updateCount();status.textContent='Modifications non enregistrées';clearTimeout(state.v6DocTimers.get('text'));state.v6DocTimers.set('text',setTimeout(save,1800));};
+ editor.addEventListener('input',schedule);name.addEventListener('change',schedule);
+ target.querySelectorAll('[data-cmd]').forEach(b=>b.onclick=()=>{editor.focus();document.execCommand(b.dataset.cmd,false,null);schedule();});
+ target.querySelector('[data-format]').onchange=e=>{editor.focus();document.execCommand('formatBlock',false,e.target.value);schedule();};
+ target.querySelector('[data-v6-insert-table]').onclick=()=>{const rows=Number(prompt('Nombre de lignes ?', '3'))||3,cols=Number(prompt('Nombre de colonnes ?', '3'))||3;let html='<table border="1"><tbody>'+Array.from({length:Math.min(rows,12)},()=>'<tr>'+Array.from({length:Math.min(cols,8)},()=>'<td>&nbsp;</td>').join('')+'</tr>').join('')+'</tbody></table>';editor.focus();document.execCommand('insertHTML',false,html);schedule();};
+ target.querySelector('[data-v6-link]').onclick=()=>{const url=prompt('Adresse du lien (https://…)');if(url&&/^https?:\/\//i.test(url)){editor.focus();document.execCommand('createLink',false,url);schedule();}};
+ target.querySelector('[data-v6-find]').onclick=()=>{const term=prompt('Texte à rechercher');if(term){const replacement=prompt('Remplacer par (laisser vide pour ne pas remplacer)');if(replacement!==null&&replacement!==''){editor.innerHTML=editor.innerHTML.split(escapeHtml(term)).join(escapeHtml(replacement));schedule();}else{const range=document.createRange(),walker=document.createTreeWalker(editor,NodeFilter.SHOW_TEXT);let n,found=false;while(n=walker.nextNode()){const at=n.textContent.toLowerCase().indexOf(term.toLowerCase());if(at>=0){range.setStart(n,at);range.setEnd(n,at+term.length);const sel=getSelection();sel.removeAllRanges();sel.addRange(range);found=true;break;}}if(!found)notify('Recherche','Texte introuvable.');}}};
+ target.querySelector('[data-v6-image]').onclick=()=>{const url=prompt('URL de l’image (https://…)');if(url&&/^https?:\/\//i.test(url)){editor.focus();document.execCommand('insertImage',false,url);schedule();}};
+ target.querySelector('[data-v6-photo]').onclick=async()=>{const photos=state.items.filter(x=>!x.deleted&&fileKind(x)==='image'&&x.driveFileId);if(!photos.length){notify('Photos','Aucune image disponible dans votre Drive.');return;}const pick=prompt('Photo à insérer :'+String.fromCharCode(10)+photos.map((x,i)=>`${i+1}. ${x.name}`).join(String.fromCharCode(10)),'1');const photo=photos[Number(pick)-1];if(!photo)return;try{const url=URL.createObjectURL(await driveBlob(photo));editor.focus();document.execCommand('insertImage',false,url);schedule();}catch(e){notify('Photos',e.message,'error');}};
+ target.querySelector('[data-v6-action="new"]').onclick=()=>{if(confirm('Créer un nouveau document ?')){name.value='Sans titre.docx';editor.innerHTML='<h1>Nouveau document</h1><p></p>';schedule();}};
+ target.querySelector('[data-v6-action="open"]').onclick=()=>target.querySelector('[data-local-file]').click();
+ target.querySelector('[data-local-file]').onchange=async e=>{const f=e.target.files?.[0];if(f){name.value=f.name;if(/\.docx$/i.test(f.name)){try{const mm=await v6LoadLib('mammoth'),m=mm.default||mm;editor.innerHTML=v6SanitizeHtml((await m.convertToHtml({arrayBuffer:await f.arrayBuffer()})).value);}catch(err){notify('DOCX',err.message,'error');}}else editor.innerText=await f.text();updateCount();}};
+ target.querySelector('[data-v6-action="save"]').onclick=save;
+ target.querySelector('[data-v6-copy-doc]').onclick=async()=>{const copyName=prompt('Nom de la copie',name.value.replace(/\.[^.]+$/,'')+' - copie.docx');if(copyName){name.value=copyName;savedDriveId=null;await save();}};
+ target.querySelector('[data-v6-action="docx"]').onclick=async()=>{try{const d=await v6LoadLib('docx');const blob=await v6BuildDocxBlob(d,editor);v6Download(blob,name.value.replace(/\.[^.]+$/,'')+'.docx');}catch(e){notify('Export DOCX',e.message,'error');}};
+ target.querySelector('[data-v6-action="print"]').onclick=()=>{const w=window.open('','_blank');if(!w){notify('PDF','Autorisez les fenêtres pop-up pour imprimer.');return;}w.document.write(`<html><head><title>${escapeHtml(name.value)}</title></head><body>${editor.innerHTML}</body></html>`);w.document.close();w.focus();w.print();};
+ updateCount();
+}
+function v6ExcelFormula(value){return String(value).slice(1).replace(/SOMME\(/gi,'SUM(').replace(/MOYENNE\(/gi,'AVERAGE(').replace(/SI\(/gi,'IF(').replace(/;/g,',');}
+function v6EvalFormula(input,grid,depth=0){
+ if(depth>12)return '#CYCLE!';
+ const src=String(input).trim();if(!src.startsWith('='))return src;
+ const expr=src.slice(1).toUpperCase();
+ const cell=(ref)=>{const m=/^([A-Z]+)(\d+)$/.exec(ref);if(!m)return 0;let col=0;for(const c of m[1])col=col*26+c.charCodeAt(0)-64;const value=grid[Number(m[2])-1]?.[col-1]??0;return typeof value==='string'&&value.startsWith('=')?Number(v6EvalFormula(value,grid,depth+1))||0:Number(value)||0;};
+ const range=(a,b)=>{const parse=x=>{const m=/^([A-Z]+)(\d+)$/.exec(x);let c=0;for(const k of m[1])c=c*26+k.charCodeAt(0)-64;return [Number(m[2])-1,c-1];};const [r1,c1]=parse(a),[r2,c2]=parse(b);const out=[];for(let r=Math.min(r1,r2);r<=Math.max(r1,r2);r++)for(let c=Math.min(c1,c2);c<=Math.max(c1,c2);c++)out.push(cell(String.fromCharCode(64+c+1)+(r+1)));return out;};
+ const call=/^(SOMME|SUM|MOYENNE|AVERAGE|MIN|MAX)\((.*)\)$/i.exec(expr);
+ if(call){const args=call[2].split(';').flatMap(x=>x.split(',')).map(x=>x.includes(':')?range(...x.split(':')):(/^([A-Z]+\d+)$/.test(x)?[cell(x)]:[Number(x)||0])).flat();const nums=args.map(Number);if(/^(SOMME|SUM)$/.test(call[1]))return nums.reduce((a,b)=>a+b,0);if(/^(MOYENNE|AVERAGE)$/.test(call[1]))return nums.length?nums.reduce((a,b)=>a+b,0)/nums.length:0;if(call[1]==='MIN')return Math.min(...nums);return Math.max(...nums);}
+ const si=/^SI\(([^;]+);([^;]+);(.+)\)$/.exec(expr);if(si){const left=si[1].trim(),m=/^([A-Z]+\d+)(>=|<=|<>|=|>|<)(-?\d+(?:\.\d+)?)$/.exec(left);if(m){const v=cell(m[1]),n=Number(m[3]),ok=m[2]==='>'?v>n:m[2]==='<'?v<n:m[2]==='>='?v>=n:m[2]==='<='?v<=n:m[2]==='<>'?v!==n:v===n;return ok?Number(si[2])||si[2].replace(/^"|"$/g,''):Number(si[3])||si[3].replace(/^"|"$/g,'');}}
+ if(/^[A-Z]+\d+$/.test(expr))return cell(expr);
+ if(!/^[A-Z\d\s()+\-*/.,]+$/.test(expr))return '#FORMULE?';
+ try{
+  const tokens=expr.match(/[A-Z]+\d+|\d+(?:\.\d+)?|[()+*/-]/g)||[];let pos=0;
+  const parsePrimary=()=>{const t=tokens[pos++];if(t==='('){const v=parseAdd();if(tokens[pos++]!==')')throw new Error();return v;}if(/^[A-Z]+\d+$/.test(t||''))return cell(t);const n=Number(t);if(!Number.isFinite(n))throw new Error();return n;};
+  const parseUnary=()=>tokens[pos]==='-'?(pos++, -parseUnary()):tokens[pos]==='+'?(pos++,parseUnary()):parsePrimary();
+  const parseMul=()=>{let v=parseUnary();while(tokens[pos]==='*'||tokens[pos]==='/'){const op=tokens[pos++],r=parseUnary();v=op==='*'?v*r:v/r;}return v;};
+  const parseAdd=()=>{let v=parseMul();while(tokens[pos]==='+'||tokens[pos]==='-'){const op=tokens[pos++],r=parseMul();v=op==='+'?v+r:v-r;}return v;};
+  const result=parseAdd();if(pos!==tokens.length||!Number.isFinite(result))throw new Error();return result;
+ }catch{return '#ERREUR';}
+}
+async function v6RenderSheet(target,extra={}){
+ target.innerHTML=`${v6DocumentHeader('Jacopo Tableur',`<input class="v6-inline-name" data-doc-name value="${escapeHtml(v6FileName(extra,'xlsx'))}" aria-label="Nom du classeur">${v6ToolButton('Nouveau','new')}${v6ToolButton('Ouvrir','open')}${v6ToolButton('Enregistrer','save')}<button class="tool-button" data-sheet-copy-file>Copier</button>${v6ToolButton('XLSX','xlsx')}${v6ToolButton('CSV','csv')}${v6ToolButton('PDF','print')}`)}<div class="v6-sheet-tools"><span>Feuille 1</span><button class="tool-button" data-sheet-chart>Créer un graphique</button><button class="tool-button" data-sheet-copy>Copier le tableau</button><select class="tool-input" data-sheet-format><option value="text">Texte</option><option value="number">Nombre</option><option value="currency">Devise</option><option value="percent">Pourcentage</option><option value="date">Date</option></select><input type="color" data-sheet-color value="#dceaff" title="Couleur de cellule"><button class="tool-button" data-sheet-border>Cadre cellule</button><button class="tool-button" data-sheet-sort>Trier la colonne A</button><input data-sheet-filter placeholder="Filtrer les lignes…"></div><div class="v6-sheet-wrap"><table class="v6-sheet-grid" data-sheet-grid></table></div><div class="v6-doc-foot">Formules : SOMME · MOYENNE · MIN · MAX · SI · références A1</div><input type="file" data-sheet-file accept=".xlsx,.xls,.csv" hidden>`;
+ let grid=Array.from({length:20},()=>Array(10).fill(''));let cellStyles={};let selectedCell='0:0';let name=v6FileName(extra,'xlsx');const item=extra.itemId?state.items.find(x=>x.id===extra.itemId):null;let savedDriveId=item?.driveFileId||null;const status=target.querySelector('[data-save-state]');
+ const draw=()=>{const table=target.querySelector('[data-sheet-grid]');table.innerHTML='<thead><tr><th></th>'+Array.from({length:10},(_,i)=>`<th>${String.fromCharCode(65+i)}</th>`).join('')+'</tr></thead><tbody>'+grid.map((row,r)=>`<tr><th>${r+1}</th>${row.map((v,c)=>`<td data-cell="${r}:${c}" style="${cellStyles[`${r}:${c}`]?.style||''}"><input data-r="${r}" data-c="${c}" value="${escapeHtml(v)}" aria-label="${String.fromCharCode(65+c)}${r+1}"></td>`).join('')}</tr>`).join('')+'</tbody>';table.querySelectorAll('input').forEach(inp=>{inp.onfocus=()=>{selectedCell=`${inp.dataset.r}:${inp.dataset.c}`;};inp.onchange=()=>{grid[Number(inp.dataset.r)][Number(inp.dataset.c)]=inp.value;const val=v6EvalFormula(inp.value,grid);inp.title=`Résultat : ${val}`;inp.dataset.result=String(val);inp.closest('td').dataset.result=String(val);table.querySelectorAll('input').forEach(other=>{if(other.value.startsWith('=')){const result=v6EvalFormula(other.value,grid);other.title=`Résultat : ${result}`;other.closest('td').dataset.result=String(result);}});status.textContent='Modifications non enregistrées';autosave();};});};
+ if(item){try{const blob=extra.blob||await v6GetItemBlob(item);name=item.name;const x=await v6LoadLib('xlsx');const wb=x.read(await blob.arrayBuffer(),{type:'array'});const sheet=wb.Sheets[wb.SheetNames[0]];const data=x.utils.sheet_to_json(sheet,{header:1,defval:''});grid=Array.from({length:Math.max(20,data.length)},(_,r)=>Array.from({length:10},(_,c)=>data[r]?.[c]??''));}catch(e){status.textContent='Ouverture impossible';notify('Jacopo Tableur',e.message,'error');}}
+ const file=target.querySelector('[data-sheet-file]'),nameInput=target.querySelector('[data-doc-name]');nameInput.onchange=()=>{name=nameInput.value||'Sans titre.xlsx';};
+ target.querySelector('[data-v6-action="new"]').onclick=()=>{grid=Array.from({length:20},()=>Array(10).fill(''));name='Sans titre.xlsx';nameInput.value=name;draw();};
+ target.querySelector('[data-v6-action="open"]').onclick=()=>file.click();
+ file.onchange=async e=>{const f=e.target.files?.[0];if(!f)return;name=f.name;nameInput.value=name;try{if(/\.csv$/i.test(f.name)){const text=await f.text();grid=text.split(/\r?\n/).map(line=>line.split(','));}else{const x=await v6LoadLib('xlsx'),wb=x.read(await f.arrayBuffer(),{type:'array'});grid=x.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{header:1,defval:''});}draw();}catch(err){notify('Ouverture tableur',err.message,'error');}};
+ target.querySelector('[data-v6-action="save"]').onclick=async()=>{try{const x=await v6LoadLib('xlsx'),wb=x.utils.book_new(),ws=x.utils.aoa_to_sheet(grid);grid.forEach((row,r)=>row.forEach((v,c)=>{if(typeof v==='string'&&v.startsWith('=')){const addr=x.utils.encode_cell({r,c});ws[addr]={t:'n',f:v6ExcelFormula(v)};}}));x.utils.book_append_sheet(wb,ws,'Feuille 1');const out=x.write(wb,{bookType:'xlsx',type:'array'});const blob=new Blob([out],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});savedDriveId=await v6DriveSave(name,blob,blob.type,savedDriveId);status.textContent='Enregistré dans Drive';notify('Jacopo Tableur','Classeur enregistré.','success');}catch(e){status.textContent='Non enregistré';notify('Jacopo Tableur',e.message,'error');}};
+ target.querySelector('[data-sheet-copy-file]').onclick=()=>{const copyName=prompt('Nom de la copie',name.replace(/\.[^.]+$/,'')+' - copie.xlsx');if(copyName){name=copyName;nameInput.value=name;savedDriveId=null;target.querySelector('[data-v6-action="save"]').click();}};
+ target.querySelector('[data-v6-action="xlsx"]').onclick=async()=>{try{const x=await v6LoadLib('xlsx'),wb=x.utils.book_new(),ws=x.utils.aoa_to_sheet(grid);grid.forEach((row,r)=>row.forEach((v,c)=>{if(typeof v==='string'&&v.startsWith('=')){const addr=x.utils.encode_cell({r,c});ws[addr]={t:'n',f:v6ExcelFormula(v)};}}));x.utils.book_append_sheet(wb,ws,'Feuille 1');v6Download(new Blob([x.write(wb,{bookType:'xlsx',type:'array'})]),name.replace(/\.[^.]+$/,'')+'.xlsx');}catch(e){notify('Export XLSX',e.message,'error');}};
+ target.querySelector('[data-v6-action="csv"]').onclick=()=>v6Download(new Blob([grid.map(r=>r.join(';')).join(String.fromCharCode(13,10))],{type:'text/csv;charset=utf-8'}),name.replace(/\.[^.]+$/,'')+'.csv');
+ target.querySelector('[data-v6-action="print"]').onclick=()=>{const w=window.open('','_blank');if(!w)return;w.document.write(`<html><head><title>${escapeHtml(name)}</title><style>table{border-collapse:collapse}td,th{border:1px solid #888;padding:6px;min-width:80px}</style></head><body>${target.querySelector('[data-sheet-grid]').outerHTML}</body></html>`);w.document.close();w.print();};
+ target.querySelector('[data-sheet-copy]').onclick=async()=>{try{await navigator.clipboard.writeText(grid.map(r=>r.join(String.fromCharCode(9))).join(String.fromCharCode(10)));notify('Tableur','Tableau copié. Collez-le dans Jacopo Texte.','success');}catch{notify('Tableur','Presse-papiers non autorisé par le navigateur.');}};
+ target.querySelector('[data-sheet-format]').onchange=e=>{const [r,c]=selectedCell.split(':').map(Number),td=target.querySelector(`[data-cell="${selectedCell}"]`);if(!td)return;const format=e.target.value;td.dataset.format=format;const raw=grid[r]?.[c],val=Number(raw);const display=format==='currency'?new Intl.NumberFormat('fr-FR',{style:'currency',currency:'EUR'}).format(val):format==='percent'?new Intl.NumberFormat('fr-FR',{style:'percent'}).format(val):format==='number'?new Intl.NumberFormat('fr-FR').format(val):format==='date'&&!Number.isNaN(Date.parse(raw))?new Date(raw).toLocaleDateString('fr-FR'):String(raw??'');td.dataset.display=display;td.title=display;};
+ target.querySelector('[data-sheet-color]').onchange=e=>{const td=target.querySelector(`[data-cell="${selectedCell}"]`);if(td){cellStyles[selectedCell]={style:`background:${e.target.value}`};td.style.background=e.target.value;}};
+ target.querySelector('[data-sheet-border]').onclick=()=>{const td=target.querySelector(`[data-cell="${selectedCell}"]`);if(td){const bordered=!td.dataset.bordered;td.dataset.bordered=bordered?'1':'';td.style.outline=bordered?'2px solid var(--gg-accent)':'';cellStyles[selectedCell]={...(cellStyles[selectedCell]||{}),style:`${cellStyles[selectedCell]?.style||''};${bordered?'outline:2px solid var(--gg-accent)':''}`};}};
+ const autosave=()=>{status.textContent='Modifications non enregistrées';clearTimeout(state.v6DocTimers.get('sheet'));state.v6DocTimers.set('sheet',setTimeout(async()=>{try{const x=await v6LoadLib('xlsx'),wb=x.utils.book_new(),ws=x.utils.aoa_to_sheet(grid);grid.forEach((row,r)=>row.forEach((v,c)=>{if(typeof v==='string'&&v.startsWith('=')){const addr=x.utils.encode_cell({r,c});ws[addr]={t:'n',f:v6ExcelFormula(v)};}}));x.utils.book_append_sheet(wb,ws,'Feuille 1');const blob=new Blob([x.write(wb,{bookType:'xlsx',type:'array'})],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});savedDriveId=await v6DriveSave(name,blob,blob.type,savedDriveId);status.textContent='Enregistré automatiquement';}catch(e){status.textContent='En attente de connexion Drive';}},2200));};
+ 
+ target.querySelector('[data-sheet-sort]').onclick=()=>{grid=grid.slice().sort((a,b)=>String(a[0]).localeCompare(String(b[0]),'fr'));draw();};
+ target.querySelector('[data-sheet-filter]').oninput=e=>target.querySelectorAll('[data-sheet-grid] tbody tr').forEach(tr=>tr.hidden=!tr.textContent.toLowerCase().includes(e.target.value.toLowerCase()));
+ target.querySelector('[data-sheet-chart]').onclick=()=>{const labels=grid.slice(1).map(r=>r[0]).filter(Boolean),values=grid.slice(1).map(r=>Number(r[1])||0);const canvas=document.createElement('canvas');canvas.width=640;canvas.height=260;const ctx=canvas.getContext('2d');ctx.fillStyle='#477dc5';const max=Math.max(1,...values);values.forEach((v,i)=>ctx.fillRect(45+i*40,220-v/max*180,24,v/max*180));const w=window.open('','_blank');if(w){w.document.write(`<img src="${canvas.toDataURL()}" style="max-width:100%">`);w.document.close();}};
+ draw();
+}
+function v6BlobDataUrl(blob){return new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(reader.result);reader.onerror=()=>reject(new Error('Lecture de l’image impossible.'));reader.readAsDataURL(blob);});}
+async function v6RenderSlides(target,extra={}){
+ target.innerHTML=`${v6DocumentHeader('Jacopo Présentation',`<input class="v6-inline-name" data-slide-name value="${escapeHtml(v6FileName(extra,'pptx'))}" aria-label="Nom de la présentation"><button class="tool-button" data-slide-new>Nouvelle</button>${v6ToolButton('Ajouter une diapositive','add')}<button class="tool-button" data-slide-image>Image URL</button><button class="tool-button" data-slide-photo>Photo Drive</button><button class="tool-button" data-slide-shape>Forme</button>${v6ToolButton('Ouvrir','open')}${v6ToolButton('Enregistrer','save')}<button class="tool-button" data-slide-copy>Copier</button>${v6ToolButton('PPTX','pptx')}<button class="tool-button" data-slide-pdf>PDF</button>${v6ToolButton('Présenter','present')}`)}<div class="v6-slide-layout"><aside data-slide-list></aside><section class="v6-slide-stage"><div class="v6-slide" data-slide><input data-slide-title value="Titre de la présentation"><textarea data-slide-body placeholder="Votre contenu…"></textarea><img data-slide-preview hidden alt="Visuel de la diapositive"></div></section></div><input type="file" data-slide-file accept=".pptx" hidden><p class="v6-doc-foot">L’ouverture de fichiers PPTX existants est expérimentale ; création et export sont pris en charge.</p>`;
+ let slides=[{title:'Bienvenue',body:'Votre présentation Jacopo OS',image:null,shape:false}],active=0,name=v6FileName(extra,'pptx');const item=extra.itemId?state.items.find(x=>x.id===extra.itemId):null;let savedDriveId=item?.driveFileId||null;const status=target.querySelector('[data-save-state]');
+ const title=target.querySelector('[data-slide-title]'),body=target.querySelector('[data-slide-body]'),nameInput=target.querySelector('[data-slide-name]');nameInput.onchange=()=>{name=nameInput.value||'Sans titre.pptx';};
+ if(item){status.textContent='Import PPTX non pris en charge';notify('Jacopo Présentation','La V6 peut créer et exporter des PPTX, mais ne sait pas encore ouvrir un PPTX existant.');}
+ const sync=()=>{slides[active]={...slides[active],title:title.value,body:body.value};drawList();status.textContent='Modifications non enregistrées';};
+ const updatePreview=()=>{const img=target.querySelector('[data-slide-preview]');img.src=slides[active].image||'';img.hidden=!slides[active].image;target.querySelector('[data-slide]').classList.toggle('has-shape',!!slides[active].shape);};
+ const select=i=>{sync();active=i;title.value=slides[i].title;body.value=slides[i].body;drawList();updatePreview();};
+ const drawList=()=>{target.querySelector('[data-slide-list]').innerHTML=slides.map((s,i)=>`<button class="${i===active?'active':''}" data-slide-index="${i}">${i+1}. ${escapeHtml(s.title||'Sans titre')}</button><div class="v6-slide-order"><button data-up="${i}">↑</button><button data-down="${i}">↓</button></div>`).join('');target.querySelectorAll('[data-slide-index]').forEach(b=>b.onclick=()=>select(Number(b.dataset.slideIndex)));target.querySelectorAll('[data-up]').forEach(b=>b.onclick=()=>{const i=Number(b.dataset.up);if(i>0){sync();[slides[i-1],slides[i]]=[slides[i],slides[i-1]];active=i-1;title.value=slides[active].title;body.value=slides[active].body;drawList();updatePreview();autosaveSlides();}});target.querySelectorAll('[data-down]').forEach(b=>b.onclick=()=>{const i=Number(b.dataset.down);if(i<slides.length-1){sync();[slides[i+1],slides[i]]=[slides[i],slides[i+1]];active=i+1;title.value=slides[active].title;body.value=slides[active].body;drawList();updatePreview();autosaveSlides();}});};
+ const autosaveSlides=()=>{sync();clearTimeout(state.v6DocTimers.get('slides'));state.v6DocTimers.set('slides',setTimeout(async()=>{try{const P=await v6LoadLib('pptxgen'),Pptx=P.default||P,pptx=new Pptx();pptx.layout='LAYOUT_WIDE';slides.forEach(slide=>{const sl=pptx.addSlide();sl.addText(slide.title,{x:.6,y:.5,w:11,h:.8,fontSize:28,bold:true});sl.addText(slide.body,{x:.8,y:1.6,w:10.4,h:4.8,fontSize:18});if(slide.image){if(slide.image.startsWith('data:'))sl.addImage({data:slide.image,x:7.8,y:1.8,w:3.2,h:2.4});else sl.addImage({path:slide.image,x:7.8,y:1.8,w:3.2,h:2.4});}if(slide.shape)sl.addShape('rect',{x:.8,y:5.7,w:2,h:.7,line:{color:'536fbd'},fill:{color:'e5edff'}});});const blob=await pptx.write({outputType:'blob'});savedDriveId=await v6DriveSave(name,blob,'application/vnd.openxmlformats-officedocument.presentationml.presentation',savedDriveId);status.textContent='Enregistré automatiquement';}catch(e){status.textContent='En attente de connexion Drive';}},2400));};title.oninput=autosaveSlides;body.oninput=autosaveSlides;
+ target.querySelector('[data-slide-new]').onclick=()=>{slides=[{title:'Bienvenue',body:'Votre présentation Jacopo OS',image:null,shape:false}];active=0;name='Sans titre.pptx';nameInput.value=name;title.value=slides[0].title;body.value=slides[0].body;updatePreview();drawList();status.textContent='Nouvelle présentation';};
+ target.querySelector('[data-v6-action="add"]').onclick=()=>{sync();slides.push({title:'Nouvelle diapositive',body:''});select(slides.length-1);};
+ target.querySelector('[data-v6-action="open"]').onclick=()=>target.querySelector('[data-slide-file]').click();
+ target.querySelector('[data-slide-image]').onclick=()=>{const url=prompt('URL publique de l’image (https://…)');if(url&&/^https?:\/\//i.test(url)){sync();slides[active].image=url;updatePreview();notify('Présentation','Image associée à la diapositive.');autosaveSlides();}};
+ target.querySelector('[data-slide-photo]').onclick=async()=>{const photos=state.items.filter(x=>!x.deleted&&fileKind(x)==='image'&&x.driveFileId);if(!photos.length){notify('Photos','Aucune image disponible dans votre Drive.');return;}const pick=prompt('Photo Drive à ajouter :'+String.fromCharCode(10)+photos.map((x,i)=>`${i+1}. ${x.name}`).join(String.fromCharCode(10)),'1'),photo=photos[Number(pick)-1];if(!photo)return;try{slides[active].image=await v6BlobDataUrl(await driveBlob(photo));updatePreview();notify('Présentation','Photo ajoutée à la diapositive.','success');autosaveSlides();}catch(e){notify('Présentation',e.message,'error');}};
+ target.querySelector('[data-slide-shape]').onclick=()=>{sync();slides[active].shape=!slides[active].shape;updatePreview();notify('Présentation',slides[active].shape?'Rectangle activé pour cette diapositive.':'Forme retirée.');autosaveSlides();};
+ target.querySelector('[data-slide-file]').onchange=e=>{const f=e.target.files?.[0];if(f){notify('Présentation','L’import PPTX existant n’est pas encore pris en charge. Vous pouvez créer une nouvelle présentation et exporter en PPTX.');}};
+ target.querySelector('[data-v6-action="save"]').onclick=async()=>{try{const P=await v6LoadLib('pptxgen'),Pptx=P.default||P;const pptx=new Pptx();pptx.layout='LAYOUT_WIDE';sync();slides.forEach(s=>{const sl=pptx.addSlide();sl.addText(s.title,{x:.6,y:.5,w:11,h:.8,fontSize:28,bold:true,color:'233B62'});sl.addText(s.body,{x:.8,y:1.6,w:10.4,h:4.8,fontSize:18,color:'35445B'});if(s.image){if(s.image.startsWith('data:'))sl.addImage({data:s.image,x:7.8,y:1.8,w:3.2,h:2.4});else sl.addImage({path:s.image,x:7.8,y:1.8,w:3.2,h:2.4});}if(s.shape)sl.addShape('rect',{x:.8,y:5.7,w:2,h:.7,line:{color:'536fbd'},fill:{color:'e5edff'}});});const blob=await pptx.write({outputType:'blob'});savedDriveId=await v6DriveSave(name,blob,'application/vnd.openxmlformats-officedocument.presentationml.presentation',savedDriveId);status.textContent='Enregistré dans Drive';notify('Jacopo Présentation','Présentation enregistrée.','success');}catch(e){status.textContent='Non enregistré';notify('Présentation',e.message,'error');}};
+ target.querySelector('[data-slide-copy]').onclick=()=>{const copyName=prompt('Nom de la copie',name.replace(/\.[^.]+$/,'')+' - copie.pptx');if(copyName){name=copyName;nameInput.value=name;savedDriveId=null;target.querySelector('[data-v6-action="save"]').click();}};
+ target.querySelector('[data-v6-action="pptx"]').onclick=async()=>{try{const P=await v6LoadLib('pptxgen'),Pptx=P.default||P,pptx=new Pptx();pptx.layout='LAYOUT_WIDE';sync();slides.forEach(s=>{const sl=pptx.addSlide();sl.addText(s.title,{x:.6,y:.5,w:11,h:.8,fontSize:28,bold:true});sl.addText(s.body,{x:.8,y:1.6,w:10.4,h:4.8,fontSize:18});if(s.image){if(s.image.startsWith('data:'))sl.addImage({data:s.image,x:7.8,y:1.8,w:3.2,h:2.4});else sl.addImage({path:s.image,x:7.8,y:1.8,w:3.2,h:2.4});}if(s.shape)sl.addShape('rect',{x:.8,y:5.7,w:2,h:.7,line:{color:'536fbd'},fill:{color:'e5edff'}});});const blob=await pptx.write({outputType:'blob'});v6Download(blob,name);}catch(e){notify('Export PPTX',e.message,'error');}};
+ target.querySelector('[data-slide-pdf]').onclick=()=>{sync();const w=window.open('','_blank');if(!w)return;w.document.write(`<html><head><title>${escapeHtml(name)}</title></head><body>${slides.map(s=>`<section style="height:90vh;padding:5vw;page-break-after:always;font-family:Arial"><h1>${escapeHtml(s.title)}</h1><p>${escapeHtml(s.body).replace(/\x0a/g,'<br>')}</p>${s.image?`<img src="${s.image}" style="max-width:35%;max-height:28vh">`:''}${s.shape?'<div style="width:180px;height:55px;border:2px solid #536fbd"></div>':''}</section>`).join('')}</body></html>`);w.document.close();w.print();};
+ target.querySelector('[data-v6-action="present"]').onclick=()=>{sync();const w=window.open('','_blank');if(!w)return;w.document.write(`<html><body style="font:24px Arial;background:#101b30;color:white">${slides.map(s=>`<section style="height:90vh;padding:5vw;page-break-after:always"><h1>${escapeHtml(s.title)}</h1><p>${escapeHtml(s.body).replace(/\x0a/g,'<br>')}</p>${s.image?`<img src="${s.image}" style="max-width:35%;max-height:28vh">`:''}${s.shape?'<div style="width:180px;height:55px;border:2px solid #536fbd"></div>':''}</section>`).join('')}</body></html>`);w.document.close();w.document.documentElement.requestFullscreen?.();};
+ drawList();updatePreview();
+}
+async function v6RenderPdf(target,extra={}){
+ target.innerHTML=`${v6DocumentHeader('Jacopo PDF',`${v6ToolButton('Ouvrir un PDF','open')}${v6ToolButton('Exporter annoté','export')}<button class="tool-button" data-pdf-copy>Copier vers Drive</button><button class="tool-button" data-pdf-search>Rechercher</button>`)}<div class="v6-pdf-tools"><button class="tool-button" data-zoom="-1">−</button><span data-zoom-value>100 %</span><button class="tool-button" data-zoom="1">＋</button><button class="tool-button" data-page="-1">Page −</button><span data-page-value>1 / 1</span><button class="tool-button" data-page="1">Page +</button><button class="tool-button" data-annotate="text">Ajouter un texte</button><button class="tool-button" data-annotate="highlight">Surligner</button><button class="tool-button" data-sign>Signature</button></div><div class="v6-pdf-view"><canvas data-pdf-canvas></canvas><div class="v6-pdf-empty">Ouvrez un fichier PDF pour commencer.</div></div><input type="file" data-pdf-file accept="application/pdf" hidden><textarea data-pdf-notes placeholder="Notes et annotations associées au document…"></textarea>`;
+ let pdf=null,page=1,scale=1,bytes=null,annotations=[];const canvas=target.querySelector('[data-pdf-canvas]'),ctx=canvas.getContext('2d'),status=target.querySelector('[data-save-state]'),empty=target.querySelector('.v6-pdf-empty');
+ const draw=async()=>{if(!pdf)return;const p=await pdf.getPage(page),vp=p.getViewport({scale});canvas.width=vp.width;canvas.height=vp.height;await p.render({canvasContext:ctx,viewport:vp}).promise;target.querySelector('[data-page-value]').textContent=`${page} / ${pdf.numPages}`;target.querySelector('[data-zoom-value]').textContent=Math.round(scale*100)+' %';empty.hidden=true;};
+ const load=async(blob)=>{try{const libModule=await v6LoadLib('pdfjs'),lib=libModule.default||libModule;lib.GlobalWorkerOptions.workerSrc='https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/build/pdf.worker.min.mjs';bytes=await blob.arrayBuffer();pdf=await lib.getDocument({data:bytes}).promise;page=1;await draw();status.textContent='PDF ouvert';}catch(e){status.textContent='Erreur PDF';empty.hidden=false;empty.textContent=e.message;}};
+ const item=extra.itemId?state.items.find(x=>x.id===extra.itemId):null;if(item)load(extra.blob||await v6GetItemBlob(item));
+ target.querySelector('[data-v6-action="open"]').onclick=()=>target.querySelector('[data-pdf-file]').click();
+ target.querySelector('[data-pdf-copy]').onclick=async()=>{if(!bytes){notify('PDF','Ouvrez d’abord un PDF.');return;}const copyName=prompt('Nom de la copie','Copie.pdf');if(!copyName)return;try{await v6DriveSave(copyName,new Blob([bytes],{type:'application/pdf'}),'application/pdf');notify('PDF','Copie enregistrée dans Drive.','success');}catch(e){notify('PDF',e.message,'error');}};
+ target.querySelector('[data-pdf-search]').onclick=async()=>{if(!pdf){notify('Recherche PDF','Ouvrez un PDF avant de rechercher.');return;}const term=prompt('Texte à rechercher dans le PDF');if(!term)return;try{const hits=[];for(let i=1;i<=pdf.numPages;i++){const pg=await pdf.getPage(i),content=await pg.getTextContent(),txt=content.items.map(x=>x.str).join(' ');if(txt.toLocaleLowerCase().includes(term.toLocaleLowerCase()))hits.push(i);}notify('Recherche PDF',hits.length?`Texte trouvé aux pages : ${hits.join(', ')}.`:'Aucun résultat.');if(hits.length){page=hits[0];await draw();}}catch(e){notify('Recherche PDF',e.message,'error');}};
+ target.querySelector('[data-pdf-file]').onchange=e=>{const f=e.target.files?.[0];if(f)load(f);};
+ target.querySelectorAll('[data-zoom]').forEach(b=>b.onclick=()=>{scale=Math.max(.5,Math.min(2.5,scale+Number(b.dataset.zoom)*.15));draw();});
+ target.querySelectorAll('[data-page]').forEach(b=>b.onclick=()=>{if(pdf){page=Math.max(1,Math.min(pdf.numPages,page+Number(b.dataset.page)));draw();}});
+ target.querySelector('[data-annotate="text"]').onclick=()=>{const text=prompt('Texte à ajouter');if(text){annotations.push({page,type:'text',text,x:.12,y:.16});status.textContent='Annotations en attente';}};
+ target.querySelector('[data-annotate="highlight"]').onclick=()=>{annotations.push({page,type:'highlight',x:.1,y:.15,w:.6,h:.04});status.textContent='Annotations en attente';};
+ target.querySelector('[data-sign]').onclick=()=>{const signature=prompt('Nom à afficher comme signature');if(signature){annotations.push({page,type:'signature',text:signature,x:.12,y:.82});status.textContent='Signature en attente';}};
+ target.querySelector('[data-v6-action="export"]').onclick=async()=>{if(!bytes){notify('PDF','Ouvrez d’abord un PDF.');return;}try{const pdfLibModule=await v6LoadLib('pdflib'),p=pdfLibModule.default||pdfLibModule,doc=await p.PDFDocument.load(bytes),font=await doc.embedFont(p.StandardFonts.Helvetica);for(const a of annotations){const pg=doc.getPage(a.page-1),size=pg.getSize();if(a.type==='highlight')pg.drawRectangle({x:size.width*a.x,y:size.height*(1-a.y),width:size.width*a.w,height:size.height*a.h,color:p.rgb(1,.9,.2),opacity:.35});else pg.drawText(a.text,{x:size.width*a.x,y:size.height*(1-a.y),size:a.type==='signature'?18:12,font,color:p.rgb(.1,.2,.4)});}const out=await doc.save(),blob=new Blob([out],{type:'application/pdf'});v6Download(blob,'document-annote.pdf');status.textContent='PDF annoté exporté';}catch(e){notify('Export PDF annoté',e.message,'error');}};
+ target.querySelector('[data-pdf-notes]').onchange=e=>{annotations.push({page,type:'note',text:e.target.value});status.textContent='Notes associées (exportées séparément)';};
+}
+async function v6RenderPackApp(app,target,extra={}){
+ try{
+  if(app==='jacopo-text')await v6RenderText(target,extra);
+  if(app==='jacopo-sheet')await v6RenderSheet(target,extra);
+  if(app==='jacopo-slides')await v6RenderSlides(target,extra);
+  if(app==='jacopo-pdf')await v6RenderPdf(target,extra);
+ }catch(e){target.innerHTML=`<div class="v6-app-error"><h2>Impossible de charger ${escapeHtml(v6AppLabel(app))}</h2><p>${escapeHtml(e.message)}</p><button class="primary-button" data-v6-retry>Réessayer</button></div>`;target.querySelector('[data-v6-retry]').onclick=()=>renderApp(app,extra);}
+}
+
+const V6_SETTINGS=[
+ ['account','Compte Google','account-circle'],['network','Réseau','wifi'],['bluetooth','Bluetooth','bluetooth'],['notifications','Notifications','bell'],['sounds','Sons','volume-2'],['focus','Concentration','moon'],['screentime','Temps d’écran','clock'],['general','Général','settings'],['appearance','Apparence','sun-moon'],['accessibility','Accessibilité','accessibility'],['wallpaper','Fond d’écran','image'],['screensaver','Économiseur d’écran','monitor'],['dock','Bureau et Dock','panels-top-left'],['displays','Écrans','monitor'],['keyboard','Clavier','keyboard'],['mouse','Souris et trackpad','mouse'],['language','Langue et région','languages'],['datetime','Date et heure','calendar-clock'],['privacy','Confidentialité et sécurité','shield-check'],['storage','Stockage','hard-drive'],['backup','Sauvegarde et export','archive'],['updates','Mises à jour','refresh-cw'],['about','À propos','info']
+];
+const V6_SETTINGS_COPY={
+ account:'Votre identité Google et les connexions aux services.',
+ network:'État réseau du navigateur. Les réglages Wi-Fi matériels restent gérés par votre système.',
+ bluetooth:'Détection de disponibilité Bluetooth si le navigateur expose cette API.',
+ notifications:'Choisissez les notifications affichées par Jacopo OS.',
+ sounds:'Sons et volume de l’interface.',
+ focus:'Mode Concentration et notifications.',
+ screentime:'Temps passé dans cette session Jacopo OS.',
+ general:'Comportement général, applications par défaut et raccourcis.',
+ appearance:'Thème, accent et rendu visuel.',
+ accessibility:'Options de lisibilité et de mouvement.',
+ wallpaper:'Fonds intégrés et image personnelle.',
+ screensaver:'Économiseur d’écran du portail, actif lorsque le bureau est inactif.',
+ dock:'Taille, position, magnification et masquage du Dock.',
+ displays:'Informations d’affichage détectées par le navigateur.',
+ keyboard:'Raccourcis modifiables pour les actions principales.',
+ mouse:'Options de pointeur prises en charge dans le portail.',
+ language:'Langue des principaux libellés de Jacopo OS.',
+ datetime:'Format d’affichage des dates et heures.',
+ privacy:'Données et autorisations utilisées par le portail.',
+ storage:'Informations disponibles sur Drive et Firestore.',
+ backup:'Export JSON et réinitialisations ciblées.',
+ updates:'Version du portail et état des mises à jour.',
+ about:'Informations sur cette version de Jacopo OS.'
+};
+function v6SettingsControl(label,key,type='checkbox',opts=[]){
+ const value=state.prefs[key]??(key==='notificationsEnabled'||key.startsWith('notify_')?true:undefined);
+ if(type==='select')return `<label class="v6-setting-row"><span>${label}</span><select data-pref="${key}">${opts.map(([v,t])=>`<option value="${v}" ${String(value)===String(v)?'selected':''}>${t}</option>`).join('')}</select></label>`;
+ if(type==='range')return `<label class="v6-setting-row"><span>${label}<small>${value??''}</small></span><input type="range" min="${opts[0]??0}" max="${opts[1]??100}" value="${value??opts[0]??0}" data-pref="${key}"></label>`;
+ if(type==='color')return `<label class="v6-setting-row"><span>${label}</span><input type="color" value="${value||'#0a84ff'}" data-pref="${key}"></label>`;
+ if(type==='text')return `<label class="v6-setting-row"><span>${label}</span><input type="text" value="${escapeHtml(value||'')}" data-pref="${key}"></label>`;
+ return `<label class="v6-setting-row"><span>${label}</span><input type="checkbox" data-pref="${key}" ${value?'checked':''}></label>`;
+}
+function v6SettingsContent(id){
+ const p=state.prefs;
+ if(id==='account')return `<div class="profile-row"><img src="${escapeHtml(state.user?.photoURL||'')}" alt=""><div><b>${escapeHtml(state.user?.displayName||'Utilisateur')}</b><small>${escapeHtml(state.user?.email||'')}</small></div></div><p>Firebase : ${state.ownerReady?'Connecté':'Non connecté'} · Google Drive : ${driveReady()?'Connecté':'Non connecté'}</p><button class="primary-button" id="v6-drive-connect">Connecter Google Drive</button><button class="tool-button" id="v6-logout">Se déconnecter</button>`;
+ if(id==='network')return `<div class="v6-status-card"><b>${navigator.onLine?'Connexion réseau détectée':'Hors ligne'}</b><p>${navigator.onLine?'Le navigateur accède au réseau.':'Le navigateur signale une absence de réseau.'}</p></div><p>Le navigateur ne permet pas de choisir le réseau Wi-Fi ni de lire de façon fiable le nom du réseau connecté. Gérez le Wi-Fi dans les réglages de votre ordinateur.</p>`;
+ if(id==='bluetooth')return `<div class="v6-status-card"><b data-bluetooth-status>Vérification de la disponibilité…</b><p>Le portail ne peut pas activer ou désactiver le Bluetooth système. Le navigateur peut uniquement signaler sa disponibilité ou proposer un sélecteur d’appareil.</p></div><button class="tool-button" id="v6-bluetooth-check">Vérifier</button>`;
+ if(id==='notifications')return `${v6SettingsControl('Afficher les notifications','notificationsEnabled')}${['shop','settings','explorer','notes','photos','music','browser',...V6_PACK_APPS].map(id=>v6SettingsControl(v6AppLabel(id),`notify_${id}`)).join('')}`;
+ if(id==='sounds')return `${v6SettingsControl('Sons d’interface','sounds')}${v6SettingsControl('Volume','soundVolume','range',[0,100])}`;
+ if(id==='focus')return `${v6SettingsControl('Ne pas déranger','dnd')}${v6SettingsControl('Autoriser les notifications importantes','focusAllowImportant')}`;
+ if(id==='screentime')return `<div class="v6-status-card"><b>${Math.floor((Date.now()-state.v6SessionStart)/60000)} minute(s) dans cette session</b><p>Mesure locale à cet onglet, non assimilable au Temps d’écran du système.</p></div><button class="tool-button" id="v6-reset-session">Réinitialiser le compteur local</button>`;
+ if(id==='general')return `${v6SettingsControl('Application par défaut pour les documents','defaultTextApp','select',[['jacopo-text','Jacopo Texte'],['notes','Bloc-notes']])}${v6SettingsControl('Application par défaut pour les tableurs','defaultSheetApp','select',[['jacopo-sheet','Jacopo Tableur'],['explorer','Explorateur']])}${v6SettingsControl('Application par défaut pour les présentations','defaultSlidesApp','select',[['jacopo-slides','Jacopo Présentation'],['explorer','Explorateur']])}${v6SettingsControl('Application par défaut pour les PDF','defaultPdfApp','select',[['jacopo-pdf','Jacopo PDF'],['explorer','Explorateur']])}<p>Les raccourcis peuvent être modifiés dans la section Clavier.</p>`;
+ if(id==='appearance')return `${v6SettingsControl('Thème','theme','select',[['auto','Automatique'],['light','Clair'],['dark','Sombre']])}${v6SettingsControl('Couleur d’accent','accent','color')}${v6SettingsControl('Intensité Liquid Glass','glassIntensity','range',[0,100])}${v6SettingsControl('Taille du texte','textScale','range',[85,125])}`;
+ if(id==='accessibility')return `${v6SettingsControl('Réduire les animations','reducedMotion')}${v6SettingsControl('Réduire la transparence','reduceTransparency')}${v6SettingsControl('Contraste renforcé','highContrast')}${v6SettingsControl('Taille du texte','textScale','range',[85,125])}`;
+ if(id==='wallpaper')return `<div class="wallpaper-settings-grid"><button data-v6-wall="golden-gate"><img src="assets/wallpapers/thumbs/golden-gate-sunset.jpg"><span>Golden Gate</span></button><button data-v6-wall="golden-bay"><img src="assets/wallpapers/thumbs/golden-gate-bay.jpg"><span>Baie</span></button><button data-v6-wall="yosemite"><img src="assets/wallpapers/thumbs/yosemite-valley.jpg"><span>Yosemite</span></button><button data-v6-wall="big-sur"><img src="assets/wallpapers/thumbs/big-sur-mcway-falls.jpg"><span>Big Sur</span></button><button data-v6-wall="fog"><img src="assets/wallpapers/thumbs/big-sur-fog.jpg"><span>Brume</span></button></div><button class="primary-button" id="v6-wall-import">Importer une image</button><input type="file" id="v6-wall-file" accept="image/*" hidden>`;
+ if(id==='screensaver')return `${v6SettingsControl('Activer l’économiseur','screensaverEnabled')}${v6SettingsControl('Délai avant activation (minutes)','screensaverDelay','select',[[1,'1 minute'],[2,'2 minutes'],[5,'5 minutes'],[10,'10 minutes'],[15,'15 minutes']])}<button class="tool-button" id="v6-saver-preview">Aperçu</button>`;
+ if(id==='dock')return `${v6SettingsControl('Taille du Dock','dockSize','range',[70,130])}${v6SettingsControl('Magnification','dockMagnification','range',[0,70])}${v6SettingsControl('Masquer automatiquement','dockAutoHide')}${v6SettingsControl('Position','dockPosition','select',[['bottom','Bas'],['left','Gauche'],['right','Droite']])}`;
+ if(id==='displays')return `<div class="v6-status-card"><b>${screen.width} × ${screen.height}</b><p>Fenêtre : ${innerWidth} × ${innerHeight} · Échelle : ${devicePixelRatio}×</p></div><p>La luminosité matérielle et la fréquence de rafraîchissement ne sont pas modifiables par une page web.</p>`;
+ if(id==='keyboard')return `<p>Choisissez un raccourci simple. Les combinaisons Ctrl/⌘ + lettre sont prises en charge hors des champs de saisie.</p>${[['spotlight','Spotlight'],['launchpad','Launchpad'],['explorer','Explorateur'],['shop','Shop'],['settings','Réglages']].map(([key,label])=>`<label class="v6-setting-row"><span>${label}</span><select data-shortcut="${key}">${['Space','KeyE','KeyJ','KeyK','KeyL','KeyO','KeyS','KeyT'].map(v=>`<option value="${v}" ${(p.shortcuts?.[key]||({spotlight:'Space',launchpad:'KeyL',explorer:'KeyE',shop:'KeyJ',settings:'KeyS'}[key]))===v?'selected':''}>${v.replace('Key','')}</option>`).join('')}</select></label>`).join('')}`;
+ if(id==='mouse')return `<div class="v6-status-card"><b>Contrôles du pointeur gérés par votre système</b><p>Le navigateur ne permet pas de modifier la vitesse matérielle de la souris ou du trackpad. Les clics, le glisser-déposer et la magnification du Dock restent disponibles dans Jacopo OS.</p></div>`;
+ if(id==='language')return `${v6SettingsControl('Langue principale','language','select',[['fr','Français'],['en','English']])}<p>Les principaux libellés des applications et du Shop suivent ce choix. Les contenus et certains détails restent en français.</p>`;
+ if(id==='datetime')return `${v6SettingsControl('Format de date','dateFormat','select',[['fr-FR','31/12/2026'],['en-GB','31/12/2026'],['en-US','12/31/2026']])}${v6SettingsControl('Format de l’heure','timeFormat','select',[['24','24 heures'],['12','12 heures']])}<p>Le fuseau horaire utilisé est celui du navigateur : ${escapeHtml(Intl.DateTimeFormat().resolvedOptions().timeZone||'inconnu')}.</p>`;
+ if(id==='privacy')return `<div class="v6-status-card"><b>Confidentialité par compte</b><p>Les données Firestore restent sous users/{uid}. Les fichiers sont stockés dans le Drive personnel avec le scope drive.file. Aucun paiement, aucun secret embarqué.</p></div><a href="privacy.html" target="_blank" rel="noopener">Lire la politique de confidentialité</a>`;
+ if(id==='storage')return `<div class="v6-status-card"><b>Google Drive</b><p>${driveReady()?'Connecté':'Non connecté'} · ${state.driveQuota?.usage?formatBytes(Number(state.driveQuota.usage))+' utilisés':'Quota indisponible'} / ${state.driveQuota?.limit?formatBytes(Number(state.driveQuota.limit)):'—'}</p></div><div class="v6-status-card"><b>Firestore</b><p>${state.items.length} éléments synchronisés. Firebase ne fournit pas de quota utilisateur exact depuis ce client ; aucune valeur fictive n’est affichée.</p></div>`;
+ if(id==='backup')return `<button class="primary-button" id="v6-export">Exporter mes données JSON</button><button class="tool-button" id="v6-reset-prefs">Réinitialiser les préférences</button><button class="tool-button" id="v6-reset-apps">Réinitialiser les applications installées</button><p>Les fichiers Drive et les documents personnels ne sont pas supprimés par ces réinitialisations.</p>`;
+ if(id==='updates')return `<div class="v6-status-card"><b>Jacopo OS Portal V6.0</b><p>Version statique. Les mises à jour sont publiées par Gabriel/Jacopo sur GitHub Pages.</p></div><button class="tool-button" id="v6-check-updates">Vérifier la version chargée</button>`;
+ return `<h3>Jacopo OS Portal V6.0</h3><p>Un bureau web personnel, multi-utilisateur, propulsé par Firebase et Google Drive.</p><p>${state.items.filter(i=>!i.deleted).length} éléments · ${state.installedApps.length} application(s) installée(s).</p><p><a href="privacy.html" target="_blank" rel="noopener">Confidentialité</a></p>`;
+}
+function v6RenderSettings(target){
+ const q=state.v6SettingsQuery||'',sections=V6_SETTINGS.filter(([id,label])=>`${label} ${V6_SETTINGS_COPY[id]}`.toLocaleLowerCase('fr').includes(q.toLocaleLowerCase('fr')));
+ target.innerHTML=`<div class="v6-settings-layout"><aside class="v6-settings-sidebar"><div class="v6-settings-brand"><div class="v6-settings-mark">J</div><div><b>Réglages</b><small>Jacopo OS Portal</small></div></div><input class="tool-input" id="v6-settings-search" placeholder="Rechercher un réglage…" value="${escapeHtml(q)}"><nav>${sections.map(([id,label])=>`<button data-section="${id}" class="${state.v6SettingsSection===id?'active':''}"><span>${label}</span></button>`).join('')}</nav></aside><section class="v6-settings-main" id="v6-settings-main"></section></div>`;
+ const main=target.querySelector('#v6-settings-main');
+ const draw=()=>{const item=V6_SETTINGS.find(x=>x[0]===state.v6SettingsSection)||V6_SETTINGS[7];main.innerHTML=`<span class="v6-eyebrow">RÉGLAGES SYSTÈME</span><h2>${item[1]}</h2><p class="v6-settings-desc">${V6_SETTINGS_COPY[item[0]]}</p><div class="v6-settings-panel">${v6SettingsContent(item[0])}</div>`;v6BindSettings(main,item[0]);};
+ target.querySelectorAll('[data-section]').forEach(b=>b.onclick=()=>{state.v6SettingsSection=b.dataset.section;target.querySelectorAll('[data-section]').forEach(x=>x.classList.toggle('active',x===b));draw();});
+ target.querySelector('#v6-settings-search').oninput=e=>{state.v6SettingsQuery=e.target.value;const current=state.v6SettingsSection;const filtered=V6_SETTINGS.filter(([id,label])=>`${label} ${V6_SETTINGS_COPY[id]}`.toLowerCase().includes(e.target.value.toLowerCase()));target.querySelector('nav').innerHTML=filtered.map(([id,label])=>`<button data-section="${id}" class="${current===id?'active':''}">${label}</button>`).join('');target.querySelectorAll('[data-section]').forEach(b=>b.onclick=()=>{state.v6SettingsSection=b.dataset.section;draw();});};
+ draw();
+}
+function v6BindSettings(el,id){
+ el.querySelectorAll('[data-pref]').forEach(input=>{
+  const key=input.dataset.pref,read=()=>input.type==='checkbox'?input.checked:input.type==='range'?Number(input.value):input.value;
+  input.addEventListener(input.type==='range'?'input':'change',()=>{const value=read();savePrefs({[key]:value});if(key==='screensaverEnabled'||key==='screensaverDelay')v6ResetSaver();});
+ });
+ el.querySelector('#v6-drive-connect')?.addEventListener('click',connectDrive);
+ el.querySelector('#v6-logout')?.addEventListener('click',logout);
+ el.querySelector('#v6-bluetooth-check')?.addEventListener('click',async()=>{const status=el.querySelector('[data-bluetooth-status]');try{const ok=await navigator.bluetooth?.getAvailability?.();status.textContent=ok?'Bluetooth disponible selon le navigateur':'Bluetooth non disponible ou non exposé';}catch{status.textContent='État Bluetooth non détectable dans ce navigateur';}});
+ el.querySelector('#v6-reset-session')?.addEventListener('click',()=>{state.v6SessionStart=Date.now();v6RenderSettings(el.closest('.window-content'));});
+ el.querySelector('#v6-wall-import')?.addEventListener('click',()=>el.querySelector('#v6-wall-file').click());
+ el.querySelectorAll('[data-v6-wall]').forEach(b=>b.onclick=()=>savePrefs({wallpaper:b.dataset.v6Wall,wallpaperDriveFileId:null,wallpaperImage:null}));
+ el.querySelector('#v6-wall-file')?.addEventListener('change',async e=>{const f=e.target.files?.[0];if(f){if(!driveReady()){notify('Fond d’écran','Connectez Google Drive avant l’import.');return;}try{const id=await v6DriveSave(f.name,f,f.type);await savePrefs({wallpaper:'photo',wallpaperDriveFileId:id,wallpaperImage:null});notify('Fond d’écran','Image enregistrée dans Drive.','success');}catch(err){notify('Fond d’écran',err.message,'error');}}});
+ el.querySelector('#v6-saver-preview')?.addEventListener('click',()=>v6ShowSaver(true));
+ el.querySelector('#v6-export')?.addEventListener('click',exportData);
+ el.querySelector('#v6-reset-prefs')?.addEventListener('click',async()=>{if(confirm('Réinitialiser toutes les préférences ?'))await savePrefs({theme:'auto',accent:'#0a84ff',glassIntensity:48,dockSize:100,dockAutoHide:false,reducedMotion:false,reduceTransparency:false,highContrast:false,textScale:100,dockPosition:'bottom'});});
+ el.querySelector('#v6-reset-apps')?.addEventListener('click',async()=>{if(confirm('Désinstaller toutes les applications du Pack ? Les documents seront conservés.')){state.installedApps=[];await v6PersistInstalled();v6UpdateAppsInUI();}});
+ el.querySelector('#v6-check-updates')?.addEventListener('click',()=>notify('Mises à jour','Vous utilisez Jacopo OS Portal V6.0.'));
+ el.querySelectorAll('[data-shortcut]').forEach(s=>s.onchange=()=>savePrefs({shortcuts:{...(state.prefs.shortcuts||{}),[s.dataset.shortcut]:s.value}}));
+}
+const v6RenderSettingsBase=renderSettings;
+renderSettings=function(target){v6RenderSettings(target);};
+const v6ApplyPrefsBase=applyPrefs;
+applyPrefs=function(){
+ v6ApplyPrefsBase();
+ const p=state.prefs;
+ document.documentElement.style.setProperty('--v6-text-scale',String((p.textScale||100)/100));
+ document.documentElement.style.setProperty('--v6-dock-magnify',String(1+(p.dockMagnification||38)/100));
+ document.documentElement.classList.toggle('v6-reduced-transparency',!!p.reduceTransparency);
+ document.documentElement.classList.toggle('v6-high-contrast',!!p.highContrast);
+ $('dock')?.classList.toggle('v6-dock-left',p.dockPosition==='left');
+ $('dock')?.classList.toggle('v6-dock-right',p.dockPosition==='right');
+ if(p.dockPosition!=='left'&&p.dockPosition!=='right')$('dock')?.classList.remove('v6-dock-left','v6-dock-right');
+ $('dock')?.style.setProperty('--v6-dock-magnify',String(1+(p.dockMagnification||38)/100));
+ if(p.language==='en')document.documentElement.lang='en';else document.documentElement.lang='fr';
+ const locale=p.dateFormat|| (p.language==='en'?'en-GB':'fr-FR'),now=new Date();if($('menu-time'))$('menu-time').textContent=now.toLocaleTimeString(locale,{hour:'2-digit',minute:'2-digit',hour12:p.timeFormat==='12'});if($('menu-date'))$('menu-date').textContent=now.toLocaleDateString(locale,{weekday:'short',day:'numeric',month:'short'});
+};
+function v6ResetSaver(){
+ clearTimeout(state.v6SaverTimer);
+ if(!state.prefs.screensaverEnabled)return;
+ state.v6SaverTimer=setTimeout(()=>v6ShowSaver(false),Math.max(1,Number(state.prefs.screensaverDelay)||5)*60000);
+}
+function v6ShowSaver(preview){
+ let overlay=$('v6-screensaver');if(!overlay){overlay=document.createElement('div');overlay.id='v6-screensaver';overlay.className='v6-screensaver';overlay.innerHTML='<div class="v6-saver-content"><div class="v6-saver-mark">J</div><div class="v6-saver-time"></div><small>Jacopo OS Portal</small><p>Cliquez ou appuyez sur Échap pour revenir</p></div>';document.body.append(overlay);}
+ overlay.classList.add('visible');const clock=overlay.querySelector('.v6-saver-time');const update=()=>clock.textContent=new Date().toLocaleTimeString(state.prefs.language==='en'?'en-GB':'fr-FR');update();
+ const close=()=>{overlay.classList.remove('visible');if(!preview)v6ResetSaver();};overlay.onpointerdown=close;overlay.onkeydown=close;overlay.tabIndex=0;overlay.focus();setTimeout(()=>{if(preview)overlay.classList.remove('visible');},preview?5000:0);
+}
+['pointerdown','keydown','mousemove'].forEach(ev=>document.addEventListener(ev,()=>{if($('v6-screensaver')?.classList.contains('visible'))$('v6-screensaver').classList.remove('visible');v6ResetSaver();},{passive:true}));
+document.addEventListener('keydown',e=>{
+ if(e.key==='Escape'){$('v6-screensaver')?.classList.remove('visible');return;}
+ if(e.target.matches('input,textarea,select,[contenteditable=true]'))return;
+ const map=state.prefs.shortcuts||{},key=e.code,cmd=e.metaKey||e.ctrlKey;if(!cmd)return;
+ const actions={spotlight:map.spotlight||'Space',launchpad:map.launchpad||'KeyL',explorer:map.explorer||'KeyE',shop:map.shop||'KeyJ',settings:map.settings||'KeyS'};
+ const found=Object.entries(actions).find(([,v])=>v===key);if(!found)return;e.preventDefault();
+ if(found[0]==='spotlight')openSearch();else if(found[0]==='launchpad')openLaunchpad();else openApp(found[0]);
+});
+window.addEventListener('online',()=>{if(state.v6SettingsSection==='network')refreshSettingsIfOpen();});
+window.addEventListener('offline',()=>{if(state.v6SettingsSection==='network')refreshSettingsIfOpen();});
+
+const v6FocusWindowBase=focusWindow;
+focusWindow=function(el){if(el)state.activeApp=el.dataset?.app||el.closest?.('.os-window')?.dataset.app||state.activeApp;return v6FocusWindowBase(el);};
+const v6NotifyBase=notify;
+notify=function(title,message,kind='info'){
+ if(state.prefs.notificationsEnabled===false)return;
+ const app=state.activeApp||'';
+ if(app&&state.prefs[`notify_${app}`]===false)return;
+ if(state.prefs.dnd&&kind!=='error')return;
+ return v6NotifyBase(title,message,kind);
+};
+function v6UpdateClock(){const d=new Date(),locale=state.prefs.dateFormat||(state.prefs.language==='en'?'en-GB':'fr-FR'),hour12=state.prefs.timeFormat==='12';if($('menu-time'))$('menu-time').textContent=d.toLocaleTimeString(locale,{hour:'2-digit',minute:'2-digit',hour12});if($('menu-date'))$('menu-date').textContent=d.toLocaleDateString(locale,{weekday:'short',day:'numeric',month:'short'});if($('login-clock'))$('login-clock').textContent=d.toLocaleTimeString(locale,{hour:'2-digit',minute:'2-digit',hour12});if($('login-date'))$('login-date').textContent=d.toLocaleDateString(locale,{weekday:'long',day:'numeric',month:'long'});}
+setInterval(v6UpdateClock,1000);
+function v6Start(){
+ v6ResetSaver();
+ // Screen-reader-friendly, safe defaults for application catalog.
+ if(!state.prefs.shortcuts)state.prefs.shortcuts={spotlight:'Space',launchpad:'KeyL',explorer:'KeyE',shop:'KeyJ',settings:'KeyS'};
+}
+const v6CleanupBase=cleanupListeners;
+cleanupListeners=function(){state.unsubInstalledApps?.();state.unsubInstalledApps=null;return v6CleanupBase();};
+const v6InitializeBase=initializeWorkspace;
+initializeWorkspace=async function(){await v6InitializeBase();await v6LoadUserData();v6Start();};
+searchGlobal=function(q){
+ const host=$('search-results');if(!q.trim()){host.innerHTML='<p class="muted small">Commencez à écrire pour rechercher.</p>';return;}
+ const term=q.toLocaleLowerCase('fr');
+ const apps=[...V6_SYSTEM_APPS,...state.installedApps].filter(id=>v6AppLabel(id).toLocaleLowerCase('fr').includes(term)).map(id=>({label:v6AppLabel(id),sub:'Application',action:()=>openApp(id)}));
+ const files=state.items.filter(i=>!i.deleted&&`${i.name} ${i.content||''}`.toLocaleLowerCase('fr').includes(term)).slice(0,10).map(i=>({label:i.name,sub:i.type==='note'?'Note':'Fichier',action:()=>openItem(i.id)}));
+ const results=[...apps,...files];host.innerHTML=results.length?results.map((r,i)=>`<button data-result="${i}"><span>⌕</span><span>${escapeHtml(r.label)}<small>${escapeHtml(r.sub)}</small></span></button>`).join(''):'<p class="muted small">Aucun résultat.</p>';
+ host.querySelectorAll('[data-result]').forEach(b=>b.onclick=()=>{results[Number(b.dataset.result)].action();$('search-panel').classList.add('hidden');});
+};
+function v6InstallCheck(){}
+v6Start();
+
+/* V6 preference adapters */
+const v6SavePrefsBase=savePrefs;
+savePrefs=async function(patch){
+ const next={...patch};
+ if(Object.prototype.hasOwnProperty.call(next,'glassIntensity'))next.glass=Number(next.glassIntensity)/100;
+ await v6SavePrefsBase(next);
+};
+openItem=function(id){
+ const item=state.items.find(i=>i.id===id);if(!item)return v6OpenItemBase(id);
+ const ext=(item.name||'').split('.').pop().toLowerCase();
+ const key=({docx:'defaultTextApp',txt:'defaultTextApp',md:'defaultTextApp',rtf:'defaultTextApp',xlsx:'defaultSheetApp',xls:'defaultSheetApp',csv:'defaultSheetApp',pptx:'defaultSlidesApp',pdf:'defaultPdfApp'})[ext];
+ const fallback=({docx:'jacopo-text',txt:'jacopo-text',md:'jacopo-text',rtf:'jacopo-text',xlsx:'jacopo-sheet',xls:'jacopo-sheet',csv:'jacopo-sheet',pptx:'jacopo-slides',pdf:'jacopo-pdf'})[ext];
+ const app=key?(state.prefs[key]||fallback):null;
+ if(V6_PACK_APPS.includes(app)){if(!v6IsInstalled(app)){state.v6PendingFile={itemId:id,app};openApp('shop',{detail:app});notify('Installer pour ouvrir',`Installez ${v6AppLabel(app)} pour ouvrir ${item.name}.`);return;}openApp(app,{itemId:id});return;}
+ if(app==='explorer'){openApp('explorer',{parentId:item.parentId});return;}
+ return v6OpenItemBase(id);
+};
+const v6AppLabelFr=v6AppLabel;
+function v6TranslateName(id){
+ if(state.prefs.language!=='en')return v6AppLabelFr(id);
+ const map={shop:'Jacopo Store','jacopo-text':'Jacopo Writer','jacopo-sheet':'Jacopo Sheets','jacopo-slides':'Jacopo Slides','jacopo-pdf':'Jacopo PDF',explorer:'Files',notes:'Notes',photos:'Photos',music:'Music',browser:'Browser',settings:'Settings',trash:'Trash'};
+ return map[id]||v6AppLabelFr(id);
+}
+v6AppLabel=v6TranslateName;
+
+/* External files dropped directly on a Pack app are imported then opened. */
+(function v6InstallDockFileDrop(){
+ const dock=$('dock');if(!dock||dock.dataset.v6FileDrop)return;dock.dataset.v6FileDrop='1';
+ dock.addEventListener('drop',async e=>{
+  const button=e.target.closest('#dock [data-app]');if(!button||!V6_PACK_APPS.includes(button.dataset.app)||!e.dataTransfer?.files?.length)return;
+  e.preventDefault();e.stopImmediatePropagation();
+  if(!v6IsInstalled(button.dataset.app)){state.v6PendingLocalFiles=[...e.dataTransfer.files];state.v6PendingLocalApp=button.dataset.app;openApp('shop',{detail:button.dataset.app});notify('Installer d’abord',`Installez ${v6AppLabel(button.dataset.app)} avant le dépôt.`);return;}
+  state.v6ImportedFiles=[];
+  try{await importDroppedFiles([...e.dataTransfer.files]);const ids=[...state.v6ImportedFiles];if(ids.length){const item=state.items.find(x=>x.id===ids[0]);if(item)openApp(button.dataset.app,{itemId:item.id});else setTimeout(()=>{const found=state.items.find(x=>ids.includes(x.id));if(found)openApp(button.dataset.app,{itemId:found.id});},700);}}
+  catch(err){notify('Dépôt impossible',err.message,'error');}
+ },true);
+})();
+
+
+/* ───────── V6 Jacopo OS desktop productivity features ───────── */
+state.v6DesktopIndex=state.v6DesktopIndex||0;
+state.v6DesktopCount=state.v6DesktopCount||Number(state.prefs.virtualDesktopCount||2);
+state.v6Clipboard=state.v6Clipboard||[];
+state.v6StageGroups=state.v6StageGroups||state.prefs.stageGroups||[];
+state.v6HotCornerLast='';
+state.v6HotCornerTimer=null;
+state.v6WidgetsVisible=state.v6WidgetsVisible??true;
+
+function v6Panel(id,title,body){
+ document.querySelectorAll('.v6-feature-panel').forEach(x=>x.remove());
+ const el=document.createElement('section');el.className='v6-feature-panel gg-glass';el.id=id;
+ el.innerHTML=`<header><b>${escapeHtml(title)}</b><button type="button" aria-label="Fermer">×</button></header><div class="v6-feature-body">${body}</div>`;
+ el.querySelector('header button').onclick=()=>el.remove();
+ document.body.append(el);return el;
+}
+function v6PanelButton(id,label,svg){
+ const b=document.createElement('button');b.type='button';b.className='status-button v6-status-extra';b.id=id;b.title=label;b.setAttribute('aria-label',label);b.innerHTML=svg;return b;
+}
+function v6InstallStatusTools(){
+ const right=document.querySelector('#menubar .menu-right');if(!right||right.dataset.v6Tools)return;right.dataset.v6Tools='1';
+ const icon=(path)=>`<svg viewBox="0 0 24 24" aria-hidden="true">${path}</svg>`;
+ const tools=[
+  v6PanelButton('v6-clipboard-open','Presse-papiers',icon('<rect x="7" y="5" width="13" height="15" rx="2"/><path d="M4 8v12a2 2 0 0 0 2 2h11M9 9h6M9 13h6"/>')),
+  v6PanelButton('v6-widgets-open','Widgets',icon('<rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="5" rx="2"/><rect x="13" y="10" width="8" height="11" rx="2"/><rect x="3" y="13" width="8" height="8" rx="2"/>')),
+  v6PanelButton('v6-stage-open','Stage Manager',icon('<rect x="3" y="4" width="13" height="16" rx="2"/><rect x="18" y="5" width="3" height="4" rx="1"/><rect x="18" y="11" width="3" height="4" rx="1"/>')),
+  v6PanelButton('v6-desktops-open','Bureaux',icon('<rect x="3" y="5" width="18" height="13" rx="2"/><path d="M8 21h8M12 18v3"/>')),
+  v6PanelButton('v6-screenshot-open','Capture',icon('<path d="M4 8V5h3M17 5h3v3M20 16v3h-3M7 19H4v-3"/><circle cx="12" cy="12" r="4"/>')),
+  v6PanelButton('v6-notifications-open','Notifications',icon('<path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/>'))
+ ];
+ const anchor=$('search-open');tools.forEach(b=>right.insertBefore(b,anchor));
+ $('v6-clipboard-open').onclick=v6ShowClipboard;
+ $('v6-widgets-open').onclick=v6ShowWidgets;
+ $('v6-stage-open').onclick=v6ShowStageManager;
+ $('v6-desktops-open').onclick=v6ShowDesktops;
+ $('v6-screenshot-open').onclick=v6CaptureDesktop;
+ $('v6-notifications-open').onclick=v6ShowNotificationCenter;
+ v6SyncFeatureVisibility();
+}
+function v6ShowClipboard(){
+ const items=state.v6Clipboard||[];
+ const panel=v6Panel('v6-clipboard-panel','Presse-papiers',`<p class="muted tiny">Historique local à cet onglet. Le navigateur ne permet pas de lire silencieusement tout le presse-papiers du système.</p><div class="v6-clipboard-list">${items.length?items.map((x,i)=>`<button data-clip="${i}"><span>${escapeHtml(x.text.slice(0,180))}</span><small>${new Date(x.at).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'})}</small></button>`).join(''):'<p class="muted">Copiez du texte dans Jacopo OS pour le retrouver ici.</p>'}</div><div class="v6-feature-actions"><button class="tool-button" id="v6-clipboard-read">Lire le presse-papiers système</button><button class="tool-button" id="v6-clipboard-clear">Effacer l’historique</button></div>`);
+ panel.querySelectorAll('[data-clip]').forEach(b=>b.onclick=async()=>{const item=items[Number(b.dataset.clip)];try{await navigator.clipboard.writeText(item.text);notify('Presse-papiers','Texte copié.','success');}catch{notify('Presse-papiers','Accès refusé par le navigateur.','error');}});
+ panel.querySelector('#v6-clipboard-read').onclick=async()=>{try{const text=await navigator.clipboard.readText();v6RememberClipboard(text);v6ShowClipboard();}catch{notify('Presse-papiers','Autorisez la lecture du presse-papiers dans le navigateur.','error');}};
+ panel.querySelector('#v6-clipboard-clear').onclick=()=>{state.v6Clipboard=[];v6ShowClipboard();};
+}
+function v6RememberClipboard(text){
+ text=String(text||'').trim();if(!text)return;
+ if(state.v6Clipboard[0]?.text===text)return;
+ state.v6Clipboard.unshift({text:text.slice(0,12000),at:Date.now()});state.v6Clipboard=state.v6Clipboard.slice(0,15);
+}
+document.addEventListener('copy',()=>setTimeout(()=>{const text=window.getSelection?.().toString();if(text)v6RememberClipboard(text);},0),true);
+function v6ShowWidgets(){
+ const notes=state.items.filter(x=>x.type==='note'&&!x.deleted).slice(0,4);
+ const reminders=typeof v5Items==='function'?v5Items('reminder').filter(x=>!x.done).slice(0,4):[];
+ const d=new Date();
+ const panel=v6Panel('v6-widgets-panel','Widgets du bureau',`<div class="v6-widget-grid"><article><small>DATE ET HEURE</small><strong>${d.toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'})}</strong><span>${d.toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'})}</span></article><article><small>SESSION</small><strong>${Math.floor((Date.now()-(state.v6SessionStart||Date.now()))/60000)} min</strong><span>Temps dans Jacopo OS</span></article><article><small>NOTES RÉCENTES</small>${notes.length?notes.map(n=>`<button data-note="${n.id}">${escapeHtml(n.name)}</button>`).join(''):'<span>Aucune note</span>'}</article><article><small>ESPACE DRIVE</small><strong>${state.driveQuota?.usage?`${(Number(state.driveQuota.usage)/1e9).toFixed(1)} Go utilisés`:'Drive'}</strong><span>${driveReady()?'Connecté':'Non connecté'}</span></article><article><small>RAPPELS</small><strong>${reminders.length}</strong><span>${reminders.map(x=>escapeHtml(x.title)).join(' · ')||'Aucun rappel en attente'}</span></article></div><div class="v6-feature-actions"><button class="tool-button" id="v6-widget-new-note">Nouvelle note</button><button class="tool-button" id="v6-widget-calendar">Calendrier</button><button class="tool-button" id="v6-widget-reminders">Rappels</button></div>`);
+ panel.querySelectorAll('[data-note]').forEach(b=>b.onclick=()=>openItem(b.dataset.note));
+ panel.querySelector('#v6-widget-new-note').onclick=()=>openApp('notes');
+ panel.querySelector('#v6-widget-calendar').onclick=()=>openApp('calendar');
+ panel.querySelector('#v6-widget-reminders').onclick=()=>openApp('reminders');
+}
+function v6ShowStageManager(){
+ const wins=[...state.windows.values()];
+ const groups=state.v6StageGroups||[];
+ const panel=v6Panel('v6-stage-panel','Stage Manager',`<p class="muted tiny">Regroupez des fenêtres ouvertes pour retrouver rapidement un contexte de travail. Les groupes sont enregistrés dans vos préférences.</p><div class="v6-stage-list">${wins.map(w=>`<button data-stage-window="${w.app}"><span class="v6-stage-thumb">${v6Logo(w.app)}</span><span>${escapeHtml(APP_NAMES[w.app]||w.app)}</span></button>`).join('')||'<p class="muted">Aucune fenêtre ouverte.</p>'}</div><div class="v6-feature-actions"><button class="primary-button" id="v6-stage-save">Créer un groupe avec les fenêtres ouvertes</button>${groups.map((g,i)=>`<button class="tool-button" data-stage-group="${i}">${escapeHtml(g.name)}</button>`).join('')}</div>`);
+ panel.querySelectorAll('[data-stage-window]').forEach(b=>b.onclick=()=>{const w=state.windows.get(b.dataset.stageWindow);if(w){w.el.style.display='flex';w.el.classList.remove('minimized');focusWindow(w.el);}});
+ panel.querySelector('#v6-stage-save').onclick=async()=>{const name=prompt('Nom de ce groupe de fenêtres :','Projet');if(!name?.trim())return;const apps=[...state.windows.keys()];if(!apps.length)return;state.v6StageGroups.push({name:name.trim(),apps});await savePrefs({stageGroups:state.v6StageGroups});v6ShowStageManager();};
+ panel.querySelectorAll('[data-stage-group]').forEach(b=>b.onclick=()=>{const g=groups[Number(b.dataset.stageGroup)];if(!g)return;state.windows.forEach((w,id)=>{w.el.style.display=g.apps.includes(id)?'flex':'none';if(g.apps.includes(id))w.el.classList.remove('minimized');});const active=g.apps.map(id=>state.windows.get(id)).filter(Boolean).at(-1);if(active)focusWindow(active.el);panel.remove();});
+}
+function v6SwitchDesktop(index){
+ index=Math.max(0,Math.min(state.v6DesktopCount-1,index));state.v6DesktopIndex=index;
+ state.windows.forEach(w=>{const assigned=Number(w.el.dataset.v6Desktop||0);w.el.style.display=assigned===index&&!w.el.classList.contains('minimized')?'flex':'none';});
+ savePrefs({virtualDesktopCount:state.v6DesktopCount,lastDesktop:index});
+ document.querySelectorAll('[data-v6-desktop]').forEach(b=>b.classList.toggle('active',Number(b.dataset.v6Desktop)===index));
+}
+function v6ShowDesktops(){
+ const buttons=Array.from({length:state.v6DesktopCount},(_,i)=>`<button class="v6-desktop-tile ${i===state.v6DesktopIndex?'active':''}" data-v6-desktop="${i}"><b>Bureau ${i+1}</b><small>${[...state.windows.values()].filter(w=>Number(w.el.dataset.v6Desktop||0)===i).length} fenêtre(s)</small></button>`).join('');
+ const panel=v6Panel('v6-desktops-panel','Bureaux virtuels',`<div class="v6-desktop-grid">${buttons}</div><div class="v6-feature-actions"><button class="primary-button" id="v6-desktop-add">＋ Nouveau bureau</button></div><p class="muted tiny">Les bureaux sont des espaces de fenêtres dans cet onglet, pas des bureaux système Windows/macOS.</p>`);
+ panel.querySelectorAll('[data-v6-desktop]').forEach(b=>b.onclick=()=>{v6SwitchDesktop(Number(b.dataset.v6Desktop));panel.remove();});
+ panel.querySelector('#v6-desktop-add').onclick=()=>{if(state.v6DesktopCount>=6)return notify('Bureaux','Maximum de six bureaux.');state.v6DesktopCount++;savePrefs({virtualDesktopCount:state.v6DesktopCount});v6ShowDesktops();};
+}
+function v6ShowNotificationCenter(){
+ const rows=(state.notificationsHistory||[]).slice(-20).reverse();
+ const panel=v6Panel('v6-notification-center','Centre de notifications',`${rows.length?rows.map(n=>`<article class="v6-notification-row"><b>${escapeHtml(n.title||'Notification')}</b><p>${escapeHtml(n.message||'')}</p><small>${new Date(n.at||Date.now()).toLocaleString('fr-FR')}</small></article>`).join(''):'<p class="muted">Aucune notification récente.</p>'}<div class="v6-feature-actions"><button class="tool-button" id="v6-notif-clear">Effacer l’historique</button><button class="tool-button" id="v6-notif-dnd">Ne pas déranger</button></div>`);
+ panel.querySelector('#v6-notif-clear').onclick=()=>{state.notificationsHistory=[];v6ShowNotificationCenter();};
+ panel.querySelector('#v6-notif-dnd').onclick=()=>{state.dnd=!state.dnd;notify('Concentration',state.dnd?'Ne pas déranger activé.':'Ne pas déranger désactivé.');};
+}
+async function v6CaptureDesktop(){
+ const button=$('v6-screenshot-open');if(button)button.disabled=true;
+ try{
+  let mod;try{mod=await import('https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/+esm');}catch{throw new Error('La bibliothèque de capture n’est pas disponible. Réessayez lorsque le CDN est accessible.');}
+  const capture=mod.default||mod.html2canvas;if(typeof capture!=='function')throw new Error('Le moteur de capture n’a pas pu être initialisé.');
+  const canvas=await capture($('desktop-shell')||$('desktop'),{backgroundColor:null,scale:Math.min(2,devicePixelRatio||1),useCORS:false,logging:false});
+  const blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/png'));if(!blob)throw new Error('La capture n’a pas pu être exportée.');
+  const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=`Jacopo-OS-Capture-${new Date().toISOString().replace(/[:.]/g,'-')}.png`;a.click();setTimeout(()=>URL.revokeObjectURL(url),2000);
+  notify('Capture d’écran','Capture du bureau téléchargée.','success');
+ }catch(e){notify('Capture d’écran',e.message,'error');}
+ finally{if(button)button.disabled=false;}
+}
+function v6ShowDesktopStacks(){
+ const groups={Dossiers:[],Images:[],Audio:[],Documents:[],Autres:[]};
+ state.items.filter(x=>!x.deleted&&x.parentId==null&&['file','folder'].includes(x.type)).forEach(x=>{
+  if(x.type==='folder')groups.Dossiers.push(x);
+  else{const ext=(x.name.split('.').pop()||'').toLowerCase();const k=/^(png|jpe?g|gif|webp|heic)$/.test(ext)?'Images':/^(mp3|wav|m4a|ogg|flac)$/.test(ext)?'Audio':/^(docx?|xlsx?|csv|pptx?|pdf|txt|md)$/.test(ext)?'Documents':'Autres';groups[k].push(x);}
+ });
+ const panel=v6Panel('v6-stacks-panel','Piles du bureau',`<p class="muted tiny">Regroupement visuel des éléments de votre espace personnel par type. Les fichiers restent dans leurs dossiers Drive.</p><div class="v6-stack-grid">${Object.entries(groups).map(([name,items])=>`<button data-stack="${name}"><b>${name}</b><strong>${items.length}</strong><small>${items.slice(0,3).map(x=>escapeHtml(x.name)).join(' · ')||'Vide'}</small></button>`).join('')}</div>`);
+ panel.querySelectorAll('[data-stack]').forEach(b=>b.onclick=()=>{const name=b.dataset.stack,items=groups[name];if(!items.length)return;openApp('explorer');setTimeout(()=>{const input=document.querySelector('#content-explorer #explorer-search');if(input){input.value='';input.dispatchEvent(new Event('input',{bubbles:true}));}const grid=document.querySelector('#content-explorer #file-grid');if(grid){grid.innerHTML=items.map(x=>`<button class="file-card" data-id="${x.id}"><span class="file-icon">${x.type==='folder'?ICONS.folder:ICONS[fileKind(x)]}</span><span class="file-name">${escapeHtml(x.name)}</span></button>`).join('');grid.querySelectorAll('[data-id]').forEach(card=>{card.onclick=()=>{state.selectedFile=card.dataset.id;grid.querySelectorAll('.selected').forEach(x=>x.classList.remove('selected'));card.classList.add('selected');};card.ondblclick=()=>openItem(card.dataset.id);});}},120);panel.remove();});
+}
+function v6SpotlightTools(query){
+ const q=query.trim().toLocaleLowerCase('fr');if(!q)return [];
+ const results=[];
+ const conversion=q.match(/(-?\d+(?:[.,]\d+)?)\s*(km|mi|mile|miles|m|cm|mm|kg|g|lb|lbs|°c|c|°f|f|l|ml)\s*(?:en|to|vers)\s*(km|mi|mile|miles|m|cm|mm|kg|g|lb|lbs|°c|c|°f|f|l|ml)/i);
+ if(conversion){
+  const n=Number(conversion[1].replace(',','.')),from=conversion[2].toLowerCase(),to=conversion[3].toLowerCase();
+  const base={km:['length',1000],mi:['length',1609.344],mile:['length',1609.344],miles:['length',1609.344],m:['length',1],cm:['length',.01],mm:['length',.001],kg:['mass',1],g:['mass',.001],lb:['mass',.45359237],lbs:['mass',.45359237],c:['temp',null],'°c':['temp',null],f:['temp',null],'°f':['temp',null],l:['volume',1],ml:['volume',.001]};
+  if(base[from]?.[0]===base[to]?.[0]){
+   let value;if(base[from][0]==='temp')value=from.includes('c')?(n*9/5+32):(n-32)*5/9;else value=n*base[from][1]/base[to][1];
+   results.push({label:`${n} ${from} = ${Number(value.toFixed(4))} ${to}`,sub:'Conversion d’unités · résultat calculé localement',action:()=>navigator.clipboard?.writeText?.(String(Number(value.toFixed(4))))});
+  }
+ }
+ const dict=q.match(/^(?:définition|definition|dictionnaire)\s+(.+)$/);
+ if(dict){
+  const words={liquide:'Qui possède un état fluide et prend la forme de son contenant.',réfraction:'Changement de direction d’une onde lorsqu’elle passe d’un milieu à un autre.',algorithme:'Suite finie d’instructions permettant de résoudre un problème.',synchronisation:'Mise en cohérence de plusieurs copies de données.',interface:'Ensemble des moyens permettant à une personne d’interagir avec un système.',browser:'Logiciel permettant de consulter des ressources sur le Web.',cloud:'Infrastructure de stockage ou de calcul accessible par réseau.'};
+  const word=dict[1].trim();const definition=words[word.toLowerCase()]||'Définition locale indisponible. Vous pouvez rechercher ce terme dans un dictionnaire en ligne.';
+  results.push({label:`${word} — ${definition}`,sub:'Dictionnaire local',action:()=>navigator.clipboard?.writeText?.(definition)});
+ }
+ return results;
+}
+const v6SearchGlobalEnhancedBase=searchGlobal;
+searchGlobal=function(q){
+ v6SearchGlobalEnhancedBase(q);
+ const host=$('search-results');if(!host)return;
+ host.querySelectorAll('button').forEach(button=>{
+  const label=button.querySelector('span:nth-child(2)')?.childNodes?.[0]?.textContent?.trim()||'';
+  const id=[...V6_SYSTEM_APPS,...V6_PACK_APPS].find(app=>v6AppLabel(app)===label);
+  const icon=button.querySelector('span:first-child');if(id&&icon){icon.className='v6-spotlight-app-icon';icon.innerHTML=v6Logo(id);}
+ });
+ const extras=v6SpotlightTools(q);if(!extras.length)return;
+ const wrap=document.createElement('div');wrap.className='v6-spotlight-tools';wrap.innerHTML=extras.map((r,i)=>`<button data-v6-extra="${i}"><span class="v6-spotlight-symbol">↗</span><span>${escapeHtml(r.label)}<small>${escapeHtml(r.sub)}</small></span></button>`).join('');host.prepend(wrap);
+ wrap.querySelectorAll('[data-v6-extra]').forEach(b=>b.onclick=()=>extras[Number(b.dataset.v6Extra)].action());
+};
+const v6NotifyOriginal=notify;
+notify=function(title,message,kind='info'){
+ state.notificationsHistory=state.notificationsHistory||[];
+ state.notificationsHistory.push({title:String(title),message:String(message),kind,at:Date.now()});
+ state.notificationsHistory=state.notificationsHistory.slice(-40);
+ return v6NotifyOriginal(title,message,kind);
+};
+const v6OpenAppDesktopBase=openApp;
+openApp=function(app,extra={}){
+ const before=state.windows.get(app);const result=v6OpenAppDesktopBase(app,extra);
+ const win=state.windows.get(app);if(win&&!before)win.el.dataset.v6Desktop=String(state.v6DesktopIndex||0);
+ if(win){const assigned=Number(win.el.dataset.v6Desktop||0);if(before&&assigned!==(state.v6DesktopIndex||0)){state.v6DesktopIndex=assigned;state.windows.forEach(w=>{w.el.style.display=Number(w.el.dataset.v6Desktop||0)===assigned?'flex':'none';});}else win.el.style.display='flex';}
+ v6ApplyAllAppLogos();return result;
+};
+const v6RenderDesktopBase=renderDesktopIcons;
+renderDesktopIcons=function(){const result=v6RenderDesktopBase();v6ApplyAllAppLogos();return result;};
+const v6RenderLaunchpadBase=renderLaunchpadV6;
+renderLaunchpadV6=function(q=''){const result=v6RenderLaunchpadBase(q);v6ApplyAllAppLogos();return result;};
+const v6RenderExplorerBase=renderExplorer;
+renderExplorer=function(target,opts={}){
+ state.v6SelectedFiles=[];
+ const result=v6RenderExplorerBase(target,opts);
+ const toolbar=target.querySelector('.explorer-toolbar');
+ if(toolbar&&!toolbar.querySelector('[data-v6-batch]')){
+  const batch=document.createElement('button');batch.className='tool-button';batch.dataset.v6Batch='1';batch.textContent='Renommer par lot';
+  const tags=document.createElement('button');tags.className='tool-button';tags.dataset.v6Tags='1';tags.textContent='Étiquettes';
+  const advanced=document.createElement('button');advanced.className='tool-button';advanced.dataset.v6Advanced='1';advanced.textContent='Recherche avancée';
+  const share=document.createElement('button');share.className='tool-button';share.dataset.v6Share='1';share.textContent='Partager';
+  toolbar.insertBefore(batch,toolbar.querySelector('[data-action=new-folder]'));toolbar.insertBefore(tags,toolbar.querySelector('[data-action=new-folder]'));toolbar.insertBefore(advanced,toolbar.querySelector('[data-action=new-folder]'));toolbar.insertBefore(share,toolbar.querySelector('[data-action=new-folder]'));
+  const selected=()=>[...target.querySelectorAll('.file-card.selected')].map(x=>x.dataset.id);
+  target.querySelectorAll('.file-card[data-id]').forEach(card=>card.addEventListener('click',e=>{
+   if(e.ctrlKey||e.metaKey||e.shiftKey){e.preventDefault();e.stopImmediatePropagation();card.classList.toggle('selected');state.v6SelectedFiles=selected();state.selectedFile=state.v6SelectedFiles.at(-1)||null;}
+   else{state.v6SelectedFiles=[card.dataset.id];}
+  },true));
+  batch.onclick=async()=>{const ids=state.v6SelectedFiles||selected();if(!ids.length)return notify('Renommage','Sélectionnez plusieurs fichiers avec Ctrl/Cmd-clic.');const prefix=prompt(`Nouveau préfixe pour ${ids.length} élément(s) :`,'Document');if(!prefix?.trim())return;for(let i=0;i<ids.length;i++){const item=state.items.find(x=>x.id===ids[i]);if(!item)continue;const ext=item.type==='file'&&item.name.includes('.')?'.'+item.name.split('.').pop():'';const base=item.name.replace(/\.[^.]+$/,'');await updateItem(item.id,{name:`${prefix.trim()} ${i+1}${ext}`});}state.v6SelectedFiles=[];notify('Renommage','Éléments renommés.','success');};
+  tags.onclick=async()=>{const ids=state.v6SelectedFiles||selected();if(!ids.length)return notify('Étiquettes','Sélectionnez un ou plusieurs éléments.');const tag=prompt('Nom de l’étiquette à ajouter :','Important');if(!tag?.trim())return;for(const id of ids){const item=state.items.find(x=>x.id===id);if(item){const tags=[...(item.tags||[])];if(!tags.includes(tag.trim()))tags.push(tag.trim());await updateItem(id,{tags});}}notify('Étiquettes','Étiquette ajoutée.','success');};
+  advanced.onclick=()=>v6ShowAdvancedSearch(target);
+  share.onclick=async()=>{const ids=state.v6SelectedFiles?.length?state.v6SelectedFiles:(state.selectedFile?[state.selectedFile]:[]);if(ids.length!==1)return notify('Partager','Sélectionnez un seul fichier.');const item=state.items.find(x=>x.id===ids[0]);if(!item)return;try{const blob=item.content!==undefined?new Blob([item.content],{type:item.mime||'text/plain'}):await driveBlob(item);const file=new File([blob],item.name,{type:item.mime||blob.type||'application/octet-stream'});if(navigator.canShare?.({files:[file]})&&navigator.share){await navigator.share({title:item.name,files:[file]});}else if(navigator.share){await navigator.share({title:item.name,text:`Fichier : ${item.name}`});}else{await navigator.clipboard.writeText(item.name);notify('Partager','Le partage système n’est pas disponible ; le nom du fichier a été copié.');}}catch(e){if(e.name!=='AbortError')notify('Partager',e.message||'Partage indisponible.','error');}};
+ }
+ return result;
+};
+function v6ShowAdvancedSearch(target){
+ const panel=document.createElement('div');panel.className='v6-advanced-search v6-panel-inline';panel.innerHTML=`<b>Recherche avancée dans tous les fichiers</b><div class="v6-advanced-fields"><input class="tool-input" id="v6-adv-name" placeholder="Nom ou contenu"><select class="tool-input" id="v6-adv-type"><option value="">Tous les types</option><option value="pdf">PDF</option><option value="image">Images</option><option value="audio">Audio</option><option value="text">Texte / Office</option><option value="folder">Dossiers</option></select><input class="tool-input" id="v6-adv-tag" placeholder="Étiquette"><button class="primary-button" id="v6-adv-run">Rechercher</button></div><div id="v6-adv-results"></div>`;
+ target.querySelector('.explorer-toolbar').after(panel);
+ panel.querySelector('#v6-adv-run').onclick=()=>{
+  const q=panel.querySelector('#v6-adv-name').value.toLocaleLowerCase('fr'),type=panel.querySelector('#v6-adv-type').value,tag=panel.querySelector('#v6-adv-tag').value.toLocaleLowerCase('fr');
+  const results=state.items.filter(x=>!x.deleted&&(!q||`${x.name} ${x.content||''}`.toLocaleLowerCase('fr').includes(q))&&(!type||(type==='folder'?x.type==='folder':fileKind(x)===type))&&(!tag||(x.tags||[]).some(t=>t.toLocaleLowerCase('fr').includes(tag))));
+  panel.querySelector('#v6-adv-results').innerHTML=results.length?results.map(x=>`<button class="v6-advanced-result" data-result-id="${x.id}">${escapeHtml(x.name)} <small>${escapeHtml((x.tags||[]).join(', '))}</small></button>`).join(''):'<p class="muted">Aucun résultat.</p>';
+  panel.querySelectorAll('[data-result-id]').forEach(b=>b.onclick=()=>openItem(b.dataset.resultId));
+ };
+}
+function v6HotCorners(e){
+ if(!state.prefs.hotCorners||document.querySelector('.v6-feature-panel'))return;
+ const edge=24,x=e.clientX,y=e.clientY,w=innerWidth,h=innerHeight;
+ let corner='';if(x<edge&&y<edge)corner='tl';else if(x>w-edge&&y<edge)corner='tr';else if(x<edge&&y>h-edge)corner='bl';else if(x>w-edge&&y>h-edge)corner='br';
+ if(!corner){state.v6HotCornerLast='';clearTimeout(state.v6HotCornerTimer);return;}
+ if(corner===state.v6HotCornerLast)return;state.v6HotCornerLast=corner;clearTimeout(state.v6HotCornerTimer);
+ state.v6HotCornerTimer=setTimeout(()=>{if(corner==='tl')openMissionControl();else if(corner==='tr')v6ShowNotificationCenter();else if(corner==='bl')openLaunchpad();else if(corner==='br')v6ShowWidgets();},650);
+}
+function v6InstallDesktopFeatureControls(){
+ v6InstallStatusTools();
+ document.addEventListener('pointermove',v6HotCorners,{passive:true});
+ const desktop=$('desktop');
+ if(desktop&&!desktop.dataset.v6StackControl){
+  desktop.dataset.v6StackControl='1';const b=document.createElement('button');b.className='v6-stack-toggle';b.textContent='Piles';b.title='Regrouper les fichiers du bureau';b.onclick=v6ShowDesktopStacks;desktop.append(b);
+ }
+ const menu=$('control-panel');if(menu&&!menu.querySelector('[data-v6-notifications]')){const b=document.createElement('button');b.dataset.v6Notifications='1';b.className='tool-button';b.textContent='Centre de notifications';b.onclick=v6ShowNotificationCenter;menu.append(b);}
+ v6ApplyAllAppLogos();
+}
+function v6SetupFeatureSettings(){
+ if(!V6_SETTINGS.some(x=>x[0]==='advanced'))V6_SETTINGS.push(['advanced','Bureau avancé','panels-top-left']);
+ const baseContent=v6SettingsContent;
+ v6SettingsContent=function(id){if(id==='advanced')return `${v6SettingsControl('Activer les coins actifs','hotCorners')}${v6SettingsControl('Afficher le bouton Piles sur le bureau','showDesktopStacks')}${v6SettingsControl('Activer les bureaux virtuels','virtualDesktops')}${v6SettingsControl('Activer Stage Manager','stageManager')}${v6SettingsControl('Widgets de bureau','widgetsEnabled')}<p class="muted tiny">Les bureaux virtuels et groupes de fenêtres sont internes à Jacopo OS et restent dans cet onglet. Les widgets affichent des données disponibles dans votre espace.</p>`;return baseContent(id);};
+ const baseBind=v6BindSettings;
+ v6BindSettings=function(el,id){baseBind(el,id);if(id==='advanced')el.querySelectorAll('[data-pref]').forEach(input=>input.addEventListener('change',()=>{if(input.dataset.pref==='showDesktopStacks')document.querySelector('.v6-stack-toggle')?.classList.toggle('hidden',!input.checked);}));};
+}
+v6SetupFeatureSettings();
+const v6LoadUserDataFeatureBase=v6LoadUserData;
+v6LoadUserData=async function(){await v6LoadUserDataFeatureBase();state.v6StageGroups=Array.isArray(state.prefs.stageGroups)?state.prefs.stageGroups:[];if(state.prefs.virtualDesktopCount)state.v6DesktopCount=Math.max(2,Math.min(6,Number(state.prefs.virtualDesktopCount)));if(Number.isInteger(state.prefs.lastDesktop))state.v6DesktopIndex=Math.min(state.v6DesktopCount-1,state.prefs.lastDesktop);v6SyncFeatureVisibility();};
+if(state.prefs.virtualDesktopCount)state.v6DesktopCount=Math.max(2,Math.min(6,Number(state.prefs.virtualDesktopCount)));
+if(Number.isInteger(state.prefs.lastDesktop))state.v6DesktopIndex=Math.min(state.v6DesktopCount-1,state.prefs.lastDesktop);
+function v6SyncFeatureVisibility(){
+ const prefs=state.prefs||{};
+ $('v6-widgets-open')?.classList.toggle('hidden',prefs.widgetsEnabled===false);
+ $('v6-stage-open')?.classList.toggle('hidden',prefs.stageManager===false);
+ $('v6-desktops-open')?.classList.toggle('hidden',prefs.virtualDesktops===false);
+ $('v6-stack-open')?.classList.toggle('hidden',prefs.showDesktopStacks!==true);
+ document.querySelector('.v6-stack-toggle')?.classList.toggle('hidden',prefs.showDesktopStacks!==true);
+}
+const v6SavePrefsFeaturesBase=savePrefs;
+savePrefs=async function(patch){const result=await v6SavePrefsFeaturesBase(patch);v6SyncFeatureVisibility();return result;};
+document.addEventListener('keydown',e=>{
+ if(e.target.matches('input,textarea,select,[contenteditable="true"]'))return;
+ const mod=e.ctrlKey||e.metaKey;
+ if(mod&&e.shiftKey&&e.key.toLowerCase()==='v'){e.preventDefault();v6ShowClipboard();}
+ else if(mod&&e.shiftKey&&e.key.toLowerCase()==='s'){e.preventDefault();v6CaptureDesktop();}
+ else if(mod&&e.shiftKey&&e.key.toLowerCase()==='m'){e.preventDefault();v6ShowStageManager();}
+ else if(mod&&e.altKey&&/^[1-6]$/.test(e.key)){e.preventDefault();v6SwitchDesktop(Number(e.key)-1);}
+ else if(mod&&e.shiftKey&&e.key.toLowerCase()==='w'){e.preventDefault();v6ShowWidgets();}
+},true);
+v6InstallDesktopFeatureControls();
+v6SyncFeatureVisibility();
