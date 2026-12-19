@@ -1,0 +1,27 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() { return request.auth != null; }
+    function isOwner() {
+      return signedIn()
+        && exists(/databases/$(database)/documents/system/owner)
+        && get(/databases/$(database)/documents/system/owner).data.uid == request.auth.uid;
+    }
+
+    // Lecture du verrou nécessaire à l'écran de connexion. La revendication
+    // n'est possible qu'une fois : une création concurrente est arbitrée par Firestore.
+    match /system/owner {
+      allow get: if signedIn();
+      allow list: if false;
+      allow create: if signedIn()
+        && !exists(/databases/$(database)/documents/system/owner)
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.keys().hasOnly(['uid', 'email', 'claimedAt']);
+      allow update, delete: if false;
+    }
+
+    match /users/{uid}/{document=**} {
+      allow read, write: if isOwner() && request.auth.uid == uid;
+    }
+  }
+}
