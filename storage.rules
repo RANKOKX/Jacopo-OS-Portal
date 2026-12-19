@@ -1,16 +1,11 @@
 rules_version = '2';
 service firebase.storage {
   match /b/{bucket}/o {
-    function signedIn() { return request.auth != null; }
-    function isOwner() {
-      return signedIn()
-        && firestore.get(/databases/(default)/documents/system/owner).data.uid == request.auth.uid;
-    }
-    match /users/{uid}/{allPaths=**} {
-      allow read, delete: if isOwner() && request.auth.uid == uid;
-      allow create, update: if isOwner()
-        && request.auth.uid == uid
-        && request.resource.size < 100 * 1024 * 1024;
+    // Jacopo OS Portal V3 n'utilise plus Firebase Storage.
+    // Tous les fichiers personnels sont stockés dans le Google Drive de l'utilisateur.
+    // Refus explicite de tout accès via Firebase Storage.
+    match /{allPaths=**} {
+      allow read, write: if false;
     }
   }
 }

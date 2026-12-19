@@ -1,158 +1,103 @@
-# Jacopo OS Portal — V2
+# Jacopo OS Portal V3 — Google Drive multi-utilisateur
 
-Un bureau web personnel statique, en français, construit en HTML/CSS/JavaScript vanilla et Firebase Web SDK modulaire. Le projet est conçu pour GitHub Pages : aucun serveur applicatif et aucune étape de compilation.
+Version statique HTML/CSS/JavaScript, hébergée sur GitHub Pages. Firebase Authentication fournit l'identité, Firestore synchronise le bureau et les métadonnées, et Google Drive stocke les fichiers binaires dans le compte de chaque utilisateur.
 
-## Architecture
+## Contenu
 
-- `index.html` : écrans de démarrage et de connexion, barre de menu, bureau, Dock et panneaux globaux.
-- `styles.css` : interface vitrée, fenêtres, icônes de bureau déplaçables, explorateur et navigateur multi-onglets.
-- `app.js` : authentification, revendication du propriétaire, applications, Firestore, Storage et interactions.
-- `firebase-config.js` : configuration publique Firebase à compléter (valeurs `À REMPLIR`).
-- `firestore.rules` et `storage.rules` : contrôle d'accès fondé sur le document unique `system/owner`.
-- `README.md` : installation, sécurité, publication et vérifications.
+- `index.html`, `styles.css`, `app.js` : application web.
+- `firebase-config.js` : configuration Firebase Web déjà utilisée par le site publié.
+- `google-drive-config.js` : Client ID OAuth Web public (aucun secret client).
+- `firestore.rules` : règles multi-utilisateur par UID.
+- `storage.rules` : refus explicite de Firebase Storage, désormais inutilisé.
+- `privacy.html` : politique de confidentialité à publier à `/privacy.html`.
 
-Les métadonnées sont stockées sous `users/{uid}/items`, les préférences sous `users/{uid}/settings/preferences` et les favoris sous `users/{uid}/bookmarks`. Les binaires sont stockés sous `users/{uid}/...` dans Firebase Storage. Les collections sont suivies avec `onSnapshot`.
+## Architecture et isolation
 
-## Fonctionnalités V2
+- Firebase Authentication avec Google identifie l'utilisateur.
+- Firestore stocke les documents sous `users/{uid}/...`; les règles autorisent uniquement `request.auth.uid == uid`.
+- Le verrou global `system/owner` de la V2 n'est plus utilisé. Le document historique peut rester dans la base, mais le code V3 ne le lit plus et les règles ne l'exposent pas.
+- Firestore `onSnapshot` synchronise les métadonnées, notes, positions du bureau, favoris et préférences.
+- Google Identity Services fournit un jeton OAuth temporaire avec le seul scope demandé `https://www.googleapis.com/auth/drive.file`.
+- Chaque utilisateur possède un dossier Drive nommé **Jacopo OS Portal** dans son propre Drive. Les métadonnées Firestore conservent `driveFileId` et `driveParentId`.
+- Les dossiers de l'Explorateur sont logiques dans Firestore. Les fichiers binaires sont placés dans le dossier Drive de l'application et rattachés logiquement à un dossier via `parentId`.
+- Firebase Storage n'est plus utilisé. Son plan Blaze n'est donc pas nécessaire pour les transferts de fichiers du portail.
 
-- Authentification Google par popup et revendication initiale du propriétaire ; les autres comptes sont refusés.
-- Bureau avec sélection simple, ouverture au double-clic, menu contextuel et glisser-déposer des raccourcis et fichiers. Les positions des applications sont sauvegardées dans `settings/preferences.desktopPositions`, celles des fichiers dans `items.desktopPosition` ; les snapshots Firestore les répercutent sur les autres appareils.
-- Dock avec indicateurs d'applications ouvertes ; fenêtres déplaçables, redimensionnables, minimisables, maximisables et fermables.
-- Explorateur : navigation par dossiers et fil d'Ariane, recherche, tri par nom/date/type, affichage grille/liste, création, renommage, déplacement, import Storage, téléchargement, corbeille et restauration.
-- Bloc-notes : plusieurs notes, compteur de mots/caractères et sauvegarde automatique différée. Les fichiers texte importés jusqu'à 700 Ko sont aussi indexés dans Firestore pour être ouverts et modifiés dans le Bloc-notes.
-- Photos : import, galerie, visionneuse, navigation, zoom, téléchargement, suppression via corbeille et fond d'écran personnel.
-- Musique : bibliothèque audio, lecture, pause, précédent/suivant, volume, progression, aléatoire et répétition. La lecture continue lorsque la fenêtre est minimisée.
-- Navigateur multi-onglets : création/fermeture/sélection des onglets, URL et titre par onglet (titre de page accessible, sinon domaine), historique retour/avance indépendant, rechargement, accueil, favoris synchronisés et ouverture dans le navigateur externe.
-- Réglages : profil, déconnexion, thème, fonds d'écran, taille du Dock, sons, état Firebase et export JSON.
-- Menus de la barre supérieure, recherche globale, notifications et raccourcis clavier.
-- Données d'accueil créées uniquement au premier lancement lorsque la collection d'éléments est vide.
+## Configuration déjà fournie
 
-## Limites honnêtes et points à tester
+Le fichier `google-drive-config.js` contient le Client ID public communiqué :
 
-1. **Navigateur / Chrome** : une page web ne peut pas embarquer le vrai Chrome, réutiliser sa session, ni contourner les en-têtes `X-Frame-Options` / `Content-Security-Policy`. Le navigateur intégré utilise une iframe sandboxée. Le bouton externe ouvre l'URL dans le navigateur par défaut du système ; une page web ne peut pas forcer l'application Chrome. Un site peut bloquer l'iframe sans fournir de signal fiable à la page : le bandeau d'ouverture externe reste donc visible en permanence, plutôt que de prétendre détecter automatiquement tous les blocages.
-2. **Onglets** : les URL, titres dérivés du domaine et historiques sont conservés par onglet pendant la session de la page. Les onglets ne sont pas persistés dans Firestore et leur contenu iframe peut être rechargé lorsqu'on change d'onglet.
-3. **Storage** : les transferts nécessitent l'activation de Firebase Storage, un bucket valide, les règles publiées et une configuration de facturation conforme aux exigences Firebase du moment. Sans Storage, les notes et réglages Firestore peuvent fonctionner, mais l'envoi de binaires n'est pas disponible.
-4. **Fichiers texte** : le contenu texte est également conservé dans Firestore uniquement pour les fichiers importés d'au plus 700 Ko afin de permettre l'édition dans le Bloc-notes. Les fichiers plus volumineux restent téléchargeables depuis Storage mais ne sont pas chargés dans l'éditeur.
-5. **Propriété** : la première création valide de `system/owner` gagne. Effectuez la première connexion avec le compte Google souhaité comme propriétaire. Le document est ensuite immuable via les règles. Une revendication par le mauvais compte nécessite une intervention administrative contrôlée dans Firebase Console.
-6. **Conflits de notes** : un snapshot distant ne remplace pas le texte actuellement en cours de saisie. Les changements distants sont visibles dans la liste et au prochain affichage/sélection. Ce n'est pas un éditeur collaboratif caractère par caractère : deux modifications simultanées peuvent encore aboutir à une dernière sauvegarde gagnante.
-7. **Corbeille** : déplacer un élément dans la corbeille conserve son binaire. La suppression définitive supprime le document Firestore et tente de supprimer le binaire Storage associé.
-8. **Synchronisation des positions** : les positions sont enregistrées après le relâchement du pointeur. Si deux appareils déplacent simultanément la même icône, la dernière écriture Firestore reçue gagne.
-9. **Vérification** : la syntaxe JavaScript est contrôlée avec `node --check`. La connexion Google, les règles, les transferts et la synchronisation multi-appareils doivent être testés sur le vrai projet Firebase après configuration ; ils ne peuvent pas être certifiés hors de ce projet.
-10. **Responsive** : la conception reste prioritairement destinée aux ordinateurs. La mise en page s'adapte aux écrans étroits sans constituer une application mobile complète.
+`1078853871685-ms0q0qp2dhgh6lcl84irlpm11r3kp5b2.apps.googleusercontent.com`
 
----
+Un Client ID OAuth Web n'est pas un secret. Ne jamais ajouter de `client_secret` à une application navigateur.
 
-# Installation Firebase et GitHub Pages
+### Important — ne pas écraser la configuration Firebase du site publié
 
-## 1. Créer le projet Firebase
+Le fichier `firebase-config.js` est conservé dans l'archive pour garder le même point d'entrée de configuration que la V2. **Sur le dépôt GitHub déjà publié, ne remplace pas ton `firebase-config.js` actuel s'il contient déjà les valeurs réelles de ton projet.** Remplace les autres fichiers et garde ta copie Firebase publiée intacte. La version d'archive contient la configuration modèle héritée de la V2, qui peut encore afficher `À REMPLIR` dans cet environnement de livraison.
 
-1. Ouvrez [Firebase Console](https://console.firebase.google.com/).
-2. Cliquez sur **Ajouter un projet** et choisissez un identifiant, par exemple `jacopo-os-portal`.
-3. Suivez l'assistant. Google Analytics est facultatif pour ce projet.
-4. Dans **Paramètres du projet > Général > Vos applications**, cliquez sur l'icône Web `</>`.
-5. Donnez un nom à l'application, par exemple `Jacopo OS Portal`, puis enregistrez-la.
-6. Firebase affiche un objet de configuration Web. Copiez les valeurs `apiKey`, `authDomain`, `projectId`, `storageBucket`, `messagingSenderId` et `appId`.
+## Configuration Firebase (projet existant `jacopo-os-portal`)
 
-## 2. Compléter la configuration du site
+1. Ouvre la [console Firebase](https://console.firebase.google.com/) et sélectionne `jacopo-os-portal`.
+2. Dans Authentication → Sign-in method, vérifie que Google est activé.
+3. Dans Authentication → Settings → Authorized domains, vérifie la présence de `rankokx.github.io`.
+4. Dans Firestore Database → Rules, remplace les anciennes règles V2 par le contenu complet de `firestore.rules`, puis clique **Publier**.
+5. Les règles V3 suppriment l'accès propriétaire unique. Chaque utilisateur authentifié n'accède qu'à `users/{son UID}/...`. Les chemins globaux comme `system/owner` sont refusés.
+6. Firebase Storage n'est plus requis. Ne configure pas de nouveau bucket pour V3. Si un bucket Firebase Storage existait, les règles `storage.rules` fournies le verrouillent en refusant tout accès ; ne les publie que si tu veux explicitement désactiver l'ancien stockage Firebase.
 
-Ouvrez `firebase-config.js` et remplacez chaque valeur `À REMPLIR` par la valeur correspondante de l'application Web Firebase. Exemple de forme (valeurs fictives, ne pas recopier) :
+## Configuration Google Cloud et OAuth — dans l'ordre
 
-```js
-export const firebaseConfig = {
-  apiKey: "AIza...valeur-publique-du-projet",
-  authDomain: "mon-projet.firebaseapp.com",
-  projectId: "mon-projet",
-  storageBucket: "mon-projet.firebasestorage.app",
-  messagingSenderId: "123456789",
-  appId: "1:123456789:web:abcdef"
-};
-```
+Le projet Google Cloud lié à Firebase doit être celui où l'API Drive et le client OAuth ont été créés.
 
-Ces champs sont la configuration publique du client Firebase, pas des mots de passe. Ne placez jamais de clé privée de compte de service, de secret serveur ou de mot de passe dans le dépôt.
+1. Ouvre [Google Cloud Console — APIs & Services](https://console.cloud.google.com/apis/library/drive.googleapis.com) et vérifie que **Google Drive API** est activée.
+2. Ouvre Google Auth Platform → Branding et vérifie le nom, l'e-mail de support et les informations de l'application.
+3. Dans Audience, conserve le type **Externe** et le statut **En production**, selon la configuration déjà réalisée.
+4. Dans Data Access, vérifie que le scope demandé est uniquement `https://www.googleapis.com/auth/drive.file`. L'application ne doit pas demander `drive`, `drive.readonly` ou un accès général à Drive.
+5. Dans Clients, vérifie le client OAuth de type **Application Web** déjà créé.
+6. Dans les origines JavaScript autorisées, ajoute exactement `https://rankokx.github.io`. Exemple à remplacer si le domaine change : `https://VOTRE-DOMAINE.github.io`.
+7. Dans les URI de redirection autorisées, garde `https://rankokx.github.io/Jacopo-OS-Portal/` si elle est déjà enregistrée. Le flux Google Identity Services utilisé ici est un flux de jeton côté navigateur et repose principalement sur l'origine JavaScript autorisée.
+8. Vérifie que le Client ID du client Web correspond à celui présent dans `google-drive-config.js`. Ne mets aucun secret client dans le dépôt.
+9. Dans Google Auth Platform → Data Access / Verification Center, complète les informations de consentement et de confidentialité demandées par Google. Déclare l'URL de confidentialité : `https://rankokx.github.io/Jacopo-OS-Portal/privacy.html`.
+10. Publie `privacy.html` sur GitHub Pages et vérifie que cette URL s'ouvre publiquement.
 
-## 3. Activer Google Authentication
+## Publication GitHub Pages
 
-1. Firebase Console > **Authentication** > **Commencer**.
-2. Ouvrez **Sign-in method** / **Mode de connexion**.
-3. Activez **Google**, choisissez l'adresse d'assistance du projet et enregistrez.
-4. Dans **Authentication > Settings > Authorized domains**, ajoutez le domaine exact de publication GitHub Pages, par exemple `VOTRE-UTILISATEUR.github.io` (sans `https://`, sans chemin `/Jacopo-OS-Portal`).
-5. Pour les tests locaux, ajoutez également `localhost` si nécessaire.
+1. Fais une sauvegarde locale du dépôt actuel.
+2. Décompresse l'archive V3 à la racine du dépôt `Jacopo-OS-Portal`.
+3. Copie les nouveaux fichiers et ajoute `google-drive-config.js` et `privacy.html`.
+4. **Garde le `firebase-config.js` réel déjà présent sur ton dépôt publié : ne l'écrase pas avec le fichier modèle de l'archive.**
+5. Vérifie que GitHub Pages publie depuis `main` et `/ (root)`.
+6. Commit et push les changements.
+7. Attends la publication puis ouvre `https://rankokx.github.io/Jacopo-OS-Portal/` et `https://rankokx.github.io/Jacopo-OS-Portal/privacy.html`.
 
-## 4. Créer Firestore
+## Tests fonctionnels après publication
 
-1. Firebase Console > **Firestore Database** > **Créer une base de données**.
-2. Choisissez le mode de production.
-3. Sélectionnez une région proche de votre utilisation ; le choix de région ne pourra pas être modifié simplement après création.
-4. Une fois la base créée, ouvrez l'onglet **Règles**.
-5. Remplacez les règles présentes par le contenu complet de `firestore.rules`, puis cliquez sur **Publier**.
+1. Connecte-toi au portail avec un compte Google.
+2. Ouvre Réglages → Synchronisation → **Connecter Google Drive** et autorise le scope `drive.file`.
+3. Vérifie que le dossier **Jacopo OS Portal** apparaît dans le Drive du compte connecté.
+4. Envoie une photo, ouvre-la dans Photos, puis télécharge-la.
+5. Envoie une musique et teste lecture, pause et lecture après minimisation de la fenêtre.
+6. Envoie un document depuis l'Explorateur et vérifie son téléchargement, son renommage, son déplacement logique et son passage en corbeille.
+7. Connecte un second navigateur au même compte Firebase et au même compte Drive ; vérifie que les notes et métadonnées se synchronisent. Le jeton Drive doit être autorisé séparément dans ce navigateur.
+8. Connecte un autre compte Google : il doit voir un bureau vierge/personnel et ne doit pas voir les notes ni les fichiers Firestore du premier compte.
+9. Teste le refus d'accès en essayant d'accéder à un chemin `users/{uid-d-un-autre}` : les règles doivent refuser la lecture et l'écriture.
+10. Teste la déconnexion puis le changement de compte : le jeton Drive reste en mémoire uniquement et est effacé à la déconnexion.
 
-Aucune collection n'a besoin d'être créée manuellement. Le site crée `system/owner`, `users/{uid}/items`, `users/{uid}/settings/preferences` et `users/{uid}/bookmarks` au fil de son initialisation et de son utilisation.
+## Quota Google Drive
 
-## 5. Activer Firebase Storage
+Les fichiers sont stockés dans le Drive de chaque utilisateur, et non dans celui du créateur du portail. L'espace consommé est déduit du quota du compte Google concerné. Le quota gratuit de base est généralement de **15 Go partagés entre Google Drive, Gmail et Google Photos**, sous réserve de l'espace déjà utilisé et des conditions du compte Google.
 
-1. Firebase Console > **Storage** > **Commencer**.
-2. Suivez l'assistant et choisissez la région proposée/appropriée.
-3. Ouvrez **Storage > Règles**.
-4. Remplacez les règles par le contenu complet de `storage.rules`, puis cliquez sur **Publier**.
-5. Vérifiez que `storageBucket` dans `firebase-config.js` correspond exactement au bucket affiché dans Firebase.
+## Limites honnêtes
 
-Les règles de ce projet limitent chaque objet à moins de 100 Mio. Ajustez cette limite dans `storage.rules` si votre usage le nécessite, en gardant à l'esprit les limites et coûts du service.
+- Le scope `drive.file` limite l'accès aux fichiers créés par l'application ou explicitement ouverts avec elle ; l'application ne peut pas parcourir librement tous les fichiers personnels du Drive.
+- Les dossiers de l'Explorateur sont des dossiers logiques Firestore ; le stockage des binaires est centralisé dans le dossier racine Drive `Jacopo OS Portal`, avec un parent logique Firestore.
+- Les transferts affichent une progression et peuvent être annulés pendant l’envoi. Les fichiers volumineux utilisent l’endpoint resumable Drive, mais sont envoyés en une requête PUT unique : la reprise automatique par morceaux après interruption n’est pas encore implémentée.
+- La suppression et la restauration appellent Drive puis Firestore de manière séquentielle. Ce n'est pas une transaction distribuée : une panne réseau entre les deux services peut laisser une opération à réconcilier.
+- L'identité Drive est comparée à l'e-mail Firebase lorsque l'API Drive `about.get` expose l'adresse. Si Google ne fournit pas cette information au scope accordé, l'application ne peut pas certifier automatiquement que les deux adresses correspondent ; choisissez le même compte dans la fenêtre Google.
+- Les jetons d'accès sont gardés en mémoire et ne sont jamais écrits dans Firestore. Le renouvellement silencieux dépend des autorisations et de la session Google du navigateur ; une reconnexion manuelle peut être nécessaire.
+- Une application statique ne peut pas garder un secret OAuth confidentiel. Le Client ID est public par conception ; la sécurité repose sur les origines autorisées, les scopes, l'identité Firebase et les règles Firestore.
+- Le quota Drive peut être indisponible si l'API ne renvoie pas les informations de stockage au scope accordé.
+- Les anciennes pièces jointes V2 stockées dans Firebase Storage ne sont pas migrées automatiquement. Elles ne seront plus affichées via les chemins Storage historiques.
 
-## 6. Première connexion : revendiquer le propriétaire
+## Contact et confidentialité
 
-1. Publiez le site ou testez-le sur un domaine autorisé.
-2. Ouvrez le portail dans une fenêtre privée ou déconnectez tout compte Google qui ne doit pas être propriétaire.
-3. Cliquez sur **Continuer avec Google** et choisissez le compte qui doit être l'unique propriétaire.
-4. Au premier accès, le portail tente de créer `system/owner` avec le champ `uid` de ce compte. La règle Firestore n'autorise cette création que si le document n'existe pas déjà.
-5. Dans Firebase Console > Firestore > Données, vérifiez que `system/owner.uid` correspond à l'UID affiché dans Authentication > Users.
-6. Le portail initialise ensuite les dossiers, la note de bienvenue et les réglages par défaut.
-7. Testez une connexion avec un autre compte Google : il doit être refusé et ne doit pas pouvoir lire les données.
-
-**Important :** ne laissez pas une autre personne effectuer la première connexion avant vous. Si le mauvais compte revendique le portail, ne supprimez pas simplement le document à l'aveugle. Vérifiez les données, puis faites une procédure de transfert contrôlée depuis la console Firebase en adaptant temporairement les règles si nécessaire. Les règles livrées interdisent intentionnellement toute modification/suppression du propriétaire par le client.
-
-## 7. Publier sur GitHub Pages
-
-1. Créez un dépôt GitHub nommé exactement `Jacopo-OS-Portal`.
-2. Placez les sept fichiers à la racine du dépôt :
-   - `index.html`
-   - `styles.css`
-   - `app.js`
-   - `firebase-config.js`
-   - `firestore.rules`
-   - `storage.rules`
-   - `README.md`
-3. Faites un commit et poussez les fichiers sur la branche `main`.
-4. GitHub > dépôt > **Settings > Pages**.
-5. Dans **Build and deployment**, choisissez **Deploy from a branch**.
-6. Choisissez `main` et le dossier `/ (root)`, puis cliquez **Save**.
-7. Attendez la publication. L'adresse sera généralement `https://VOTRE-UTILISATEUR.github.io/Jacopo-OS-Portal/`.
-8. Ajoutez `VOTRE-UTILISATEUR.github.io` dans les domaines autorisés Firebase Authentication (étape 3).
-9. Rechargez le site. Les modules JavaScript Firebase doivent être servis en HTTPS par GitHub Pages.
-
-## 8. Checklist de vérification
-
-- [ ] Les six champs de `firebase-config.js` sont remplis avec le même projet Firebase.
-- [ ] Google Authentication est activé.
-- [ ] Le domaine `VOTRE-UTILISATEUR.github.io` est autorisé.
-- [ ] Firestore est créé et `firestore.rules` est publié.
-- [ ] Storage est activé, le bucket correspond à la configuration et `storage.rules` est publié.
-- [ ] La première connexion est faite avec le compte propriétaire prévu.
-- [ ] `system/owner.uid` correspond à l'UID du propriétaire.
-- [ ] Les dossiers et la note de bienvenue apparaissent au premier lancement.
-- [ ] Une note créée/modifiée sur un premier navigateur apparaît sur un second navigateur connecté au même compte.
-- [ ] Un dossier peut être créé, renommé, déplacé sur le bureau, placé dans la corbeille puis restauré.
-- [ ] Une icône du bureau peut être sélectionnée, déplacée à la souris, puis retrouver la même position après rechargement et sur un second appareil.
-- [ ] Le navigateur peut ouvrir plusieurs onglets, conserver un historique distinct par onglet, fermer un onglet et charger un favori.
-- [ ] L’explorateur passe de la grille à la liste et trie par nom, date et type.
-- [ ] Un fichier image et un fichier audio peuvent être envoyés, affichés/lus et téléchargés.
-- [ ] Un autre compte Google ne peut pas accéder au bureau privé.
-- [ ] Un site autorisant les iframes s'affiche ; un site qui les bloque peut être ouvert dans un nouvel onglet.
-- [ ] L'export JSON fonctionne et n'est pas présenté comme une sauvegarde des binaires.
-
-## Dépannage
-
-- **`auth/unauthorized-domain`** : ajoutez le domaine GitHub Pages exact dans Authentication > Settings > Authorized domains.
-- **`permission-denied`** : vérifiez `system/owner`, les règles Firestore publiées et que vous êtes connecté au compte propriétaire.
-- **Erreur Storage** : vérifiez l'activation du bucket, `storageBucket`, les règles Storage et la taille du fichier.
-- **Page blanche / import bloqué** : ouvrez la console développeur, vérifiez les erreurs de module et assurez-vous que les fichiers sont à la racine et servis en HTTPS.
-- **Pas de synchronisation** : vérifiez que les deux appareils utilisent le même compte Google et le même projet Firebase.
+Politique publiée : https://rankokx.github.io/Jacopo-OS-Portal/privacy.html  
+Contact : gabrielpezzoli03@gmail.com

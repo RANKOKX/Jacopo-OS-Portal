@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101629">
+  <meta name="description" content="Politique de confidentialité de Jacopo OS Portal.">
+  <title>Confidentialité — Jacopo OS Portal</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+  <style>
+    body{min-height:100vh;background:radial-gradient(ellipse at 18% 8%,#344b8a 0,transparent 42%),radial-gradient(ellipse at 88% 90%,#553c78 0,transparent 38%),#101629;color:#f5f6ff;font-family:'DM Sans',sans-serif;padding:42px 18px}
+    .privacy-card{max-width:850px;margin:0 auto;padding:clamp(24px,5vw,54px);border:1px solid #ffffff24;border-radius:26px;background:#ffffff12;backdrop-filter:blur(24px);box-shadow:0 28px 90px #0005}
+    h1,h2{font-family:Manrope,sans-serif}h1{font-size:clamp(30px,5vw,46px);margin:8px 0 12px}h2{font-size:19px;margin-top:30px}p,li{line-height:1.75;color:#d9def0}a{color:#b8c8ff}.privacy-back{display:inline-block;margin-bottom:22px;text-decoration:none}
+    .privacy-mark{display:inline-grid;place-items:center;width:42px;height:42px;border-radius:14px;background:linear-gradient(135deg,#9baeff,#6e70dc);font:800 22px Manrope}
+  </style>
+</head>
+<body>
+  <main class="privacy-card">
+    <a class="privacy-back" href="./">← Retour à Jacopo OS Portal</a>
+    <div class="privacy-mark" aria-hidden="true">J</div>
+    <h1>Politique de confidentialité</h1>
+    <p><strong>Dernière mise à jour : 19 décembre 2026</strong></p>
+    <p>Jacopo OS Portal est un bureau web personnel. Cette page explique quelles données sont utilisées et où elles sont stockées.</p>
+    <h2>1. Données utilisées</h2>
+    <ul>
+      <li><strong>Identité Google :</strong> nom, adresse e-mail et photo de profil fournis par Firebase Authentication pour ouvrir votre session.</li>
+      <li><strong>Données du portail :</strong> bureau, positions des icônes, notes, réglages, favoris, arborescence et métadonnées des fichiers, enregistrés dans Cloud Firestore sous votre identifiant utilisateur.</li>
+      <li><strong>Fichiers Google Drive :</strong> Jacopo OS Portal utilise l'autorisation OAuth limitée <code>drive.file</code> pour créer et gérer les fichiers et le dossier « Jacopo OS Portal » associés à l'application.</li>
+    </ul>
+    <h2>2. Accès à Google Drive</h2>
+    <p>L'application n'utilise pas l'autorisation générale d'accès à tout votre Drive. Elle ne demande pas à lire les autres fichiers personnels qui ne sont pas créés par l'application ou explicitement ouverts avec celle-ci. Les fichiers envoyés depuis Jacopo OS Portal sont stockés dans votre propre compte Google Drive et utilisent votre quota Google.</p>
+    <p>Le jeton d'accès Google Drive est conservé temporairement en mémoire dans votre navigateur. Il n'est pas enregistré dans Firestore ni dans le code source du site.</p>
+    <h2>3. Stockage et séparation des utilisateurs</h2>
+    <p>Chaque utilisateur connecté dispose de son propre espace Firestore, séparé par son identifiant Firebase. Les règles de sécurité empêchent un compte d'accéder aux données Firestore d'un autre compte. Les fichiers binaires restent dans le Google Drive du compte qui a autorisé l'application.</p>
+    <h2>4. Partage et vente</h2>
+    <p>Jacopo OS Portal ne vend pas les données personnelles et ne les utilise pas à des fins publicitaires. Les données ne sont pas partagées volontairement avec d'autres utilisateurs du portail.</p>
+    <h2>5. Suppression des données</h2>
+    <p>Vous pouvez supprimer les éléments depuis Jacopo OS Portal. Pour retirer définitivement un fichier, vérifiez également la corbeille et le dossier Jacopo OS Portal dans votre Google Drive. Vous pouvez révoquer l'accès OAuth depuis les paramètres de sécurité de votre compte Google. Les notes, réglages et métadonnées Firestore peuvent être supprimés depuis l'application ou sur demande au contact ci-dessous.</p>
+    <h2>6. Contact</h2>
+    <p>Pour toute question relative à la confidentialité : <a href="mailto:gabrielpezzoli03@gmail.com">gabrielpezzoli03@gmail.com</a>.</p>
+  </main>
+</body>
+</html>
