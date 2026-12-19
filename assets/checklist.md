@@ -1,46 +1,61 @@
-# Checklist de tests — Jacopo OS Portal V6
+# Checklist de tests — Jacopo OS Portal V7
 
-## Contrôles automatisés effectués à la fabrication
-- [x] Syntaxe Node.js des fichiers JavaScript du projet.
-- [x] Recherche de déclarations `function` dupliquées.
-- [x] Références locales HTML/CSS et assets vérifiées.
-- [x] Version cache `v=6.0`.
-- [x] Configurations Firebase et Google Drive comparées byte-for-byte à l'archive V5 jointe.
-- [x] Règles Firestore contrôlées : accès limité à `users/{uid}`.
-- [x] Formules arithmétiques et fonctions de base testées dans Node.
-- [x] La formule rejette une tentative de code arbitraire.
-- [x] Archive ZIP testée après création.
+## Contrôles automatisés de fabrication
+- [x] Syntaxe Node.js de tous les fichiers JavaScript.
+- [x] Aucune fonction déclarée en double.
+- [x] Aucune séquence de nouvelle ligne échappée accidentelle dans les sources.
+- [x] Références locales HTML/CSS, manifest et Service Worker présentes.
+- [x] Tous les imports dynamiques sont versionnés et documentés.
+- [x] Cache `v=7.0` sur les ressources versionnées.
+- [x] `firebase-config.js` et `google-drive-config.js` identiques byte-for-byte à l'archive V6 reçue.
+- [x] Règles Firestore et séparation `users/{uid}` préservées.
+- [ ] Archive ZIP intégrale et sans erreur.
 
-## Tests navigateur à exécuter sur le domaine GitHub Pages
-1. Ouvrir le site sans session, attendre que le démarrage se termine et tester Réessayer si Firebase est indisponible.
-2. Se connecter avec un compte Google de test ; vérifier l'isolation avec un second compte.
-3. Ouvrir Réglages, rechercher chaque section et vérifier les contrôles réellement modifiables.
-4. Tester réseau hors ligne/en ligne, disponibilité Bluetooth si l'API est exposée, affichage, économiseur d'écran et Échap.
-5. Modifier thème, accent, taille Dock, position Dock, transparence, contraste, volume, langue et raccourcis ; recharger et vérifier la persistance.
-6. Ouvrir le Shop : le Pack Jacopo OS doit être la première fiche.
-7. Installer le Pack, vérifier les quatre applications dans Launchpad, Spotlight et Dock.
-8. Désinstaller une application, vérifier que les documents restent présents, puis réinstaller.
-9. Jacopo Texte : créer, formater, enregistrer dans Drive, recharger, ouvrir un DOCX/TXT/MD, exporter DOCX et imprimer en PDF.
-10. Jacopo Tableur : saisir 2 et 3, puis `=A1+B1` et `=SOMME(A1:A2)` ; vérifier les résultats au survol, exporter XLSX et CSV.
-11. Jacopo Présentation : créer deux diapositives, changer leur ordre, présenter en plein écran et exporter PPTX.
-12. Jacopo PDF : ouvrir un PDF, changer de page, zoomer, rechercher du texte, ajouter un surlignage/texte/signature et exporter le PDF annoté.
-13. Finder : double-cliquer sur DOCX, XLSX, PPTX et PDF ; vérifier l'association ou la proposition d'installation.
-14. Utiliser « Ouvrir avec… » depuis le menu contextuel.
-15. Glisser un fichier existant sur l'icône Dock de son application ; glisser un fichier local sur une application du Pack.
-16. Désactiver temporairement le CDN : le bureau doit continuer à démarrer ; seule l'application qui demande la bibliothèque doit afficher une erreur réessayable.
-17. Tester clair/sombre, clavier, Échap, copier-coller entre Tableur et Texte, sauvegarde Drive et reconnexion OAuth.
-18. Vérifier les logos originaux dans le Dock, Launchpad, Spotlight, le Shop et les fenêtres pour chaque application système et du Pack.
-19. Activer les coins actifs dans Réglages > Bureau avancé et tester les quatre coins de la fenêtre du portail.
-20. Tester Stage Manager : créer un groupe avec plusieurs fenêtres, le rappeler et vérifier que les fenêtres non membres sont masquées.
-21. Créer deux ou trois bureaux virtuels, répartir des fenêtres et basculer avec le panneau ou `Ctrl/⌘ + Alt + 1…6`.
-22. Ouvrir Piles sur le bureau et vérifier les catégories Dossiers, Images, Audio, Documents et Autres.
-23. Ouvrir Widgets et Centre de notifications ; vérifier les données disponibles et l’historique de session.
-24. Copier du texte dans le portail, ouvrir le presse-papiers, puis tester la lecture système après autorisation.
-25. Dans Spotlight, tester `définition algorithme`, `10 km en miles` et `20 °C en °F`.
-26. Dans Finder, sélectionner plusieurs fichiers avec Ctrl/Cmd-clic, renommer par lot, ajouter une étiquette et lancer une recherche avancée.
-27. Tester la capture PNG ; comparer les éléments locaux et les contenus externes/iframes qui peuvent être exclus.
-28. Tester Partager avec un navigateur compatible Web Share et le fallback sans Web Share.
-29. Vérifier que Terminal n'apparaît plus dans le Dock par défaut et que les applications simulées non proposées dans le catalogue ne sont pas exposées comme applications installables.
+## Tests navigateur prioritaires avant publication
 
-## Limites du test de fabrication
-Le navigateur headless de l'environnement de fabrication a refusé la navigation locale (`ERR_BLOCKED_BY_ADMINISTRATOR`). Les parcours graphiques, OAuth réel, Drive, multi-comptes et CDN n'ont donc pas été certifiés dans un vrai navigateur pendant cette fabrication. Ils restent prioritaires avant la mise en production.
+### Démarrage et compte
+1. Ouvrir le site sans session ; vérifier que le démarrage se termine et que l'écran de connexion apparaît.
+2. Tester un `firebase-config.js` invalide ou un CDN Firebase inaccessible ; vérifier le message d'erreur et le bouton Réessayer.
+3. Se connecter avec Google ; vérifier avatar, nom, données et préférences.
+4. Tester avec deux comptes distincts et vérifier l'isolation Firestore.
+5. Se déconnecter puis se reconnecter ; vérifier que l'espace utilisateur est correctement réinitialisé.
+
+### Verrouillage et bureau
+6. Verrouiller depuis le cadenas de la barre de menus et avec `Ctrl/⌘ + Alt + L`, puis déverrouiller.
+7. Vérifier l'heure, la date, l'avatar, les indicateurs et le réglage de widgets sur l'écran verrouillé.
+8. Déplacer plusieurs widgets, recharger, vérifier que les positions sont conservées sur le même compte.
+9. Vérifier les widgets calendrier, rappels, fichiers récents et état Drive ; vérifier que Météo et Musique ouvrent les applications correspondantes.
+10. Tester le clic droit du bureau et les piles intelligentes.
+
+### Fenêtres et Finder
+11. Faire glisser une fenêtre vers chaque bord ; vérifier l'aperçu puis le tuilage.
+12. Tester les quatre raccourcis `Ctrl/⌘ + Alt + flèches`.
+13. Ouvrir plusieurs fenêtres, recharger et vérifier la restauration de session.
+14. Ouvrir plusieurs onglets Finder, changer de dossier, fermer un onglet, recharger et vérifier la persistance.
+15. Ajouter/retirer un favori et vérifier la synchronisation.
+16. Tester recherche avancée, étiquettes, renommage par lot, aperçu rapide avec Espace.
+17. Supprimer un fichier, le restaurer, puis tester le vidage confirmé de la corbeille.
+
+### Spotlight et Shop
+18. Tester la recherche d'applications et de fichiers, les flèches, Entrée et Échap.
+19. Tester `12*(4+3)`, `10 km en miles`, `20 °C en °F` et `définition algorithme`.
+20. Vérifier que le Pack Jacopo OS reste la première fiche du Shop.
+21. Installer le Pack, installer/désinstaller une application, vérifier l'historique.
+22. Vérifier le badge de version sur une ancienne installation et tester « Mettre à jour » ; contrôler le champ `installedAppVersions` dans Firestore.
+
+### Pack Jacopo OS
+23. Jacopo Texte : créer depuis un modèle, modifier, vérifier l'état autosave, exporter DOCX et PDF.
+24. Jacopo Tableur : tester `SOMME`, `MOYENNE`, `NB`, `NBVAL`, `PRODUIT`, `ARRONDI`, `SI`, références A1, histogramme et courbe ; exporter XLSX/CSV.
+25. Jacopo Présentation : créer depuis un modèle, ajouter des diapositives et exporter PPTX. Vérifier que l'UI annonce clairement l'absence d'import PPTX existant.
+26. Jacopo PDF : ouvrir, rechercher, annoter et exporter un PDF.
+
+### Compatibilité, accessibilité et PWA
+27. Tester clair/sombre, contraste renforcé, taille de texte, réduction des animations et de la transparence.
+28. Tester clavier, focus visible, `Échap` et navigation Spotlight.
+29. Vérifier Firebase Auth, Firestore, Google Drive `drive.file`, dossier personnel « Jacopo OS Portal » et sauvegarde des documents.
+30. Publier sur HTTPS GitHub Pages ; vérifier le Service Worker, le manifeste et l'invite d'installation PWA si prise en charge.
+31. Passer hors ligne : vérifier le bandeau et le shell statique en cache ; confirmer que Firebase, Firestore, Drive et les CDN sont signalés comme indisponibles, sans prétendre à une synchronisation hors ligne.
+32. Simuler une panne CDN : le bureau doit démarrer ; seule la fonction qui demande la bibliothèque doit échouer avec une explication et un nouvel essai.
+
+## Limites de certification de fabrication
+Les contrôles statiques ne remplacent pas les tests OAuth, Firestore multi-comptes, Drive, Service Worker et interactions graphiques sur le domaine de production. Le navigateur headless de fabrication a renvoyé `ERR_BLOCKED_BY_ADMINISTRATOR` sur `localhost` ; les parcours graphiques et OAuth n'ont donc pas été certifiés dans ce contexte et restent à valider avant publication.
