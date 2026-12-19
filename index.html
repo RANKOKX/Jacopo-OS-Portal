@@ -6,12 +6,20 @@
   <meta name="theme-color" content="#101629">
   <meta name="description" content="Jacopo OS Portal — votre bureau personnel synchronisé.">
   <title>Jacopo OS Portal</title>
-  <link rel="stylesheet" href="assets/golden-gate-tokens.css?v=4.0">
-  <link rel="stylesheet" href="styles.css?v=4.0">
+  <link rel="stylesheet" href="assets/golden-gate-tokens.css?v=5.0">
+  <link rel="stylesheet" href="styles.css?v=5.0">
   <link rel="privacy-policy" href="privacy.html">
   <script src="https://accounts.google.com/gsi/client" async defer></script>
 </head>
 <body>
+  <svg class="gg-filter-defs" aria-hidden="true" focusable="false">
+    <defs>
+      <filter id="lens" x="-20%" y="-20%" width="140%" height="140%" color-interpolation-filters="sRGB">
+        <feImage id="lensMap" x="-20%" y="-20%" width="140%" height="140%" preserveAspectRatio="none" result="map"/>
+        <feDisplacementMap in="SourceGraphic" in2="map" scale="-220" xChannelSelector="R" yChannelSelector="G"/>
+      </filter>
+    </defs>
+  </svg>
   <div id="boot" class="boot-screen" aria-label="Démarrage de Jacopo OS">
     <div class="boot-brand"><div class="brand-mark"><img src="assets/icons/jacopo-mark.svg" alt=""></div><div><strong>Jacopo OS</strong><span>PORTAL</span></div></div>
     <div class="boot-track"><i id="boot-progress"></i></div><p id="boot-status">Préparation de votre espace…</p>
@@ -87,14 +95,16 @@
         <button class="dock-system" id="mission-control-open" title="Mission Control" aria-label="Mission Control"><span class="system-glyph mission-glyph"></span></button>
         <button class="dock-system" id="launchpad-open" title="Applications" aria-label="Applications"><span class="system-glyph launch-glyph"></span></button>
         <span class="dock-divider"></span>
+        <div id="dock-minimized" class="dock-minimized" aria-label="Fenêtres réduites"></div>
         <button class="dock-app trash-app" id="dock-trash" title="Corbeille"><span class="system-glyph trash-glyph"></span></button>
       </nav>
     </section>
   </div>
   <input id="file-picker" type="file" multiple hidden>
+  <input id="wallpaper-picker-v5" type="file" accept="image/*" hidden>
   <audio id="audio-player" preload="metadata"></audio>
-  <script src="assets/gg-wallpaper.js?v=4.0" defer></script>
-  <script src="assets/gg-window-drag.js?v=4.0" defer></script>
-  <script type="module" src="app.js?v=4.0"></script>
+  <script src="assets/gg-wallpaper.js?v=5.0" defer></script>
+  <script src="assets/gg-window-drag.js?v=5.0" defer></script>
+  <script type="module" src="app.js?v=5.0"></script>
 </body>
 </html>

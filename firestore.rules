@@ -6,7 +6,7 @@ service cloud.firestore {
     }
 
     // Chaque utilisateur ne peut accéder qu'à son propre espace.
-    // Les sous-collections settings, items et bookmarks héritent de cette règle.
+    // Les sous-collections settings, items, bookmarks et appData héritent de cette règle.
     match /users/{uid}/{document=**} {
       allow read, create, update, delete: if signedInAs(uid);
     }

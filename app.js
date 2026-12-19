@@ -1,5 +1,5 @@
-import { firebaseConfig, firebaseConfigured } from './firebase-config.js?v=4.0';
-import { GOOGLE_DRIVE_CLIENT_ID } from './google-drive-config.js?v=4.0';
+import { firebaseConfig, firebaseConfigured } from './firebase-config.js?v=5.0';
+import { GOOGLE_DRIVE_CLIENT_ID } from './google-drive-config.js?v=5.0';
 
 const $ = (id) => document.getElementById(id);
 const state = {
@@ -98,7 +98,7 @@ function renderDesktopIcons(){
     const pos=stored&&Number.isFinite(stored.x)&&Number.isFinite(stored.y)?stored:fallback;
     const glyph=entry.kind==='app'?iconSvg(entry.id):ICONS[entry.item.type==='folder'?'folder':fileKind(entry.item)];
     const cls=entry.kind==='app'?({explorer:'folder-glyph',notes:'note-glyph',photos:'photo-glyph',music:'music-glyph',browser:'browser-glyph',settings:'settings-glyph'}[entry.id]):(entry.item.type==='folder'?'folder-glyph':'');
-    return `<button class="desktop-icon" data-kind="${entry.kind}" data-id="${entry.id}" aria-label="${escapeHtml(entry.name)}" style="left:${pos.x}px;top:${pos.y}px"><span class="app-glyph ${cls}">${glyph}</span><span>${escapeHtml(entry.name)}</span></button>`;
+    return `<button class="desktop-icon" data-kind="${entry.kind}" data-id="${entry.id}" ${entry.kind==='item'?'draggable="true"':''} aria-label="${escapeHtml(entry.name)}" style="left:${pos.x}px;top:${pos.y}px"><span class="app-glyph ${cls}">${glyph}</span><span>${escapeHtml(entry.name)}</span></button>`;
   }).join('');
   bindDesktopIconInteractions(el);
 }
@@ -133,11 +133,9 @@ function bindDesktopIconInteractions(el){
     button.addEventListener('contextmenu',e=>{e.preventDefault();e.stopPropagation();if(button.dataset.kind==='item')showItemContext(e.clientX,e.clientY,button.dataset.id);else showContext(e.clientX,e.clientY,[['Ouvrir',()=>openApp(button.dataset.id)],['Réinitialiser la position',async()=>{const p={...(state.prefs.desktopPositions||{})};delete p[`app:${button.dataset.id}`];await savePrefs({desktopPositions:p});renderDesktopIcons();}]]);});
   });
 }
-function openApp(app,extra={}){if(!APP_NAMES[app])return;const existing=state.windows.get(app);if(existing){existing.el.classList.remove('minimized');existing.el.style.display='flex';requestAnimationFrame(()=>existing.el.classList.add('window-ready'));focusWindow(existing.el);if(extra.itemId)existing.refresh?.(extra);return;}const id='window-'+app,el=document.createElement('section');el.className='os-window gg-window';el.id=id;el.dataset.app=app;el.dataset.ggDragPersist='jacopo-window-'+app;el.style.left=`${Math.max(25,Math.min(window.innerWidth-750,110+state.windows.size*28))}px`;el.style.top=`${Math.max(52,Math.min(window.innerHeight-560,65+state.windows.size*22))}px`;el.style.zIndex=++state.z;el.innerHTML=`<div class="window-titlebar gg-toolbar"><div class="traffic"><button class="close" aria-label="Fermer" title="Fermer"><span></span></button><button class="min" aria-label="Réduire" title="Réduire"><span></span></button><button class="max" aria-label="Agrandir" title="Agrandir"><span></span></button></div><div class="window-title">${WINDOW_TITLES[app]||APP_NAMES[app]}</div><span class="window-toolbar-spacer"></span><button class="window-tool-search" data-window-search aria-label="Rechercher" title="Rechercher">⌕</button></div><div class="window-content" id="content-${app}"></div><div class="window-resize" aria-hidden="true"></div>`;$('window-layer').append(el);const win={el,app,refresh:null};state.windows.set(app,win);el.querySelector('.close').onclick=()=>closeWindow(app);el.querySelector('.min').onclick=()=>minimizeWindow(app);el.querySelector('.max').onclick=()=>toggleWindowZoom(el);el.querySelector('.window-titlebar').addEventListener('dblclick',e=>{if(!e.target.closest('.traffic,button'))toggleWindowZoom(el);});el.querySelector('[data-window-search]').onclick=()=>{const f=el.querySelector('input[type=search],input[placeholder*="Rechercher"],#browser-address');if(f)f.focus();else openSearch();};el.addEventListener('pointerdown',()=>focusWindow(el));if(window.ggWindowDrag){window.ggWindowDrag(el);el.addEventListener('pointerup',()=>saveWindowGeometry(app,el));}else makeDraggable(el,el.querySelector('.window-titlebar'));makeResizable(el,el.querySelector('.window-resize'));renderApp(app,extra);focusWindow(el);updateDock();$('dock').querySelector(`[data-app="${app}"]`)?.classList.add('dock-launching');setTimeout(()=>$('dock').querySelector(`[data-app="${app}"]`)?.classList.remove('dock-launching'),620);sound(540);requestAnimationFrame(()=>el.classList.add('window-ready'));restoreWindowGeometry(app,el);}
+function openApp(app,extra={}){if(!APP_NAMES[app])return;const existing=state.windows.get(app);if(existing){existing.el.classList.remove('minimized');existing.el.style.display='flex';requestAnimationFrame(()=>existing.el.classList.add('window-ready'));focusWindow(existing.el);if(extra.itemId)existing.refresh?.(extra);return;}const id='window-'+app,el=document.createElement('section');el.className='os-window gg-window';el.id=id;el.dataset.app=app;el.dataset.ggDragPersist='jacopo-window-'+app;el.style.left=`${Math.max(25,Math.min(window.innerWidth-750,110+state.windows.size*28))}px`;el.style.top=`${Math.max(52,Math.min(window.innerHeight-560,65+state.windows.size*22))}px`;el.style.zIndex=++state.z;el.innerHTML=`<div class="window-titlebar gg-toolbar"><div class="traffic"><button class="close" aria-label="Fermer" title="Fermer"><span></span></button><button class="min" aria-label="Réduire" title="Réduire"><span></span></button><button class="max" aria-label="Agrandir" title="Agrandir"><span></span></button></div><div class="window-title">${WINDOW_TITLES[app]||APP_NAMES[app]}</div><span class="window-toolbar-spacer"></span><button class="window-tool-search" data-window-search aria-label="Rechercher" title="Rechercher">⌕</button></div><div class="window-content" id="content-${app}"></div><div class="window-resize" aria-hidden="true"></div>`;$('window-layer').append(el);const win={el,app,refresh:null};state.windows.set(app,win);el.querySelector('.close').onclick=()=>closeWindow(app);el.querySelector('.min').onclick=()=>minimizeWindow(app);el.querySelector('.max').onclick=()=>toggleWindowZoom(el);el.querySelector('.window-titlebar').addEventListener('dblclick',e=>{if(!e.target.closest('.traffic,button'))toggleWindowZoom(el);});el.querySelector('[data-window-search]').onclick=()=>{const f=el.querySelector('input[type=search],input[placeholder*="Rechercher"],#browser-address');if(f)f.focus();else openSearch();};el.addEventListener('pointerdown',()=>focusWindow(el));if(window.ggWindowDrag){window.ggWindowDrag(el);el.addEventListener('pointerup',()=>saveWindowGeometry(app,el));}else makeDraggable(el,el.querySelector('.window-titlebar'));makeResizable(el,el.querySelector('.window-resize'));renderApp(app,extra);focusWindow(el);updateDock();$('dock').querySelector(`[data-app="${app}"]`)?.classList.add('dock-launching');setTimeout(()=>$('dock').querySelector(`[data-app="${app}"]`)?.classList.remove('dock-launching'),620);sound('open');requestAnimationFrame(()=>el.classList.add('window-ready'));restoreWindowGeometry(app,el);}
 function focusWindow(el){state.windows.forEach(w=>w.el.classList.toggle('is-active',w.el===el));el.style.zIndex=++state.z;$('active-app-name').textContent=APP_NAMES[el.dataset.app]||'Bureau';}
 function closeWindow(app){const win=state.windows.get(app);if(!win)return;win.el.classList.add('window-closing');setTimeout(()=>{win.el.remove();state.windows.delete(app);updateDock();const top=activeWindow();if(top)focusWindow(top.el);else $('active-app-name').textContent='Bureau';},150);}
-function minimizeWindow(app){const win=state.windows.get(app);if(!win)return;win.el.classList.add('window-minimizing');setTimeout(()=>{win.el.style.display='none';win.el.classList.remove('window-minimizing');win.el.classList.add('minimized');const top=activeWindow();if(top)focusWindow(top.el);else $('active-app-name').textContent='Bureau';updateDock();},180);}
-function updateDock(){$('dock').querySelectorAll('[data-app]').forEach(b=>{b.classList.toggle('open',state.windows.has(b.dataset.app)&&state.windows.get(b.dataset.app).el.style.display!=='none');const g=b.querySelector('.app-glyph');if(g)g.innerHTML=iconSvg(b.dataset.app);});}
 function makeDraggable(el,handle){let start=null,raf=0,last=null;handle.addEventListener('pointerdown',e=>{if(e.button!==0||e.target.closest('.traffic,button,input')||el.classList.contains('maximized'))return;start={x:e.clientX,y:e.clientY,left:el.offsetLeft,top:el.offsetTop,id:e.pointerId};handle.setPointerCapture(e.pointerId);});handle.addEventListener('pointermove',e=>{if(!start||e.pointerId!==start.id)return;last={x:Math.max(0,Math.min(innerWidth-120,start.left+e.clientX-start.x)),y:Math.max(38,Math.min(innerHeight-80,start.top+e.clientY-start.y))};if(!raf)raf=requestAnimationFrame(()=>{raf=0;if(last){el.style.left=last.x+'px';el.style.top=last.y+'px';}});});const end=e=>{if(!start||e.pointerId!==start.id)return;start=null;if(raf){cancelAnimationFrame(raf);raf=0;}if(last){el.style.left=last.x+'px';el.style.top=last.y+'px';}saveWindowGeometry(el.dataset.app,el);};handle.addEventListener('pointerup',end);handle.addEventListener('pointercancel',end);handle.addEventListener('dblclick',e=>{if(!e.target.closest('.traffic,button'))toggleWindowZoom(el);});}
 function makeResizable(el,handle){const edges=['n','s','e','w','ne','nw','se','sw'];edges.forEach(edge=>{const grip=document.createElement('i');grip.className='resize-grip resize-'+edge;grip.dataset.edge=edge;el.append(grip);grip.addEventListener('pointerdown',e=>{if(e.button!==0||el.classList.contains('maximized'))return;e.preventDefault();e.stopPropagation();const r=el.getBoundingClientRect();const s={x:e.clientX,y:e.clientY,left:r.left,top:r.top,w:r.width,h:r.height,edge,id:e.pointerId};grip.setPointerCapture(e.pointerId);const move=ev=>{if(ev.pointerId!==s.id)return;const dx=ev.clientX-s.x,dy=ev.clientY-s.y;let left=s.left,top=s.top,w=s.w,h=s.h;if(edge.includes('e'))w=Math.max(360,s.w+dx);if(edge.includes('s'))h=Math.max(260,s.h+dy);if(edge.includes('w')){w=Math.max(360,s.w-dx);left=s.left+s.w-w;}if(edge.includes('n')){h=Math.max(260,s.h-dy);top=s.top+s.h-h;}el.style.left=Math.max(0,left)+'px';el.style.top=Math.max(36,top)+'px';el.style.width=Math.min(w,innerWidth-Math.max(0,left))+'px';el.style.height=Math.min(h,innerHeight-Math.max(36,top))+'px';};const end=ev=>{if(ev.pointerId!==s.id)return;grip.removeEventListener('pointermove',move);grip.removeEventListener('pointerup',end);grip.removeEventListener('pointercancel',end);saveWindowGeometry(el.dataset.app,el);};grip.addEventListener('pointermove',move);grip.addEventListener('pointerup',end);grip.addEventListener('pointercancel',end);});});handle.style.display='none';}
 function renderApp(app,extra={}){const target=$('content-'+app);if(!target)return;const win=state.windows.get(app);if(app==='explorer')renderExplorer(target,extra);if(app==='notes')renderNotes(target,extra);if(app==='photos')renderPhotos(target);if(app==='music')renderMusic(target);if(app==='browser')renderBrowser(target);if(app==='settings')renderSettings(target);if(app==='trash')renderTrash(target);if(win)win.refresh=(args)=>renderApp(app,args||{});}
@@ -152,7 +150,7 @@ function renderExplorer(target,opts={}){
   const sorters={name:(a,b)=>a.name.localeCompare(b.name,'fr',{sensitivity:'base'}),date:(a,b)=>dateValue(b.updatedAt||b.createdAt)-dateValue(a.updatedAt||a.createdAt),type:(a,b)=>fileKind(a).localeCompare(fileKind(b))||a.name.localeCompare(b.name,'fr')};
   children.sort((a,b)=>{if(a.type!==b.type)return a.type==='folder'?-1:1;return (sorters[view.sort]||sorters.name)(a,b);});
   const crumbs=[];let cursor=current;while(cursor){crumbs.unshift(cursor);cursor=cursor.parentId?state.items.find(i=>i.id===cursor.parentId):null;}
-  target.innerHTML=`<div class="app-toolbar explorer-toolbar"><button class="tool-button" data-action="back" title="Retour">←</button><button class="tool-button" data-action="up" title="Dossier parent">↑</button><div class="explorer-breadcrumb"><button data-root>Mon espace</button>${crumbs.map(c=>`<span>›</span><button data-crumb="${c.id}">${escapeHtml(c.name)}</button>`).join('')}</div><span style="flex:1"></span><input class="tool-input explorer-search" id="explorer-search" placeholder="Rechercher…" value="${escapeHtml(view.query||'')}"><select id="explorer-sort" class="tool-input" aria-label="Trier par"><option value="name" ${view.sort==='name'?'selected':''}>Nom</option><option value="date" ${view.sort==='date'?'selected':''}>Date</option><option value="type" ${view.sort==='type'?'selected':''}>Type</option></select><button class="tool-button ${view.view==='grid'?'active':''}" data-view="grid" title="Affichage grille">▦</button><button class="tool-button ${view.view==='list'?'active':''}" data-view="list" title="Affichage liste">☷</button><button class="tool-button" data-action="new-folder">＋ Dossier</button><button class="tool-button" data-action="new-file">＋ Texte</button><button class="tool-button" data-action="upload">↑ Importer</button><button class="tool-button" data-action="trash">♲</button></div><div class="explorer-count muted tiny">${children.length} élément(s)</div><div class="file-grid ${view.view==='list'?'file-list':''}" id="file-grid">${children.length?children.map(i=>`<button class="file-card" data-id="${i.id}"><span class="file-icon">${i.type==='folder'?ICONS.folder:ICONS[fileKind(i)]}</span><span class="file-name">${escapeHtml(i.name)}</span><small>${escapeHtml(i.type==='folder'?'Dossier':fileKind(i))} · ${formatDate(i.updatedAt||i.createdAt)}</small></button>`).join(''):`<div class="empty-state" style="grid-column:1/-1"><div class="empty-icon">${iconSvg("folder")}</div><h3>${q?'Aucun résultat':'Ce dossier est vide'}</h3><p>${q?'Essayez un autre terme de recherche.':'Créez un dossier, un fichier texte ou importez vos fichiers depuis votre ordinateur.'}</p><button class="tool-button" data-action="upload">Importer des fichiers</button></div>`}</div>`;
+  target.innerHTML=`<div class="app-toolbar explorer-toolbar"><button class="tool-button" data-action="back" title="Retour">←</button><button class="tool-button" data-action="up" title="Dossier parent">↑</button><div class="explorer-breadcrumb"><button data-root>Mon espace</button>${crumbs.map(c=>`<span>›</span><button data-crumb="${c.id}">${escapeHtml(c.name)}</button>`).join('')}</div><span style="flex:1"></span><input class="tool-input explorer-search" id="explorer-search" placeholder="Rechercher…" value="${escapeHtml(view.query||'')}"><select id="explorer-sort" class="tool-input" aria-label="Trier par"><option value="name" ${view.sort==='name'?'selected':''}>Nom</option><option value="date" ${view.sort==='date'?'selected':''}>Date</option><option value="type" ${view.sort==='type'?'selected':''}>Type</option></select><button class="tool-button ${view.view==='grid'?'active':''}" data-view="grid" title="Affichage grille">▦</button><button class="tool-button ${view.view==='list'?'active':''}" data-view="list" title="Affichage liste">☷</button><button class="tool-button" data-action="new-folder">＋ Dossier</button><button class="tool-button" data-action="new-file">＋ Texte</button><button class="tool-button" data-action="upload">↑ Importer</button><button class="tool-button" data-action="trash">♲</button></div><div class="explorer-count muted tiny">${children.length} élément(s)</div><div class="file-grid ${view.view==='list'?'file-list':''}" id="file-grid">${children.length?children.map(i=>`<button class="file-card" data-id="${i.id}" draggable="true"><span class="file-icon">${i.type==='folder'?ICONS.folder:ICONS[fileKind(i)]}</span><span class="file-name">${escapeHtml(i.name)}</span><small>${escapeHtml(i.type==='folder'?'Dossier':fileKind(i))} · ${formatDate(i.updatedAt||i.createdAt)}</small></button>`).join(''):`<div class="empty-state" style="grid-column:1/-1"><div class="empty-icon">${iconSvg("folder")}</div><h3>${q?'Aucun résultat':'Ce dossier est vide'}</h3><p>${q?'Essayez un autre terme de recherche.':'Créez un dossier, un fichier texte ou importez vos fichiers depuis votre ordinateur.'}</p><button class="tool-button" data-action="upload">Importer des fichiers</button></div>`}</div>`;
   const finderShell=document.createElement('div');finderShell.className='finder-layout';const finderSide=document.createElement('aside');finderSide.className='finder-sidebar gg-glass';finderSide.innerHTML=`<div class="finder-section">Favoris</div><button data-place="recent">Récents</button><button data-place="root">Mon espace</button><div class="finder-section">Emplacements</div><button data-place="documents">Documents</button><button data-place="images">Images</button><button data-place="music">Musique</button><button data-place="trash">Corbeille</button><div class="finder-section">Cloud</div><button data-place="drive">Google Drive</button>`;const finderMain=document.createElement('div');finderMain.className='finder-main';while(target.firstChild)finderMain.append(target.firstChild);finderShell.append(finderSide,finderMain);target.append(finderShell);finderSide.querySelectorAll('[data-place]').forEach(b=>b.onclick=()=>{const place=b.dataset.place;if(place==='trash'){openApp('trash');return;}if(place==='drive'){window.open('https://drive.google.com/drive/my-drive','_blank','noopener');return;}const folderId=place==='documents'?'folder-documents':place==='images'?'folder-images':place==='music'?'folder-musique':null;renderExplorer(target,{parentId:folderId,query:'',sort:place==='recent'?'date':state.explorerOptions.sort});});
   target.querySelector('[data-action=back]').onclick=()=>renderExplorer(target,{parentId:null});target.querySelector('[data-action=up]').onclick=()=>renderExplorer(target,{parentId:current?.parentId??null});
   target.querySelector('[data-root]').onclick=()=>renderExplorer(target,{parentId:null});target.querySelectorAll('[data-crumb]').forEach(b=>b.onclick=()=>renderExplorer(target,{parentId:b.dataset.crumb}));
@@ -247,7 +245,7 @@ window.__jacopoBootGuard=setTimeout(()=>{if(!$('boot').classList.contains('hidde
 let progress=0;const bootTimer=setInterval(()=>{progress=Math.min(88,progress+Math.random()*18);$('boot-progress').style.width=progress+'%';if(progress>=88)clearInterval(bootTimer);},130);bootFirebase();
 
 
-/* ───────────────── Jacopo OS Portal 4.0 — Golden Gate interaction layer ───────────────── */
+/* ───────────────── Jacopo OS Portal 5.0 — Golden Gate interaction layer ───────────────── */
 function saveWindowGeometry(app,el){if(!state.user||!state.fb)return;const wins={...(state.prefs.windowGeometry||{}),[app]:{left:Math.round(el.offsetLeft),top:Math.round(el.offsetTop),width:Math.round(el.offsetWidth),height:Math.round(el.offsetHeight)}};savePrefs({windowGeometry:wins});}
 function restoreWindowGeometry(app,el){const g=state.prefs.windowGeometry?.[app];if(!g)return;const w=Math.min(g.width||el.offsetWidth,innerWidth-24),h=Math.min(g.height||el.offsetHeight,innerHeight-70);el.style.width=w+'px';el.style.height=h+'px';el.style.left=Math.max(8,Math.min(innerWidth-w-8,g.left||80))+'px';el.style.top=Math.max(38,Math.min(innerHeight-h-70,g.top||70))+'px';}
 function toggleWindowZoom(el){if(!el.dataset.restoreRect){el.dataset.restoreRect=JSON.stringify({left:el.style.left,top:el.style.top,width:el.style.width,height:el.style.height});el.classList.add('maximized');el.style.left='18px';el.style.top='42px';el.style.width='calc(100vw - 36px)';el.style.height='calc(100vh - 128px)';}else{try{const r=JSON.parse(el.dataset.restoreRect);Object.assign(el.style,{left:r.left,top:r.top,width:r.width,height:r.height});}catch{}delete el.dataset.restoreRect;el.classList.remove('maximized');}saveWindowGeometry(el.dataset.app,el);}
@@ -266,17 +264,487 @@ function focusAppSearch(){const w=activeWindow();const field=w?.el.querySelector
 function renderMenu(index){const host=$('menubar-menu'),def=MENU_DEFS[index],button=document.querySelectorAll('.menu-item')[index-1];host.innerHTML='';def.items.forEach(it=>{if(it==='-'){host.insertAdjacentHTML('beforeend','<div class="menu-separator"></div>');return;}const [label,key,run]=it;const b=document.createElement('button');b.className='menu-command';b.innerHTML=`<span>${escapeHtml(label)}</span><kbd>${escapeHtml(key||'')}</kbd>`;b.onclick=()=>{host.classList.add('hidden');run?.();};host.append(b);});const r=button?.getBoundingClientRect()||{left:8,bottom:34};host.style.left=Math.min(r.left,innerWidth-250)+'px';host.style.top=(r.bottom+7)+'px';host.classList.remove('hidden');document.querySelectorAll('.menu-item').forEach((b,i)=>b.setAttribute('aria-expanded',i===index-1?'true':'false'));}
 function openMissionControl(){const host=$('mission-control'),grid=$('mission-windows');grid.innerHTML='';const wins=[...state.windows.values()];if(!wins.length)grid.innerHTML='<p class="overlay-empty">Aucune fenêtre ouverte.</p>';wins.forEach(w=>{const b=document.createElement('button');b.className='mission-card';b.innerHTML=`<div class="mission-preview"><div class="mission-preview-bar"><i></i><i></i><i></i><span>${escapeHtml(APP_NAMES[w.app])}</span></div><div class="mission-preview-content">${escapeHtml(APP_NAMES[w.app])}</div></div><span>${escapeHtml(APP_NAMES[w.app])}</span>`;b.onclick=()=>{w.el.style.display='flex';w.el.classList.remove('minimized');focusWindow(w.el);host.classList.add('hidden');};grid.append(b);});host.classList.remove('hidden');$('launchpad').classList.add('hidden');}
 function openLaunchpad(){renderLaunchpad('');$('launchpad').classList.remove('hidden');$('mission-control').classList.add('hidden');setTimeout(()=>$('launchpad-search').focus(),40);}
-function renderLaunchpad(q){const grid=$('launchpad-grid');if(!grid)return;const apps=Object.entries(APP_NAMES).filter(([id,name])=>id!=='trash'&&name.toLowerCase().includes(q.toLowerCase()));grid.innerHTML=apps.map(([id,name])=>`<button class="launch-app" data-launch="${id}"><span class="launch-icon">${iconSvg(id)}</span><span>${escapeHtml(name)}</span></button>`).join('');grid.querySelectorAll('[data-launch]').forEach(b=>b.onclick=()=>{openApp(b.dataset.launch);$('launchpad').classList.add('hidden');});}
+function renderLaunchpad(q){const grid=$('launchpad-grid');if(!grid)return;const apps=Object.entries(APP_NAMES).filter(([id,name])=>id!=='trash'&&name.toLowerCase().includes(q.toLowerCase()));grid.innerHTML=apps.map(([id,name])=>`<button class="launch-app" data-launch="${id}"><span class="launch-icon">${iconSvg(id)}</span><span>${escapeHtml(name)}</span></button>`).join('');grid.querySelectorAll('[data-launch]').forEach(b=>{b.onclick=()=>{openApp(b.dataset.launch);$('launchpad').classList.add('hidden');};b.addEventListener('contextmenu',e=>{e.preventDefault();const app=b.dataset.launch;showContext(e.clientX,e.clientY,[['Ouvrir',()=>openApp(app)],['Ajouter au Dock',()=>{const current=state.prefs.dockApps||['explorer','notes','photos','music','browser','settings','wallet','calendar','reminders','calculator'];if(!current.includes(app)){savePrefs({dockApps:[...current,app]});setupV5DockApps();notify('Dock',`${APP_NAMES[app]} ajouté au Dock.`);}}]]);});});}
 function setupDockPhysics(){const dock=$('dock');if(!dock)return;let raf=0,lastX=null;const reset=()=>{dock.querySelectorAll('.dock-app,.dock-system').forEach(b=>b.style.setProperty('--dock-scale','1'));};dock.addEventListener('pointermove',e=>{lastX=e.clientX;if(raf)return;raf=requestAnimationFrame(()=>{raf=0;const buttons=[...dock.querySelectorAll('.dock-app,.dock-system')];buttons.forEach(b=>{const r=b.getBoundingClientRect(),center=r.left+r.width/2,d=Math.abs(lastX-center),scale=1+0.38*Math.max(0,1-d/105);b.style.setProperty('--dock-scale',String(scale));});});});dock.addEventListener('pointerleave',reset);dock.querySelectorAll('button').forEach(b=>{b.addEventListener('contextmenu',e=>{e.preventDefault();const app=b.dataset.app;if(app){const win=state.windows.get(app);showContext(e.clientX,e.clientY,[['Ouvrir',()=>openApp(app)],...(win?[['Réduire',()=>minimizeWindow(app)],['Fermer',()=>closeWindow(app)]]:[])]);}else if(b.id==='dock-trash')openApp('trash');});});}
 function setupDesktopSelection(){const desk=$('desktop'),icons=$('desktop-icons');let start=null,box=null;icons.addEventListener('pointerdown',e=>{if(e.target.closest('.desktop-icon')||e.button!==0)return;start={x:e.clientX,y:e.clientY};box=document.createElement('div');box.className='selection-rect';desk.append(box);});desk.addEventListener('pointermove',e=>{if(!start||!box)return;const x=Math.min(start.x,e.clientX),y=Math.min(start.y,e.clientY),w=Math.abs(e.clientX-start.x),h=Math.abs(e.clientY-start.y);Object.assign(box.style,{left:x+'px',top:y+'px',width:w+'px',height:h+'px'});const r=box.getBoundingClientRect();icons.querySelectorAll('.desktop-icon').forEach(b=>{const a=b.getBoundingClientRect(),hit=!(a.right<r.left||a.left>r.right||a.bottom<r.top||a.top>r.bottom);b.classList.toggle('selected',hit);});});const end=()=>{start=null;box?.remove();box=null;};desk.addEventListener('pointerup',end);desk.addEventListener('pointercancel',end);}
 async function importDroppedFiles(files,parentId=null){if(!driveReady()){notify('Google Drive non connecté','Connectez Google Drive avant de déposer des fichiers. Aucun fichier n’a été importé.');return;}for(const file of files){let createdDriveId=null;try{const folderId=await ensureDriveFolder(),metadata={name:file.name,parents:[folderId],description:'Fichier personnel Jacopo OS Portal'},boundary='-------jacopo'+crypto.randomUUID().replace(/-/g,''),crlf=String.fromCharCode(13,10);const body=new Blob([`--${boundary}${crlf}Content-Type: application/json; charset=UTF-8${crlf}${crlf}${JSON.stringify(metadata)}${crlf}--${boundary}${crlf}Content-Type: ${file.type||'application/octet-stream'}${crlf}${crlf}`,file,`${crlf}--${boundary}--`]);let result;if(file.size<=5*1024*1024){result=await driveXhrUpload('https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&fields=id,name,mimeType,size,modifiedTime',{method:'POST',headers:driveHeaders({'Content-Type':`multipart/related; boundary=${boundary}`}),body,label:file.name});}else{const init=await fetch('https://www.googleapis.com/upload/drive/v3/files?uploadType=resumable&fields=id,name,mimeType,size,modifiedTime',{method:'POST',headers:driveHeaders({'Content-Type':'application/json; charset=UTF-8','X-Upload-Content-Type':file.type||'application/octet-stream','X-Upload-Content-Length':String(file.size)}),body:JSON.stringify(metadata)});if(!init.ok)throw new Error(`Initialisation du transfert impossible (${init.status}).`);const uploadUrl=init.headers.get('Location');if(!uploadUrl)throw new Error('URL de transfert Drive absente.');result=await driveXhrUpload(uploadUrl,{method:'PUT',headers:{'Content-Type':file.type||'application/octet-stream'},body:file,label:file.name});}createdDriveId=result.id;let content;if((file.type.startsWith('text/')||/\.(txt|md|csv|json)$/i.test(file.name))&&file.size<=700000)content=await file.text();await addItem({type:'file',name:file.name,mime:file.type||'',size:file.size,driveFileId:result.id,driveParentId:folderId,driveModifiedTime:result.modifiedTime||null,...(content!==undefined?{content}:{}),parentId});notify('Import terminé',`${file.name} a été ajouté à votre Google Drive.`);}catch(err){if(createdDriveId){try{await driveApi(`files/${createdDriveId}`,{method:'DELETE'});}catch{}}notify('Échec de l’import',`${file.name} : ${err.message||codeMessage(err)}`);}}}
 function setupDropImport(){const layer=$('window-layer');if(!layer)return;layer.addEventListener('dragover',e=>{const win=e.target.closest('.os-window[data-app="explorer"]');if(!win)return;e.preventDefault();win.classList.add('file-drop-target');});layer.addEventListener('dragleave',e=>{const win=e.target.closest('.os-window[data-app="explorer"]');if(win&&!win.contains(e.relatedTarget))win.classList.remove('file-drop-target');});layer.addEventListener('drop',async e=>{const win=e.target.closest('.os-window[data-app="explorer"]');if(!win)return;e.preventDefault();win.classList.remove('file-drop-target');const files=[...e.dataTransfer.files];if(!files.length)return;await importDroppedFiles(files,state.explorerOptions?.parentId??null);});}
 function setupWallpaperSync(){if(!window.ggWallpaper){setTimeout(setupWallpaperSync,250);return;}if(window.__jacopoWallpaperStorageHook)return;window.__jacopoWallpaperStorageHook=true;const original=Storage.prototype.setItem;Storage.prototype.setItem=function(key,value){original.call(this,key,value);if(key===window.jacopoWallpaperStorageKey&&state.user){try{const choice=JSON.parse(value);if(choice.type!=='upload'&&JSON.stringify(state.prefs.wallpaperAsset)!==JSON.stringify(choice))savePrefs({wallpaperAsset:choice});}catch{}}};}
 function setupMenuBar(){const buttons=[...document.querySelectorAll('.menu-item')];buttons.forEach((b,i)=>{b.onclick=e=>{e.stopPropagation();const host=$('menubar-menu');if(!host.classList.contains('hidden')&&b.getAttribute('aria-expanded')==='true'){host.classList.add('hidden');b.setAttribute('aria-expanded','false');}else renderMenu(i+1);};b.addEventListener('mouseenter',()=>{if(!$('menubar-menu').classList.contains('hidden'))renderMenu(i+1);});});$('menu-home').onclick=()=>renderMenu(0);document.addEventListener('pointerdown',e=>{if(!e.target.closest('#menubar-menu,.menubar'))$('menubar-menu').classList.add('hidden');});}
-async function openQuickLook(item){if(!item)return;const win=activeWindow();if(!win)return;const panel=document.createElement('div');panel.className='quicklook-panel';panel.innerHTML=`<div class="quicklook-head"><b>${escapeHtml(item.name)}</b><button aria-label="Fermer">×</button></div><div class="quicklook-body"><p>Chargement de l’aperçu…</p></div>`;win.el.append(panel);const close=()=>{const u=panel.dataset.objectUrl;if(u)URL.revokeObjectURL(u);panel.remove();};panel.querySelector('button').onclick=close;try{let blob;if(item.content!==undefined)blob=new Blob([item.content],{type:item.mime||'text/plain'});else blob=await driveBlob(item);const body=panel.querySelector('.quicklook-body'),kind=fileKind(item),url=URL.createObjectURL(blob);panel.dataset.objectUrl=url;if(kind==='image')body.innerHTML=`<img src="${url}" alt="${escapeHtml(item.name)}">`;else if(kind==='audio')body.innerHTML=`<audio controls autoplay src="${url}"></audio>`;else if(kind==='text'){const text=await blob.text();body.innerHTML=`<pre>${escapeHtml(text.slice(0,50000))}</pre>`;}else body.innerHTML=`<p>Aucun aperçu disponible pour ce type de fichier.</p><a href="${url}" download="${escapeHtml(item.name)}">Télécharger le fichier</a>`;}catch(e){panel.querySelector('.quicklook-body').textContent=e.message||'Aperçu indisponible.';}}
+async function openQuickLook(item){if(!item)return;const win=activeWindow();if(!win)return;const panel=document.createElement('div');panel.className='quicklook-panel';panel.innerHTML=`<div class="quicklook-head"><b>${escapeHtml(item.name)}</b><button aria-label="Fermer">×</button></div><div class="quicklook-body"><p>Chargement de l’aperçu…</p></div>`;win.el.append(panel);const close=()=>{const u=panel.dataset.objectUrl;if(u)URL.revokeObjectURL(u);panel.remove();};panel.querySelector('button').onclick=close;try{let blob;if(item.content!==undefined)blob=new Blob([item.content],{type:item.mime||'text/plain'});else blob=await driveBlob(item);const body=panel.querySelector('.quicklook-body'),kind=fileKind(item),url=URL.createObjectURL(blob);panel.dataset.objectUrl=url;if(kind==='image')body.innerHTML=`<img src="${url}" alt="${escapeHtml(item.name)}">`;else if(kind==='audio')body.innerHTML=`<audio controls autoplay src="${url}"></audio>`;else if(kind==='text'){const text=await blob.text();body.innerHTML=`<pre>${escapeHtml(text.slice(0,50000))}</pre>`;}else if(item.mime==='application/pdf'||/\.pdf$/i.test(item.name)){body.innerHTML=`<iframe title="Aperçu PDF" src="${url}" style="width:100%;height:65vh;border:0;border-radius:10px"></iframe>`;}else body.innerHTML=`<p>Aucun aperçu disponible pour ce type de fichier.</p><a href="${url}" download="${escapeHtml(item.name)}">Télécharger le fichier</a>`;}catch(e){panel.querySelector('.quicklook-body').textContent=e.message||'Aperçu indisponible.';}}
 function setupKeyboardV4(){document.addEventListener('keydown',e=>{const mod=e.metaKey||e.ctrlKey,k=e.key.toLowerCase();if(e.key==='Escape'){closeTransientUI();document.querySelector('.quicklook-panel')?.querySelector('button')?.click();return;}if(e.key===' '&&!mod&&!e.target.matches('input,textarea,[contenteditable="true"]')&&activeWindow()?.app==='explorer'&&state.selectedFile){e.preventDefault();openQuickLook(state.items.find(i=>i.id===state.selectedFile));return;}if(mod&&e.code==='Space'){e.preventDefault();openSearch();return;}if(mod&&k==='f'&&!e.target.matches('input,textarea,[contenteditable="true"]')){e.preventDefault();focusAppSearch();return;}if(mod&&k==='m'){e.preventDefault();const w=activeWindow();if(w)minimizeWindow(w.app);return;}if(mod&&k==='q'){e.preventDefault();const w=activeWindow();if(w)closeWindow(w.app);else notify('Jacopo OS','La session reste ouverte dans le navigateur.');return;}if(mod&&k==='n'&&!e.target.matches('input,textarea,[contenteditable="true"]')){e.preventDefault();openApp('notes');return;}if(e.key==='F3'){e.preventDefault();openMissionControl();}if(e.key==='F4'){e.preventDefault();openLaunchpad();}});}
 function setupNotifications(){const area=$('notification-area');if(!area)return;const observer=new MutationObserver(()=>area.querySelectorAll('.notification').forEach(n=>{if(!n.dataset.v4){n.dataset.v4='1';n.classList.add('notification-v4');}}));observer.observe(area,{childList:true});}
 function setupWindowFocus(){const layer=$('window-layer');const obs=new MutationObserver(()=>{layer.querySelectorAll('.os-window').forEach(w=>{if(!w.dataset.v4){w.dataset.v4='1';w.addEventListener('transitionend',()=>w.classList.remove('window-opening'));}});});obs.observe(layer,{childList:true});}
 function setupV4(){setupMenuBar();document.addEventListener('pointerdown',e=>{if(!e.target.closest('#control-panel,#control-open'))$('control-panel')?.classList.add('hidden');if(!e.target.closest('#search-panel,#search-open'))$('search-panel')?.classList.add('hidden');});$('global-search')?.addEventListener('keydown',e=>{if(e.key==='ArrowDown'){e.preventDefault();$('search-results').querySelector('button')?.focus();}if(e.key==='Enter')$('search-results').querySelector('button')?.click();});$('search-results')?.addEventListener('keydown',e=>{const items=[...$('search-results').querySelectorAll('button')],i=items.indexOf(document.activeElement);if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();items[Math.max(0,Math.min(items.length-1,i+(e.key==='ArrowDown'?1:-1)))]?.focus();}if(e.key==='Enter')document.activeElement.click();});matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change',()=>{if(state.prefs.theme==='auto')applyPrefs();});document.addEventListener('mousemove',e=>{if(document.body.classList.contains('dock-autohide-active'))return;const dock=$('dock');if(!dock)return;dock.classList.toggle('dock-revealed',e.clientY>innerHeight-100);});$('dock')?.addEventListener('pointerenter',()=>$('dock').classList.add('dock-revealed'));$('dock')?.addEventListener('pointerleave',()=>$('dock').classList.remove('dock-revealed'));setupDockPhysics();setupDesktopSelection();setupDropImport();setupKeyboardV4();setupNotifications();setupWindowFocus();renderLaunchpad('');$('mission-control-open')?.addEventListener('click',openMissionControl);$('launchpad-open')?.addEventListener('click',openLaunchpad);$('launchpad-search')?.addEventListener('input',e=>renderLaunchpad(e.target.value));document.querySelectorAll('[data-overlay-close]').forEach(b=>b.onclick=()=>$(b.dataset.overlayClose).classList.add('hidden'));$('control-open')?.setAttribute('title','Centre de contrôle');$('search-open')?.setAttribute('title','Spotlight · ⌘ Espace');const cp=$('control-panel');if(cp&&!cp.querySelector('[data-gg-wallpaper-trigger]')){const b=document.createElement('button');b.className='control-wallpaper-button';b.textContent='Choisir un fond d’écran…';b.setAttribute('data-gg-wallpaper-trigger','');b.addEventListener('click',()=>window.ggWallpaper?.open(b));cp.querySelector('.panel-heading')?.after(b);}setupWallpaperSync();updateDock();}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',setupV4,{once:true});else setupV4();
 /* ─────────────────────────────────────────────────────────────────────────────────────── */
+
+
+/* ═════════════════════════════════ Jacopo OS Portal 5.0 ═════════════════════════════════
+   Liquid Glass réfractif, Genie Dock, interactions de dépôt et applications personnelles.
+   Les données V5 résident sous users/{uid}/appData : aucun changement aux collections V4.
+*/
+state.appData = state.appData || [];
+state.unsubAppData = null;
+state.audioUnlocked = false;
+state.audioContext = null;
+state.pendingWallpaperFile = null;
+state.draggedItemId = null;
+state.stopwatch = {started:0,elapsed:0,running:false};
+state.timerInterval = null;
+state.clockInterval = null;
+state.notificationsHistory = state.notificationsHistory || [];
+state.calculator = {display:'0',stored:null,operator:null,reset:false};
+state.dnd = false;
+
+Object.assign(APP_NAMES,{
+  wallet:'Portefeuille',calendar:'Calendrier',reminders:'Rappels',calculator:'Calculatrice',
+  clock:'Horloge',weather:'Météo',terminal:'Terminal',notifications:'Notifications'
+});
+Object.assign(WINDOW_TITLES,{
+  wallet:'Cartes et passes',calendar:'Calendrier',reminders:'Rappels',calculator:'Calculatrice',
+  clock:'Horloge',weather:'Météo',terminal:'Terminal',notifications:'Centre de notifications'
+});
+
+const V5_ICONS={
+ wallet:'<svg viewBox="0 0 64 64"><rect x="7" y="13" width="50" height="39" rx="9" fill="#287fbd"/><path d="M7 23h50" stroke="#a9dcff" stroke-width="4"/><rect x="38" y="31" width="22" height="15" rx="5" fill="#14538d"/><circle cx="45" cy="38.5" r="2" fill="#fff"/></svg>',
+ calendar:'<svg viewBox="0 0 64 64"><rect x="7" y="10" width="50" height="47" rx="9" fill="#f7f8fb"/><path d="M7 21h50" stroke="#e85d5d" stroke-width="11"/><path d="M20 6v11M44 6v11" stroke="#68758b" stroke-width="4" stroke-linecap="round"/><text x="32" y="46" text-anchor="middle" font-size="24" font-weight="700" fill="#26334a">19</text></svg>',
+ reminders:'<svg viewBox="0 0 64 64"><rect x="8" y="7" width="48" height="50" rx="10" fill="#fff"/><path d="M20 22h26M20 33h26M20 44h19" stroke="#7b8ba3" stroke-width="3" stroke-linecap="round"/><circle cx="14" cy="22" r="3" fill="#ee9c47"/><circle cx="14" cy="33" r="3" fill="#56a8df"/><circle cx="14" cy="44" r="3" fill="#58b98c"/></svg>',
+ calculator:'<svg viewBox="0 0 64 64"><rect x="8" y="5" width="48" height="54" rx="10" fill="#596b82"/><rect x="15" y="12" width="34" height="12" rx="3" fill="#c6e4d7"/><g fill="#e9edf2"><circle cx="19" cy="33" r="4"/><circle cx="32" cy="33" r="4"/><circle cx="45" cy="33" r="4"/><circle cx="19" cy="46" r="4"/><circle cx="32" cy="46" r="4"/><circle cx="45" cy="46" r="4"/></g></svg>',
+ clock:'<svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="26" fill="#f5f7fb"/><circle cx="32" cy="32" r="22" fill="none" stroke="#9ba9bd" stroke-width="2"/><path d="M32 15v18l12 7" fill="none" stroke="#40546e" stroke-width="4" stroke-linecap="round"/></svg>',
+ weather:'<svg viewBox="0 0 64 64"><circle cx="23" cy="22" r="12" fill="#ffca55"/><path d="M21 49h28a10 10 0 0 0 0-20 15 15 0 0 0-28-3 11 11 0 0 0 0 23" fill="#eaf4fb" stroke="#8ab6d3" stroke-width="2"/></svg>',
+ terminal:'<svg viewBox="0 0 64 64"><rect x="5" y="8" width="54" height="48" rx="9" fill="#26364a"/><path d="m16 23 9 8-9 8M31 40h16" fill="none" stroke="#bce9d0" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+ notifications:'<svg viewBox="0 0 64 64"><path d="M32 7c-11 0-17 8-17 20v11l-5 8h44l-5-8V27C49 14 43 7 32 7" fill="#e7b65a"/><path d="M25 51a7 7 0 0 0 14 0" fill="#9b7133"/></svg>'
+};
+const V5_ICON_FALLBACK=iconSvg;
+iconSvg=function(name){return V5_ICONS[name]||V5_ICON_FALLBACK(name);};
+
+function v5AppRef(){return state.fb.collection(state.db,'users',state.user.uid,'appData');}
+async function v5Save(kind,data,id=null){
+  if(!state.user||!state.fb)throw new Error('Connectez-vous pour enregistrer ces données.');
+  const ref=id?state.fb.doc(v5AppRef(),id):state.fb.doc(v5AppRef());
+  await state.fb.setDoc(ref,{...data,kind,updatedAt:state.fb.serverTimestamp(),createdAt:data.createdAt||state.fb.serverTimestamp()},{merge:true});
+  return ref.id;
+}
+async function v5Delete(id){if(!state.user||!state.fb)return;await state.fb.deleteDoc(state.fb.doc(v5AppRef(),id));}
+function v5Items(kind){return state.appData.filter(x=>x.kind===kind&&!x.deleted);}
+const v5ListenWorkspace=listenWorkspace;
+listenWorkspace=function(){
+  v5ListenWorkspace();
+  try{
+    if(state.unsubAppData)state.unsubAppData();
+    state.unsubAppData=state.fb.onSnapshot(v5AppRef(),snap=>{
+      state.appData=snap.docs.map(d=>({id:d.id,...d.data()}));
+      const active=activeWindow();if(active&&['wallet','calendar','reminders','notifications'].includes(active.app))active.refresh?.();
+    },err=>notify('Applications personnelles',codeMessage(err)));
+  }catch(err){console.warn('V5 appData listener',err);}
+};
+const v5CleanupListeners=cleanupListeners;
+cleanupListeners=function(){v5CleanupListeners();try{state.unsubAppData?.();}catch{}state.unsubAppData=null;state.appData=[];state.pendingWallpaperFile=null;if(state.timerInterval)clearInterval(state.timerInterval);if(state.clockInterval)clearInterval(state.clockInterval);(state.localTimers||[]).forEach(clearTimeout);state.localTimers=[];};
+
+const v5SoundMap={click:620,open:740,close:430,minimize:510,trash:260,drop:880,notify:690,error:190,success:960};
+sound=function(kind='click'){
+  if(!state.prefs?.sounds||!state.audioUnlocked)return;
+  const C=window.AudioContext||window.webkitAudioContext;if(!C)return;
+  try{
+    state.audioContext=state.audioContext||new C();
+    const ctx=state.audioContext;if(ctx.state==='suspended')ctx.resume();
+    const freq=typeof kind==='number'?kind:(v5SoundMap[kind]||560);
+    const osc=ctx.createOscillator(),gain=ctx.createGain();osc.type='sine';osc.frequency.setValueAtTime(freq,ctx.currentTime);
+    gain.gain.setValueAtTime(.0001,ctx.currentTime);gain.gain.exponentialRampToValueAtTime(.022*Math.max(.01,(state.prefs.soundVolume??55)/55),ctx.currentTime+.012);gain.gain.exponentialRampToValueAtTime(.0001,ctx.currentTime+.12);
+    osc.connect(gain);gain.connect(ctx.destination);osc.start();osc.stop(ctx.currentTime+.13);
+  }catch{}
+};
+function v5UnlockAudio(){if(state.audioUnlocked)return;state.audioUnlocked=true;try{state.audioContext?.resume?.();}catch{}}
+document.addEventListener('pointerdown',v5UnlockAudio,{once:true,capture:true});
+document.addEventListener('keydown',v5UnlockAudio,{once:true,capture:true});
+function v5Haptic(){if(state.prefs?.haptics&&navigator.vibrate)navigator.vibrate(8);}
+
+function buildLiquidLens(){
+  const map=$('lensMap');if(!map)return;
+  const supported=!!(window.CSS?.supports?.('backdrop-filter','url(#lens)')||window.CSS?.supports?.('-webkit-backdrop-filter','url(#lens)'));
+  document.documentElement.classList.toggle('gg-no-lens',!supported);
+  if(matchMedia('(prefers-reduced-transparency: reduce)').matches||state.prefs?.glassIntensity===0)return;
+  const size=255,pad=51,full=size+pad*2,canvas=document.createElement('canvas');canvas.width=canvas.height=full;
+  const ctx=canvas.getContext('2d',{willReadFrequently:true});ctx.fillStyle='rgb(128,128,128)';ctx.fillRect(0,0,full,full);
+  const image=ctx.createImageData(size,size),d=image.data;
+  for(let y=0;y<size;y++)for(let x=0;x<size;x++){
+    const i=(y*size+x)*4,nx=x/(size-1)*2-1,ny=y/(size-1)*2-1;
+    const t=Math.min(Math.pow(Math.pow(Math.abs(nx),4)+Math.pow(Math.abs(ny),4),.25),1),edge=Math.pow(t,5);
+    d[i]=Math.max(0,Math.min(255,128+nx*edge*127));d[i+1]=Math.max(0,Math.min(255,128+ny*edge*127));d[i+2]=128;d[i+3]=255;
+  }
+  ctx.putImageData(image,pad,pad);
+  const url=canvas.toDataURL('image/png');map.setAttribute('href',url);map.setAttributeNS('http://www.w3.org/1999/xlink','xlink:href',url);
+  const filter=document.querySelector('#lens');if(filter){filter.setAttribute('x','-20%');filter.setAttribute('y','-20%');filter.setAttribute('width','140%');filter.setAttribute('height','140%');filter.querySelector('feDisplacementMap')?.setAttribute('scale',String(state.prefs?.glassIntensity===undefined?-220:-Math.round(100+state.prefs.glassIntensity*2.2)));}
+}
+function setupGlassPointer(){
+  const selector='.gg-glass,.glass,.app-toolbar,.finder-sidebar,.menubar-menu,.context-menu,.control-panel,.search-panel,.notification,.system-overlay';const surfaces=[...document.querySelectorAll(selector)];const addSurface=el=>{
+    if(el.dataset.v5Glass)return;el.dataset.v5Glass='1';
+    if(!el.querySelector(':scope > .gg-pointer-glow')){const glow=document.createElement('span');glow.className='gg-pointer-glow';el.prepend(glow);}
+    if(!el.querySelector(':scope > .gg-ripple')){for(let i=0;i<6;i++){const wave=document.createElement('i');wave.className='gg-ripple';wave.style.animation='none';el.append(wave);}}
+  };surfaces.forEach(addSurface);const observer=new MutationObserver(records=>records.forEach(r=>{r.addedNodes.forEach(n=>{if(n.nodeType!==1)return;if(n.matches?.(selector))addSurface(n);n.querySelectorAll?.(selector).forEach(addSurface);});r.removedNodes.forEach(n=>{if(n.nodeType!==1)return;const remove=el=>{const i=surfaces.indexOf(el);if(i>=0)surfaces.splice(i,1);};if(n.matches?.(selector))remove(n);n.querySelectorAll?.(selector).forEach(remove);});}));observer.observe(document.body,{childList:true,subtree:true});
+  let raf=0,last=null;document.addEventListener('pointermove',e=>{
+    last=e;if(raf)return;raf=requestAnimationFrame(()=>{raf=0;for(const el of surfaces){const r=el.getBoundingClientRect();if(e.clientX>=r.left-80&&e.clientX<=r.right+80&&e.clientY>=r.top-80&&e.clientY<=r.bottom+80){const g=el.querySelector(':scope > .gg-pointer-glow');if(g)g.style.transform=`translate3d(${e.clientX-r.left-180}px,${e.clientY-r.top-180}px,0)`;}}});
+  },{passive:true});
+}
+function setupV5ButtonFeedback(){
+  document.addEventListener('pointerdown',e=>{
+    const b=e.target.closest('button');if(!b||b.disabled)return;
+    if(!b.dataset.silent){sound('click');v5Haptic();}
+    const glass=b.closest('.gg-glass,.glass,.app-toolbar,.finder-sidebar,.menubar-menu,.context-menu,.control-panel,.search-panel,.notification,.system-overlay');if(glass&&e.button===0){const waves=glass.querySelectorAll(':scope > .gg-ripple');if(waves.length){const index=Number(glass.dataset.waveIndex||0)%waves.length;glass.dataset.waveIndex=String(index+1);const wave=waves[index],r=glass.getBoundingClientRect();wave.style.left=(e.clientX-r.left)+'px';wave.style.top=(e.clientY-r.top)+'px';wave.style.animation='none';void wave.offsetWidth;wave.style.animation='gg-ripple .44s ease-out';}}
+  },true);
+  document.addEventListener('click',e=>{const b=e.target.closest('button');if(b&&!b.disabled){b.classList.add('v5-pressed');setTimeout(()=>b.classList.remove('v5-pressed'),140);}},true);
+}
+function v5DockThumb(win){
+  const wrap=document.createElement('button');wrap.className='dock-minimized-item';wrap.type='button';wrap.title=APP_NAMES[win.app]+' — Restaurer';wrap.dataset.restoreApp=win.app;
+  const clone=win.el.cloneNode(true);clone.classList.remove('minimized','window-minimizing','window-closing');clone.removeAttribute('id');clone.querySelectorAll('[id]').forEach(n=>n.removeAttribute('id'));clone.style.cssText='position:absolute!important;left:0!important;top:0!important;width:500px!important;height:350px!important;min-width:500px!important;transform:scale(.088)!important;transform-origin:top left!important;pointer-events:none!important;display:flex!important;opacity:1!important;box-shadow:none!important;';
+  const frame=document.createElement('div');frame.style.cssText='position:relative;width:44px;height:34px;overflow:hidden;border-radius:6px;pointer-events:none;';frame.append(clone);wrap.append(frame);
+  const label=document.createElement('span');label.textContent=APP_NAMES[win.app];wrap.append(label);wrap.onclick=()=>restoreWindowFromDock(win.app);return wrap;
+}
+function updateDock(){
+  const dock=$('dock');if(!dock)return;
+  dock.querySelectorAll('[data-app]').forEach(b=>{const app=b.dataset.app,w=state.windows.get(app);b.classList.toggle('open',!!w&&w.el.style.display!=='none');const g=b.querySelector('.app-glyph');if(g)g.innerHTML=iconSvg(app);});
+  const shelf=$('dock-minimized');if(shelf){shelf.innerHTML='';for(const w of state.windows.values())if(w.el.classList.contains('minimized'))shelf.append(v5DockThumb(w));}
+}
+function v5GenieClone(win,fromRect,toRect,reverse=false){
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches||state.prefs.reducedMotion){return Promise.resolve();}
+  const clone=win.el.cloneNode(true);clone.classList.remove('window-minimizing','minimized','window-closing');clone.classList.add('window-genie-clone');clone.removeAttribute('id');clone.querySelectorAll('[id]').forEach(n=>n.removeAttribute('id'));
+  const r=fromRect;Object.assign(clone.style,{left:r.left+'px',top:r.top+'px',width:r.width+'px',height:r.height+'px',minWidth:'0',minHeight:'0',maxWidth:'none',maxHeight:'none',display:'flex',opacity:'1',transform:'none'});
+  $('window-layer').append(clone);
+  const dx=toRect.left+toRect.width/2-(r.left+r.width/2),dy=toRect.top+toRect.height/2-(r.top+r.height/2),sx=Math.max(.08,toRect.width/r.width),sy=Math.max(.08,toRect.height/r.height);
+  const frames=reverse?[
+    {transform:'translate(0,0) scale(1,1) rotateX(0deg)',clipPath:'inset(0 0 0 0 round 7px)',opacity:1},
+    {transform:`translate(${dx}px,${dy}px) scale(${sx},${sy}) rotateX(0deg)`,clipPath:'inset(0 0 0 0 round 13px)',opacity:1}
+  ]:[
+    {transform:'translate(0,0) scale(1,1) rotateX(0deg)',clipPath:'inset(0 0 0 0 round 13px)',opacity:1},
+    {transform:`translate(${dx}px,${dy}px) scale(${sx},${sy}) rotateX(18deg)`,clipPath:'inset(65% 0 0 0 round 18px)',opacity:.18}
+  ];
+  if(!clone.animate){return new Promise(resolve=>setTimeout(()=>{clone.remove();resolve();},540));}return clone.animate(frames,{duration:state.prefs.genieDuration||540,easing:'cubic-bezier(.22,.82,.22,1)',fill:'forwards'}).finished.catch(()=>{}).finally(()=>clone.remove());
+}
+function dockTargetRect(app){
+  const target=$('dock').querySelector(`[data-app="${app}"]`)||$('dock-minimized');
+  const r=target?.getBoundingClientRect()||{left:innerWidth/2,bottom:innerHeight-12,width:48,height:48};
+  return {left:r.left,top:r.top,width:r.width,height:r.height};
+}
+async function minimizeWindow(app){
+  const win=state.windows.get(app);if(!win||win.el.classList.contains('minimized'))return;
+  const el=win.el,from=el.getBoundingClientRect(),to=dockTargetRect(app);
+  el.classList.add('window-minimizing');sound('minimize');
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches||state.prefs.reducedMotion){
+    el.animate([{opacity:1,transform:'scale(1)'},{opacity:0,transform:'scale(.96)'}],{duration:130,fill:'forwards'});
+  }else await v5GenieClone(win,from,to,false);
+  el.style.display='none';el.classList.remove('window-minimizing');el.classList.add('minimized');el.style.opacity='';el.style.transform='';
+  const top=activeWindow();if(top)focusWindow(top.el);else $('active-app-name').textContent='Bureau';updateDock();
+}
+async function restoreWindowFromDock(app){
+  const win=state.windows.get(app);if(!win)return;
+  const target=dockTargetRect(app),el=win.el;el.classList.remove('minimized');el.style.display='flex';el.style.opacity='0';focusWindow(el);const to=el.getBoundingClientRect();
+  if(!matchMedia('(prefers-reduced-motion: reduce)').matches&&!state.prefs.reducedMotion){
+    el.style.opacity='0';await v5GenieClone(win,target,to,true);
+  }else{el.animate([{opacity:0},{opacity:1}],{duration:120});}
+  el.style.opacity='';el.classList.remove('window-minimizing');updateDock();
+}
+function v5DockDropTarget(e){
+  const appButton=e.target.closest('#dock [data-app]');if(appButton)return {type:'app',app:appButton.dataset.app,el:appButton};
+  if(e.target.closest('#dock-trash'))return {type:'trash',el:$('dock-trash')};
+  if(e.target.closest('#dock-minimized .dock-minimized-item'))return {type:'restore',el:e.target.closest('.dock-minimized-item')};
+  return null;
+}
+async function v5HandleItemDrop(itemId,target){
+  const item=state.items.find(i=>i.id===itemId);if(!item)return;
+  if(target.type==='trash'){await trashItem(itemId);sound('trash');notify('Corbeille',`${item.name} a été déplacé dans la corbeille.`);return;}
+  if(target.type!=='app')return;
+  switch(target.app){
+    case 'explorer': await updateItem(itemId,{parentId:null});openApp('explorer');notify('Explorateur',`${item.name} est maintenant dans Mon espace.`);break;
+    case 'photos': if(fileKind(item)==='image'){state.selectedFile=itemId;openApp('photos');setTimeout(()=>{const w=state.windows.get('photos');if(w)showPhotoViewer(w.el.querySelector('.window-content'),state.items.filter(x=>!x.deleted&&fileKind(x)==='image'),itemId);},120);}else notify('Photos','Ce fichier n’est pas une image.');break;
+    case 'music': if(fileKind(item)==='audio'){const list=activeItems().filter(x=>fileKind(x)==='audio');state.musicQueue=list;state.musicIndex=list.findIndex(x=>x.id===itemId);openApp('music');playTrack(state.musicIndex);}else notify('Musique','Ce fichier n’est pas un fichier audio.');break;
+    case 'notes': if(item.type==='note'){openItem(itemId);}else if(fileKind(item)==='text'){try{const content=item.content??await (await driveBlob(item)).text();const noteId=await addItem({type:'note',name:item.name,content,parentId:null});openItem(noteId);}catch(err){notify('Bloc-notes',err.message);}}else notify('Bloc-notes','Ce fichier ne peut pas être ouvert comme texte.');break;
+    case 'browser': if(item.content&&/^https?:\/\//i.test(item.content.trim())){openApp('browser');const w=state.windows.get('browser');const a=w?.el.querySelector('#browser-address');if(a){a.value=item.content.trim();w.el.querySelector('[data-browser-go]')?.click();}}else notify('Navigateur','Déposez un raccourci contenant une adresse Web.');break;
+    default:openApp(target.app);
+  }
+  sound('drop');
+}
+function setupV5DockDrop(){
+  const dock=$('dock');if(!dock||dock.dataset.v5Drop)return;dock.dataset.v5Drop='1';
+  const clear=()=>dock.querySelectorAll('.dock-drop-target,.dock-trash-drop').forEach(n=>{n.classList.remove('dock-drop-target','dock-trash-drop');delete n.dataset.v5HoverSound;});
+  dock.addEventListener('dragstart',e=>{const b=e.target.closest('.dock-app[data-app]');if(!b)return;e.dataTransfer.setData('application/x-jacopo-dock-app',b.dataset.app);e.dataTransfer.effectAllowed='move';});
+  dock.addEventListener('dragover',e=>{const target=v5DockDropTarget(e);if(!target)return;e.preventDefault();e.dataTransfer.dropEffect='move';dock.classList.add('dock-revealed');clear();target.el.classList.add('dock-drop-target');if(target.type==='trash'){target.el.classList.add('dock-trash-drop');if(!target.el.dataset.v5HoverSound){target.el.dataset.v5HoverSound='1';sound('trash');}}});
+  dock.addEventListener('dragleave',e=>{if(!dock.contains(e.relatedTarget))clear();});
+  dock.addEventListener('drop',async e=>{const target=v5DockDropTarget(e);clear();lastDropTarget=null;if(!target)return;e.preventDefault();const dockApp=e.dataTransfer.getData('application/x-jacopo-dock-app');if(dockApp&&target.type==='app'){const source=dock.querySelector(`[data-app="${dockApp}"]`);if(source&&source!==target.el){const r=target.el.getBoundingClientRect();dock.insertBefore(source,e.clientX<r.left+r.width/2?target.el:target.el.nextSibling);await savePrefs({dockApps:[...dock.querySelectorAll('.dock-app[data-app]')].map(x=>x.dataset.app)});}return;}const id=e.dataTransfer.getData('application/x-jacopo-item');if(id){await v5HandleItemDrop(id,target);return;}const files=[...e.dataTransfer.files];if(files.length){if(target.type==='trash'){notify('Corbeille','Les fichiers de votre ordinateur doivent d’abord être importés dans Drive avant de pouvoir être supprimés.');return;}await importDroppedFiles(files);if(target.type==='app')openApp(target.app);}});
+  document.addEventListener('dragover',e=>{if(e.clientY>innerHeight-130)dock.classList.add('dock-revealed');},{passive:true});document.addEventListener('dragend',()=>{dock.classList.remove('dock-revealed');dock.querySelectorAll('.dock-drop-target,.dock-trash-drop').forEach(n=>n.classList.remove('dock-drop-target','dock-trash-drop'));});dock.addEventListener('pointerenter',()=>dock.classList.add('dock-revealed'));dock.addEventListener('pointerleave',()=>dock.classList.remove('dock-revealed'));
+  $('desktop-icons')?.addEventListener('dragstart',e=>{const b=e.target.closest('.desktop-icon[data-kind="item"]');if(!b)return;const id=b.dataset.id;e.dataTransfer.setData('application/x-jacopo-item',id);e.dataTransfer.setData('text/plain',id);e.dataTransfer.effectAllowed='move';state.draggedItemId=id;const ghost=document.createElement('div');ghost.className='dock-file-ghost';ghost.textContent=state.items.find(i=>i.id===id)?.name||'Fichier';document.body.append(ghost);e.dataTransfer.setDragImage(ghost,35,18);setTimeout(()=>ghost.remove(),900);});
+  $('window-layer')?.addEventListener('dragstart',e=>{const b=e.target.closest('.file-card[data-id]');if(!b)return;e.dataTransfer.setData('application/x-jacopo-item',b.dataset.id);e.dataTransfer.effectAllowed='move';state.draggedItemId=b.dataset.id;const ghost=document.createElement('div');ghost.className='dock-file-ghost';ghost.textContent=b.querySelector('.file-name')?.textContent||'Fichier';document.body.append(ghost);e.dataTransfer.setDragImage(ghost,35,18);setTimeout(()=>ghost.remove(),900);});
+  $('desktop-icons')?.addEventListener('dragover',e=>{if(e.dataTransfer.types.includes('application/x-jacopo-item'))e.preventDefault();});
+  $('desktop-icons')?.addEventListener('drop',async e=>{const target=e.target.closest('.desktop-icon[data-kind="item"]');const id=e.dataTransfer.getData('application/x-jacopo-item');if(!id||!target)return;e.preventDefault();if(target.dataset.kind==='item'&&state.items.find(i=>i.id===target.dataset.id)?.type==='folder')await updateItem(id,{parentId:target.dataset.id});});
+}
+
+function v5RenderWallet(target){
+ const cards=v5Items('wallet');target.innerHTML=`<div class="app-toolbar"><b>Portefeuille</b><span class="muted tiny">${cards.length} carte(s)</span><span style="flex:1"></span><input id="wallet-search" class="tool-input" placeholder="Rechercher une carte…"><button class="tool-button" id="wallet-add">＋ Ajouter une carte</button></div><div class="v5-app-grid"><section class="v5-panel"><h3>Vos cartes et passes</h3><p class="muted small">Cartes de fidélité, billets, cartes cadeaux et passes personnels.</p><p class="muted tiny">Sécurité : ne saisissez jamais de numéro bancaire complet, CVV, code PIN, mot de passe ou code de paiement. Pour une carte bancaire, seul un repère de quatre derniers chiffres est accepté. Jacopo OS ne traite aucun paiement.</p></section>${cards.map(c=>`<article class="v5-pass" style="--pass-a:${escapeHtml(c.color||'#3266bb')};--pass-b:${escapeHtml(c.color2||'#7a4ab8')}"><small>${escapeHtml(c.type||'Carte')} · ${escapeHtml(c.issuer||'')}</small><strong>${escapeHtml(c.name)}</strong><span>${c.last4?'•••• '+escapeHtml(c.last4):'Carte personnelle'}</span>${c.code?`<code>${escapeHtml(c.code)}</code>`:''}<div class="v5-row"><button class="tool-button" data-wallet-edit="${c.id}">Modifier</button><button class="tool-button" data-wallet-delete="${c.id}">Supprimer</button></div></article>`).join('')}</div>`;
+ target.querySelector('#wallet-add').onclick=()=>v5WalletForm(target);
+ target.querySelector('#wallet-search').oninput=e=>target.querySelectorAll('.v5-pass').forEach(card=>card.hidden=!card.textContent.toLocaleLowerCase('fr').includes(e.target.value.toLocaleLowerCase('fr')));
+ target.querySelectorAll('.v5-pass').forEach(card=>card.addEventListener('click',e=>{if(e.target.closest('button'))return;card.classList.toggle('v5-pass-expanded');}));
+ target.querySelectorAll('[data-wallet-edit]').forEach(b=>b.onclick=()=>v5WalletForm(target,cards.find(c=>c.id===b.dataset.walletEdit)));
+ target.querySelectorAll('[data-wallet-delete]').forEach(b=>b.onclick=async()=>{if(confirm('Supprimer cette carte ?'))await v5Delete(b.dataset.walletDelete);});
+}
+function v5WalletForm(target,item=null){
+ const old=item||{};const panel=document.createElement('div');panel.className='v5-panel';panel.innerHTML=`<h3>${item?'Modifier':'Nouvelle carte ou pass'}</h3><form class="v5-form"><label>Nom<input name="name" required maxlength="70" value="${escapeHtml(old.name||'')}"></label><label>Type<select name="type"><option>Fidélité</option><option>Billet</option><option>Pass</option><option>Carte cadeau</option><option>Carte bancaire (repère masqué)</option><option>Autre</option></select></label><label>Organisme (facultatif)<input name="issuer" maxlength="60" value="${escapeHtml(old.issuer||'')}"></label><label>4 derniers chiffres facultatifs<input name="last4" inputmode="numeric" maxlength="4" pattern="[0-9]{0,4}" value="${escapeHtml(old.last4||'')}"></label><label>Expiration facultative<input name="expiry" type="month" value="${escapeHtml(old.expiry||'')}"></label><label>Texte code-barres / QR (facultatif)<input name="code" maxlength="180" value="${escapeHtml(old.code||'')}"></label><div class="v5-row"><button class="primary-button" type="submit">Enregistrer</button><button class="tool-button" type="button" id="wallet-cancel">Annuler</button></div></form>`;
+ target.prepend(panel);panel.querySelector('[name=type]').value=old.type||'Fidélité';panel.querySelector('#wallet-cancel').onclick=()=>panel.remove();
+ panel.querySelector('form').onsubmit=async e=>{e.preventDefault();const f=new FormData(e.target),last4=String(f.get('last4')||'');if(last4&&!/^\d{1,4}$/.test(last4)){notify('Portefeuille','Saisissez au maximum quatre chiffres.');return;}await v5Save('wallet',{name:String(f.get('name')).trim(),type:f.get('type'),issuer:String(f.get('issuer')||''),last4,expiry:f.get('expiry')||'',code:f.get('type')==='Carte bancaire (repère masqué)'?'':String(f.get('code')||'')},item?.id);panel.remove();notify('Portefeuille','Carte enregistrée.');};
+}
+function v5RenderCalendar(target){
+ const now=new Date(),date=state.calendarDate||new Date(now.getFullYear(),now.getMonth(),1),year=date.getFullYear(),month=date.getMonth(),view=state.calendarView||'month',events=v5Items('event');
+ const first=(new Date(year,month,1).getDay()+6)%7,days=new Date(year,month+1,0).getDate();
+ let visibleDates=view==='day'?[new Date(date)]:view==='week'?Array.from({length:7},(_,i)=>{const d=new Date(date);d.setDate(d.getDate()-((d.getDay()+6)%7)+i);return d;}):Array.from({length:days},(_,i)=>new Date(year,month,i+1));
+ const cells=(view==='month'?Array.from({length:first},()=>'<span></span>'):[]).concat(visibleDates.map(d=>{const key=d.toLocaleDateString('sv-SE'),today=key===new Date().toLocaleDateString('sv-SE');return `<button class="${today?'today':''}" data-date="${key}"><b>${d.getDate()}</b><small>${view==='month'?'':d.toLocaleDateString('fr-FR',{weekday:'short'})}</small>${events.filter(x=>x.date===key).map(x=>`<i class="calendar-dot" style="background:${escapeHtml(x.color||'#0a84ff')}"></i>`).join('')}</button>`;}));
+ target.innerHTML=`<div class="app-toolbar"><button class="tool-button" id="cal-prev">‹</button><b>${view==='day'?date.toLocaleDateString('fr-FR',{dateStyle:'full'}):date.toLocaleDateString('fr-FR',{month:'long',year:'numeric'})}</b><button class="tool-button" id="cal-next">›</button><span style="flex:1"></span><select id="cal-view" class="tool-input"><option value="month" ${view==='month'?'selected':''}>Mois</option><option value="week" ${view==='week'?'selected':''}>Semaine</option><option value="day" ${view==='day'?'selected':''}>Jour</option></select><button class="tool-button" id="cal-add">＋ Événement</button></div><div class="v5-calendar ${view==='day'?'calendar-day':''}">${view==='month'?['Lun','Mar','Mer','Jeu','Ven','Sam','Dim'].map(x=>`<b>${x}</b>`).join(''):''}${cells.join('')}</div><div class="v5-list">${events.sort((a,b)=>a.date.localeCompare(b.date)).map(e=>`<div class="v5-list-item"><span>${escapeHtml(e.date)} · ${escapeHtml(e.time||'')}</span><b>${escapeHtml(e.title)}</b><button class="tool-button" data-event-edit="${e.id}">Modifier</button><button class="tool-button" data-event-delete="${e.id}">Supprimer</button></div>`).join('')||'<p class="muted">Aucun événement enregistré.</p>'}</div>`;
+ target.querySelector('#cal-prev').onclick=()=>{const d=new Date(date);d.setDate(d.getDate()-(view==='month'?30:view==='week'?7:1));state.calendarDate=d;v5RenderCalendar(target);};target.querySelector('#cal-next').onclick=()=>{const d=new Date(date);d.setDate(d.getDate()+(view==='month'?30:view==='week'?7:1));state.calendarDate=d;v5RenderCalendar(target);};
+ target.querySelector('#cal-view').onchange=e=>{state.calendarView=e.target.value;v5RenderCalendar(target);};
+ target.querySelector('#cal-add').onclick=()=>v5EventForm(target);
+ target.querySelectorAll('[data-event-edit]').forEach(b=>b.onclick=()=>v5EventForm(target,'',events.find(x=>x.id===b.dataset.eventEdit)));
+ target.querySelectorAll('[data-date]').forEach(b=>b.ondblclick=()=>v5EventForm(target,b.dataset.date));
+ target.querySelectorAll('[data-event-delete]').forEach(b=>b.onclick=async()=>{if(confirm('Supprimer cet événement ?'))await v5Delete(b.dataset.eventDelete);});
+}
+function v5EventForm(target,date='',item=null){
+ const panel=document.createElement('div');panel.className='v5-panel';
+ panel.innerHTML=`<h3>${item?'Modifier':'Nouvel'} événement</h3><form class="v5-form">
+ <label>Titre<input name="title" required maxlength="90" value="${escapeHtml(item?.title||'')}"></label>
+ <label>Date<input name="date" type="date" required value="${escapeHtml(item?.date||date||new Date().toLocaleDateString('sv-SE'))}"></label>
+ <label>Heure<input name="time" type="time" value="${escapeHtml(item?.time||'')}"></label>
+ <label>Couleur<input name="color" type="color" value="${escapeHtml(item?.color||'#0a84ff')}"></label>
+ <label>Rappel<select name="reminder"><option value="0">Aucun</option><option value="5">5 minutes avant</option><option value="15">15 minutes avant</option><option value="60">1 heure avant</option></select></label>
+ <button class="primary-button">${item?'Enregistrer':'Créer l’événement'}</button></form>`;
+ target.prepend(panel);panel.querySelector('[name=reminder]').value=String(item?.reminder||0);
+ panel.querySelector('form').onsubmit=async e=>{
+  e.preventDefault();const f=new FormData(e.target),title=String(f.get('title')),dateValue=String(f.get('date')),time=String(f.get('time')||'09:00'),minutes=Number(f.get('reminder'));
+  await v5Save('event',{title,date:dateValue,time,color:f.get('color'),reminder:minutes},item?.id);
+  if(minutes>0){const when=new Date(`${dateValue}T${time}:00`).getTime()-minutes*60000,delay=when-Date.now();if(delay>0&&delay<2147480000){const timer=setTimeout(()=>notify('Rappel calendrier',`${title} commence bientôt.`),delay);(state.localTimers||(state.localTimers=[])).push(timer);}}
+  panel.remove();notify('Calendrier','Événement enregistré.');
+ };
+}
+function v5RenderReminders(target){
+ const items=v5Items('reminder').sort((a,b)=>(a.done===b.done?String(a.due||'').localeCompare(String(b.due||'')):a.done?1:-1));
+ target.innerHTML=`<div class="app-toolbar"><b>Rappels</b><span style="flex:1"></span><button class="tool-button" id="reminder-add">＋ Nouveau rappel</button></div><div class="v5-list">${items.map(r=>`<div class="v5-list-item ${r.done?'done':''}"><input type="checkbox" data-reminder-check="${r.id}" ${r.done?'checked':''}><span class="${r.due&&r.due<new Date().toLocaleDateString('sv-SE')&&!r.done?'overdue':''}">${escapeHtml(r.due||'Sans échéance')}</span><b>${escapeHtml(r.title)}</b><small>${escapeHtml(r.priority||'Normale')}</small><button class="tool-button" data-reminder-edit="${r.id}">Modifier</button><button class="tool-button" data-reminder-delete="${r.id}">Supprimer</button></div>`).join('')||'<div class="empty-state"><h3>Aucun rappel</h3><p>Ajoutez une tâche avec une échéance.</p></div>'}</div>`;
+ target.querySelector('#reminder-add').onclick=()=>v5ReminderForm(target);
+ target.querySelectorAll('[data-reminder-edit]').forEach(b=>b.onclick=()=>v5ReminderForm(target,items.find(x=>x.id===b.dataset.reminderEdit)));
+ target.querySelectorAll('[data-reminder-check]').forEach(b=>b.onchange=()=>v5Save('reminder',{done:b.checked},b.dataset.reminderCheck));
+ target.querySelectorAll('[data-reminder-delete]').forEach(b=>b.onclick=async()=>{if(confirm('Supprimer ce rappel ?'))await v5Delete(b.dataset.reminderDelete);});
+}
+function v5ReminderForm(target,item=null){
+ const panel=document.createElement('div');panel.className='v5-panel';
+ panel.innerHTML=`<h3>${item?'Modifier':'Nouveau'} rappel</h3><form class="v5-form">
+ <label>Tâche<input name="title" required maxlength="120" value="${escapeHtml(item?.title||'')}"></label>
+ <label>Échéance<input name="due" type="date" value="${escapeHtml(item?.due||'')}"></label>
+ <label>Priorité<select name="priority"><option>Normale</option><option>Haute</option><option>Basse</option></select></label>
+ <button class="primary-button">Enregistrer</button></form>`;
+ target.prepend(panel);panel.querySelector('[name=priority]').value=item?.priority||'Normale';
+ panel.querySelector('form').onsubmit=async e=>{
+  e.preventDefault();const f=new FormData(e.target),title=String(f.get('title')),due=String(f.get('due')||'');
+  await v5Save('reminder',{title,due,priority:f.get('priority'),done:item?.done||false},item?.id);
+  if(due){const when=new Date(`${due}T09:00:00`).getTime(),delay=when-Date.now();if(delay>0&&delay<2147480000){const timer=setTimeout(()=>notify('Rappel',`À faire aujourd’hui : ${title}`),delay);(state.localTimers||(state.localTimers=[])).push(timer);}}
+  panel.remove();
+ };
+}
+function v5RenderCalculator(target){
+ target.innerHTML=`<div class="v5-calc"><div class="muted tiny">CALCULATRICE · SCIENTIFIQUE SIMPLE</div><div class="v5-calc-display" id="calc-display">${escapeHtml(state.calculator.display)}</div><div class="v5-calc-grid">${['AC','±','%','÷','7','8','9','×','4','5','6','−','1','2','3','+','sin','0','.','√','cos','π','=','⌫'].map(k=>`<button class="${['÷','×','−','+','='].includes(k)?'operator':''}" data-calc="${k}">${k}</button>`).join('')}</div><p class="muted tiny">Fonctions trigonométriques en degrés. Historique local à cette session.</p><div id="calc-history" class="v5-list"></div></div>`;
+ target.querySelectorAll('[data-calc]').forEach(b=>b.onclick=()=>v5Calc(b.dataset.calc,target));
+}
+function v5Calc(k,target){
+ const c=state.calculator,d=Number(c.display);
+ if(k==='AC'){c.display='0';c.stored=null;c.operator=null;}
+ else if(k==='⌫'){c.display=c.display.length>1?c.display.slice(0,-1):'0';}
+ else if(k==='π'){c.display=String(Math.PI);}
+ else if(k==='sin'||k==='cos'||k==='√'){const v=k==='sin'?Math.sin(d*Math.PI/180):k==='cos'?Math.cos(d*Math.PI/180):Math.sqrt(d);c.display=Number.isFinite(v)?String(Number(v.toFixed(10))):'Erreur';}
+ else if(k==='%'){c.display=String(d/100);}
+ else if(k==='±'){c.display=String(-d);}
+ else if(['÷','×','−','+'].includes(k)){c.stored=d;c.operator=k;c.reset=true;}
+ else if(k==='='){if(c.operator&&c.stored!==null){const ops={'+':(a,b)=>a+b,'−':(a,b)=>a-b,'×':(a,b)=>a*b,'÷':(a,b)=>a/b};const result=ops[c.operator](c.stored,d);const safe=Number.isFinite(result)?String(Number(result.toFixed(10))):'Erreur';const hist=target.querySelector('#calc-history');hist?.insertAdjacentHTML('afterbegin',`<div class="v5-list-item">${escapeHtml(c.stored)} ${c.operator} ${escapeHtml(c.display)} = <b>${escapeHtml(safe)}</b></div>`);c.display=safe;c.operator=null;c.stored=null;}}
+ else if(/^\d$/.test(k)){c.display=c.reset?k:c.display==='0'?k:c.display+k;c.reset=false;}
+ else if(k==='.'&&!c.display.includes('.'))c.display+='.';
+ target.querySelector('#calc-display').textContent=c.display;
+}
+function v5RenderClock(target){
+ target.innerHTML=`<div class="v5-app-grid"><section class="v5-panel"><h3>Horloge mondiale</h3><div id="world-clocks" class="v5-list"></div></section><section class="v5-panel"><h3>Chronomètre</h3><div id="stopwatch-display" class="v5-calc-display">00:00.0</div><div class="v5-row"><button class="primary-button" id="sw-toggle">Démarrer</button><button class="tool-button" id="sw-reset">Réinitialiser</button></div></section><section class="v5-panel"><h3>Minuteur</h3><div class="v5-row"><input id="timer-min" type="number" min="0" max="999" value="5" style="width:90px"><span>minutes</span><button class="primary-button" id="timer-start">Démarrer</button><button class="tool-button" id="timer-stop">Arrêter</button></div><b id="timer-display">05:00</b></section><section class="v5-panel"><h3>Alarmes locales</h3><p class="muted small">Les alarmes fonctionnent tant que cet onglet reste ouvert.</p><input type="time" id="alarm-time"><button class="tool-button" id="alarm-add">Ajouter</button><div id="alarm-list"></div></section></div>`;
+ const renderWorld=()=>{const cities=[['Paris','Europe/Paris'],['Londres','Europe/London'],['New York','America/New_York'],['Tokyo','Asia/Tokyo'],['Sydney','Australia/Sydney']];$('world-clocks').innerHTML=cities.map(([n,tz])=>`<div class="v5-list-item"><b>${n}</b><span style="margin-left:auto">${new Intl.DateTimeFormat('fr-FR',{timeZone:tz,hour:'2-digit',minute:'2-digit',second:'2-digit'}).format(new Date())}</span></div>`).join('');};
+ renderWorld();if(state.clockInterval)clearInterval(state.clockInterval);state.clockInterval=setInterval(()=>{renderWorld();sw();},1000);
+ const sw=()=>{const v=state.stopwatch.elapsed+(state.stopwatch.running?Date.now()-state.stopwatch.started:0);$('stopwatch-display').textContent=`${String(Math.floor(v/60000)).padStart(2,'0')}:${String(Math.floor(v/1000)%60).padStart(2,'0')}.${Math.floor(v%1000/100)}`;};sw();
+ target.querySelector('#sw-toggle').onclick=()=>{if(state.stopwatch.running){state.stopwatch.elapsed+=Date.now()-state.stopwatch.started;state.stopwatch.running=false;}else{state.stopwatch.started=Date.now();state.stopwatch.running=true;}target.querySelector('#sw-toggle').textContent=state.stopwatch.running?'Pause':'Reprendre';};
+ target.querySelector('#sw-reset').onclick=()=>{state.stopwatch={started:0,elapsed:0,running:false};target.querySelector('#sw-toggle').textContent='Démarrer';sw();};
+ const timer=target.querySelector('#timer-display');target.querySelector('#timer-start').onclick=()=>{if(state.timerInterval)clearInterval(state.timerInterval);let left=Math.max(1,Number(target.querySelector('#timer-min').value)*60);const tick=()=>{timer.textContent=`${String(Math.floor(left/60)).padStart(2,'0')}:${String(left%60).padStart(2,'0')}`;if(left--<=0){clearInterval(state.timerInterval);sound('notify');notify('Minuteur','Le temps est écoulé.');}};tick();state.timerInterval=setInterval(tick,1000);};
+ target.querySelector('#timer-stop').onclick=()=>{clearInterval(state.timerInterval);state.timerInterval=null;};
+ const alarms=[];target.querySelector('#alarm-add').onclick=()=>{const t=target.querySelector('#alarm-time').value;if(!t)return;const [hh,mm]=t.split(':').map(Number),now=new Date(),when=new Date();when.setHours(hh,mm,0,0);if(when<=now)when.setDate(when.getDate()+1);const delay=when-now;const id=setTimeout(()=>{sound('notify');notify('Alarme',`Il est ${t}.`);},delay);alarms.push({t,id});target.querySelector('#alarm-list').textContent='Alarmes locales : '+alarms.map(a=>a.t).join(', ');notify('Horloge',`Alarme locale programmée pour ${t}.`);};
+}
+async function v5RenderWeather(target){
+ target.innerHTML=`<div class="v5-app-grid"><section class="v5-panel"><h3>Météo</h3><form id="weather-form" class="v5-row"><input id="weather-city" placeholder="Rechercher une ville" required><button class="primary-button">Rechercher</button><button type="button" class="tool-button" id="weather-location">Ma position</button></form><div id="weather-result"><p class="muted">Recherchez une ville pour afficher la météo.</p></div></section></div>`;
+ const load=async(q)=>{const out=$('weather-result');out.textContent='Chargement…';try{let lat,lon,name;if(q==='__geo'){const pos=await new Promise((res,rej)=>navigator.geolocation.getCurrentPosition(res,rej,{timeout:8000}));lat=pos.coords.latitude;lon=pos.coords.longitude;name='Votre position';}else{const g=await fetch(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(q)}&count=1&language=fr&format=json`);if(!g.ok)throw new Error('Service de géocodage indisponible.');const j=await g.json(),place=j.results?.[0];if(!place)throw new Error('Ville introuvable.');lat=place.latitude;lon=place.longitude;name=[place.name,place.country].filter(Boolean).join(', ');}
+ const r=await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m,relative_humidity_2m,apparent_temperature,weather_code,wind_speed_10m&hourly=temperature_2m,precipitation_probability&daily=weather_code,temperature_2m_max,temperature_2m_min&forecast_days=7&timezone=auto`);if(!r.ok)throw new Error('Prévisions momentanément indisponibles.');const j=await r.json();out.innerHTML=`<div class="v5-weather-hero"><small>${escapeHtml(name)}</small><h2>${Math.round(j.current.temperature_2m)} °C</h2><p>Ressenti ${Math.round(j.current.apparent_temperature)} °C · Vent ${Math.round(j.current.wind_speed_10m)} km/h</p></div><h3>Prochaines heures</h3><div class="v5-list">${j.hourly.time.slice(0,12).map((t,i)=>`<div class="v5-list-item"><b>${new Date(t).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'})}</b><span style="margin-left:auto">${Math.round(j.hourly.temperature_2m[i])} °C · ${j.hourly.precipitation_probability[i]} % pluie</span></div>`).join('')}</div><h3>Prévisions sur 7 jours</h3><div class="v5-list">${j.daily.time.map((d,i)=>`<div class="v5-list-item"><b>${new Date(d+'T12:00:00').toLocaleDateString('fr-FR',{weekday:'long',day:'numeric'})}</b><span style="margin-left:auto">${Math.round(j.daily.temperature_2m_min[i])}° / ${Math.round(j.daily.temperature_2m_max[i])}°</span></div>`).join('')}</div>`;}catch(e){out.innerHTML=`<p class="error-message">${escapeHtml(e.message||'Erreur réseau.')}</p>`;}};
+ target.querySelector('#weather-form').onsubmit=e=>{e.preventDefault();load(target.querySelector('#weather-city').value.trim());};target.querySelector('#weather-location').onclick=()=>load('__geo');
+}
+function v5RenderTerminal(target){
+ target.innerHTML=`<div class="v5-terminal" id="terminal-output">Jacopo OS Terminal 5.0
+Environnement local sécurisé — aucune commande système réelle.
+Tapez <b>help</b> pour la liste des commandes.</div><form id="terminal-form" class="v5-row"><span>jacopo@portal:~$</span><input id="terminal-input" autocomplete="off" spellcheck="false" aria-label="Commande terminal"></form>`;
+ const output=target.querySelector('#terminal-output'),form=target.querySelector('#terminal-form'),input=target.querySelector('#terminal-input');
+ const commands={
+  help:()=>`Commandes : help, ls, cd, open [application], echo [texte], date, clear, whoami, neofetch`,
+  ls:()=>state.items.filter(i=>!i.deleted).map(i=>`${i.type==='folder'?'d':'-'}  ${i.name}`).join(String.fromCharCode(10))||'Espace vide',
+  cd:()=>`Répertoire virtuel : /${state.explorerOptions?.parentId||'Mon espace'}`,
+  open:(a)=>{const id=Object.keys(APP_NAMES).find(k=>k===a||APP_NAMES[k].toLowerCase()===a);if(id)openApp(id);return id?`Ouverture de ${APP_NAMES[id]}`:'Application inconnue.';},
+  echo:(...a)=>a.join(' '),date:()=>new Date().toLocaleString('fr-FR'),clear:()=>{output.textContent='';return '';},
+  whoami:()=>state.user?.email||'invité',
+  neofetch:()=>`  JACOPO OS PORTAL 5.0
+  Session : ${state.user?.displayName||'Utilisateur'}
+  Stockage : Google Drive personnel
+  Base : Firestore temps réel
+  Terminal : bac à sable sécurisé`
+ };
+ form.onsubmit=e=>{e.preventDefault();const raw=input.value.trim();if(!raw)return;const [cmd,...args]=raw.split(/\s+/);let result=commands[cmd]?.(...args);if(!commands[cmd])result='Commande inconnue. Tapez help.';if(cmd==='clear'){input.value='';return;}output.insertAdjacentText('beforeend',String.fromCharCode(10,10)+'$ '+raw+String.fromCharCode(10)+String(result??''));output.scrollTop=output.scrollHeight;input.value='';};
+}
+function v5RenderNotifications(target){
+ const all=state.appData.filter(x=>x.kind==='notification').sort((a,b)=>String(b.createdAt||'').localeCompare(String(a.createdAt||'')));
+ target.innerHTML=`<div class="app-toolbar"><b>Centre de notifications</b><span style="flex:1"></span><button class="tool-button" id="notif-dnd">${state.dnd?'Désactiver Ne pas déranger':'Ne pas déranger'}</button><button class="tool-button" id="notif-clear">Effacer l’historique</button></div><div class="v5-list">${all.map(n=>`<div class="v5-list-item"><div><b>${escapeHtml(n.title)}</b><p class="muted small">${escapeHtml(n.message)}</p></div><small>${escapeHtml(n.when||'')}</small><button class="tool-button" data-notif-delete="${n.id}">×</button></div>`).join('')||'<p class="muted">Aucune notification enregistrée.</p>'}</div>`;
+ target.querySelector('#notif-dnd').onclick=()=>{state.dnd=!state.dnd;notify('Ne pas déranger',state.dnd?'Activé':'Désactivé');v5RenderNotifications(target);};
+ target.querySelector('#notif-clear').onclick=async()=>{if(confirm('Effacer tout l’historique ?'))for(const n of all)await v5Delete(n.id);};
+ target.querySelectorAll('[data-notif-delete]').forEach(b=>b.onclick=()=>v5Delete(b.dataset.notifDelete));
+}
+const v5RenderAppBase=renderApp;
+renderApp=function(app,extra={}){
+ const target=$('content-'+app);if(!target)return;const win=state.windows.get(app);
+ if(app==='wallet')v5RenderWallet(target);else if(app==='calendar')v5RenderCalendar(target);else if(app==='reminders')v5RenderReminders(target);else if(app==='calculator')v5RenderCalculator(target);else if(app==='clock')v5RenderClock(target);else if(app==='weather')v5RenderWeather(target);else if(app==='terminal')v5RenderTerminal(target);else if(app==='notifications')v5RenderNotifications(target);else v5RenderAppBase(app,extra);
+ if(app==='notes'){const bar=target.querySelector('.app-toolbar');if(bar&&!bar.querySelector('[data-v5-copy-note]')){const copy=document.createElement('button');copy.className='tool-button';copy.dataset.v5CopyNote='1';copy.textContent='Copier le texte';copy.onclick=async()=>{const note=state.items.find(i=>i.id===state.activeNote);if(!note)return notify('Bloc-notes','Aucune note sélectionnée.');try{await navigator.clipboard.writeText(note.content||'');notify('Presse-papiers','Texte de la note copié.','success');}catch{notify('Presse-papiers','Le navigateur a refusé l’accès au presse-papiers.','error');}};const share=document.createElement('button');share.className='tool-button';share.textContent='Partager';share.onclick=async()=>{const note=state.items.find(i=>i.id===state.activeNote);if(!note)return;if(navigator.share){try{await navigator.share({title:note.name,text:note.content||''});}catch{}}else{try{await navigator.clipboard.writeText(note.content||'');notify('Partager','Partage non disponible : texte copié.');}catch{notify('Partager','Partage indisponible sur ce navigateur.');}}};bar.append(copy,share);}}
+ if(win)win.refresh=(args)=>renderApp(app,args||{});
+};
+const v5NotifyBase=notify;
+notify=function(title,message,kind='info'){
+ if(state.dnd&&title!=='Ne pas déranger')return;
+ v5NotifyBase(title,message,kind);
+ if(state.user&&state.fb&&!state.dnd&&title!=='Bienvenue'){
+   const doc={title:String(title).slice(0,90),message:String(message).slice(0,300),when:new Date().toLocaleString('fr-FR')};
+   v5Save('notification',doc).catch(()=>{});
+ }
+ sound(kind==='error'?'error':kind==='success'?'success':'notify');
+};
+
+async function v5UploadWallpaper(file){
+ if(!file||!file.type.startsWith('image/')){notify('Fond d’écran','Choisissez un fichier image valide.','error');return;}
+ state.pendingWallpaperFile=file;
+ const preview=URL.createObjectURL(file);
+ const img=$('wallpaper-v5-preview');if(img){img.src=preview;img.classList.remove('hidden');}
+ if(!driveReady()){
+   notify('Google Drive nécessaire','Votre image est conservée temporairement. Connectez Google Drive pour la synchroniser.');
+   const area=$('wallpaper-v5-actions');if(area)area.innerHTML='<button class="primary-button" id="wallpaper-connect-drive">Connecter Google Drive et enregistrer</button>';
+   $('wallpaper-connect-drive')?.addEventListener('click',async()=>{await connectDrive();if(driveReady())await v5UploadWallpaper(state.pendingWallpaperFile);});
+   return;
+ }
+ try{
+   const folder=await ensureDriveFolder(),meta={name:`Fond d’écran — ${file.name}`,parents:[folder],mimeType:file.type,description:'Fond d’écran personnel Jacopo OS Portal'};
+   const init=await fetch('https://www.googleapis.com/upload/drive/v3/files?uploadType=resumable&fields=id,name,mimeType,size,modifiedTime',{method:'POST',headers:driveHeaders({'Content-Type':'application/json; charset=UTF-8','X-Upload-Content-Type':file.type,'X-Upload-Content-Length':String(file.size)}),body:JSON.stringify(meta)});
+   if(!init.ok)throw new Error(`Drive (${init.status}) : initialisation impossible.`);
+   const url=init.headers.get('Location');if(!url)throw new Error('URL de transfert Drive indisponible.');
+   const result=await driveXhrUpload(url,{method:'PUT',headers:{'Content-Type':file.type},body:file,label:file.name});
+   await savePrefs({wallpaper:'photo',wallpaperDriveFileId:result.id,wallpaperImage:null,wallpaperFit:$('wallpaper-fit')?.value||'cover'});
+   state.pendingWallpaperFile=null;await loadWallpaperFromDrive();notify('Fond d’écran','Votre image a été enregistrée dans votre Drive personnel.','success');
+ }catch(e){notify('Import du fond impossible',e.message||'Erreur Drive.','error');}
+}
+function v5AddWallpaperControls(target){
+ const picker=$('wallpaper-picker-v5');
+ target.innerHTML=`<h2>Fond d’écran</h2><p class="muted small">Importez une image personnelle, choisissez une photo Drive, une URL ou un fond intégré.</p><div class="wallpaper-settings-grid"><button data-wallpaper="golden-gate"><img src="assets/wallpapers/thumbs/golden-gate-sunset.jpg" alt=""><span>Golden Gate</span></button><button data-wallpaper="golden-bay"><img src="assets/wallpapers/thumbs/golden-gate-bay.jpg" alt=""><span>Baie</span></button><button data-wallpaper="yosemite"><img src="assets/wallpapers/thumbs/yosemite-valley.jpg" alt=""><span>Yosemite</span></button><button data-wallpaper="big-sur"><img src="assets/wallpapers/thumbs/big-sur-mcway-falls.jpg" alt=""><span>Big Sur</span></button><button data-wallpaper="fog"><img src="assets/wallpapers/thumbs/big-sur-fog.jpg" alt=""><span>Brume</span></button></div><div class="v5-panel"><div class="v5-row"><button class="primary-button" id="wallpaper-import">Importer une image…</button><input id="wallpaper-url-v5" placeholder="https://exemple.com/image.jpg"><button class="tool-button" id="wallpaper-url-apply">Utiliser l’URL</button></div><div class="v5-row"><select id="wallpaper-existing-photo" class="tool-input"><option value="">Choisir une photo déjà dans Drive…</option>${state.items.filter(x=>!x.deleted&&fileKind(x)==='image'&&x.driveFileId).map(x=>`<option value="${x.id}">${escapeHtml(x.name)}</option>`).join('')}</select><button class="tool-button" id="wallpaper-use-existing">Utiliser cette photo</button></div><label class="setting-row">Mode d’affichage <select id="wallpaper-fit"><option value="cover">Remplir</option><option value="contain">Centrer / Ajuster</option><option value="100% 100%">Étirer</option></select></label><img id="wallpaper-v5-preview" class="wallpaper-import-preview hidden" alt="Aperçu du fond d’écran"><div id="wallpaper-v5-actions"></div></div>`;
+ target.querySelectorAll('[data-wallpaper]').forEach(b=>b.onclick=()=>savePrefs({wallpaper:b.dataset.wallpaper,wallpaperAsset:{type:'default'},wallpaperDriveFileId:null,wallpaperImage:null}));
+ target.querySelector('#wallpaper-import').onclick=()=>picker.click();
+ target.querySelector('#wallpaper-use-existing').onclick=()=>{const item=state.items.find(x=>x.id===target.querySelector('#wallpaper-existing-photo').value);if(!item?.driveFileId){notify('Fond d’écran','Choisissez une photo disponible dans Drive.');return;}savePrefs({wallpaper:'photo',wallpaperDriveFileId:item.driveFileId,wallpaperImage:null,wallpaperFit:target.querySelector('#wallpaper-fit').value});loadWallpaperFromDrive();notify('Fond d’écran','Photo Drive appliquée.');};
+ target.querySelector('#wallpaper-url-apply').onclick=()=>{const url=target.querySelector('#wallpaper-url-v5').value.trim();try{const u=new URL(url);if(!['http:','https:'].includes(u.protocol))throw 0;savePrefs({wallpaper:'photo',wallpaperImage:u.href,wallpaperDriveFileId:null,wallpaperFit:target.querySelector('#wallpaper-fit').value});$('desktop').style.setProperty('--photo-wallpaper',`url("${u.href}")`);notify('Fond d’écran','URL appliquée. La disponibilité dépend du serveur distant.');}catch{notify('URL invalide','Saisissez une URL HTTP ou HTTPS valide.','error');}};
+ target.querySelector('#wallpaper-fit').value=state.prefs.wallpaperFit||'cover';
+ picker.onchange=()=>{const file=picker.files?.[0];if(file)v5UploadWallpaper(file);picker.value='';};
+}
+const v5RenderSettingsTab=renderSettingsTab;
+renderSettingsTab=function(el){
+ if(state.settingsTab==='wallpaper'){v5AddWallpaperControls(el);return;}
+ if(state.settingsTab==='about'){v5RenderSettingsTab(el);const row=document.createElement('div');row.className='v5-row';row.innerHTML='<button class="tool-button" id="v5-copy-portal">Copier le lien du portail</button><button class="tool-button" id="v5-share-portal">Partager le portail</button>';el.append(row);row.querySelector('#v5-copy-portal').onclick=async()=>{try{await navigator.clipboard.writeText(location.href);notify('Presse-papiers','Lien du portail copié.','success');}catch{notify('Presse-papiers','Impossible de copier le lien.','error');}};row.querySelector('#v5-share-portal').onclick=async()=>{if(navigator.share){try{await navigator.share({title:'Jacopo OS Portal',url:location.href});}catch{}}else notify('Partager','Le partage système n’est pas disponible dans ce navigateur.');};return;}
+ if(state.settingsTab==='appearance'){
+   v5RenderSettingsTab(el);
+   const area=el.querySelector('.setting-row:last-of-type')||el;
+   const extra=document.createElement('div');extra.innerHTML=`<div class="setting-row"><span>Intensité de la réfraction</span><input id="v5-glass-intensity" type="range" min="0" max="100" value="${state.prefs.glassIntensity??55}"></div><div class="setting-row"><span>Volume des sons</span><input id="v5-sound-volume" type="range" min="0" max="100" value="${state.prefs.soundVolume??55}"></div><div class="setting-row"><span>Retour haptique (si disponible)</span><input id="v5-haptics" type="checkbox" ${state.prefs.haptics?'checked':''}></div>`;
+   el.append(extra);el.querySelector('#v5-glass-intensity').oninput=e=>{savePrefs({glassIntensity:Number(e.target.value)});buildLiquidLens();};
+   el.querySelector('#v5-sound-volume').oninput=e=>savePrefs({soundVolume:Number(e.target.value)});
+   el.querySelector('#v5-haptics').onchange=e=>savePrefs({haptics:e.target.checked});return;
+ }
+ v5RenderSettingsTab(el);
+};
+const v5ApplyPrefsBase=applyPrefs;
+applyPrefs=function(){
+ v5ApplyPrefsBase();
+ document.documentElement.style.setProperty('--lqg-disp',String((state.prefs.glassIntensity??55)/100*.5));
+ const f=$('lens')?.querySelector('feDisplacementMap');if(f)f.setAttribute('scale',String(-100-Math.round((state.prefs.glassIntensity??55)*2.2)));
+ if(state.prefs.wallpaperFit)$('desktop')?.style.setProperty('--wallpaper-fit',state.prefs.wallpaperFit);
+};
+const v5SetupDropImportBase=setupDropImport;
+setupDropImport=function(){
+ v5SetupDropImportBase();
+ const layer=$('window-layer');if(!layer||layer.dataset.v5FileDrop)return;layer.dataset.v5FileDrop='1';
+ layer.addEventListener('dragover',e=>{if(e.dataTransfer.types.includes('application/x-jacopo-item')){const folder=e.target.closest('.file-card[data-id]');if(folder&&state.items.find(i=>i.id===folder.dataset.id)?.type==='folder'){e.preventDefault();folder.classList.add('dock-drop-target');}}});
+ layer.addEventListener('dragleave',e=>e.target.closest('.file-card')?.classList.remove('dock-drop-target'));
+ layer.addEventListener('drop',async e=>{const folder=e.target.closest('.file-card[data-id]');const id=e.dataTransfer.getData('application/x-jacopo-item');if(!id||!folder||id===folder.dataset.id)return;const dest=state.items.find(i=>i.id===folder.dataset.id);if(dest?.type==='folder'){e.preventDefault();folder.classList.remove('dock-drop-target');await updateItem(id,{parentId:dest.id});notify('Explorateur','Élément déplacé.');}});
+};
+const v5OpenAppBase=openApp;
+openApp=function(app,extra={}){
+ v5OpenAppBase(app,extra);
+ const win=state.windows.get(app);if(win){
+   const traffic=win.el.querySelector('.traffic');
+   if(traffic&&!traffic.dataset.v5Symbols){traffic.dataset.v5Symbols='1';}const max=win.el.querySelector('.traffic .max');if(max&&!max.dataset.v5Full){max.dataset.v5Full='1';max.onclick=e=>{if(e.altKey){toggleWindowZoom(win.el);}else toggleFullscreenWindow(win.el);};}
+ }
+ updateDock();
+};
+function setupV5DockApps(){
+ const dock=$('dock');if(!dock)return;
+ if(!dock.dataset.v5ContextMenu){dock.dataset.v5ContextMenu='1';dock.addEventListener('contextmenu',e=>{const b=e.target.closest('.dock-app[data-app]');if(!b)return;e.preventDefault();e.stopImmediatePropagation();const app=b.dataset.app,win=state.windows.get(app);showContext(e.clientX,e.clientY,[['Ouvrir',()=>openApp(app)],...(win?[['Réduire',()=>minimizeWindow(app)],['Fermer',()=>closeWindow(app)]]:[]),['Retirer du Dock',()=>{b.remove();savePrefs({dockApps:[...dock.querySelectorAll('.dock-app[data-app]')].map(x=>x.dataset.app)}); }]]);},true);}
+ const dockApps=state.prefs.dockApps||['explorer','notes','photos','music','browser','settings','wallet','calendar','reminders','calculator'];
+ dock.querySelectorAll('.dock-app[data-app]').forEach(b=>{if(!dockApps.includes(b.dataset.app))b.remove();});
+ for(const app of dockApps){if(!APP_NAMES[app]||dock.querySelector(`[data-app="${app}"]`))continue;const b=document.createElement('button');b.className='dock-app';b.dataset.app=app;b.draggable=true;b.title=APP_NAMES[app];b.innerHTML=`<span class="app-glyph">${iconSvg(app)}</span>`;b.onclick=()=>{const w=state.windows.get(app);if(w&&w.el.style.display!=='none')minimizeWindow(app);else if(w)restoreWindowFromDock(app);else openApp(app);};dock.insertBefore(b,$('dock-minimized'));}
+ const systemAnchor=dock.querySelector('.dock-system');if(systemAnchor){const fragment=document.createDocumentFragment();dockApps.forEach(app=>{const button=dock.querySelector(`.dock-app[data-app="${app}"]`);if(button)fragment.append(button);});dock.insertBefore(fragment,systemAnchor);}
+ dock.querySelectorAll('.dock-app[data-app]').forEach(b=>{b.draggable=true;if(b.dataset.v5Click)return;b.dataset.v5Click='1';b.onclick=()=>{const app=b.dataset.app,w=state.windows.get(app);if(w&&w.el.style.display!=='none')minimizeWindow(app);else if(w)restoreWindowFromDock(app);else openApp(app);};});
+}
+const v5CloseWindowBase=closeWindow;
+closeWindow=function(app){
+ if(app==='clock'&&state.clockInterval){clearInterval(state.clockInterval);state.clockInterval=null;}
+ sound('close');return v5CloseWindowBase(app);
+};
+function toggleFullscreenWindow(el){
+ if(!el)return;
+ if(el.classList.contains('window-fullscreen')){const r=JSON.parse(el.dataset.fullscreenRect||'{}');Object.assign(el.style,{left:r.left||'80px',top:r.top||'60px',width:r.width||'720px',height:r.height||'520px'});el.classList.remove('window-fullscreen');delete el.dataset.fullscreenRect;}
+ else{el.dataset.fullscreenRect=JSON.stringify({left:el.style.left,top:el.style.top,width:el.style.width,height:el.style.height});el.classList.add('window-fullscreen');Object.assign(el.style,{left:'0px',top:'36px',width:'100vw',height:'calc(100vh - 112px)'});}
+}
+function setupV5(){
+ buildLiquidLens();setupGlassPointer();setupV5ButtonFeedback();setupV5DockDrop();setupV5DockApps();
+ const picker=$('wallpaper-picker-v5');if(picker)picker.onchange=()=>{const f=picker.files?.[0];if(f)v5UploadWallpaper(f);};
+ document.querySelectorAll('#dock .dock-app').forEach(b=>{b.addEventListener('contextmenu',e=>{e.preventDefault();const app=b.dataset.app,win=state.windows.get(app);showContext(e.clientX,e.clientY,[['Ouvrir',()=>openApp(app)],...(win?[['Réduire',()=>minimizeWindow(app)],['Fermer',()=>closeWindow(app)]]:[]),['Retirer du Dock',()=>b.remove()]]);});});
+ // Open the new applications from Spotlight / Launchpad / desktop menu.
+ renderLaunchpadV5('');
+}
+function renderLaunchpadV5(q=''){
+ const grid=$('launchpad-grid');if(!grid)return;
+ const apps=Object.entries(APP_NAMES).filter(([id,name])=>name.toLowerCase().includes(q.toLowerCase()));
+ grid.innerHTML=apps.map(([id,name])=>`<button class="launch-app" data-launch="${id}"><span class="launch-icon">${iconSvg(id)}</span><span>${escapeHtml(name)}</span></button>`).join('');
+ grid.querySelectorAll('[data-launch]').forEach(b=>{b.onclick=()=>{openApp(b.dataset.launch);$('launchpad').classList.add('hidden');};b.addEventListener('contextmenu',e=>{e.preventDefault();const app=b.dataset.launch;showContext(e.clientX,e.clientY,[['Ouvrir',()=>openApp(app)],['Ajouter au Dock',()=>{const current=state.prefs.dockApps||['explorer','notes','photos','music','browser','settings','wallet','calendar','reminders','calculator'];if(!current.includes(app)){savePrefs({dockApps:[...current,app]});setupV5DockApps();notify('Dock',`${APP_NAMES[app]} ajouté au Dock.`);}}]]);});});
+}
+const v5OpenLaunchpadBase=openLaunchpad;
+openLaunchpad=function(){renderLaunchpadV5('');$('launchpad').classList.remove('hidden');$('mission-control').classList.add('hidden');setTimeout(()=>$('launchpad-search').focus(),40);};
+$('launchpad-search')?.addEventListener('input',e=>renderLaunchpadV5(e.target.value));
+const v5SearchGlobalBase=searchGlobal;
+searchGlobal=function(q){
+ v5SearchGlobalBase(q);
+ if(!q)return;
+ const host=$('search-results'),extra=[];
+ Object.entries(APP_NAMES).filter(([id,n])=>n.toLowerCase().includes(q.toLowerCase())&&!host.querySelector(`[data-app="${id}"]`)).forEach(([id,n])=>extra.push({id,n}));
+ extra.forEach(({id,n})=>{const b=document.createElement('button');b.className='search-result';b.dataset.app=id;b.innerHTML=`<span class="search-result-icon">${iconSvg(id)}</span><span>${escapeHtml(n)}</span>`;b.onclick=()=>{openApp(id);$('search-panel').classList.add('hidden');};host.append(b);});
+}
+const v5SavePrefsBase=savePrefs;
+savePrefs=async function(patch){await v5SavePrefsBase(patch);applyPrefs();};
+function v5AddNotificationHistory(title,message){
+ if(!state.user||!state.fb||state.dnd)return;
+ v5Save('notification',{title:String(title).slice(0,90),message:String(message).slice(0,300),when:new Date().toLocaleString('fr-FR')}).catch(()=>{});
+}
+function v5SetupMenuExtensions(){
+ const menus=document.querySelectorAll('.menu-item');
+ menus.forEach(b=>{if(b.dataset.v5Menus)return;b.dataset.v5Menus='1';});
+}
+setupV5();
+setTimeout(()=>{if(state.user){setupV5DockApps();buildLiquidLens();}},800);

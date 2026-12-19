@@ -1,89 +1,121 @@
-# Jacopo OS Portal — V4 macOS 27 Golden Gate
+# Jacopo OS Portal V5
 
-V4 fait évoluer la base V3.1 sans modifier le modèle de données personnel. Le projet reste un site statique HTML/CSS/JavaScript vanilla, publiable directement sur GitHub Pages, sans build, framework, serveur ni Firebase Storage.
+Jacopo OS Portal est un bureau web personnel multi-utilisateur, statique et sans étape de build. La V5 conserve l'identité Firebase, les chemins Firestore et le stockage des fichiers dans le Google Drive individuel de chaque utilisateur.
 
-## Nouveautés V4
+## Nouveautés V5
 
-- Direction visuelle Golden Gate : tokens `assets/golden-gate-tokens.css`, Liquid Glass limité aux surfaces de contrôle, fenêtres à rayon cohérent, barre de menus translucide, Dock vitré et états actifs/inactifs.
-- Fonds d'écran Unsplash du pack Golden Gate copiés avec leurs miniatures et crédits : Golden Gate au coucher du soleil, baie, Yosemite, McWay Falls et Big Sur dans le brouillard.
-- Fenêtres avec ouverture/fermeture animées, feux tricolores, déplacement via le helper de référence `gg-window-drag.js`, mémorisation de géométrie par application dans `users/{uid}/settings/preferences`, et redimensionnement sur huit bords/coins.
-- Dock avec magnification continue calculée en `requestAnimationFrame`, rebond de lancement, indicateurs d'applications ouvertes et menus contextuels.
-- Menus textuels Jacopo OS, Fichier, Édition, Format, Présentation, Fenêtre et Aide. Spotlight avec `⌘/Ctrl + Espace`, Mission Control (F3) et Launchpad (F4).
-- Sélection rectangulaire du bureau, aperçu rapide des fichiers de l'Explorateur avec Espace, glisser-déposer de fichiers depuis l'ordinateur vers l'Explorateur.
-- Apparence automatique/clair/sombre, accent, intensité Liquid Glass, animations réduites, taille et masquage du Dock.
-- Garde-fou de démarrage : si Firebase ne répond pas à temps, l'écran de démarrage est remplacé par la connexion avec une action Réessayer.
-- Cache GitHub Pages versionné : `styles.css?v=4.0`, `app.js?v=4.0`, imports Firebase/Drive en `?v=4.0`.
+- Réduction des fenêtres avec animation Genie vers l'icône du Dock, restauration animée et miniatures des fenêtres réduites.
+- Dépôt des fichiers du bureau et du Finder sur la Corbeille ou sur certaines applications du Dock.
+- Feux tricolores avec symboles au survol.
+- Sons d'interface générés localement par Web Audio, après la première interaction, réglage du volume et retour haptique facultatif.
+- Liquid Glass réfractif : filtre SVG `feDisplacementMap`, carte de déplacement Canvas avec marge neutre, bord chromatique et reflet spéculaire. Chrome/Edge compatibles avec `backdrop-filter: url(#lens)` obtiennent la réfraction ; les autres navigateurs utilisent un verre dépoli de repli.
+- Import d'un fond d'écran personnel dans le Drive de l'utilisateur, utilisation d'une URL d'image et choix du mode Remplir / Centrer / Étirer.
+- Applications personnelles V5 : Portefeuille (cartes de fidélité/passes), Calendrier (mois/semaine/jour), Rappels, Calculatrice scientifique simple, Horloge, Météo, Terminal sandbox et Centre de notifications.
+- Données V5 enregistrées sous `users/{uid}/appData`, sans modifier les collections V4.
+- Dock personnalisable : ajout depuis Launchpad, retrait par clic droit et réorganisation par glisser-déposer ; ordre conservé dans les préférences Firestore.
+- Cache GitHub Pages `v=5.0`.
 
-## Architecture et compatibilité des données
+## Architecture et compatibilité
 
-- Firebase Authentication Google identifie l'utilisateur.
-- Firestore conserve le schéma existant :
-  - `users/{uid}/items/{itemId}`
-  - `users/{uid}/settings/preferences`
-  - `users/{uid}/bookmarks/{bookmarkId}`
-- Les abonnements `onSnapshot` continuent de synchroniser les éléments, préférences et favoris.
-- Les positions des icônes de bureau restent dans `desktopPosition` pour les éléments et `preferences.desktopPositions` pour les applications.
-- La géométrie des fenêtres est ajoutée dans `preferences.windowGeometry` ; les anciens champs sont conservés.
-- Google Drive personnel reste le stockage binaire. Le scope demandé reste `https://www.googleapis.com/auth/drive.file`, le dossier de l'utilisateur reste « Jacopo OS Portal », et le Client ID est public. Aucun secret OAuth n'est présent.
-- `firebase-config.js` et `google-drive-config.js` sont conservés depuis l'archive V3.1 fournie. Si les valeurs de ton dépôt publié sont différentes, garde tes fichiers de configuration de production et ne les remplace pas.
-- `storage.rules` refuse tout accès Firebase Storage : aucun stockage Firebase Storage ni plan Blaze n'est utilisé.
+- HTML/CSS/JavaScript vanilla, compatible GitHub Pages.
+- Firebase Authentication Google.
+- Firestore : `users/{uid}/items`, `users/{uid}/settings/preferences`, `users/{uid}/bookmarks` et `users/{uid}/appData`.
+- Synchronisation Firestore temps réel par `onSnapshot`.
+- Google Drive API v3 et Google Identity Services, scope `drive.file` uniquement.
+- Chaque utilisateur stocke ses propres fichiers dans son dossier Drive `Jacopo OS Portal`.
+- Aucun Firebase Storage n'est utilisé par l'application. `storage.rules` refuse explicitement tout accès Storage.
+- Les règles Firestore isolent toutes les données sous `users/{uid}/` selon l'UID Firebase.
 
-## Raccourcis clavier
+Les fichiers `firebase-config.js` et `google-drive-config.js` sont repris à l'identique depuis l'archive V4 fournie. Si la configuration du dépôt de production a été mise à jour depuis, conservez celle de production plutôt que de l'écraser.
+
+## Applications V5
+
+### Portefeuille
+Cartes de fidélité, billets, passes et cartes cadeaux. Le champ facultatif n'accepte que quatre derniers chiffres. Le code-barres/QR peut être conservé sous forme de texte. **Ne saisissez et ne stockez jamais de numéro bancaire complet, CVV, PIN ou mot de passe.** Cette application n'est pas un portefeuille de paiement et ne traite aucune transaction.
+
+### Calendrier
+Vue mois, semaine et jour, événements, date, heure et choix d'un rappel. Les événements sont synchronisés sous `users/{uid}/appData`.
+
+### Rappels
+Création de tâches, échéance, priorité, validation et suppression.
+
+### Calculatrice
+Opérations usuelles, pourcentage, signe, racine carrée, sinus et cosinus (angles en degrés), constante pi et historique de la session.
+
+### Horloge
+Horloges mondiales, chronomètre, minuteur et alarmes locales. Les alarmes ne fonctionnent que tant que l'onglet du portail reste ouvert et que le navigateur ne suspend pas son exécution.
+
+### Météo
+Recherche de ville et prévisions Open-Meteo sans clé API. La géolocalisation est uniquement demandée après clic sur « Ma position ». Une connexion réseau est nécessaire.
+
+### Terminal
+Terminal simulé et limité à `help`, `ls`, `cd`, `open`, `echo`, `date`, `clear`, `whoami` et `neofetch`. Il n'exécute pas de commandes système, de scripts ou de code arbitraire et n'accède pas au système de fichiers de l'ordinateur.
+
+## Raccourcis
 
 | Raccourci | Action |
 |---|---|
-| `⌘/Ctrl + Espace` | Ouvrir Spotlight |
-| `⌘/Ctrl + F` | Rechercher dans l'application active |
-| `⌘/Ctrl + N` | Nouvelle note |
+| `⌘/Ctrl + Espace` | Spotlight |
+| `⌘/Ctrl + K` | Spotlight |
+| `⌘/Ctrl + N` | Nouvelle fenêtre Bloc-notes |
 | `⌘/Ctrl + W` | Fermer la fenêtre active |
-| `⌘/Ctrl + M` | Réduire la fenêtre active |
-| `⌘/Ctrl + Q` | Fermer l'application/fenêtre active sans quitter le navigateur |
+| `⌘/Ctrl + M` | Réduire la fenêtre active vers le Dock |
+| `⌘/Ctrl + F` | Rechercher dans l'application active |
 | `F3` | Mission Control |
 | `F4` | Launchpad |
 | `Espace` dans l'Explorateur | Aperçu rapide du fichier sélectionné |
 | `Échap` | Fermer les menus, panneaux et aperçus |
 
-Les raccourcis d'édition natifs du navigateur sont préservés dans les champs de saisie.
+Les raccourcis d'édition natifs sont préservés dans les champs de saisie.
 
 ## Publication GitHub Pages
 
-1. Décompresser l'archive à la racine du dépôt `Jacopo-OS-Portal`.
-2. Conserver la vraie configuration Firebase déjà publiée : comparer `firebase-config.js` avec le dépôt et ne pas écraser la version de production.
-3. Vérifier `google-drive-config.js` : il doit exporter `GOOGLE_DRIVE_CLIENT_ID` avec le Client ID Web public prévu. Aucun secret client ne doit être ajouté.
-4. Vérifier que le domaine `rankokx.github.io` est autorisé dans Firebase Authentication.
-5. Vérifier le consentement OAuth, l'API Google Drive activée et le scope `drive.file`.
-6. Publier `firestore.rules` dans Firebase Console. Les règles isolent strictement les données sous `users/{uid}`.
-7. Laisser Firebase Storage désactivé si tu ne l'utilises pas ; les règles `storage.rules` sont volontairement fermées.
-8. Publier les fichiers sur la branche configurée pour GitHub Pages (par exemple `main`, dossier `/root`).
-9. Ouvrir `https://rankokx.github.io/Jacopo-OS-Portal/` et faire un rechargement forcé si le navigateur conserve une ancienne version.
-10. Vérifier `https://rankokx.github.io/Jacopo-OS-Portal/privacy.html`.
+1. Décompresser l'archive V5 à la racine du dépôt `Jacopo-OS-Portal`.
+2. Conserver les vrais fichiers `firebase-config.js` et `google-drive-config.js` du dépôt si les valeurs de production sont plus récentes. La copie de livraison est byte-for-byte celle de la V4 fournie.
+3. Vérifier que `index.html` référence `styles.css?v=5.0`, `app.js?v=5.0`, `assets/golden-gate-tokens.css?v=5.0`, `assets/gg-wallpaper.js?v=5.0` et `assets/gg-window-drag.js?v=5.0`.
+4. Vérifier que les imports de `app.js` utilisent `firebase-config.js?v=5.0` et `google-drive-config.js?v=5.0`.
+5. Publier `firestore.rules` dans Firebase Console. Les nouvelles données `appData` sont déjà couvertes par la règle UID sous `users/{uid}/`.
+6. Ne pas déployer Firebase Storage : le portail ne l'utilise pas et `storage.rules` refuse tous les accès.
+7. Publier sur la branche `main` avec GitHub Pages depuis la racine.
+8. Effectuer un rechargement forcé du navigateur.
 
-## Tests conseillés après publication
+## Tests prioritaires
 
-1. Démarrage sans session, connexion Google et reconnexion.
-2. Tester une erreur réseau Firebase : le garde-fou doit afficher Réessayer.
-3. Ouvrir plusieurs applications, déplacer/redimensionner/réduire/restaurer les fenêtres, puis recharger et vérifier leur géométrie.
-4. Déplacer une icône du bureau ; ouvrir le même compte sur un second navigateur et vérifier sa position.
-5. Tester menus, Spotlight, Mission Control, Launchpad, Dock et raccourcis.
-6. Tester Finder : tri, grille/liste, recherche, aperçu rapide, import par bouton et glisser-déposer, téléchargement, corbeille et restauration.
-7. Tester Notes, Photos, Musique, navigateur à onglets, Réglages et compte.
-8. Connecter Drive, importer une photo, un audio et un document ; vérifier le quota, lecture, renommage, corbeille et suppression définitive.
-9. Déconnecter Drive : le bureau, les notes et les réglages Firestore doivent rester accessibles ; les opérations de fichiers doivent expliquer qu'une reconnexion est nécessaire.
-10. Se connecter avec un autre compte Google et vérifier l'isolation des espaces.
-11. Tester apparence claire/sombre/automatique, fond lumineux/sombre, transparence à 0 et 1, contraste renforcé et réduction des animations.
+1. Connexion Google, déconnexion et reconnexion.
+2. Deux navigateurs connectés au même UID : vérifier bureau, fenêtres, notes, favoris et préférences.
+3. Deux UID distincts : vérifier l'isolation des données.
+4. Réduction Genie d'une fenêtre, restauration depuis la miniature du Dock et réduction via `⌘/Ctrl + M`.
+5. Glisser un fichier du bureau vers la Corbeille du Dock ; vérifier qu'il apparaît dans la corbeille Firestore et Drive.
+6. Glisser un fichier sur Photos, Musique, Notes et Explorateur.
+7. Feux tricolores, menus contextuels, Spotlight, Launchpad, Mission Control et raccourcis.
+8. Importer une image comme fond d'écran avec Drive connecté ; recommencer Drive déconnecté puis reconnecté.
+9. Tester le Portefeuille sans données bancaires sensibles, le Calendrier, les Rappels et la Calculatrice.
+10. Tester Horloge et alarmes avec l'onglet ouvert ; tester Météo en ligne et hors ligne.
+11. Tester le Terminal : seules les commandes listées doivent être acceptées.
+12. Tester thème clair/sombre, préférence de réduction des animations, transparence réduite du système et largeur de fenêtre réduite.
 
 ## Limites honnêtes
 
-- Un site statique ne peut pas intégrer la session de Chrome ni contourner les protections `X-Frame-Options` / `frame-ancestors`. Le bouton externe ouvre le navigateur par défaut ; l'application ne peut pas garantir qu'il s'agit de Chrome.
-- La détection automatique d'un refus iframe n'est pas fiable pour les pages cross-origin. Le portail présente donc toujours une aide d'ouverture externe.
-- Les transferts Drive résumables sont utilisés pour les fichiers volumineux, mais la reprise automatique d'un transfert après fermeture de l'onglet n'est pas implémentée.
-- Firestore et Drive ne partagent pas de transaction atomique. Le code tente de supprimer le fichier Drive si l'écriture de métadonnées échoue, mais une panne réseau au mauvais moment peut nécessiter une vérification manuelle.
-- La synchronisation est multi-appareil mais n'est pas une collaboration multi-curseur. En cas de déplacements concurrents, la dernière écriture Firestore prévaut.
-- Mission Control utilise des aperçus schématiques plutôt que des captures miniatures en direct. Le déplacement d'icônes entre dossiers par glisser-déposer et l'historique persistant des notifications ne sont pas encore implémentés.
-- Les fenêtres et préférences sont synchronisées ; les onglets du navigateur et les états de lecture ne sont pas synchronisés.
-- Les fonds intégrés sont synchronisables via les préférences. Une image personnalisée importée directement dans le sélecteur de fond reste locale au navigateur (clé locale isolée par UID) ; pour un fond photo partagé entre appareils, utiliser une photo déjà importée dans Drive.
-- Le test de syntaxe et les contrôles de fichiers ne remplacent pas un test réel OAuth/Firebase/Drive sur deux navigateurs. La checklist détaillée et ses écarts connus sont dans `hig-review.md`.
+- Le Genie est une animation de clone DOM avec WAAPI, pas une déformation native du compositeur de fenêtres macOS.
+- Les miniatures du Dock sont des aperçus DOM simplifiés, pas des captures vidéo continues.
+- Le dépôt vers les applications du Dock prend en charge les types utiles (image, audio, note/texte, Explorateur). Il ne reproduit pas toutes les règles de glisser-déposer inter-applications de macOS.
+- Les opérations Firestore et Google Drive ne forment pas une transaction distribuée : une coupure réseau au milieu d'une opération peut demander une vérification manuelle.
+- La reconnexion OAuth Drive peut nécessiter un clic utilisateur après expiration du jeton.
+- Les alarmes et minuteurs locaux dépendent de l'onglet ouvert et du comportement de suspension du navigateur.
+- Le Terminal est volontairement simulé et ne donne aucun accès au système de l'ordinateur.
+- La Météo dépend des services publics Open-Meteo et du réseau.
+- La réfraction SVG `backdrop-filter: url(#lens)` dépend du moteur du navigateur. Sur les moteurs incompatibles ou si la transparence réduite est activée, le fallback flouté est utilisé.
+- Le navigateur headless de l'environnement de fabrication n'a pas pu démarrer de façon stable ; le rendu visuel final doit donc être contrôlé dans Chrome/Edge sur le site publié.
+- Le portefeuille ne réalise aucun paiement, ne stocke aucune donnée bancaire complète et n'est pas un gestionnaire de mots de passe.
+- Les alarmes calendrier/rappels ne sont pas des notifications système garanties lorsque le portail est fermé.
 
-## Crédits
+## Crédits des fonds d'écran
 
-Les fonds d'écran fournis par Gabriel sont conservés dans `assets/wallpapers/`. Les crédits Unsplash complets, noms des photographes, liens sources et licence sont dans [`assets/wallpapers/CREDITS.md`](assets/wallpapers/CREDITS.md). Les tokens et scripts Golden Gate sont fournis dans `assets/` et adaptés uniquement pour l'intégration et la traduction de l'interface. La checklist source est conservée dans `assets/checklist.md` ; son audit V4 annoté est dans `hig-review.md`.
+Les fonds Golden Gate / Big Sur / Yosemite et leurs attributions sont listés dans [`assets/wallpapers/CREDITS.md`](assets/wallpapers/CREDITS.md). Les images et miniatures sont fournies dans `assets/wallpapers/`.
+
+## Confidentialité et sécurité
+
+La politique de confidentialité est disponible dans `privacy.html`. Les jetons OAuth Drive sont conservés en mémoire et ne sont pas écrits dans Firestore. Le Client ID OAuth Web est public et aucun secret client n'est embarqué. Les règles Firestore doivent être publiées avant la mise en production.
+
+---
+Jacopo OS Portal V5 · Version statique sans build.

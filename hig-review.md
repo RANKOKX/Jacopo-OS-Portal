@@ -63,7 +63,7 @@ Les valeurs géométriques du fichier de tokens sont des approximations de maque
 ## Contrôles exécutables effectués avant livraison
 
 - `node --check app.js` : syntaxe valide.
-- Vérification des imports versionnés `firebase-config.js?v=4.0` et `google-drive-config.js?v=4.0`.
+- Vérification des imports versionnés `firebase-config.js?v=5.0` et `google-drive-config.js?v=5.0`.
 - Vérification des chemins CSS/JS versionnés dans `index.html`.
 - Vérification du Client ID Drive exporté et des règles Firestore par UID.
 - Vérification de l'absence de séquences littérales retours à la ligne échappés dans les fichiers du projet (les fins de ligne sont de vrais retours à la ligne).
@@ -71,3 +71,32 @@ Les valeurs géométriques du fichier de tokens sont des approximations de maque
 - Vérification ZIP après génération.
 
 Les tests de rendu visuel, OAuth, quotas, transferts Drive, synchronisation entre deux sessions et navigation au clavier complète doivent être faits sur le site publié. Ils ne peuvent pas être certifiés par une simple analyse statique du code.
+
+
+## Revue V5 — Liquid Glass réfractif et interactions
+
+### Technique Liquid Glass
+- [x] Filtre SVG `feDisplacementMap` référencé depuis `backdrop-filter: url(#lens)`.
+- [x] Carte Canvas 255×255, gris neutre 128, marge neutre 20 %, superellipse n=4 et falloff `pow(t,5)`.
+- [x] Réfraction activée lorsque `CSS.supports()` détecte le filtre backdrop ; fallback blur/saturation sinon.
+- [x] Dispersion chromatique en anneau et reflet spéculaire sur les surfaces de contrôle.
+- [x] Glow pré-peint déplacé par `transform` via `requestAnimationFrame`.
+- [x] Fond statique ; les surfaces de contenu restent opaques.
+- [x] Préférences d'intensité et respect des préférences système de mouvement/transparence/contraste.
+
+### Interactions V5
+- [x] Réduction Genie via clone DOM et Web Animations API ; restauration depuis la vignette du Dock.
+- [x] Dock comme cible de dépôt pour éléments internes ; corbeille synchronisée via les fonctions Firestore/Drive existantes.
+- [x] Dépôt vers Explorateur, Photos, Musique, Notes et Navigateur avec validation du type.
+- [x] Sons Web Audio après la première interaction ; volume et retour haptique facultatif.
+- [x] Import d'image comme fond Drive, URL d'image et choix d'une photo Drive existante.
+- [x] Applications V5 dans Spotlight/Launchpad et Dock personnalisable par retrait local.
+
+### Vérifications
+- Syntaxe JavaScript vérifiée avec `node --check`.
+- Les chemins d'import Firebase/Drive sont versionnés `v=5.0`.
+- Les configurations Firebase et Drive sont identiques à celles de l'archive V4 fournie.
+- Les règles Firestore continuent à isoler les utilisateurs par UID et couvrent `appData`.
+- L'intégrité ZIP et les chemins des assets sont contrôlés avant livraison.
+
+Les tests réels OAuth, Drive, multi-navigateurs et animations GPU doivent encore être effectués dans Chrome/Edge avec le projet Firebase de production.

@@ -1,9 +1,8 @@
 rules_version = '2';
 service firebase.storage {
   match /b/{bucket}/o {
-    // Jacopo OS Portal V3 n'utilise plus Firebase Storage.
-    // Tous les fichiers personnels sont stockés dans le Google Drive de l'utilisateur.
-    // Refus explicite de tout accès via Firebase Storage.
+    // Jacopo OS Portal V5 utilise exclusivement le Google Drive personnel.
+    // Aucun fichier n'est stocké dans Firebase Storage.
     match /{allPaths=**} {
       allow read, write: if false;
     }

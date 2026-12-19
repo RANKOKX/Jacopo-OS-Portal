@@ -27,7 +27,9 @@
     <h2>1. Données utilisées</h2>
     <ul>
       <li><strong>Identité Google :</strong> nom, adresse e-mail et photo de profil fournis par Firebase Authentication pour ouvrir votre session.</li>
-      <li><strong>Données du portail :</strong> bureau, positions des icônes, notes, réglages, favoris, arborescence et métadonnées des fichiers, enregistrés dans Cloud Firestore sous votre identifiant utilisateur.</li>
+      <li><strong>Données du portail :</strong> bureau, positions des icônes et fenêtres, notes, réglages, favoris, arborescence et métadonnées des fichiers, enregistrés dans Cloud Firestore sous votre identifiant utilisateur.</li>
+      <li><strong>Applications personnelles V5 :</strong> cartes de fidélité et passes (nom, type, quatre derniers chiffres facultatifs, expiration facultative et code-barres/QR textuel facultatif), événements du calendrier, rappels et historique des notifications. Ces informations sont enregistrées sous votre espace Firestore personnel. N'enregistrez jamais de numéro bancaire complet, CVV, PIN ou mot de passe.</li>
+      <li><strong>Fonds d'écran personnels :</strong> une image importée comme fond d'écran est envoyée dans le dossier Jacopo OS Portal de votre Google Drive si vous choisissez de la synchroniser.</li>
       <li><strong>Fichiers Google Drive :</strong> Jacopo OS Portal utilise l'autorisation OAuth limitée <code>drive.file</code> pour créer et gérer les fichiers et le dossier « Jacopo OS Portal » associés à l'application.</li>
     </ul>
     <h2>2. Accès à Google Drive</h2>
@@ -39,7 +41,10 @@
     <p>Jacopo OS Portal ne vend pas les données personnelles et ne les utilise pas à des fins publicitaires. Les données ne sont pas partagées volontairement avec d'autres utilisateurs du portail.</p>
     <h2>5. Suppression des données</h2>
     <p>Vous pouvez supprimer les éléments depuis Jacopo OS Portal. Pour retirer définitivement un fichier, vérifiez également la corbeille et le dossier Jacopo OS Portal dans votre Google Drive. Vous pouvez révoquer l'accès OAuth depuis les paramètres de sécurité de votre compte Google. Les notes, réglages et métadonnées Firestore peuvent être supprimés depuis l'application ou sur demande au contact ci-dessous.</p>
-    <h2>6. Contact</h2>
+    <h2>6. Services externes et météo</h2>
+    <p>L'application Météo utilise le service public Open-Meteo. Une recherche de ville transmet le nom de la ville au service. La géolocalisation du navigateur n'est demandée qu'après votre clic sur « Ma position » ; si vous l'autorisez, les coordonnées sont utilisées pour demander les prévisions. La météo peut être indisponible en cas de panne ou de perte de connexion.</p>
+    <p>Les fonctions de partage et de presse-papiers utilisent les API du navigateur uniquement après votre action.</p>
+    <h2>7. Contact</h2>
     <p>Pour toute question relative à la confidentialité : <a href="mailto:gabrielpezzoli03@gmail.com">gabrielpezzoli03@gmail.com</a>.</p>
   </main>
 </body>
