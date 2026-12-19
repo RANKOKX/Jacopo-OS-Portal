@@ -1,5 +1,6 @@
-import { firebaseConfig, firebaseConfigured } from './firebase-config.js?v=11.0';
-import { GOOGLE_DRIVE_CLIENT_ID } from './google-drive-config.js?v=11.0';
+import { firebaseConfig, firebaseConfigured } from './firebase-config.js?v=12.0';
+import { GOOGLE_DRIVE_CLIENT_ID } from './google-drive-config.js?v=12.0';
+import { JACOPO_META_SHEET, encodeJacopoSheetMetadata, decodeJacopoSheetMetadata, secondsToSrtTime, parseSrtDocument, buildSrtDocument } from './assets/v12-document-formats.js?v=12.0';
 
 const $ = (id) => document.getElementById(id);
 const state = {
@@ -220,7 +221,7 @@ async function addBookmark(tab=currentBrowserTab()){try{const u=tab.url;const id
 function renderSettings(target){const user=state.user;target.innerHTML=`<div class="settings-layout"><nav class="settings-nav">${[['general','Général'],['profile','Compte'],['appearance','Apparence'],['desktop','Bureau et Dock'],['wallpaper','Fond d’écran'],['sync','Synchronisation et Drive'],['data','Données'],['about','À propos']].map(([id,label])=>`<button data-tab="${id}" class="${state.settingsTab===id?'active':''}">${label}</button>`).join('')}</nav><section class="settings-content" id="settings-content"></section></div>`;target.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{state.settingsTab=b.dataset.tab;renderSettings(target);});renderSettingsTab(target.querySelector('#settings-content'));}
 function renderSettingsTab(el){const tab=state.settingsTab;const user=state.user;if(tab==='profile'){el.innerHTML=`<h2>Compte Google</h2><div class="profile-row"><img src="${escapeHtml(user.photoURL||'')}" alt=""><div><b>${escapeHtml(user.displayName||'Utilisateur')}</b><small>${escapeHtml(user.email||'')}</small></div></div><p class="muted small">Votre espace est isolé de celui des autres comptes Google.</p><button class="tool-button" id="logout">Se déconnecter</button>`;el.querySelector('#logout').onclick=logout;return;}if(tab==='appearance'){el.innerHTML=`<h2>Apparence</h2>${settingSelect('Thème','theme',[['auto','Automatique'],['light','Clair'],['dark','Sombre']])}${settingSelect('Fond d’écran','wallpaper',[['golden-gate','Golden Gate'],['golden-bay','Baie de San Francisco'],['yosemite','Yosemite'],['big-sur','Big Sur'],['fog','Brume'],['aurora','Aurore'],['dusk','Crépuscule'],['ocean','Océan'],['graphite','Graphite']])}<div class="setting-row"><span>Taille du Dock</span><input id="settings-dock" type="range" min="70" max="120" value="${state.prefs.dockSize}"></div><div class="setting-row"><span>Sons d’interface</span><input id="settings-sound" type="checkbox" ${state.prefs.sounds?'checked':''}></div><div class="setting-row"><span>Transparence Liquid Glass</span><input id="settings-glass" type="range" min="0" max="100" value="${Math.round((state.prefs.glass??.48)*100)}"></div><div class="setting-row"><span>Animations réduites</span><input id="settings-motion" type="checkbox" ${state.prefs.reducedMotion?'checked':''}></div><div class="setting-row"><span>Masquer automatiquement le Dock</span><input id="settings-autohide" type="checkbox" ${state.prefs.dockAutoHide?'checked':''}></div><div class="setting-row"><span>Couleur d’accent</span><input id="settings-accent" type="color" value="${state.prefs.accent||'#0a84ff'}"></div>`;el.querySelector('#settings-dock').oninput=e=>savePrefs({dockSize:Number(e.target.value)});el.querySelector('#settings-sound').onchange=e=>savePrefs({sounds:e.target.checked});el.querySelector('#setting-theme').onchange=e=>savePrefs({theme:e.target.value});el.querySelector('#setting-wallpaper').onchange=e=>savePrefs({wallpaper:e.target.value,wallpaperAsset:{type:'default'},wallpaperDriveFileId:null,wallpaperImage:null});el.querySelector('#settings-glass').oninput=e=>savePrefs({glass:Number(e.target.value)/100});el.querySelector('#settings-motion').onchange=e=>savePrefs({reducedMotion:e.target.checked});el.querySelector('#settings-autohide').onchange=e=>savePrefs({dockAutoHide:e.target.checked});el.querySelector('#settings-accent').oninput=e=>savePrefs({accent:e.target.value});return;}if(tab==='desktop'){el.innerHTML=`<h2>Bureau et Dock</h2><div class="setting-row"><span>Taille du Dock</span><input id="settings-dock" type="range" min="70" max="120" value="${state.prefs.dockSize||100}"></div><div class="setting-row"><span>Masquer automatiquement le Dock</span><input id="settings-autohide" type="checkbox" ${state.prefs.dockAutoHide?'checked':''}></div><div class="setting-row"><span>Réinitialiser les positions du bureau</span><button class="tool-button" id="reset-desktop">Réinitialiser</button></div><p class="muted small">Les positions des icônes et les dimensions des fenêtres sont synchronisées dans vos préférences Firestore.</p>`;el.querySelector('#settings-dock').oninput=e=>savePrefs({dockSize:Number(e.target.value)});el.querySelector('#settings-autohide').onchange=e=>savePrefs({dockAutoHide:e.target.checked});el.querySelector('#reset-desktop').onclick=async()=>{if(confirm('Réinitialiser les positions des icônes et fenêtres ?')){for(const item of state.items.filter(i=>i.desktopPosition))await updateItem(item.id,{desktopPosition:null});await savePrefs({desktopPositions:{},windowGeometry:{}});notify('Bureau','Les positions ont été réinitialisées.');}};return;}if(tab==='wallpaper'){el.innerHTML=`<h2>Fond d’écran</h2><p class="muted small">Choisissez un fond intégré ou une photo personnelle déjà importée dans Drive.</p><div class="wallpaper-settings-grid"><button data-wallpaper="golden-gate"><img src="assets/wallpapers/thumbs/golden-gate-sunset.jpg" alt=""><span>Golden Gate</span></button><button data-wallpaper="golden-bay"><img src="assets/wallpapers/thumbs/golden-gate-bay.jpg" alt=""><span>Baie</span></button><button data-wallpaper="yosemite"><img src="assets/wallpapers/thumbs/yosemite-valley.jpg" alt=""><span>Yosemite</span></button><button data-wallpaper="big-sur"><img src="assets/wallpapers/thumbs/big-sur-mcway-falls.jpg" alt=""><span>Big Sur</span></button><button data-wallpaper="fog"><img src="assets/wallpapers/thumbs/big-sur-fog.jpg" alt=""><span>Brume</span></button></div><button class="tool-button" id="wallpaper-custom">Plus d’options…</button>`;el.querySelectorAll('[data-wallpaper]').forEach(b=>b.onclick=()=>savePrefs({wallpaper:b.dataset.wallpaper,wallpaperAsset:{type:'default'},wallpaperDriveFileId:null,wallpaperImage:null}));el.querySelector('#wallpaper-custom').onclick=()=>window.ggWallpaper?.open(el.querySelector('#wallpaper-custom'));return;}if(tab==='sync'){el.innerHTML=`<h2>Synchronisation</h2><div class="setting-row"><span>État Firestore<small>Vos notes, réglages et métadonnées sont synchronisés.</small></span><b>${state.ownerReady?'Connecté':'Non connecté'}</b></div><div class="setting-row"><span>Google Drive<small>${state.driveAccountEmail?escapeHtml(state.driveAccountEmail):'Stockage personnel de vos fichiers'}</small></span><b>${driveReady()?'Connecté':'Non connecté'}</b></div><button class="tool-button primary-button" id="drive-connect">${driveReady()?'Reconnecter Google Drive':'Connecter Google Drive'}</button><div class="setting-row"><span>Quota Drive utilisé</span><b>${state.driveQuota?.usage?formatBytes(Number(state.driveQuota.usage)):'Indisponible'}</b></div><div class="setting-row"><span>Quota Drive restant</span><b>${state.driveQuota?.limit&&state.driveQuota?.usage?formatBytes(Number(state.driveQuota.limit)-Number(state.driveQuota.usage)):'Indisponible'}</b></div><button class="tool-button" id="sync-reload">Recharger les données</button><p class="muted small">Le compte Drive doit correspondre à ${escapeHtml(user.email||'votre compte OS')}. Les jetons restent uniquement en mémoire.</p>`;el.querySelector('#drive-connect').onclick=connectDrive;el.querySelector('#sync-reload').onclick=()=>{cleanupListeners();listenWorkspace();notify('Synchronisation','Écouteurs Firestore réactivés.');};return;}if(tab==='data'){el.innerHTML=`<h2>Données personnelles</h2><p class="muted small">Exportez les métadonnées, notes et réglages au format JSON. Les fichiers binaires ne sont pas inclus.</p><button class="tool-button" id="export-json">Exporter mes données</button><div class="setting-row"><span>Réinitialiser les réglages<small>Les fichiers et notes ne seront pas supprimés.</small></span><button class="tool-button" id="reset-prefs">Réinitialiser</button></div>`;el.querySelector('#export-json').onclick=exportData;el.querySelector('#reset-prefs').onclick=async()=>{if(confirm('Réinitialiser les réglages sans supprimer les fichiers ?'))await savePrefs({theme:'dark',wallpaper:'golden-gate',dockSize:100,sounds:true,reducedMotion:false,accent:'#8d9cff'});};return;}if(tab==='about'){el.innerHTML=`<h2>À propos de Jacopo OS Portal</h2><p>Version 4.0 · macOS 27 Golden Gate</p><p class="muted small">Un bureau web personnel, multi-appareil et multi-utilisateur, propulsé par Firebase et Google Drive.</p><p><a href="privacy.html" target="_blank" rel="noopener">Politique de confidentialité</a></p>`;return;}el.innerHTML=`<h2>Général</h2><div class="setting-row"><span>Jacopo OS Portal<small>Votre bureau personnel synchronisé</small></span><b>Version 4.0</b></div><div class="setting-row"><span>Session Google</span><b>Active</b></div><div class="setting-row"><span>Éléments enregistrés</span><b>${state.items.filter(i=>!i.deleted).length}</b></div><p class="muted small">Chaque compte Google possède son propre espace Firestore, isolé par UID.</p>`;}
 function settingSelect(label,key,options){return `<div class="setting-row"><span>${label}</span><select id="setting-${key}" class="tool-input">${options.map(([v,l])=>`<option value="${v}" ${state.prefs[key]===v?'selected':''}>${l}</option>`).join('')}</select></div>`;}
-async function savePrefs(patch){state.prefs={...state.prefs,...patch};applyPrefs();renderDesktopIcons();try{await state.fb.setDoc(state.fb.doc(state.db,'users',state.user.uid,'settings','preferences'),state.prefs,{merge:true});}catch(e){notify('Réglages non enregistrés',codeMessage(e));}}
+async function savePrefs(patch){state.prefs={...state.prefs,...patch};applyPrefs();renderDesktopIcons();try{await state.fb.setDoc(state.fb.doc(state.db,'users',state.user.uid,'settings','preferences'),state.prefs,{merge:true});return true;}catch(e){notify('Réglages non enregistrés',codeMessage(e));return false;}}
 async function exportData(){const data={exportedAt:new Date().toISOString(),user:{email:state.user.email,displayName:state.user.displayName},preferences:state.prefs,items:state.items,bookmarks:state.bookmarks};const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='jacopo-os-export.json';a.click();URL.revokeObjectURL(url);}
 function renderTrash(target){const deleted=state.items.filter(i=>i.deleted);target.innerHTML=`<div class="app-toolbar"><b>Corbeille</b><span class="muted tiny">${deleted.length} élément(s)</span><span style="flex:1"></span><button class="tool-button" id="trash-empty">Vider la corbeille</button></div>${deleted.length?`<div class="file-grid">${deleted.map(i=>`<div class="file-card"><span class="file-icon">${ICONS[i.type==='folder'?'folder':fileKind(i)]||ICONS.other}</span><span>${escapeHtml(i.name)}</span><button class="tool-button" data-restore="${i.id}">Restaurer</button><button class="tool-button" data-delete="${i.id}">Supprimer</button></div>`).join('')}</div>`:`<div class="empty-state"><div class="empty-icon"><span class="system-glyph trash-glyph" aria-hidden="true"></span></div><h3>La corbeille est vide</h3><p>Les éléments supprimés apparaîtront ici avant leur suppression définitive.</p></div>`}`;target.querySelector('#trash-empty').onclick=async()=>{if(confirm('Supprimer définitivement tous les éléments de la corbeille ?'))for(const i of deleted)await permanentlyDelete(i);};target.querySelectorAll('[data-restore]').forEach(b=>b.onclick=async()=>{const item=deleted.find(i=>i.id===b.dataset.restore);if(item?.driveFileId){if(!driveReady()){notify('Google Drive','Reconnectez Drive pour restaurer ce fichier.');return;}try{await driveApi(`files/${encodeURIComponent(item.driveFileId)}`,{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({trashed:false})});}catch(e){notify('Restauration Drive',e.message);return;}}await updateItem(b.dataset.restore,{deleted:false,deletedAt:null});});target.querySelectorAll('[data-delete]').forEach(b=>b.onclick=()=>{const i=deleted.find(x=>x.id===b.dataset.delete);if(i&&confirm(`Supprimer définitivement « ${i.name} » ?`))permanentlyDelete(i);});}
 async function logout(){try{cleanupListeners();await state.fb.signOut(state.auth);showLogin();}catch(e){notify('Déconnexion',codeMessage(e));}}
@@ -1617,7 +1618,7 @@ const v7SetStatus=(text,kind='info')=>{const el=document.querySelector('[data-v7
 
 function v7InstallPWA(){
  if('serviceWorker' in navigator && location.protocol!=='file:'){
-  navigator.serviceWorker.register(new URL('service-worker.js?v=11.0',document.baseURI)).then(reg=>{reg.update().catch(()=>{});}).catch(err=>console.warn('Service Worker non disponible',err));
+  navigator.serviceWorker.register(new URL('service-worker.js?v=12.0',document.baseURI)).then(reg=>{reg.update().catch(()=>{});}).catch(err=>console.warn('Service Worker non disponible',err));
  }
  const update=()=>{if(!navigator.onLine)v7SetStatus('Hors ligne · les fichiers déjà chargés restent visibles, les services cloud sont indisponibles.','warning');else v7SetStatus('');};
  window.addEventListener('online',update);window.addEventListener('offline',update);update();
@@ -2628,7 +2629,7 @@ setTimeout(()=>{try{v9RefreshLogos();v9InstallDock();v9ChromePolish();}catch(e){
 
 
 /* Jacopo OS Portal V10 — couche Golden Gate et suite de création */
-const JACOPO_V10_VERSION='11.0';
+const JACOPO_V10_VERSION='12.0';
 const V10_APP_LABELS={
  explorer:'Finder',notes:'Notes',photos:'Photos',music:'Musique',browser:'Navigateur',settings:'Réglages',trash:'Corbeille',shop:'Shop',wallet:'Portefeuille',calendar:'Calendrier',reminders:'Rappels',calculator:'Calculatrice',clock:'Horloge',weather:'Météo',notifications:'Notifications',terminal:'Terminal',
  'jacopo-text':'Jacopo Texte','jacopo-sheet':'Jacopo Tableur','jacopo-slides':'Jacopo Présentation','jacopo-pdf':'Jacopo PDF','studio-photo':'Studio Photo','jacopo-draw':'Jacopo Dessin','jacopo-video':'Jacopo Vidéo',translator:'Traducteur'
@@ -2691,9 +2692,53 @@ async function v10RenderSheet(target,extra={}){
   });
   selectCell(selected.r,selected.c,false);renderTabs();
  };
- const buildWorkbook=async()=>{const x=await v6LoadLib('xlsx'),wb=x.utils.book_new();sheets.forEach((s,i)=>{const ws=x.utils.aoa_to_sheet(s.data);s.data.forEach((row,r)=>row.forEach((v,c)=>{const addr=x.utils.encode_cell({r,c}),style=cellStyles[`${i}:${r}:${c}`];if(typeof v==='string'&&v.startsWith('='))ws[addr]={...(ws[addr]||{}),t:'n',f:v6ExcelFormula(v)};if(style?.format&&ws[addr]){const formats={number:'#,##0.####',currency:'[$€-fr-FR] #,##0.00',percent:'0.00%',date:'dd/mm/yyyy'};if(formats[style.format])ws[addr].z=formats[style.format];}}));x.utils.book_append_sheet(wb,ws,(s.name||`Feuille ${i+1}`).slice(0,31));});return {x,wb};};
+ const buildWorkbook=async()=>{
+  const x=await v6LoadLib('xlsx'),wb=x.utils.book_new();
+  sheets.forEach((s,i)=>{
+   const ws=x.utils.aoa_to_sheet(s.data);
+   s.data.forEach((row,r)=>row.forEach((v,c)=>{
+    const addr=x.utils.encode_cell({r,c}),style=cellStyles[`${i}:${r}:${c}`];
+    if(typeof v==='string'&&v.startsWith('='))ws[addr]={...(ws[addr]||{}),t:'n',f:v6ExcelFormula(v)};
+    if(style?.format&&ws[addr]){const formats={number:'#,##0.####',currency:'[$€-fr-FR] #,##0.00',percent:'0.00%',date:'dd/mm/yyyy'};if(formats[style.format])ws[addr].z=formats[style.format];}
+   }));
+   x.utils.book_append_sheet(wb,ws,(s.name||`Feuille ${i+1}`).slice(0,31));
+  });
+  const meta=target.__v12SheetMeta||{},metaPayload={version:1,validations:meta.validations||{},conditions:meta.conditions||{}};
+  const json=encodeJacopoSheetMetadata(metaPayload);
+  if(Object.keys(metaPayload.validations).length||Object.keys(metaPayload.conditions).length){
+   const metaWs=x.utils.aoa_to_sheet([['JACOPO_OS_PORTAL_V12'],[json]]);
+   x.utils.book_append_sheet(wb,metaWs,JACOPO_META_SHEET);
+   wb.Workbook=wb.Workbook||{};wb.Workbook.Sheets=Array.isArray(wb.Workbook.Sheets)?wb.Workbook.Sheets:[];
+   const metaIndex=wb.SheetNames.indexOf(JACOPO_META_SHEET);
+   for(let i=0;i<wb.SheetNames.length;i++){
+    const entry=wb.Workbook.Sheets[i]||{};
+    wb.Workbook.Sheets[i]={...entry,name:entry.name||wb.SheetNames[i],sheetId:entry.sheetId||i+1,Hidden:i===metaIndex?1:(entry.Hidden||0)};
+   }
+  }
+  return {x,wb};
+ };
  async function save(silent=false){try{if(!driveReady())throw new Error('Connectez Google Drive pour enregistrer le classeur.');const {x,wb}=await buildWorkbook(),out=x.write(wb,{bookType:'xlsx',type:'array'}),blob=new Blob([out],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});savedDriveId=await v6DriveSave(v10SafeFileBase(name,'xlsx'),blob,blob.type,savedDriveId);status.textContent='Enregistré dans Google Drive';if(!silent)notify('Jacopo Tableur','Classeur enregistré avec ses feuilles.','success');return true;}catch(e){status.textContent='En attente d’enregistrement';if(!silent)notify('Jacopo Tableur',e.message,'error');return false;}}
- async function loadWorkbook(blob,fileName){const x=await v6LoadLib('xlsx'),wb=x.read(await blob.arrayBuffer(),{type:'array',cellFormula:true});sheets=wb.SheetNames.map((sheetName,sheetIndex)=>{const ws=wb.Sheets[sheetName],data=x.utils.sheet_to_json(ws,{header:1,defval:'',raw:true}),rows=data.map(row=>[...row]);Object.keys(ws).forEach(address=>{if(address[0]==='!')return;const cell=x.utils.decode_cell(address),format=String(ws[address]?.z||'');if(format){let kind=null;if(format.includes('%'))kind='percent';else if(/[€$£]/.test(format))kind='currency';else if(x.SSF?.is_date?.(format))kind='date';else if(/0|#/.test(format))kind='number';if(kind)cellStyles[`${sheetIndex}:${cell.r}:${cell.c}`]={format:kind};}if(ws[address]?.f){while(rows.length<=cell.r)rows.push([]);rows[cell.r][cell.c]='='+ws[address].f.replace(/^=/,'');}});return {name:sheetName,data:rows.length?rows:[['']]};});if(!sheets.length)sheets=[{name:'Feuille 1',data:[['']]}];active=0;selected={r:0,c:0};if(fileName)name=fileName;target.querySelector('[data-v10-book-name]').value=name;draw();status.textContent=`${sheets.length} feuille(s) importée(s)`;}
+ async function loadWorkbook(blob,fileName){
+  const x=await v6LoadLib('xlsx'),wb=x.read(await blob.arrayBuffer(),{type:'array',cellFormula:true});
+  const metaName=JACOPO_META_SHEET;
+  const metaWs=wb.Sheets[metaName],metaRows=metaWs?x.utils.sheet_to_json(metaWs,{header:1,defval:'',raw:true}):[];
+  const meta=decodeJacopoSheetMetadata(metaRows?.[1]?.[0]||'');
+  if(metaWs&&!metaRows?.[1]?.[0])console.warn('Métadonnées Jacopo vides : aucune règle restaurée.');
+  target.__v12SheetMeta=meta;
+  const visibleNames=wb.SheetNames.filter(sheetName=>sheetName!==metaName);
+  sheets=visibleNames.map((sheetName,sheetIndex)=>{
+   const ws=wb.Sheets[sheetName],data=x.utils.sheet_to_json(ws,{header:1,defval:'',raw:true}),rows=data.map(row=>[...row]);
+   Object.keys(ws).forEach(address=>{
+    if(address[0]==='!')return;
+    const cell=x.utils.decode_cell(address),format=String(ws[address]?.z||'');
+    if(format){let kind=null;if(format.includes('%'))kind='percent';else if(/[€$£]/.test(format))kind='currency';else if(x.SSF?.is_date?.(format))kind='date';else if(/0|#/.test(format))kind='number';if(kind)cellStyles[`${sheetIndex}:${cell.r}:${cell.c}`]={format:kind};}
+    if(ws[address]?.f){while(rows.length<=cell.r)rows.push([]);rows[cell.r][cell.c]='='+ws[address].f.replace(/^=/,'');}
+   });
+   return {name:sheetName,data:rows.length?rows:[['']]};
+  });
+  if(!sheets.length)sheets=[{name:'Feuille 1',data:[['']]}];
+  active=0;selected={r:0,c:0};if(fileName)name=fileName;target.querySelector('[data-v10-book-name]').value=name;draw();status.textContent=`${sheets.length} feuille(s) importée(s)${Object.keys(meta.validations).length||Object.keys(meta.conditions).length?' · règles Jacopo restaurées':''}`;
+ }
  if(item){try{await loadWorkbook(extra.blob||await v6GetItemBlob(item),item.name);}catch(e){status.textContent='Ouverture impossible';notify('Jacopo Tableur',e.message,'error');}}
  const nameInput=target.querySelector('[data-v10-book-name]');nameInput.onchange=()=>{name=nameInput.value||'Sans titre.xlsx';markDirty();};
  target.querySelector('[data-v6-action="new"]').onclick=()=>{if(!confirm('Créer un nouveau classeur ?'))return;snapshot();sheets=[{name:'Feuille 1',data:Array.from({length:40},()=>Array(16).fill(''))}];active=0;name='Sans titre.xlsx';nameInput.value=name;selected={r:0,c:0};draw();status.textContent='Nouveau classeur';};
@@ -2724,16 +2769,16 @@ async function v10RenderSlides(target,extra={}){
  let slides=[{title:'Bienvenue',body:'Votre présentation Jacopo OS',image:null,background:'#ffffff',notes:'',transition:'fade'}],active=0,name='Sans titre.pptx',projectDriveId=null,pptxDriveId=null;
  const item=extra.itemId?state.items.find(x=>x.id===extra.itemId):null;if(item)name=item.name.replace(/\.jdeck\.json$/i,'.pptx');
  target.innerHTML=`${v6DocumentHeader('Jacopo Présentation',`<input class="v6-inline-name" data-v10-deck-name value="${escapeHtml(name)}" aria-label="Nom de la présentation"><button class="tool-button" data-v10-slide-new>Nouveau</button><button class="tool-button" data-v10-slide-add>＋ Diapositive</button><button class="tool-button" data-v10-slide-duplicate>Dupliquer</button><button class="tool-button" data-v10-slide-delete>Supprimer</button><button class="tool-button" data-v10-project-save>Enregistrer Drive</button><button class="tool-button" data-v10-project-export>Projet Jacopo</button><button class="tool-button" data-v10-project-open>Ouvrir projet</button><button class="tool-button" data-v10-slide-up>Monter</button><button class="tool-button" data-v10-slide-down>Descendre</button><button class="tool-button" data-v10-pptx-export>Exporter PPTX</button><button class="tool-button" data-v10-pdf-export>PDF / Imprimer</button><button class="primary-button" data-v10-present>Présenter</button>`)}
- <div class="v10-slides-workspace"><aside class="v10-slides-rail"><div class="v10-slides-rail-head"><b>Diapositives</b><span data-v10-slide-count>1</span></div><div data-v10-slide-list></div><button type="button" class="tool-button" data-v10-slide-rail-add>＋ Ajouter</button></aside><main class="v10-slide-workarea"><div class="v10-slide-stage"><article class="v10-slide-canvas" data-v10-slide-canvas><input data-v10-slide-title value="Bienvenue" aria-label="Titre de la diapositive"><textarea data-v10-slide-body aria-label="Contenu de la diapositive">Votre présentation Jacopo OS</textarea><img data-v10-slide-image alt="Visuel de la diapositive" hidden></article></div><div class="v10-slide-notes"><label>Notes du présentateur<textarea data-v10-slide-notes rows="2" placeholder="Notes privées pour accompagner cette diapositive…"></textarea></label></div></main><aside class="v10-slide-inspector"><b>Inspecteur</b><label>Thème<select data-v10-slide-theme><option value="light">Clair</option><option value="dark">Sombre</option><option value="blue">Bleu</option><option value="sand">Sable</option></select></label><label>Transition<select data-v11-slide-transition><option value="none">Aucune</option><option value="fade" selected>Fondu</option><option value="slide">Glissement</option><option value="zoom">Zoom doux</option></select></label><label>Disposition<select data-v10-slide-layout><option value="title">Titre et texte</option><option value="title-only">Titre seul</option><option value="quote">Citation</option></select></label><label>Couleur de fond<input type="color" data-v10-slide-color value="#ffffff"></label><label class="v10-file-action">Ajouter une image<input type="file" data-v10-slide-image-file accept="image/*" hidden></label><button type="button" class="tool-button" data-v10-slide-remove-image>Retirer l’image</button><p class="v8-hint">Le projet Jacopo (.jdeck.json) conserve titres, contenus, images intégrées, thèmes et notes. Le fichier PPTX est un export de présentation.</p></aside></div><input type="file" data-v10-project-file accept=".jdeck.json,.json" hidden><div class="v6-doc-foot">Les projets Jacopo sont modifiables. L’ouverture et l’édition de PPTX tiers ne sont pas encore prises en charge ; les exports PPTX sont compatibles avec PowerPoint et les logiciels de présentation qui lisent ce format.</div>`;
+ <div class="v10-slides-workspace"><aside class="v10-slides-rail"><div class="v10-slides-rail-head"><b>Diapositives</b><span data-v10-slide-count>1</span></div><div data-v10-slide-list></div><button type="button" class="tool-button" data-v10-slide-rail-add>＋ Ajouter</button></aside><main class="v10-slide-workarea"><div class="v10-slide-stage"><article class="v10-slide-canvas" data-v10-slide-canvas><input data-v10-slide-title value="Bienvenue" aria-label="Titre de la diapositive"><textarea data-v10-slide-body aria-label="Contenu de la diapositive">Votre présentation Jacopo OS</textarea><img data-v10-slide-image alt="Visuel de la diapositive" hidden></article></div><div class="v10-slide-notes"><label>Notes du présentateur<textarea data-v10-slide-notes rows="2" placeholder="Notes privées pour accompagner cette diapositive…"></textarea></label></div></main><aside class="v10-slide-inspector"><b>Inspecteur</b><label>Thème<select data-v10-slide-theme><option value="light">Clair</option><option value="dark">Sombre</option><option value="blue">Bleu</option><option value="sand">Sable</option></select></label><label>Transition<select data-v11-slide-transition><option value="none">Aucune</option><option value="fade" selected>Fondu</option><option value="slide">Glissement</option><option value="zoom">Zoom doux</option></select></label><label>Disposition<select data-v10-slide-layout><option value="title">Titre et texte</option><option value="title-only">Titre seul</option><option value="quote">Citation</option></select></label><label>Couleur de fond<input type="color" data-v10-slide-color value="#ffffff"></label><label class="v10-file-action">Ajouter une image<input type="file" data-v10-slide-image-file accept="image/*" hidden></label><button type="button" class="tool-button" data-v10-slide-remove-image>Retirer l’image</button><p class="v8-hint">Le projet Jacopo (.jdeck.json) conserve titres, contenus, images intégrées, thèmes, notes et transitions. Le fichier PPTX est un export de présentation.</p></aside></div><input type="file" data-v10-project-file accept=".jdeck.json,.json" hidden><div class="v6-doc-foot">Les projets Jacopo sont modifiables. L’ouverture et l’édition de PPTX tiers ne sont pas encore prises en charge ; les exports PPTX sont compatibles avec PowerPoint et les logiciels de présentation qui lisent ce format.</div>`;
  const status=target.querySelector('[data-save-state]'),title=target.querySelector('[data-v10-slide-title]'),body=target.querySelector('[data-v10-slide-body]'),notes=target.querySelector('[data-v10-slide-notes]'),nameInput=target.querySelector('[data-v10-deck-name]'),canvas=target.querySelector('[data-v10-slide-canvas]');
  const sync=()=>{if(!slides[active])return;slides[active]={...slides[active],title:title.value,body:body.value,notes:notes.value,background:target.querySelector('[data-v10-slide-color]').value,theme:target.querySelector('[data-v10-slide-theme]').value,layout:target.querySelector('[data-v10-slide-layout]').value,transition:target.querySelector('[data-v11-slide-transition]')?.value||slides[active].transition||'fade'};};
  const drawList=()=>{target.querySelector('[data-v10-slide-list]').innerHTML=slides.map((s,i)=>`<button type="button" class="v10-slide-thumb ${i===active?'active':''}" data-v10-slide-index="${i}"><span>${i+1}</span><b>${escapeHtml(s.title||'Sans titre')}</b><small>${escapeHtml((s.body||'').slice(0,45))}</small></button>`).join('');target.querySelector('[data-v10-slide-count]').textContent=String(slides.length);target.querySelectorAll('[data-v10-slide-index]').forEach(b=>b.onclick=()=>select(Number(b.dataset.v10SlideIndex)));};
  const updateCanvas=()=>{const s=slides[active];canvas.dataset.theme=s.theme||'light';canvas.dataset.layout=s.layout||'title';canvas.dataset.transition=s.transition||'fade';canvas.style.background=s.background||'#fff';title.value=s.title||'';body.value=s.body||'';notes.value=s.notes||'';target.querySelector('[data-v10-slide-theme]').value=s.theme||'light';target.querySelector('[data-v10-slide-layout]').value=s.layout||'title';target.querySelector('[data-v10-slide-color]').value=s.background||'#fff';const img=target.querySelector('[data-v10-slide-image]');img.src=s.image||'';img.hidden=!s.image;body.hidden=(s.layout==='title-only');};
  const select=i=>{sync();active=Math.max(0,Math.min(slides.length-1,i));updateCanvas();drawList();};
  const dirty=()=>{status.textContent='Modifications non enregistrées';clearTimeout(state.v10SlidesTimer);state.v10SlidesTimer=setTimeout(()=>saveProject(true),3500);};
- async function saveProject(silent=false){sync();try{if(!driveReady())throw new Error('Connectez Google Drive pour enregistrer le projet.');const base=name.replace(/\.pptx$/i,'').replace(/\.jdeck\.json$/i,'');const payload={format:'jacopo-deck',version:1,name:base,updatedAt:new Date().toISOString(),slides};const blob=new Blob([JSON.stringify(payload,null,2)],{type:'application/json'});projectDriveId=await v6DriveSave(`${base}.jdeck.json`,blob,'application/json',projectDriveId);status.textContent='Projet enregistré dans Drive';if(!silent)notify('Jacopo Présentation','Projet Jacopo enregistré.','success');return true;}catch(e){status.textContent='Projet non synchronisé';if(!silent)notify('Présentation',e.message,'error');return false;}}
+ async function saveProject(silent=false){sync();try{if(!driveReady())throw new Error('Connectez Google Drive pour enregistrer le projet.');const base=name.replace(/\.pptx$/i,'').replace(/\.jdeck\.json$/i,'');const payload={format:'jacopo-deck',version:2,name:base,updatedAt:new Date().toISOString(),features:{slideTransitions:true,transitionValues:['none','fade','slide','zoom']},slides:slides.map(s=>({...s,transition:['none','fade','slide','zoom'].includes(s.transition)?s.transition:'fade'}))};const blob=new Blob([JSON.stringify(payload,null,2)],{type:'application/json'});projectDriveId=await v6DriveSave(`${base}.jdeck.json`,blob,'application/json',projectDriveId);status.textContent='Projet enregistré dans Drive';if(!silent)notify('Jacopo Présentation','Projet Jacopo enregistré.','success');return true;}catch(e){status.textContent='Projet non synchronisé';if(!silent)notify('Présentation',e.message,'error');return false;}}
  async function exportPptx(download=true){sync();try{const P=await v6LoadLib('pptxgen'),Pptx=P.default||P,pptx=new Pptx();pptx.layout='LAYOUT_WIDE';pptx.author=state.user?.displayName||'Jacopo OS';pptx.subject='Présentation créée avec Jacopo OS';pptx.title=name;slides.forEach(s=>{const sl=pptx.addSlide();sl.background={color:String(s.background||'#ffffff').replace('#','').toUpperCase()};const dark=s.theme==='dark';const color=dark?'FFFFFF':'23324A';if(s.layout!=='title-only')sl.addText(s.title||'',{x:.65,y:.45,w:11.8,h:1.0,fontSize:30,bold:true,color,margin:.04,breakLine:false});else sl.addText(s.title||'',{x:.8,y:2.2,w:11.2,h:1.4,fontSize:38,bold:true,color,align:'center',margin:.05});if(s.layout==='quote')sl.addText(s.body||'',{x:1.2,y:2.1,w:10.4,h:2.5,fontSize:24,italic:true,color,align:'center',valign:'mid'});else if(s.layout!=='title-only')sl.addText(s.body||'',{x:.9,y:1.8,w:s.image?6.1:10.4,h:4.7,fontSize:18,color,breakLine:false,paraSpaceAfterPt:10,margin:.06});if(s.image)sl.addImage({data:s.image,x:7.3,y:1.75,w:4.8,h:3.5});});const blob=await pptx.write({outputType:'blob'});if(download)v6Download(blob,v10SafeFileBase(name,'pptx'));else if(driveReady())pptxDriveId=await v6DriveSave(v10SafeFileBase(name,'pptx'),blob,'application/vnd.openxmlformats-officedocument.presentationml.presentation',pptxDriveId);return blob;}catch(e){notify('Export PPTX',e.message,'error');return null;}}
- async function loadProject(blob){const project=JSON.parse(await blob.text());if(project.format!=='jacopo-deck'||!Array.isArray(project.slides))throw new Error('Ce fichier n’est pas un projet Jacopo Présentation reconnu.');slides=project.slides.map(s=>({title:String(s.title||''),body:String(s.body||''),notes:String(s.notes||''),image:s.image||null,background:s.background||'#ffffff',theme:s.theme||'light',layout:s.layout||'title',transition:s.transition||'fade'}));active=0;drawList();updateCanvas();status.textContent='Projet ouvert';}
+ async function loadProject(blob){const project=JSON.parse(await blob.text());if(project.format!=='jacopo-deck'||!Array.isArray(project.slides))throw new Error('Ce fichier n’est pas un projet Jacopo Présentation reconnu.');slides=project.slides.map(s=>({title:String(s.title||''),body:String(s.body||''),notes:String(s.notes||''),image:s.image||null,background:s.background||'#ffffff',theme:s.theme||'light',layout:s.layout||'title',transition:['none','fade','slide','zoom'].includes(s.transition)?s.transition:'fade'}));active=0;drawList();updateCanvas();status.textContent='Projet ouvert';}
  if(item){try{const blob=extra.blob||await v6GetItemBlob(item);if(/\.jdeck\.json$/i.test(item.name)){await loadProject(blob);projectDriveId=item.driveFileId;}else{status.textContent='PPTX tiers : import modifiable non disponible';notify('Présentation','Ce fichier PPTX peut être conservé et téléchargé, mais son contenu ne peut pas encore être importé comme projet Jacopo.');}}catch(e){notify('Ouverture du projet',e.message,'error');}}
  nameInput.onchange=()=>{name=nameInput.value||'Sans titre.pptx';dirty();};
  title.oninput=()=>{sync();drawList();dirty();};body.oninput=()=>{sync();drawList();dirty();};notes.oninput=()=>{sync();dirty();};
@@ -2744,7 +2789,7 @@ async function v10RenderSlides(target,extra={}){
  target.querySelector('[data-v10-slide-duplicate]').onclick=()=>{sync();slides.splice(active+1,0,v10Clone(slides[active]));select(active+1);dirty();};
  target.querySelector('[data-v10-slide-delete]').onclick=()=>{if(slides.length===1)return notify('Présentation','Une présentation doit conserver au moins une diapositive.');if(!confirm('Supprimer cette diapositive ?'))return;slides.splice(active,1);active=Math.max(0,active-1);updateCanvas();drawList();dirty();};
  target.querySelector('[data-v10-project-save]').onclick=()=>saveProject(false);
- target.querySelector('[data-v10-project-export]').onclick=()=>{sync();const base=name.replace(/\.pptx$/i,'').replace(/\.jdeck\.json$/i,'');const payload={format:'jacopo-deck',version:1,name:base,updatedAt:new Date().toISOString(),slides};v10DownloadText(JSON.stringify(payload,null,2),v10SafeFileBase(base,'jdeck.json'),'application/json;charset=utf-8');};
+ target.querySelector('[data-v10-project-export]').onclick=()=>{sync();const base=name.replace(/\.pptx$/i,'').replace(/\.jdeck\.json$/i,'');const payload={format:'jacopo-deck',version:2,name:base,updatedAt:new Date().toISOString(),features:{slideTransitions:true,transitionValues:['none','fade','slide','zoom']},slides:slides.map(s=>({...s,transition:['none','fade','slide','zoom'].includes(s.transition)?s.transition:'fade'}))};v10DownloadText(JSON.stringify(payload,null,2),v10SafeFileBase(base,'jdeck.json'),'application/json;charset=utf-8');};
  const projectFile=target.querySelector('[data-v10-project-file]');target.querySelector('[data-v10-project-open]').onclick=()=>projectFile.click();projectFile.onchange=async e=>{const f=e.target.files?.[0];if(!f)return;try{await loadProject(f);projectDriveId=null;name=f.name.replace(/\.jdeck\.json$/i,'.pptx');nameInput.value=name;}catch(err){notify('Projet Jacopo',err.message,'error');}};
  target.querySelector('[data-v10-slide-up]').onclick=()=>{if(active<1)return;sync();[slides[active-1],slides[active]]=[slides[active],slides[active-1]];active--;updateCanvas();drawList();dirty();};
  target.querySelector('[data-v10-slide-down]').onclick=()=>{if(active>=slides.length-1)return;sync();[slides[active+1],slides[active]]=[slides[active],slides[active+1]];active++;updateCanvas();drawList();dirty();};
@@ -2883,7 +2928,7 @@ const JACOPO_V11_VERSION='11.0';
 
 function v11ApplyVisualState(){
  const root=document.documentElement,p=state?.prefs||{};
- root.dataset.jacopoVersion='11.0';
+ root.dataset.jacopoVersion='12.0';
  root.classList.toggle('v11-high-contrast',!!p.highContrast);
  root.classList.toggle('v11-reduce-transparency',!!p.reduceTransparency||!!window.matchMedia?.('(prefers-reduced-transparency: reduce)').matches);
  root.classList.toggle('v11-reduced-motion',!!p.reducedMotion||!!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches);
@@ -2905,24 +2950,30 @@ v6RenderSheet=async function(target,extra={}){
  target.classList.add('v11-sheet-app');
  const bar=document.createElement('div');bar.className='v11-sheet-probar';bar.innerHTML=`<label class="v11-sheet-search-label">Rechercher dans la feuille <input type="search" data-v11-search placeholder="Valeur affichée…" aria-label="Rechercher dans la feuille"></label><button type="button" class="tool-button" data-v11-search-next>Suivant</button><button type="button" class="tool-button" data-v11-freeze aria-pressed="false">Geler la première colonne</button><button type="button" class="tool-button" data-v11-conditional>Format conditionnel</button><button type="button" class="tool-button" data-v11-validation>Validation…</button><span data-v11-search-count aria-live="polite">Prêt</span>`;
  ribbon.after(bar);
- const rules=target.__v11Validation||(target.__v11Validation={}),search=bar.querySelector('[data-v11-search]'),count=bar.querySelector('[data-v11-search-count]');let found=[],currentHit=-1,condition=null;
- const address=input=>`${Number(input.dataset.v10R)}:${Number(input.dataset.v10C)}`;
+ const meta=target.__v12SheetMeta||(target.__v12SheetMeta={version:1,validations:{},conditions:{}});meta.validations=meta.validations||{};meta.conditions=meta.conditions||{};
+ const legacyRules=target.__v11Validation||{};for(const [key,value] of Object.entries(legacyRules)){const migrated=`0:${key}`;if(!meta.validations[migrated])meta.validations[migrated]=value;}
+ const rules=meta.validations,search=bar.querySelector('[data-v11-search]'),count=bar.querySelector('[data-v11-search-count]');let found=[],currentHit=-1,condition=null;
+ const sheetIndex=()=>Number(target.querySelector('[data-v10-sheet-tab].active')?.dataset.v10SheetTab||0);
+ const address=input=>`${sheetIndex()}:${Number(input.dataset.v10R)}:${Number(input.dataset.v10C)}`;
+ let persistTimer=0;const persistMeta=()=>{const status=target.querySelector('[data-save-state]');if(status)status.textContent='Règles du classeur modifiées';clearTimeout(persistTimer);if(driveReady())persistTimer=setTimeout(()=>target.querySelector('[data-v6-action="save"]')?.click(),500);};
  const nextHit=(moveFocus=true)=>{if(!found.length)return;found[currentHit]?.classList.remove('v11-search-current');currentHit=(currentHit+1)%found.length;const el=found[currentHit];el.classList.add('v11-search-current');el.scrollIntoView({block:'nearest',inline:'nearest'});if(moveFocus)el.focus();count.textContent=`${currentHit+1} / ${found.length}`;};
  const runSearch=()=>{const q=search.value.trim().toLocaleLowerCase('fr');found=[];currentHit=-1;grid.querySelectorAll('input[data-v10-r]').forEach(input=>{input.classList.remove('v11-search-hit','v11-search-current');if(q&&String(input.value).toLocaleLowerCase('fr').includes(q)){found.push(input);input.classList.add('v11-search-hit');}});count.textContent=q?`${found.length} résultat(s)`:'Prêt';if(found.length)nextHit(false);};
  search.addEventListener('input',runSearch);bar.querySelector('[data-v11-search-next]').onclick=()=>nextHit(true);
  const freeze=bar.querySelector('[data-v11-freeze]');freeze.onclick=()=>{const on=grid.classList.toggle('v11-freeze-first-col');freeze.setAttribute('aria-pressed',String(on));freeze.textContent=on?'Libérer la colonne':'Geler la première colonne';};
- const applyCondition=()=>{grid.querySelectorAll('td').forEach(td=>td.classList.remove('v11-condition-match'));if(!condition)return;grid.querySelectorAll('input[data-v10-r]').forEach(input=>{const raw=String(input.value).trim(),n=Number(raw.replace(',','.'));const match=condition.operator==='gte'?raw!==''&&Number.isFinite(n)&&n>=condition.value:condition.operator==='lte'?raw!==''&&Number.isFinite(n)&&n<=condition.value:raw.toLocaleLowerCase('fr').includes(condition.text);if(match)input.closest('td')?.classList.add('v11-condition-match');});};
- bar.querySelector('[data-v11-conditional]').onclick=()=>{const mode=prompt('Règle simple : tapez >=, <= ou contient.','>=');if(mode===null)return;const op=mode.trim().toLocaleLowerCase('fr');if(op==='>='||op==='<='){const raw=prompt(`Appliquer la règle ${op} à quelle valeur ?`,'0');if(raw===null)return;const n=Number(raw);if(!Number.isFinite(n))return notify('Format conditionnel','Valeur numérique invalide.');condition={operator:op==='>='?'gte':'lte',value:n};}else if(op==='contient'){const text=prompt('Mettre en évidence les cellules contenant…');if(!text)return;condition={operator:'contains',text:text.toLocaleLowerCase('fr')};}else return notify('Format conditionnel','Choisissez >=, <= ou contient.');applyCondition();notify('Tableur','Règle conditionnelle appliquée à la feuille active.','success');};
+ const applyCondition=()=>{condition=meta.conditions[sheetIndex()]||null;grid.querySelectorAll('td').forEach(td=>td.classList.remove('v11-condition-match'));if(!condition)return;grid.querySelectorAll('input[data-v10-r]').forEach(input=>{const raw=String(input.value).trim(),n=Number(raw.replace(',','.'));const match=condition.operator==='gte'?raw!==''&&Number.isFinite(n)&&n>=condition.value:condition.operator==='lte'?raw!==''&&Number.isFinite(n)&&n<=condition.value:condition.operator==='contains'&&raw.toLocaleLowerCase('fr').includes(condition.text);if(match)input.closest('td')?.classList.add('v11-condition-match');});};
+ bar.querySelector('[data-v11-conditional]').onclick=()=>{const mode=prompt('Règle simple : tapez >=, <= ou contient.','>=');if(mode===null)return;const op=mode.trim().toLocaleLowerCase('fr');if(op==='>='||op==='<='){const raw=prompt(`Appliquer la règle ${op} à quelle valeur ?`,'0');if(raw===null)return;const n=Number(raw);if(!Number.isFinite(n))return notify('Format conditionnel','Valeur numérique invalide.');condition={operator:op==='>='?'gte':'lte',value:n};}else if(op==='contient'){const text=prompt('Mettre en évidence les cellules contenant…');if(!text)return;condition={operator:'contains',text:text.toLocaleLowerCase('fr')};}else return notify('Format conditionnel','Choisissez >=, <= ou contient.');meta.conditions[sheetIndex()]=condition;applyCondition();persistMeta();notify('Tableur','Règle conditionnelle enregistrée dans le classeur.','success');};
  bar.querySelector('[data-v11-validation]').onclick=()=>{const input=grid.querySelector('td.v10-cell-selected input')||grid.querySelector('input[data-v10-r]');if(!input)return;const kind=prompt('Validation pour cette cellule : nombre, date ou liste.','nombre')?.trim().toLowerCase();if(!kind)return;if(kind==='nombre'){const minText=prompt('Valeur minimale (laisser vide pour aucune)',''),maxText=prompt('Valeur maximale (laisser vide pour aucune)','');const min=minText===''?null:Number(minText),max=maxText===''?null:Number(maxText);if((min!==null&&!Number.isFinite(min))||(max!==null&&!Number.isFinite(max))||(min!==null&&max!==null&&min>max))return notify('Validation','Bornes numériques invalides.');rules[address(input)]={kind,min,max};}
  else if(kind==='date')rules[address(input)]={kind};
  else if(kind==='liste'){const values=prompt('Valeurs autorisées, séparées par une virgule.');if(!values)return;rules[address(input)]={kind,values:values.split(',').map(x=>x.trim()).filter(Boolean)};}
- else return notify('Validation','Types disponibles : nombre, date ou liste.');input.dataset.v11Validation=kind;notify('Tableur',`Validation ${kind} définie pour ${input.getAttribute('aria-label')}. Elle s’applique à cette session d’édition.`,'success');};
+ else return notify('Validation','Types disponibles : nombre, date ou liste.');input.dataset.v11Validation=kind;persistMeta();notify('Tableur',`Validation ${kind} définie pour ${input.getAttribute('aria-label')} et enregistrée dans le classeur.`,'success');};
  grid.addEventListener('change',e=>{const input=e.target.closest('input[data-v10-r]');if(!input)return;const rule=rules[address(input)];if(!rule)return;const value=input.value.trim();let valid=true;if(rule.kind==='nombre'){const n=Number(value.replace(',','.'));valid=value!==''&&Number.isFinite(n)&&(rule.min===null||rule.min===undefined||n>=rule.min)&&(rule.max===null||rule.max===undefined||n<=rule.max);}else if(rule.kind==='date'){if(value==='')valid=true;else{const m=value.match(/^(\d{4})-(\d{2})-(\d{2})$/);if(!m)valid=false;else{const d=new Date(Date.UTC(Number(m[1]),Number(m[2])-1,Number(m[3])));valid=d.getUTCFullYear()===Number(m[1])&&d.getUTCMonth()===Number(m[2])-1&&d.getUTCDate()===Number(m[3]);}}}else if(rule.kind==='liste')valid=value===''||rule.values.includes(value);
  if(!valid){e.preventDefault();e.stopImmediatePropagation();input.value=input.dataset.raw||'';input.dispatchEvent(new Event('input',{bubbles:true}));notify('Validation refusée',`La valeur ne respecte pas la règle de cette cellule (${rule.kind}).`,'error');}
  },true);
  grid.addEventListener('input',e=>{if(e.target.matches('input[data-v10-r]')){applyCondition();if(search.value)runSearch();}},true);
  const observer=new MutationObserver(()=>{applyCondition();if(search.value)runSearch();});observer.observe(grid,{childList:true,subtree:true});
  target.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='f'){e.preventDefault();search.focus();search.select();}if((e.ctrlKey||e.metaKey)&&e.key==='Enter'&&document.activeElement===search){e.preventDefault();nextHit();}});
+ const tabsHost=target.querySelector('[data-v10-tabs]');
+ tabsHost?.addEventListener('click',()=>setTimeout(()=>{condition=meta.conditions[sheetIndex()]||null;applyCondition();},0));
  applyCondition();
 };
 
@@ -3055,3 +3106,177 @@ for(const [id,meta] of Object.entries(V11_APP_METADATA)){
  const entry=V6_CATALOG.find(x=>x.id===id);if(entry)Object.assign(entry,meta);
 }
 for(const id of [...V6_PACK_APPS,...V8_NEW_APPS])V7_APP_VERSIONS[id]='11.0.0';
+
+
+/* V12 Vidéo : sous-titres multi-entrées modifiables, synchronisés par projet et export SRT. */
+const v12VideoBase=v8VideoRender;
+v8VideoRender=function(target,extra={}){
+ target.__v12Dispose?.();
+ v12VideoBase(target,extra);
+ const footer=target.querySelector('.v8-editor-foot'),layout=target.querySelector('.v8-video-layout');
+ if(!footer||!layout||target.querySelector('[data-v12-caption-form]'))return;
+ target.querySelector('[data-v11-video-srt]')?.remove();
+ const panel=document.createElement('section');
+ panel.className='v12-caption-editor';
+ panel.innerHTML=`<div class="v12-caption-head"><div><b>Sous-titres</b><small>Créez plusieurs entrées avec leurs propres horaires. Export SRT séparé.</small></div><div class="v12-caption-actions"><label class="tool-button">Importer SRT<input type="file" accept=".srt,text/plain" data-v12-srt-import hidden></label><button type="button" class="tool-button" data-v12-srt-export>Exporter SRT</button></div></div><div class="v12-caption-workspace"><div class="v12-caption-list" data-v12-caption-list aria-label="Liste des sous-titres"><p class="muted small">Aucun sous-titre pour le moment.</p></div><form class="v12-caption-form" data-v12-caption-form><label>Début (secondes)<input type="number" min="0" step="0.1" value="0" data-v12-caption-start required></label><label>Fin (secondes)<input type="number" min="0.1" step="0.1" value="5" data-v12-caption-end required></label><label class="v12-caption-text-label">Texte<textarea rows="2" maxlength="500" data-v12-caption-text placeholder="Saisissez le sous-titre…" required></textarea></label><div class="v12-caption-buttons"><button class="primary-button" type="submit" data-v12-caption-save>Ajouter le sous-titre</button><button type="button" class="tool-button" data-v12-caption-clear>Vider</button><button type="button" class="tool-button" data-v12-caption-remove disabled>Supprimer</button></div></form></div><p class="v8-hint">Les sous-titres sont synchronisés dans vos préférences Jacopo par projet et exportés en fichier .srt. Ils ne sont pas encore incrustés dans le fichier vidéo exporté.</p>`;
+ layout.insertAdjacentElement('afterend',panel);
+ const list=panel.querySelector('[data-v12-caption-list]'),form=panel.querySelector('[data-v12-caption-form]');
+ const startInput=panel.querySelector('[data-v12-caption-start]'),endInput=panel.querySelector('[data-v12-caption-end]'),textInput=panel.querySelector('[data-v12-caption-text]');
+ const saveButton=panel.querySelector('[data-v12-caption-save]'),removeButton=panel.querySelector('[data-v12-caption-remove]');
+ const fileInput=target.querySelector('[data-video-files]');
+ const projects=()=>{const value=state.prefs?.v12VideoCaptionProjects;return value&&typeof value==='object'&&!Array.isArray(value)?{...value}:{}};
+ const normalizeCaptions=value=>Array.isArray(value)?value.slice(0,100).filter(c=>c&&typeof c==='object'&&Number.isFinite(Number(c.start))&&Number.isFinite(Number(c.end))&&Number(c.start)>=0&&Number(c.end)>Number(c.start)&&String(c.text||'').trim()).map((c,i)=>({id:String(c.id||`restored-${i}`),start:Number(c.start),end:Number(c.end),text:String(c.text).slice(0,500)})):[];
+ let projectKey=extra.itemId?`drive:${String(extra.itemId)}`:'local:empty';
+ let captions=normalizeCaptions(projects()[projectKey]),selectedId=null;
+ const id=()=>globalThis.crypto?.randomUUID?.()||`cap-${Date.now()}-${Math.random().toString(36).slice(2,8)}`;
+ const parseTime=value=>{const n=Number(value);return Number.isFinite(n)?Math.max(0,n):0;};
+ const projectSignature=files=>{const base=[...files].map(f=>`${f.name}:${f.size}:${f.lastModified}`).sort().join('|');return `local:${base.slice(0,360)||'empty'}`;};
+ const persist=async()=>{
+  const map=projects();map[projectKey]=captions.slice(0,100).map(c=>({id:String(c.id),start:Number(c.start),end:Number(c.end),text:String(c.text).slice(0,500)}));
+  const keys=Object.keys(map);if(keys.length>12){for(const key of keys.slice(0,keys.length-12))delete map[key];}
+  const saved=await savePrefs({v12VideoCaptionProjects:map});
+  const status=target.querySelector('[data-video-status]');
+  if(status)status.textContent=saved?`${captions.length} sous-titre(s) · synchronisé(s)`:`${captions.length} sous-titre(s) · non synchronisé(s)`;
+  if(!saved)notify('Sous-titres','Sous-titres conservés dans cette fenêtre ; vérifiez la connexion Firestore pour les synchroniser.','error');
+  return saved;
+ };
+ const previewCaption=()=>{
+  const screen=target.querySelector('[data-video-screen]'),video=screen?.querySelector('video');
+  if(!screen)return;
+  const time=video&&Number.isFinite(video.currentTime)?video.currentTime:0;
+  const active=captions.find(c=>time>=Number(c.start)&&time<Number(c.end));
+  let overlay=screen.querySelector('.v12-subtitle-overlay');
+  if(!active){overlay?.remove();return;}
+  if(!overlay){overlay=document.createElement('div');overlay.className='v12-subtitle-overlay';screen.append(overlay);}
+  overlay.textContent=active.text;
+ };
+ const attachPreview=()=>{
+  const screen=target.querySelector('[data-video-screen]');if(!screen)return;
+  screen.querySelectorAll('video').forEach(video=>{if(video.dataset.v12CaptionEvents)return;video.dataset.v12CaptionEvents='1';video.addEventListener('timeupdate',previewCaption);video.addEventListener('seeked',previewCaption);});
+  previewCaption();
+ };
+ const renderList=()=>{
+  captions.sort((a,b)=>a.start-b.start);
+  list.replaceChildren();
+  if(!captions.length){const empty=document.createElement('p');empty.className='muted small';empty.textContent='Aucun sous-titre pour le moment.';list.append(empty);}
+  captions.forEach(caption=>{
+   const button=document.createElement('button');button.type='button';button.className='v12-caption-entry'+(caption.id===selectedId?' selected':'');button.dataset.captionId=caption.id;
+   const time=document.createElement('b');time.textContent=`${secondsToSrtTime(caption.start)} → ${secondsToSrtTime(caption.end)}`;
+   const body=document.createElement('span');body.textContent=caption.text;
+   button.append(time,body);button.addEventListener('click',()=>selectCaption(caption.id));list.append(button);
+  });
+  removeButton.disabled=!selectedId;
+  attachPreview();
+ };
+ const selectCaption=captionId=>{
+  const caption=captions.find(c=>c.id===captionId);if(!caption)return;
+  selectedId=captionId;startInput.value=String(caption.start);endInput.value=String(caption.end);textInput.value=caption.text;
+  saveButton.textContent='Modifier le sous-titre';renderList();
+ };
+ const resetEditor=()=>{selectedId=null;startInput.value='0';endInput.value='5';textInput.value='';saveButton.textContent='Ajouter le sous-titre';removeButton.disabled=true;renderList();};
+ form.addEventListener('submit',async e=>{
+  e.preventDefault();const start=parseTime(startInput.value),end=parseTime(endInput.value),text=String(textInput.value||'').trim();
+  if(!text)return notify('Sous-titres','Saisissez le texte du sous-titre.','error');
+  if(end<=start)return notify('Sous-titres','La fin doit être postérieure au début.','error');
+  const existing=captions.find(c=>c.id===selectedId);
+  if(existing){existing.start=start;existing.end=end;existing.text=text.slice(0,500);}
+  else captions.push({id:id(),start,end,text:text.slice(0,500)});
+  captions.sort((a,b)=>a.start-b.start);const synced=await persist();resetEditor();notify('Sous-titres',synced?'Entrée enregistrée et synchronisée.':'Entrée conservée uniquement dans cette session : synchronisation Firestore indisponible.',synced?'success':'error');
+ });
+ removeButton.addEventListener('click',async()=>{if(!selectedId)return;captions=captions.filter(c=>c.id!==selectedId);const synced=await persist();resetEditor();if(!synced)notify('Sous-titres','Suppression non synchronisée : reconnectez Firestore.','error');});
+ panel.querySelector('[data-v12-caption-clear]').addEventListener('click',resetEditor);
+ panel.querySelector('[data-v12-srt-export]').addEventListener('click',()=>{
+  if(!captions.length)return notify('Sous-titres','Ajoutez au moins un sous-titre avant l’export.','error');
+  let output;try{output=buildSrtDocument(captions);}catch(error){return notify('Sous-titres',error.message,'error');}
+  v10DownloadText(output,'jacopo-sous-titres.srt','application/x-subrip;charset=utf-8');
+  notify('Sous-titres','Fichier SRT multi-entrées exporté.','success');
+ });
+ panel.querySelector('[data-v12-srt-import]').addEventListener('change',async e=>{
+  const file=e.target.files?.[0];if(!file)return;
+  try{
+   if(file.size>2*1024*1024)throw new Error('Le fichier SRT dépasse 2 Mo.');
+   const parsed=parseSrtDocument(await file.text()).map(entry=>({...entry,id:id()}));
+   if(!parsed.length)throw new Error('Aucune entrée SRT valide reconnue.');
+   const remaining=Math.max(0,100-captions.length),accepted=parsed.slice(0,remaining);captions=[...captions,...accepted];const synced=await persist();renderList();notify('Sous-titres',`${accepted.length} entrée(s) importée(s)${accepted.length<parsed.length?' (limite de 100 par projet atteinte)':''}${synced?' et synchronisée(s)':' ; non synchronisée(s)'}.`,synced?'success':'error');
+  }catch(error){notify('Import SRT',error.message||'Fichier invalide.','error');}
+  finally{e.target.value='';}
+ });
+ const setProject=async key=>{
+  projectKey=key;captions=normalizeCaptions(projects()[projectKey]);selectedId=null;resetEditor();
+ };
+ fileInput?.addEventListener('change',()=>{const files=fileInput.files;if(files?.length)setTimeout(()=>setProject(projectSignature(files)),0);});
+ const screenObserver=new MutationObserver(attachPreview);screenObserver.observe(target.querySelector('[data-video-screen]'),{childList:true,subtree:true});
+ target.__v12Dispose=()=>screenObserver.disconnect();
+ renderList();
+};
+
+const JACOPO_V12_VERSION='12.0';
+
+/* V12 exports utiles pour les bibliothèques et les notes, sans migration du contenu. */
+function v12DownloadBlob(blob,name){
+ if(typeof v6Download==='function')v6Download(blob,name);
+ else{const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}
+}
+function v12Csv(rows){
+ const text=rows.map(row=>row.map(value=>`"${String(value??'').replace(/"/g,'""')}"`).join(';')).join('\r\n');
+ return new Blob(['\ufeff',text],{type:'text/csv;charset=utf-8'});
+}
+function v12InstallAppExports(app){
+ const target=document.getElementById(`content-${app}`);if(!target)return;
+ if(app==='notes'){
+  const editor=target.querySelector('.note-editor'),toolbar=target.querySelector('.note-status');
+  if(editor&&toolbar&&!editor.querySelector('[data-v12-note-export]')){
+   const button=document.createElement('button');button.type='button';button.className='tool-button';button.dataset.v12NoteExport='1';button.textContent='Exporter TXT';
+   button.addEventListener('click',()=>{const title=target.querySelector('#note-title')?.value||'Sans titre',body=target.querySelector('#note-text')?.value||'';v12DownloadBlob(new Blob([`${title}\n\n${body}`],{type:'text/plain;charset=utf-8'}),v10SafeFileBase(title,'txt'));});
+   toolbar.append(button);
+  }
+ }
+ if(app==='photos'){
+  const toolbar=target.querySelector('.photos-main .app-toolbar');
+  if(toolbar&&!toolbar.querySelector('[data-v12-photo-catalog]')){
+   const button=document.createElement('button');button.type='button';button.className='tool-button';button.dataset.v12PhotoCatalog='1';button.textContent='Exporter catalogue';
+   button.addEventListener('click',()=>{const photos=state.items.filter(i=>!i.deleted&&i.type==='file'&&fileKind(i)==='image');v12DownloadBlob(v12Csv([['Nom','Taille (octets)','Type'],...photos.map(p=>[p.name,p.size||'',p.mime||'image'])]),'catalogue-photos.csv');});
+   toolbar.append(button);
+  }
+ }
+ if(app==='music'){
+  const sidebar=target.querySelector('.music-sidebar');
+  if(sidebar&&!sidebar.querySelector('[data-v12-m3u-export]')){
+   const button=document.createElement('button');button.type='button';button.className='tool-button';button.dataset.v12M3uExport='1';button.textContent='Exporter la liste (.m3u)';
+   button.addEventListener('click',()=>{const tracks=state.musicQueue||[];if(!tracks.length)return notify('Musique','La bibliothèque ne contient aucun morceau.');const text=['#EXTM3U',...tracks.flatMap(track=>[`#EXTINF:-1,${String(track.name||'').replace(/[\\r\\n]/g,' ')}`,track.name||'piste'])].join('\n')+'\n';v12DownloadBlob(new Blob([text],{type:'audio/x-mpegurl;charset=utf-8'}),'playlist-jacopo.m3u');notify('Musique','Liste M3U exportée. Les fichiers audio doivent accompagner la playlist dans le même dossier.');});
+   sidebar.append(button);
+  }
+ }
+ if(app==='browser'){
+  const toolbar=target.querySelector('.v9-browser-toolbar');
+  if(toolbar&&!toolbar.querySelector('[data-v12-bookmarks-export]')){
+   const button=document.createElement('button');button.type='button';button.className='tool-button';button.dataset.v12BookmarksExport='1';button.textContent='Exporter favoris';
+   button.addEventListener('click',()=>{const bookmarks=state.bookmarks||[];const safe=bookmarks.filter(item=>/^https?:\/\//i.test(String(item.url||'')));const html='<!doctype html><meta charset="utf-8"><title>Favoris Jacopo</title><h1>Favoris</h1><ul>'+safe.map(item=>`<li><a rel="noopener" href="${String(item.url).replace(/&/g,'&amp;').replace(/"/g,'&quot;')}">${String(item.title||item.url||'Favori').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}</a></li>`).join('')+'</ul>';v12DownloadBlob(new Blob([html],{type:'text/html;charset=utf-8'}),'favoris-jacopo.html');});
+   toolbar.append(button);
+  }
+ }
+}
+const v12RenderAppBase=renderApp;
+renderApp=function(app,extra={}){
+ const result=v12RenderAppBase(app,extra);
+ requestAnimationFrame(()=>{try{v12InstallAppExports(app);}catch(error){console.warn('Outils V12 non critiques :',error);}});
+ return result;
+};
+
+/* Métadonnées V12 du catalogue : fonctions livrées et formats pris en charge. */
+const V12_APP_METADATA={
+ 'jacopo-pack':{version:'12.0.0',description:'Pack de création : Tableur multi-feuilles avec règles persistantes, Présentation avec transitions dans les projets Jacopo, Texte et PDF.'},
+ 'jacopo-text':{version:'12.0.0',description:'Documents avec styles, tableaux, images locales, marqueurs de page, export DOCX/HTML/TXT selon les actions disponibles.'},
+ 'jacopo-sheet':{version:'12.0.0',description:'Classeur multi-feuilles ; règles conditionnelles et validations stockées dans une feuille technique masquée du XLSX ; formules et exports.'},
+ 'jacopo-slides':{version:'12.0.0',description:'Présentations avec notes et transitions conservées dans les projets Jacopo V2 (.jdeck.json), export PPTX.'},
+ 'jacopo-pdf':{version:'12.0.0',description:'Lecture PDF, recherche textuelle, miniatures, annotations et fusion locale selon les bibliothèques du navigateur.'},
+ 'studio-photo':{version:'12.0.0',description:'Retouche photo par calques raster, réglages, outils de dessin et export aplati PNG/JPG.'},
+ 'jacopo-draw':{version:'12.0.0',description:'Toile de dessin multi-calque avec pinceau, gomme, formes, texte et export PNG aplati.'},
+ 'jacopo-video':{version:'12.0.0',description:'Timeline web avec sous-titres multi-entrées synchronisés par projet et export SRT séparé ; export vidéo selon codecs navigateur.'},
+ 'translator':{version:'12.0.0',description:'Traduction via service externe MyMemory, historique synchronisé et synthèse vocale si disponible.'}
+};
+for(const [id,meta] of Object.entries(V12_APP_METADATA)){
+ const info=V6_APP_INFO[id];if(info)Object.assign(info,meta);
+ const entry=V6_CATALOG.find(x=>x.id===id);if(entry)Object.assign(entry,meta);
+}
+for(const id of [...V6_PACK_APPS,...V8_NEW_APPS])V7_APP_VERSIONS[id]='12.0.0';
