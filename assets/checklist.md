@@ -1,67 +1,84 @@
-# Checklist V9 — auto-contrôle et tests de publication
+# Checklist V10 — auto-contrôle et validation de publication
 
-## Contrôles statiques exécutés avant livraison
+## Statut de livraison
 
-- [x] Tous les fichiers JavaScript locaux passent `node --check`.
-- [x] Le manifeste PWA est du JSON valide et ses icônes existent.
-- [x] Le Service Worker porte le cache `jacopo-os-v9-shell` et référence les ressources du shell ainsi que les 24 icônes d'applications.
-- [x] Les références de cache de l'application et du Service Worker sont en `v=9.0`.
-- [x] Les 24 fichiers SVG d'applications existent dans `assets/icons/apps/`.
-- [x] Les configurations Firebase et Google Drive et les règles Firestore/Storage sont conservées sans modification par rapport à V8.
-- [x] Le verrou V9 reconstruit le DOM et n'attache pas le gestionnaire clavier générique hérité à l'overlay.
-- [x] Les champs `algorithm`, `salt`, `hash` et `iterations` du vérificateur sont contrôlés avant la dérivation.
-- [x] Une empreinte V8 PBKDF2-SHA-256 de 600 000 itérations est acceptée ; la migration n'est tentée qu'après le bon mot de passe.
-- [x] Une erreur de synchronisation pendant la migration ne bloque plus l'accès lorsque le mot de passe a été validé.
-- [x] Un vérificateur corrompu propose la récupération Google plutôt qu'un champ de mot de passe impossible à valider.
-- [x] Les contrôles des widgets ajout/retirer, tailles et positions écrivent dans les préférences Firestore par compte.
-- [x] Le Dock reste positionné en bas ; les préférences de position sont neutralisées par les wrappers V8 antérieurs.
-- [x] Le moteur de recherche, les onglets, l'historique, les favoris et le bouton d'ouverture externe sont présents dans le Navigateur.
-- [x] Le routage des dépôts Finder vers Studio Photo, Jacopo Vidéo, Traducteur et Navigateur est défini.
+Cette archive a fait l'objet de contrôles statiques locaux. Les tests OAuth, Firestore, Google Drive, le rendu graphique réel et les codecs ne peuvent pas être certifiés sans exécuter le site publié avec les comptes et navigateurs cibles. Une case [ ] ci-dessous signifie que le test reste à réaliser en environnement de publication ; elle n'est pas considérée comme réussie.
 
-## Tests fonctionnels prioritaires sur le domaine GitHub Pages
+## Contrôles statiques réellement exécutés
 
-### P0 — Bloquant
+- [x] Extraction de l'archive V9 complète : 55 fichiers sources, aucun fichier original manquant dans la V10.
+- [x] 2 nouveaux fichiers : `assets/v10-golden-gate.css` et `assets/icons/apps/jacopo-pack.svg`.
+- [x] Les 6 fichiers JavaScript locaux passent `node --check`.
+- [x] Analyse syntaxique TypeScript des 6 scripts : aucune erreur de parsing.
+- [x] Analyse des déclarations de fonctions de premier niveau dans les 6 scripts : aucun doublon de nom détecté.
+- [x] Les 3 feuilles CSS sont analysées par tinycss2 sans erreur de parsing.
+- [x] `index.html` et `privacy.html` : aucun ID dupliqué et aucune référence locale `href`, `src` ou `poster` manquante.
+- [x] Le manifeste PWA est du JSON valide et ses 3 icônes existent.
+- [x] Le Service Worker V10 contient 50 références locales dans son shell ; toutes les ressources existent.
+- [x] Aucun cache `v=9.0` ou `jacopo-os-v9-shell` ne subsiste dans les sources web versionnées.
+- [x] Les ressources de l'application et du Service Worker sont estampillées `v=10.0` ; nom de cache `jacopo-os-v10-shell`.
+- [x] Les 25 icônes SVG d'applications, dont l'icône du Pack, existent ; les 5 fonds d'écran JPEG et leurs miniatures sont présents.
+- [x] `firebase-config.js`, `google-drive-config.js`, `firestore.rules` et `storage.rules` sont identiques octet par octet aux fichiers de V9.
+- [x] Les 4 fichiers de configuration et règles sont préservés ; aucune configuration Firebase/Drive n'a été remplacée.
+- [x] Le lien vers `assets/v10-golden-gate.css` est après `styles.css`, afin que les règles V10 puissent effectivement les surcharger.
+- [x] Les surfaces de travail de la suite V10 utilisent des arrière-plans opaques ; le verre est réservé aux commandes, outils, sidebars et panneaux de navigation.
+- [x] Le panneau de connexion n'utilise plus la classe `.glass` réfractante.
+- [x] Le Dock est forcé en bas par le polissage V10 et n'expose aucun réglage de position.
+- [x] Les logos locaux sont injectés dans les icônes du bureau, Dock, Launchpad, Shop, Spotlight et fenêtres lorsque les vues correspondantes sont montées.
+- [x] Tableur et Présentation V10 sont raccordés aux dispatchers du Pack via `v6RenderSheet` et `v6RenderSlides`.
+- [x] Tests isolés des formules du Tableur : SOMME, MOYENNE, MIN, MAX, NB, NBVAL, PRODUIT, ARRONDI, SI, références A1 et rejet d’une expression non autorisée.
+- [x] Le Tableur conserve les valeurs numériques à l'import (`raw:true`), les formules A1 reconnues et les feuilles importées lors de l'export XLSX.
+- [x] Les projets Présentation `.jdeck.json` ont un chemin de sauvegarde/réouverture Jacopo et un export PPTX.
+- [x] Les exports Calendrier ICS, Rappels CSV et Portefeuille CSV n'incluent pas de données de paiement sensibles (numéro complet, CVV ou PIN).
+- [x] L'archive source V9 est la base : aucune suppression de fichier original.
 
-- [ ] Se connecter à Google avec un compte réel ; vérifier l'ouverture du bureau sans mot de passe local.
-- [ ] Avec un utilisateur V8 déjà équipé d'un hash, verrouiller ; entrer le bon mot de passe avec le bouton puis avec Entrée ; confirmer un seul déverrouillage à chaque action.
-- [ ] Entrer un mauvais mot de passe : message, secousse et maintien de l'écran verrouillé.
-- [ ] Vérifier la migration V8 vers V2 dans Firestore après authentification réussie.
-- [ ] Couper brièvement le réseau pendant la migration : le bon mot de passe doit tout de même ouvrir le bureau.
-- [ ] Définir, changer puis retirer le mot de passe depuis Réglages > Jacopo OS.
-- [ ] Simuler un vérificateur corrompu sur un compte de test et confirmer la réauthentification Google sur le même UID, puis la suppression du verrou local.
-- [ ] Confirmer que le démarrage automatique verrouille seulement quand `v7LockOnStart` est activé.
-- [ ] Vérifier avec deux comptes que les widgets, préférences, favoris, historique et applications installées restent isolés.
+## Validation fonctionnelle sur le site publié
 
-### P1 — Fonctionnalités principales
+### P0 — identité, données et continuité
 
-- [ ] Ajouter/retirer chaque widget ; modifier ses tailles ; déplacer puis recharger et vérifier la position persistée.
-- [ ] Tester météo après consentement et après refus ; tester le widget batterie dans un navigateur qui expose ou non `getBattery()`.
-- [ ] Vérifier la lisibilité de tous les éléments de la barre supérieure en clair et sombre, sur fonds clairs et foncés.
-- [ ] Réordonner, retirer et ajouter des applications au Dock ; clic droit, ouverture, réduction et fermeture.
-- [ ] Glisser un élément interne vers la Corbeille, Finder, Photos, Musique, Notes, applications du Pack et nouvelles applications compatibles.
-- [ ] Tester le dépôt de fichiers locaux ; vérifier que l'import Drive est demandé et qu'aucun fichier n'est faussement annoncé comme importé hors connexion.
-- [ ] Navigateur : recherche dans chaque moteur, URL directe, nouvel onglet, fermeture, retour, avance, rechargement, favori, historique, lien intégré et ouverture externe d'un site bloquant l'iframe.
-- [ ] Installer puis désinstaller les quatre applications de création depuis le Shop ; vérifier que l'état persiste au compte.
-- [ ] Ouvrir un élément image depuis Finder dans Studio Photo ; exporter PNG/JPG et sauvegarder sur Drive.
-- [ ] Ouvrir un élément vidéo/audio/image dans Jacopo Vidéo ; essayer un export MP4/WebM selon les codecs annoncés.
-- [ ] Déposer un texte dans Traducteur ; tester l'API MyMemory et l'état d'erreur réseau.
-- [ ] Tester les quatre applications du Pack et leurs imports/exports connus.
+- [ ] Se connecter avec Google ; vérifier le retour au bureau après rafraîchissement.
+- [ ] Tester deux comptes distincts et confirmer l'isolation des préférences, widgets, historique, notes, fichiers et applications installées.
+- [ ] Tester un compte avec verrou V8/V9 existant : bon mot de passe par bouton et Entrée, sans doubles soumissions ; mauvais mot de passe ; retirer/changer le mot de passe ; verrouillage au démarrage.
+- [ ] Simuler un vérificateur de verrou corrompu sur un compte de test et vérifier la récupération Google du même UID.
+- [ ] Enregistrer et rouvrir dans Drive un document, un classeur multi-feuilles et un projet `.jdeck.json`.
+- [ ] Vérifier que les fichiers Drive restent dans le dossier « Jacopo OS Portal » et que le scope `drive.file` reste suffisant.
 
-### P2 — Qualité visuelle et performance
+### P1 — bureau et applications
 
-- [ ] Vérifier les menus qui apparaissent depuis leur bouton et les menus contextuels depuis leur point d'origine.
-- [ ] Vérifier les feux tricolores, symboles centrés, états actifs/inactifs et accès clavier.
-- [ ] Mesurer avec le panneau Performance du navigateur les animations du Dock et des fenêtres sur l'appareil cible ; 60 FPS est un objectif, non une garantie.
-- [ ] Activer « Réduire les animations » et la préférence système de réduction du mouvement ; confirmer l'absence d'animations décoratives importantes.
-- [ ] Activer « Réduire la transparence » ; vérifier le fallback visuel et les menus.
-- [ ] Tester au moins Chrome/Edge, Firefox et Safari (fallback Liquid Glass, iframe, MediaRecorder, presse-papiers et PWA).
-- [ ] Installer la PWA, actualiser la publication et vérifier la mise à jour du Service Worker `jacopo-os-v9-shell`.
+- [ ] Contrôler contraste de la barre des menus sur fonds clairs/sombres et dans les deux thèmes.
+- [ ] Tester menus par clic, navigation au survol, Échap et raccourcis clavier.
+- [ ] Tester Dock : ajouter, retirer, réordonner, clic droit, ouverture, réduction, dépôt sur application et corbeille.
+- [ ] Ouvrir puis redimensionner des fenêtres avec les 8 poignées, tuiler, réduire, restaurer, fermer et recharger pour vérifier la géométrie.
+- [ ] Ajouter, retirer, déplacer et redimensionner les widgets ; vérifier la synchronisation entre sessions.
+- [ ] Finder : favoris, onglets, récents, tri, filtre/recherche, Quick Look, renommage, corbeille, restauration, téléchargement et dépôt vers application.
+- [ ] Spotlight et Launchpad : rechercher chaque application installée, naviguer au clavier et lancer les résultats.
+- [ ] Tableur : ouvrir un XLSX multi-feuilles ; vérifier valeurs numériques/formules/formats numériques ; ajouter/renommer une feuille ; modifier cellule ; coller TSV ; annuler/rétablir ; trier/filtrer ; graphique ; export XLSX et CSV ; réouvrir le fichier exporté.
+- [ ] Présentation : ajouter, dupliquer, supprimer et réordonner des diapositives ; thèmes, layouts, notes et image ; enregistrer/réouvrir `.jdeck.json` depuis Drive et local ; exporter PPTX et ouvrir dans une suite bureautique ; impression PDF et diaporama.
+- [ ] Texte : modifier, rechercher/remplacer, sommaire, sauvegarder DOCX et exporter HTML/Markdown/TXT.
+- [ ] PDF : charger un PDF multi-page, naviguer, zoomer, annoter/exporter et imprimer la page actuelle.
+- [ ] Studio Photo : importer, modifier, annuler/rétablir, exporter PNG/JPG et sauvegarder dans Drive.
+- [ ] Jacopo Dessin : outils, annuler/rétablir, export PNG et sauvegarde Drive.
+- [ ] Jacopo Vidéo : import multi-média, piste visuelle/audio/texte, aperçu, vitesse/filtre/volume, division et export selon MediaRecorder/codecs.
+- [ ] Traducteur : appeler MyMemory, vérifier erreurs réseau/quota et historique ; ne pas envoyer de texte confidentiel.
+- [ ] Navigateur : moteurs Google/DuckDuckGo/Bing/Ecosia, URL directe, onglets, retour/avance, rechargement, favoris/historique, liens iframe et ouverture externe.
+- [ ] Notes, Photos, Musique, Calendrier, Rappels, Horloge, Météo, Calculatrice, Portefeuille, Shop, Réglages et Corbeille : tester chaque action visible et ses sauvegardes/export associés.
 
-## Limites non certifiables hors navigateur/services de production
+### P2 — rendu, accessibilité et performance
 
-- Aucun test de parcours OAuth/Firebase/Drive réel n'est simulé par le contrôle statique.
-- Les erreurs de navigation inter-domaines dans une iframe ne sont pas lisibles par JavaScript pour des raisons de sécurité du navigateur.
-- Le navigateur Jacopo est une vue intégrée : il ne devient pas Chrome et ne contourne pas `X-Frame-Options` ou CSP.
-- Le widget batterie est conditionnel à l'API exposée par le navigateur.
-- Le widget musique/Photos ouvre les applications du portail ; ce n'est pas une mini-application système isolée.
-- Le rendu 60 FPS, le filtre Liquid Glass, les codecs vidéo et les permissions géolocalisation dépendent du navigateur et du matériel.
+- [ ] Comparer Liquid Glass Chromium et fallback Safari/Firefox ; tester réduction de transparence et contraste renforcé.
+- [ ] Vérifier les feux tricolores 12 px, états actifs/inactifs, symboles centrés, hover et libellés clavier.
+- [ ] Activer la réduction du mouvement et confirmer que les animations non essentielles sont réduites.
+- [ ] Tester uniquement les navigateurs réellement ciblés (Chrome/Edge, Firefox, Safari) : PWA, clipboard, fullscreen, iframe et MediaRecorder.
+- [ ] Mesurer les FPS et les longues tâches sur l'appareil réel ; 60 FPS est un objectif d'animation, pas une mesure garantie dans cette livraison.
+- [ ] Publier sous HTTPS, contrôler les erreurs console et réseau, puis confirmer l'activation du Service Worker `jacopo-os-v10-shell` après un rechargement.
+
+## Limites de certification
+
+- Les contrôles statiques ne valident pas la configuration des domaines OAuth/Firebase, les quotas Firestore/Drive, les règles déployées, ni la cohérence de comptes Google réels.
+- L'intégration web ne peut pas remplacer les privilèges natifs de macOS, les fenêtres système, les extensions du navigateur ou le profil Chrome.
+- Un site tiers peut interdire l'iframe avec CSP/X-Frame-Options ; le navigateur Jacopo ne contourne pas cette protection.
+- L'effet de réfraction dépend du moteur ; le fallback utilise le verre dépoli CSS.
+- La vidéo dépend de MediaRecorder et des codecs ; l'export MP4 n'est pas garanti et la piste audio séparée n'est pas mixée dans la composition exportée.
+- Les formats de cellule numériques XLSX sont exportés ; les couleurs/remplissages et le gras appliqués dans la grille V10 ne sont pas inclus dans le fichier XLSX.
+- La grille de Tableur affiche au maximum 100 lignes et 26 colonnes à la fois ; les autres données importées restent conservées dans le modèle de classeur/export.
+- Présentation ne réimporte pas encore le contenu des PPTX tiers en objets éditables Jacopo ; le format de projet réouvrable est `.jdeck.json`.
