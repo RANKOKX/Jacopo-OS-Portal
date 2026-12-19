@@ -4,14 +4,15 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#101629">
-  <meta name="description" content="Politique de confidentialité de Jacopo OS Portal V12.">
+  <meta name="description" content="Politique de confidentialité de Jacopo OS Portal V13.">
   <title>Confidentialité — Jacopo OS Portal</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=12.0">
-  <link rel="stylesheet" href="assets/v11-golden-gate.css?v=12.0">
-<link rel="stylesheet" href="assets/v12-golden-gate.css?v=12.0">
+  <link rel="stylesheet" href="styles.css?v=13.0">
+  <link rel="stylesheet" href="assets/v11-golden-gate.css?v=13.0">
+<link rel="stylesheet" href="assets/v12-golden-gate.css?v=13.0">
+<link rel="stylesheet" href="assets/v13-golden-gate.css?v=13.0">
   <style>
     body{min-height:100vh;background:radial-gradient(ellipse at 18% 8%,#344b8a 0,transparent 42%),radial-gradient(ellipse at 88% 90%,#553c78 0,transparent 38%),#101629;color:#f5f6ff;font-family:'DM Sans',sans-serif;padding:42px 18px}
     .privacy-card{max-width:850px;margin:0 auto;padding:clamp(24px,5vw,54px);border:1px solid #ffffff24;border-radius:26px;background:#ffffff12;backdrop-filter:blur(24px);box-shadow:0 28px 90px #0005}
@@ -24,7 +25,7 @@
     <a class="privacy-back" href="./">← Retour à Jacopo OS Portal</a>
     <div class="privacy-mark" aria-hidden="true">J</div>
     <h1>Politique de confidentialité</h1>
-    <p><strong>Dernière mise à jour : 19 décembre 2026 — V12.0</strong></p>
+    <p><strong>Dernière mise à jour : 19 décembre 2026 — V13.0</strong></p>
     <p>Jacopo OS Portal est un bureau web personnel. Cette page décrit les données utilisées, leur destination et les limites des protections proposées. L'interface est hébergée comme un site statique ; les services Firebase, Google et les services tiers restent soumis à leurs propres conditions.</p>
 
     <h2>1. Données utilisées</h2>
@@ -33,12 +34,12 @@
       <li><strong>Données du portail :</strong> bureau, positions des icônes et fenêtres, notes, réglages, favoris, arborescence et métadonnées des fichiers, enregistrés dans Cloud Firestore sous votre identifiant utilisateur.</li>
       <li><strong>Applications personnelles :</strong> cartes de fidélité et passes, événements du calendrier, rappels et historique des notifications, lorsqu'ils sont utilisés. N'enregistrez jamais de numéro bancaire complet, CVV, PIN ou mot de passe de compte.</li>
       <li><strong>Applications installées :</strong> la liste des identifiants d'applications du catalogue installées est enregistrée dans le document Firestore <code>users/{uid}</code>.</li>
-      <li><strong>Projets Jacopo Présentation :</strong> les fichiers de projet <code>.jdeck.json</code> peuvent être enregistrés dans Drive ou exportés localement. Les images ajoutées sont intégrées au fichier de projet.</li>
-      <li><strong>Documents du Pack :</strong> les documents Texte, Tableur et Présentation enregistrés sont envoyés dans le dossier Jacopo OS Portal de votre Google Drive. Les PDF ouverts et annotés restent dans le navigateur jusqu'à export.</li>
+      <li><strong>Projets Jacopo Présentation :</strong> les fichiers de projet <code>.jdeck.json</code> V1/V2 restent lisibles ; les nouveaux exports utilisent le format V3, qui conserve le contenu, les notes et les transitions Jacopo. Les projets peuvent être enregistrés dans Drive ou exportés localement. Les images ajoutées sont intégrées au fichier de projet.</li>
+      <li><strong>Documents du Pack :</strong> les documents Texte, Tableur, Présentation et PDF restent dans le navigateur jusqu’à l’enregistrement ou l’export demandé. Les classeurs XLSX peuvent contenir une feuille technique masquée <code>__JACOPO_META</code> et les projets <code>.jbook.json</code> sont des fichiers JSON exportables. Les fichiers enregistrés dans Drive sont envoyés dans le dossier Jacopo OS Portal de votre Google Drive.</li>
       <li><strong>Images et créations :</strong> Studio Photo, Jacopo Dessin et Jacopo Vidéo traitent les fichiers importés localement dans l'onglet. Les images et dessins restent locaux jusqu'à ce que vous choisissiez explicitement « Enregistrer dans Drive ». L'export vidéo télécharge un fichier sur l'appareil ; il n'est pas envoyé automatiquement dans Drive.</li>
-      <li><strong>Règles du Tableur V12 :</strong> les règles de validation et de mise en forme conditionnelle sont enregistrées dans une feuille technique masquée du fichier XLSX exporté ou sauvegardé dans Google Drive. Elles ne sont pas envoyées dans un service séparé.</li>
-      <li><strong>Sous-titres Vidéo V12 :</strong> le texte des sous-titres, leurs horaires et une empreinte de nom/taille/date des médias locaux peuvent être synchronisés dans vos préférences Firestore personnelles sous <code>v12VideoCaptionProjects</code>. Les fichiers vidéo/audio eux-mêmes ne sont pas téléversés par cette fonction.</li>
-      <li><strong>Historique Traducteur :</strong> les extraits source et résultat des traductions récentes peuvent être enregistrés dans vos préférences Firestore personnelles pour synchroniser l'historique.</li>
+      <li><strong>Projets Jacopo Tableur V13 :</strong> les règles de validation, la mise en forme conditionnelle, les styles de cellule et le gel de la première colonne sont conservés dans la feuille technique masquée des XLSX Jacopo. Un export <code>.jbook.json</code> contient aussi les feuilles et métadonnées pour permettre une réouverture dans Jacopo. Ces données restent dans le fichier exporté ou dans le Drive personnel choisi.</li>
+      <li><strong>Sous-titres Vidéo :</strong> le texte des sous-titres, leurs horaires et une empreinte de nom/taille/date des médias locaux peuvent être synchronisés dans vos préférences Firestore personnelles dans le champ compatible <code>v12VideoCaptionProjects</code>. Jacopo les normalise à l’ouverture pour maintenir la compatibilité ; il n’en crée pas une seconde copie Firestore. Les fichiers vidéo/audio eux-mêmes ne sont pas téléversés par cette fonction.</li>
+      <li><strong>Historique Traducteur :</strong> les extraits source et résultat des traductions récentes peuvent être enregistrés dans vos préférences Firestore personnelles pour synchroniser l’historique. Lorsque vous lancez une traduction, le texte saisi est aussi transmis au service externe MyMemory.</li>
       <li><strong>Verrouillage local :</strong> si vous définissez un mot de passe, le portail génère un sel aléatoire et un hash PBKDF2-SHA-256 (600 000 itérations). Seul cet enregistrement dérivé, accompagné du sel et des paramètres nécessaires à la vérification, est stocké dans vos préférences Firestore. Le mot de passe en clair n'est ni conservé ni transmis à Firestore.</li>
       <li><strong>Fonds d'écran personnels :</strong> une image importée comme fond d'écran est envoyée au dossier Jacopo OS Portal de votre Drive si vous choisissez de la synchroniser.</li>
       <li><strong>Fichiers Google Drive :</strong> Jacopo OS Portal utilise l'autorisation OAuth limitée <code>drive.file</code> pour créer et gérer les fichiers et le dossier « Jacopo OS Portal » associés à l'application.</li>
@@ -70,7 +71,7 @@
     <p>Vous pouvez supprimer les éléments depuis Jacopo OS Portal. Pour retirer définitivement un fichier, vérifiez également la corbeille et le dossier Jacopo OS Portal dans votre Google Drive. Vous pouvez révoquer l'accès OAuth depuis les paramètres de sécurité de votre compte Google. Les notes, réglages et métadonnées Firestore peuvent être supprimés depuis l'application ou via les procédures associées au compte.</p>
 
     <h2>8. Mode hors ligne et PWA</h2>
-    <p>Le manifeste PWA et le Service Worker V12 peuvent mettre en cache le shell statique, les icônes, les styles, les scripts et certains fonds d'écran sur le même appareil. Ils ne mettent pas en cache les jetons d'authentification, les fichiers Drive ou les données Firestore. Les services cloud, MyMemory et les bibliothèques hébergées sur CDN nécessitent une connexion réseau. Aucune file d'attente générale d'écritures cloud hors ligne n'est promise.</p>
+    <p>Le manifeste PWA et le Service Worker V13 peuvent mettre en cache le shell statique, les icônes, les styles, les scripts et certains fonds d'écran sur le même appareil. Ils ne mettent pas en cache les jetons d'authentification, les fichiers Drive ou les données Firestore. Les services cloud, MyMemory et les bibliothèques hébergées sur CDN nécessitent une connexion réseau. Aucune file d'attente générale d'écritures cloud hors ligne n'est promise.</p>
 
     <h2>9. Contact</h2>
     <p>Pour toute question relative à la confidentialité : <a href="mailto:gabrielpezzoli03@gmail.com">gabrielpezzoli03@gmail.com</a>.</p>

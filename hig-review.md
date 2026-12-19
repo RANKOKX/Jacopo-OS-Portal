@@ -1,63 +1,51 @@
-# Audit Golden Gate — Jacopo OS Portal V12
+# Audit Golden Gate — Jacopo OS Portal V13
 
-**Version auditée :** V12.0, construite à partir de l'archive V11 fournie.  
-**Référentiel :** macOS 27 Golden Gate et les principes Apple documentés : contraste et réfraction Liquid Glass améliorés, curseur d'intensité du verre, barres d'outils uniformes, sidebars affleurantes, formes de fenêtre cohérentes et performances d'interface plus réactives. V12 reste une page web et ne peut pas reproduire les couches natives de macOS.
+**Version auditée :** V13.0, construite à partir de l'archive V12 fournie.  
+**Référentiel :** macOS 27 Golden Gate et les principes Apple documentés : Liquid Glass pour les contrôles et la navigation plutôt que pour les surfaces de contenu, matériaux adaptés à la hiérarchie, lisibilité dynamique, sidebars affleurantes, barres d'outils cohérentes, fenêtres redimensionnables, commandes accessibles au clavier et respect des réglages de réduction de transparence/mouvement. Jacopo reste un bureau web et ne peut pas reproduire les couches natives de macOS.
 
-## Écarts V11 résolus par V12
+## Écarts et décisions V13
 
-| Surface / logiciel | Écart V11 | Correction V12 | Limite restante |
+| Surface / logiciel | État observé dans V12 | Amélioration V13 | Limite restante |
 |---|---|---|---|
-| Tableur — mise en forme conditionnelle | Les conditions `>=`, `<=`, `contient` ne vivaient que dans la fenêtre ouverte. | État par feuille écrit dans la feuille technique masquée `__JACOPO_META` à chaque export XLSX/enregistrement Drive, puis relu à l'ouverture. | Excel ne transforme pas ces métadonnées en règles natives ; elles ne sont interprétées que par Jacopo. CSV ne peut pas transporter les règles. |
-| Tableur — validation | Les règles nombre/date/liste étaient sessionnelles. | Validation indexée par feuille et adresse de cellule, intégrée au même XLSX et restaurée à l'import. | Pas de Data Validation Excel native ; contrôle par l'éditeur Jacopo. |
-| Présentation — transitions | Les transitions étaient déjà stockées dans `slides` des projets V1, mais le format ne déclarait pas cette capacité. | Format de projet Jacopo V2 avec `features.slideTransitions`, transitions normalisées par diapositive ; lecture des projets V1 conservée. | Transitions web non exportées comme animations PPTX. |
-| Vidéo — sous-titres | Un seul champ texte et un SRT de cinq secondes, non éditable par séquence. | Éditeur multi-entrées : début/fin, texte, sélection, modification, suppression, import SRT, aperçu temporel et export SRT. | SRT séparé, non incrusté dans le fichier vidéo exporté. |
-| Vidéo — synchronisation | Pas de projet de sous-titres persistant. | Sous-titres sauvegardés dans `users/{uid}` via `v12VideoCaptionProjects`, par identifiant Drive ou empreinte des fichiers locaux. | Les fichiers média ne sont pas sauvegardés par cette fonction ; un maximum de 12 projets de sous-titres est conservé. |
-| Notes | Export limité par les actions existantes. | Ajout d'un export TXT de la note active. | Le TXT ne transporte pas la mise en forme riche. |
-| Photos | Pas d'export catalogue. | Export CSV de la liste d'images (nom, taille, MIME). | Le CSV ne contient pas les images. |
-| Musique | Pas d'export de liste de lecture. | Export M3U. | Les fichiers audio doivent accompagner le fichier M3U ; les URLs privées Drive ne sont pas exportées comme liens permanents. |
-| Navigateur | Les favoris restaient enfermés dans l'application. | Export HTML de favoris limités aux URL HTTP/HTTPS. | Ne transporte ni mots de passe, ni cookies, ni sessions. |
-| Shell / PWA | Cache V11 et absence de feuille V12. | Cache `jacopo-os-v12-shell`, références statiques `v=12.0`, nouvelle feuille CSS et manifeste V12. | Les services cloud/CDN exigent le réseau. |
+| Connexion / verrouillage | Palettes V11/V12 dédiées et verrouillage local conservés. | Pas de changement d'authentification ; styles généraux et focus V13 harmonisés sans changer le schéma mot de passe. | Le verrouillage Jacopo reste visuel/local, non serveur. Le parcours OAuth doit être testé sur domaine publié. |
+| Bureau / barre de menus / Dock | Bureau web, barre de menus et Dock V12 existants. | Classe d'apparence V13, focus visible et position basse du Dock réaffirmée. | Pas d'accès aux fenêtres ou menus natifs de l'ordinateur ; FPS non certifiés. |
+| Fenêtres / Mission Control / Launchpad / Spotlight | Interactions V12 conservées. | Aucun remplacement du moteur de fenêtres ; finition CSS V13 des commandes et surfaces retenues. | Position et redimensionnement sont limités au viewport web. |
+| Centre de contrôle / widgets / notifications | Widgets et préférences Firestore V12 conservés. | Cohérence des styles de contrôle et des états clavier V13. | Météo, batterie, audio et notifications dépendent des API/permissions/navigateur. |
+| Finder / Navigateur | Onglets, favoris, récents, recherche et navigation V12 conservés. | La finition globale ajoute des états focus et boutons cohérents ; les exports V12 sont préservés. | Le navigateur intégré ne peut pas contourner les règles iframe/CSP des sites ; accès aux fichiers selon sélection/Drive. |
+| Tableur — formules | Sous-ensemble de formules V12. | Évaluateur récursif V13 sans `eval`/`Function`, avec fonctions conditionnelles, texte, logique et mathématiques supplémentaires ; références cycliques et erreurs explicites. | Sous-ensemble fonctionnel : pas de macros VBA, Power Query, tableaux croisés dynamiques ni couverture totale Excel. |
+| Tableur — données/règles | Validations, conditions, styles et gel conservés dans `__JACOPO_META` XLSX V12. | Métadonnées V13 version 2 ; formats/conditions/validations et volets normalisés ; projet `.jbook.json` multi-feuilles réouvrable, aussi ouvrable directement depuis Finder Jacopo. | Feuille technique et `.jbook.json` sont propres à Jacopo ; Excel ne les convertit pas en règles natives. Taille metadata 30 Ko et projet 8 Mo. |
+| Présentation | Projets V2, notes et transitions web. | Normalisation V3, lecture V1/V2 maintenue, transitions et notes réécrites au format V3. | Transitions propres au diaporama Jacopo, non exportées en animations PPTX natives. Import PPTX tiers éditable non proposé. |
+| Texte | Styles, tableaux, images locales, marqueurs de page et exports V12. | Export Markdown ajouté ; spellcheck natif du navigateur activé sur l'éditeur existant. | Pas de moteur de pagination/compatibilité DOCX équivalent à Word. Le Markdown ne transporte pas tous les styles avancés. |
+| PDF | Lecture, recherche, miniatures, annotations et fusion locale V12. | Fonctions V12 conservées ; les imports et dépendances restent paresseux. | Pas d'OCR ni d'édition professionnelle de texte/formulaires. |
+| Studio Photo / Dessin | Calques raster, outils et exports V12. | Fonctions V12 conservées, finitions et surfaces d'édition V13 harmonisées. | Exports aplatis, pas de PSD/format vectoriel multicouche. |
+| Vidéo | Timeline et sous-titres multi-entrées V12. | Normalisation des sous-titres avant lecture/sauvegarde, compatibilité du tableau V12 et format objet V13. | SRT séparé, non incrusté ; export vidéo et codecs selon navigateur. |
+| Traducteur | MyMemory, historique et synthèse vocale si disponible. | Export TXT source + traduction ; avertissements externes inchangés. | Service tiers : texte envoyé au fournisseur ; disponibilité et quotas externes. |
+| Notes | Notes synchronisées avec export TXT V12. | Export Markdown ajouté. | Export du texte note ; pas un format de notes riche multi-plateforme. |
+| Photos / Musique / Shop | Catalogue et médias V12. | Catalogue Shop exportable en JSON ; icônes et barres d'outils uniformisées ; bibliothèque existante conservée. | CSV Photos décrit les métadonnées, M3U référence les fichiers audio sans intégrer les médias. |
+| Calendrier / Rappels / Météo / Horloge / Calculatrice / Portefeuille / Réglages / Corbeille | Fonctions V12 conservées. | Métadonnées Shop V13 et finition de commandes commune ; aucune promesse de service natif ajouté. | Services externes, API navigateur et permissions dépendent de l'environnement. Aucun paiement dans Portefeuille. |
+| Shell / PWA / confidentialité | Cache et fichiers de politique V12. | Cache `jacopo-os-v13-shell`, références `v=13.0`, deux modules V13 intégrés à index/privacy et shell. | Le cache statique ne met pas en cache les sessions, les données cloud ou les services CDN. |
 
-## Audit des surfaces système
+## Vérifications d'implémentation exécutées
 
-| Surface | Harmonisation V12 | Limite restante |
-|---|---|---|
-| Connexion et verrouillage | Palette dédiée, lisibilité indépendante du thème du bureau, styles V11 conservés. | L'écran de verrouillage reste une protection visuelle locale. |
-| Bureau et Dock | Contraste, logos, position basse fixe, interactions V11 conservées. | Le navigateur ne contrôle pas les fenêtres du système hôte. |
-| Barre de menus | Contraste clair/sombre et navigation V11 conservés. | La barre est rendue dans la page, pas par le système d'exploitation. |
-| Fenêtres | Rayon commun, contrôles et états accessibles hérités des versions précédentes. | Position et redimensionnement soumis à la zone web. |
-| Finder | Sidebar et commandes cohérentes, onglets/favoris/récents/Quick Look conservés. | Accès seulement aux fichiers sélectionnés/importés ou synchronisés via Drive. |
-| Spotlight et Launchpad | Recherche applicative et navigation clavier V11 conservées. | Pas d'indexation des fichiers privés hors de l'espace Jacopo. |
-| Mission Control | Présentation des fenêtres conservée. | Pas de gestion native des Spaces macOS. |
-| Centre de contrôle | Commandes de thème, verre, Dock, Drive conservées. | Contrôle du navigateur Jacopo uniquement. |
-| Widgets et notifications | Préférences Firestore, tailles/positions et panneaux V11 conservés. | Météo, batterie, audio et notifications dépendent des API/permissions/navigateur. |
-| Réglages | Intensité du verre, contraste, mouvement réduit et options V11 conservés. | Certaines options décrivent les limites du navigateur et non des fonctions matérielles. |
-| Shop | Versions des applications créatives portées à 12.0.0. | Shop synchronise l'état d'installation et les versions, pas des exécutables séparés. |
-| Pack | Tableur/Présentation/Texte/PDF renforcés sans remplacer les formats source. | Compatibilité Office partielle, sans VBA ni import PPTX éditable. |
-| Photo/Dessin | Calques raster, historique et exports conservés. | Exports aplatis, pas de PSD/format vectoriel multicouche. |
-| Traducteur | MyMemory, historique et synthèse vocale conservés. | Service tiers et envoi de texte sur réseau. |
-| Horloge/Calculatrice/Météo | Fonctions scientifiques simples, minuteur et météo V11 conservés. | Alarme en onglet, calculatrice sous-ensemble, météo réseau. |
-| Calendrier/Rappels/Portefeuille | Exports ICS/CSV et contrôles précédents conservés. | Pas de synchronisation native Apple ; pas de paiement dans le Portefeuille. |
-| Corbeille | Restauration et suppression Drive conservées. | Suppression permanente distante soumise aux permissions Drive. |
-
-## Vérifications d'implémentation
-
-- `node --check` doit être exécuté sur chaque fichier `.js` de l'archive finale, notamment `app.js`.
-- Le service Worker doit référencer chaque ressource du shell et utiliser `jacopo-os-v12-shell`.
-- Les fichiers `firebase-config.js`, `google-drive-config.js`, `firestore.rules` et `storage.rules` doivent rester byte-for-byte identiques à V11.
-- Les règles Tableur doivent être stockées dans une feuille masquée avec `Workbook.Sheets[index].Hidden = 1`, selon la documentation SheetJS Community Edition.
-- Les projets `.jdeck.json` V1 doivent rester lisibles et leurs transitions V2 conservées lors de sauvegarde/réouverture.
-- Les SRT exportés doivent utiliser la structure séquentielle SubRip, horodatage `HH:MM:SS,mmm`, séparateur `-->` et lignes vides entre entrées.
+- `node --check` exécuté séparément sur chaque fichier `.js` et `.mjs` : 8/8 réussis. L'archive V12 fournie passait déjà également le contrôle sur ses 7 fichiers JavaScript ; l'erreur V11 signalée dans le prompt était déjà corrigée dans cette source et n'a pas été présentée à tort comme une correction V13.
+- `node --test tests/v13-workspace.test.mjs` : 16 tests réussis, aucun échec.
+- Les métadonnées de Tableur conservent validations, conditions, styles sûrs et état du gel ; lecture des formats historiques V1/V12 couverte par test.
+- L'évaluateur formule V13 n'exécute pas de JavaScript arbitraire ; les expressions hostiles et références cycliques sont testées.
+- Les projets `.jbook.json` sont bornés et normalisés ; les projets `.jdeck.json` V1/V2 sont migrés en V3 par normalisation ; les transitions reconnues restent conservées.
+- Le champ historique `v12VideoCaptionProjects` est conservé comme unique point d'écriture Firestore des sous-titres, afin d'éviter une deuxième copie volumineuse.
+- Le Service Worker utilise `jacopo-os-v13-shell` et doit trouver les deux modules V13 dans son shell statique.
+- Les configurations `firebase-config.js`, `google-drive-config.js`, `firestore.rules` et `storage.rules` ont été comparées octet par octet avec V12 : identiques.
 
 ## Performance et accessibilité
 
-Les effets privilégient les surfaces de contrôle plutôt que le contenu de travail. Les contenus Tableur/Présentation/PDF/Photo/Dessin restent opaques. Les rendus des miniatures PDF restent différés et l'éditeur SRT actualise l'overlay en fonction du `timeupdate` de l'élément vidéo. La réduction des animations et de la transparence est respectée par les styles existants et la feuille V12.
+La nouvelle feuille V13 harmonise les groupes d'outils, les surfaces opaques d'édition, les focus visibles, les états pressés/désactivés et les préférences de mouvement réduit. Le contenu de travail Tableur/Présentation/Texte/PDF/Photo/Dessin reste lisible et ne reçoit pas un flou global.
 
-**Les 60 FPS ne sont pas certifiés.** Il faut mesurer les images par seconde sur le matériel et le navigateur de publication avec des fichiers représentatifs. Les gros classeurs, PDF de nombreuses pages et créations Canvas peuvent augmenter le temps de rendu.
+**60 FPS ne sont pas certifiés.** Une validation graphique et une mesure des temps de rendu sont à effectuer sur le navigateur et le matériel cible, avec classeurs, PDF et images représentatifs. Les grands documents et les Canvas peuvent augmenter le temps de rendu.
 
-## Sources de conception et de format
+## Références de conception et formats
 
-- Apple — macOS 27 Golden Gate : https://www.apple.com/os/macos/
+- Apple — Human Interface Guidelines, Designing for macOS : https://developer.apple.com/design/human-interface-guidelines/designing-for-macos
+- Apple — Human Interface Guidelines, Materials : https://developer.apple.com/design/human-interface-guidelines/materials
 - Apple Developer — WWDC 2026 Keynote : https://developer.apple.com/videos/wwdc2026/101/
 - SheetJS — visibilité des feuilles : https://docs.sheetjs.com/docs/csf/features/visibility/
 - Library of Congress — format SubRip : https://www.loc.gov/preservation/digital/formats/fdd/fdd000569.shtml

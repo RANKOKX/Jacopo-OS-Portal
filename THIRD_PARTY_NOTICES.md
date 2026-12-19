@@ -1,6 +1,6 @@
-# Notices des bibliothèques et services tiers — Jacopo OS Portal V12
+# Notices des bibliothèques et services tiers — Jacopo OS Portal V13
 
-Les bibliothèques documentaires sont chargées à la demande ; elles ne bloquent pas le rendu initial du bureau. Aucune nouvelle bibliothèque n'a été ajoutée pour V12. Les fonctions V12 réutilisent SheetJS, les APIs Web natives et les services déjà déclarés. Les miniatures et la fusion PDF réutilisent PDF.js et pdf-lib déjà présents ; les autres améliorations sont implémentées avec les API natives du navigateur. Les améliorations du Tableur et de Présentation réutilisent les bibliothèques déjà présentes en V9. Les icônes SVG originales déjà ajoutées au projet en V10 sont conservées et réutilisées en V11 ; aucune nouvelle bibliothèque graphique ou image tierce n’est introduite.
+Aucune nouvelle bibliothèque externe n'a été ajoutée en V13. Les fonctions V13 sont implémentées avec du JavaScript original, les API natives du navigateur et les dépendances déjà déclarées dans la V12. Le nouvel évaluateur de formules est un module original de Jacopo OS ; il n'utilise ni `eval`, ni `Function`, ni moteur de calcul tiers.
 
 | Projet / service | Version utilisée | Licence / conditions | Source |
 |---|---:|---|---|
@@ -16,8 +16,15 @@ Les bibliothèques documentaires sont chargées à la demande ; elles ne bloquen
 | Open-Meteo | API HTTP distante | Conditions du fournisseur | https://open-meteo.com/en/terms |
 | Google Fonts (DM Sans, Manrope) | Chargement CSS distant | Polices sous SIL Open Font License | https://fonts.google.com/ |
 
-## Résumé des obligations
+## Changements V13
+- `assets/v13-workspace.js` est du code original Jacopo OS, sans dépendance.
+- Les tests `tests/v13-workspace.test.mjs` utilisent le module de test natif Node.js.
+- La persistance XLSX et les conversions continuent d'utiliser SheetJS CE 0.18.5.
+- Les transitions et la normalisation des présentations utilisent les API natives et le JSON Jacopo.
+- Le gestionnaire SRT utilise les helpers V12 existants et la normalisation V13.
+- Les exports Markdown sont générés avec DOMParser et les API de téléchargement natives.
 
+## Résumé des obligations
 - **Apache-2.0** : conserver les notices de copyright/licence applicables et joindre le texte de licence lors d'une redistribution des copies du logiciel.
 - **BSD-2-Clause** : conserver l'avis de copyright, les conditions et l'avertissement dans les redistributions source ou binaire.
 - **MIT** : conserver l'avis de copyright et le texte de licence dans les copies ou parties substantielles.
@@ -25,14 +32,13 @@ Les bibliothèques documentaires sont chargées à la demande ; elles ne bloquen
 - **MyMemory** : le texte soumis est envoyé au service distant. Ses limites, disponibilités et conditions peuvent évoluer ; voir la politique du fournisseur avant un usage sensible ou intensif.
 - **Open-Meteo** : les requêtes météo sont transmises au service distant ; les conditions d'utilisation du fournisseur s'appliquent.
 
-Ces bibliothèques ne sont pas copiées dans cette archive ; elles sont importées dynamiquement à l'exécution. Vérifier les conditions exactes de chaque version au moment d'une redistribution ou d'une modification du mode d'intégration.
+Les bibliothèques tierces ne sont pas copiées dans cette archive ; elles sont importées dynamiquement à l'exécution. Vérifier les conditions exactes de chaque version au moment d'une redistribution ou d'une modification du mode d'intégration.
 
 ## Services externes
-
 - **Firebase Authentication / Firestore** : connexion Google et stockage isolé par compte sous `users/{uid}`.
 - **Google Drive API** : scope `drive.file`, accès aux fichiers créés ou ouverts avec l'application et au dossier « Jacopo OS Portal ».
-- **Google, DuckDuckGo, Bing et Ecosia** : le moteur choisi reçoit les recherches du Navigateur ; les pages sont intégrées seulement si elles l'autorisent.
+- **Google, DuckDuckGo, Bing et Ecosia** : moteurs de recherche du Navigateur ; les pages sont intégrées seulement si elles l'autorisent.
 - **MyMemory** : reçoit le texte de traduction explicitement soumis par l'utilisateur.
 - **Open-Meteo** : reçoit les paramètres météo ; après consentement, le portail peut transmettre les coordonnées géographiques au service.
 
-Les icônes d'applications et l'icône `jacopo-pack.svg` sont des créations SVG Jacopo OS. Les fonds d'écran JPEG préexistants et leurs crédits sont conservés dans `assets/wallpapers/`. Les créations images originales évoquées précédemment dans la conversation ne sont pas disponibles ici en fichiers source ; aucun import fictif n'est revendiqué.
+Les SVG d'applications, logos Jacopo et fonds d'écran sont les ressources originales ou les ressources déjà créditées de V12 ; aucune marque Apple, Microsoft, Excel, PowerPoint ou CapCut n'est embarquée.
