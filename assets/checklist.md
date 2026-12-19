@@ -1,73 +1,88 @@
-# Jacopo OS Portal V15 — auto-contrôle et validation de publication
+# Jacopo OS Portal V16 — auto-contrôle réel et validation de livraison
 
-## Contrôles automatisés exécutés sur le dossier final V15
+**Version contrôlée :** 16.0.0  
+**Base :** `jacopo-os-portal-v15-current.zip` fournie avec le prompt V16.  
+**Contrôles exécutés depuis :** dossier racine `jacopo-v16-work`, avant création de l'archive de livraison.
 
-Ces vérifications ont été exécutées sur les fichiers préparés pour l'archive V15. Elles ne certifient pas un parcours graphique réel, OAuth, Firestore ou Google Drive en production.
+## Résultats effectivement exécutés
 
-- [x] Archive source `jacopo-os-portal-v14-current.zip` ouverte ; test ZIP de l'entrée réussi.
-- [x] 66 fichiers source V14 présents ; aucun fichier source supprimé.
-- [x] 3 nouveaux fichiers V15 : `assets/v15-workspace.js`, `assets/v15-golden-gate.css`, `tests/v15-workspace.test.mjs`.
-- [x] Total du répertoire final : 69 fichiers.
-- [x] `node --check` exécuté séparément sur les 13 fichiers `.js` et `.mjs` : 13/13 réussis.
-- [x] `node --test tests/*.test.mjs` : 42 tests réussis, 0 échec, 0 test ignoré.
-- [x] Aucun doublon de nom dans les déclarations de fonctions nommées de premier niveau détecté par le contrôle statique.
-- [x] Aucun `eval`, `new Function` ou `Function(` dans les modules d'évaluation de formules V13/V15 ; les tests rejettent les expressions hostiles.
-- [x] Module V15 : cinq opérateurs de règles conditionnelles autorisés, couleurs hexadécimales vérifiées, 8 règles maximum par feuille, normalisation bornée à 60 feuilles.
-- [x] Tableur : extension de métadonnées XLSX V15 ; les données V14 restent dans le blob ; lecture tolérante lorsque l'extension V15 manque ou est invalide.
-- [x] Tableur : projets `.jbook.json` V3 avec `metadataV15.conditionalRulesBySheet`, migration et compatibilité avec les projets antérieurs testées.
-- [x] Présentation : normaliseur de projet V4 raccordé aux parcours sauvegarde Drive, import et export local ; transitions et notes conservées ; V1/V2/V3 acceptés par le normaliseur.
-- [x] Vidéo : normaliseur V15 des sous-titres multi-entrées raccordé aux chemins de lecture et sauvegarde ; champ Firestore historique `v12VideoCaptionProjects` conservé.
-- [x] Formules : tests des fonctions conditionnelles multi-critères, de texte, de recherche, de classement, de formats numériques, d'arrondi et de conversion vers les noms Excel.
-- [x] Palette de commandes : raccourci `Ctrl/Cmd + Maj + P`, collecte uniquement les contrôles visibles/activés de la fenêtre active, exécution via le contrôle d'origine.
-- [x] Analyse CSS avec `tinycss2` : 8 feuilles, aucune erreur de parsing des règles ou déclarations inspectées.
-- [x] HTML : 2 pages analysées, aucun identifiant dupliqué.
-- [x] Références locales `href`, `src`, imports JavaScript et URLs CSS : toutes résolues.
-- [x] Manifeste PWA : JSON valide, 3 icônes référencées présentes.
-- [x] Service Worker : 59 chemins uniques dans le shell, tous présents dans le répertoire.
-- [x] Cache statique : `jacopo-os-v15-shell`, références applicatives `v=15.0`, aucune référence de cache active `v=14.0` dans les fichiers JS/HTML/CSS/JSON.
-- [x] Dock : règle CSS finale impose `bottom: 13px`, `top: auto`, centrage horizontal et flexion en ligne, y compris si une ancienne classe gauche/droite subsiste ; aucune préférence de position gauche/droite/haut ajoutée.
-- [x] Configurations Firebase/Google Drive et règles Firestore/Storage comparées octet par octet à la V14 source : 4/4 identiques.
-- [x] Politique de confidentialité, README français, avis de licences et audit Golden Gate mis à jour en V15.
+- [x] Archive V15 source ouverte et fichiers source extraits sans erreur ; tous les composants applicatifs, icônes, fonds/crédits, PWA, notices, politique de confidentialité et règles conservés.
+- [x] 72 fichiers présents dans l'arborescence avant ajout de ce manifeste de fichiers V16 ; 73 fichiers prévus dans l'archive finale avec `V16_FILE_MANIFEST.txt`.
+- [x] `node --check` exécuté sur chacun des **15 fichiers `.js` et `.mjs`** : **15/15 réussis**.
+- [x] `node --test tests/*.test.mjs` : **50 tests réussis, 0 échec, 0 annulé, 0 ignoré**.
+- [x] Répartition des tests : V13 = 16 ; V14 = 14 ; V15 = 12 ; V16 = 8 ; total = 50.
+- [x] Contrôle statique simple des déclarations `function` : aucun doublon de nom dans un même fichier. Le nom `makeDraggable` existe aussi dans deux fichiers historiques, mais l'un est privé dans une IIFE et l'autre est propre à `app.js` ; ils ne sont pas dans le même scope.
+- [x] Recherche de `eval(` et `new Function(` dans `app.js` et les modules JavaScript `assets/` : aucun résultat.
+- [x] Parsing CSS avec `tinycss2 1.5.1` : **9 feuilles CSS analysées, 0 erreur de règle ou déclaration**.
+- [x] Parsing HTML des pages `index.html` et `privacy.html` : **2 pages analysées, aucun ID dupliqué et aucune référence locale `href`/`src` manquante**.
+- [x] Imports JavaScript relatifs : toutes les cibles locales examinées existent.
+- [x] URLs locales `url(...)` des feuilles CSS : toutes les cibles examinées existent.
+- [x] `manifest.webmanifest` : JSON valide ; les 3 icônes référencées sont présentes.
+- [x] Service Worker : **61 chemins uniques dans le shell**, tous présents dans le dossier préparé.
+- [x] Version/cache : `jacopo-os-v16-shell`, importations/ressources actives avec `v=16.0`, aucun `v=15.0` restant dans les fichiers JS/MJS/CSS/HTML/webmanifest contrôlés.
+- [x] Serveur HTTP local lancé ; **10 URL ont répondu HTTP 200** : `/`, `/index.html`, `app.js?v=16.0`, module V16, CSS V16, Service Worker, manifeste, confidentialité, configuration Firebase et configuration Drive.
+- [x] SHA-256 comparé aux valeurs de la V15 source : `firebase-config.js`, `google-drive-config.js`, `firestore.rules`, `storage.rules` sont **4/4 identiques octet par octet**.
+- [x] La V16 ne modifie pas les fonds et crédits historiques, les icônes originales, les modules V13/V14/V15, le Dock fixe ou les formats existants hors ajouts V16 documentés.
 
-## Résultats des tests unitaires
+## Tests fonctionnels unitaires V16
 
-- V13 : 16 tests réussis.
-- V14 : 14 tests réussis.
-- V15 : 12 tests réussis.
-- Total : **42 tests réussis, 0 échec**.
+Les huit tests V16 valident :
 
-Les tests V15 portent sur la sanitation et les limites des règles, leur évaluation, l'encodage/décodage XLSX, les blobs historiques/corrompus, la migration `.jbook.json`, la normalisation Présentation V4, les sous-titres et les fonctions de formule.
+1. Nettoyage, tri, dédoublonnage et limite de l'historique récent.
+2. Enregistrement de métadonnées récentes sans recopier le contenu d'un fichier.
+3. Recherche par nom et exclusion des éléments supprimés.
+4. Analyse A1 et bornes de feuille (200 colonnes, 10 000 lignes).
+5. Translation de références relatives/absolues, chaînes constantes et `#REF!` hors plage.
+6. Fonctions de date et types de jour de semaine.
+7. Fonctions statistiques, conversion numérique, fonctions de type et `SI.MULTIPLE`.
+8. Traduction des nouveaux noms de fonctions vers les noms Excel et séparateurs attendus.
 
-## Vérification de l'archive et du serveur local
+Le jeu complet conserve aussi les tests de rétrocompatibilité V13, V14 et V15 : validations et métadonnées héritées, projets `.jbook.json`, présentations, sous-titres SRT, CSV, formules, règles conditionnelles et expressions hostiles.
 
-À exécuter/répéter depuis la racine du dossier après extraction :
+## Contrôle d'intégration réalisé
+
+- Les fonctions V16 sont raccordées au Tableur existant ; les tests vérifient les helpers de translation et le parseur, mais pas la manipulation visuelle d'une vraie grille dans tous les navigateurs.
+- L'historique récent n'enregistre qu'une référence de document (ID, nom, app, type, horodatage) dans les préférences Firestore personnelles ; il est limité à 12 éléments et ne déclenche pas la suppression de fichiers lors de son effacement.
+- L'initialiseur V16 enveloppe l'initialiseur historique et capture ses erreurs non fatales pour éviter qu'une simple fonction de récents masque le démarrage existant. Le Service Worker ajoute les ressources une à une avec gestion d'erreur.
+- `applyPrefs` réapplique le marqueur V16 après les changements de thème ou d'autres réglages ; le Launchpad V16 réutilise le moteur d'applications existant.
+- Les scripts d'application et styles sont chargés avec le cache V16 ; le nouveau module et la feuille V16 sont inclus dans le shell.
+
+## Commandes de reproduction
+
+À lancer depuis la racine du dossier après extraction :
 
 ```bash
 find . -type f \( -name '*.js' -o -name '*.mjs' \) -print0 | while IFS= read -r -d '' file; do node --check "$file" || exit 1; done
 node --test tests/*.test.mjs
-unzip -t ../Jacopo-OS-Portal-V15.zip
+unzip -t ../Jacopo-OS-Portal-V16.zip
 ```
 
-Un serveur HTTP local a servi en `200` les 8 URL testées : `/`, `/index.html`, `app.js?v=15.0`, le module V15, la feuille CSS V15, le Service Worker, le manifeste PWA et `privacy.html`.
+Pour le smoke test HTTP local :
 
-## Tests de publication restant à effectuer
+```bash
+python3 -m http.server 8765
+```
 
-- [ ] Tester Firebase Authentication Google sur le domaine HTTPS final.
-- [ ] Connecter deux comptes distincts et vérifier l'isolation des préférences, widgets, historique, applications installées et sous-titres.
-- [ ] Tester la connexion Drive OAuth `drive.file`, le dossier « Jacopo OS Portal », l'import et la sauvegarde de fichiers.
-- [ ] Ouvrir un `.jbook.json` V14, créer des règles sur plusieurs feuilles, exporter XLSX et `.jbook.json`, fermer puis réouvrir pour vérifier les règles et validations.
-- [ ] Vérifier l'ouverture d'un XLSX contenant les métadonnées V14 et la restauration des règles V15.
-- [ ] Ouvrir un `.jdeck.json` V1/V2/V3, enregistrer en V4, fermer/réouvrir et vérifier notes, images et transitions.
-- [ ] Importer un SRT de plusieurs entrées, modifier les horaires, enregistrer dans Firestore, recharger, exporter puis vérifier le fichier avec un lecteur compatible.
-- [ ] Tester la palette de commandes dans Tableur, Présentation, Texte, PDF et les autres fenêtres disposant d'une barre d'outils prise en charge ; vérifier que les actions masquées/désactivées ne sont pas proposées.
-- [ ] Contrôler thèmes clair/sombre, contraste renforcé, transparence réduite, réduction des animations, navigation clavier et Dock sur plusieurs tailles d'écran.
-- [ ] Tester la PWA HTTPS et vérifier que le cache `jacopo-os-v15-shell` remplace proprement le cache précédent.
-- [ ] Mesurer les performances avec un gros classeur, un PDF de plusieurs pages, des images et une vidéo représentative.
+Puis ouvrir `http://127.0.0.1:8765/` et vérifier que les ressources locales se chargent.
 
-## Limites du contrôle
+## Tests qui restent à faire sur le site publié
 
-- Le contrôle local ne simule pas OAuth, Firestore, Google Drive, les permissions réelles, les codecs média ou les interactions de l'utilisateur.
+- [ ] Connexion Google via Firebase Authentication sur le domaine HTTPS final.
+- [ ] Essai de deux comptes distincts : vérifier que les préférences, l'historique récent, les fichiers et les applications installées restent séparés par UID.
+- [ ] Consentement Google Drive `drive.file`, création du dossier personnel, import, sauvegarde, renommage et suppression d'un fichier réel.
+- [ ] Tester l'historique récent dans Launchpad/Spotlight après rechargement, effacement de l'historique et vérification que le fichier lui-même est toujours là.
+- [ ] Sur le Tableur, saisir une formule avec références mixtes/absolues, remplir dans les deux directions, annuler/rétablir et coller un TSV de plusieurs lignes/colonnes ; tester un gros classeur et ses exports `.jbook.json`, XLSX et CSV.
+- [ ] Vérifier les résultats des fonctions de date/statistiques sur un jeu de données métier représentatif et ouvrir les exports dans Excel/LibreOffice.
+- [ ] Parcourir Présentation, Texte, PDF, Photo, Dessin et Vidéo sur l'appareil cible ; essayer les formats/export correspondants et les codecs réellement disponibles.
+- [ ] Contrôler les thèmes clair/sombre, `prefers-contrast: more`, forced-colors, réduction des mouvements, navigation clavier et lisibilité des contenus dans chaque application.
+- [ ] Tester la PWA HTTPS et confirmer le remplacement du cache précédent par `jacopo-os-v16-shell` après fermeture/réouverture des onglets.
+- [ ] Mesurer les temps de rendu sur le matériel cible ; **aucune certification 60 FPS n'est déclarée**.
+
+## Limites de l'auto-contrôle
+
+- Les 50 tests sont des tests Node unitaires ; ils ne simulent ni un vrai compte Firebase, ni un serveur Firestore, ni le parcours OAuth Google Drive.
+- Le serveur local confirme le service HTTP des ressources ; ce n'est pas une validation interactive du DOM dans Safari, Chrome ou Firefox.
 - Aucun test visuel graphique de bout en bout n'est déclaré réussi dans cet environnement.
-- Les règles de mise en forme conditionnelle sont des métadonnées Jacopo, pas des règles Excel natives.
-- Les transitions restent propres au diaporama web ; les sous-titres SRT restent séparés de la vidéo.
-- 60 FPS ne sont pas certifiés ; la mesure doit être réalisée sur l'appareil cible.
+- Les services MyMemory, Open-Meteo, Google Fonts et les bibliothèques CDN dépendent d'Internet et de fournisseurs externes.
+- Les codecs et API matérielles, le presse-papiers, les iframes et les permissions dépendent du navigateur et du système.
+- Un test manuel sur l'URL GitHub Pages et un véritable compte Google reste obligatoire avant de considérer la publication en production comme entièrement validée.

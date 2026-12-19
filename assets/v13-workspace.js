@@ -384,13 +384,16 @@ export function evaluateJacopoFormulaV13(input, grid, options = {}) {
         TRIM: 'TRIM', SUPPRESPACE: 'TRIM', SEARCH: 'SEARCH', CHERCHE: 'SEARCH', FIND: 'FIND', TROUVE: 'FIND',
         ISNUMBER: 'ISNUMBER', ESTNUM: 'ISNUMBER', ISBLANK: 'ISBLANK', ESTVIDE: 'ISBLANK', TEXT: 'TEXT', TEXTE: 'TEXT',
         LARGE: 'LARGE', 'GRANDE.VALEUR': 'LARGE', SMALL: 'SMALL', 'PETITE.VALEUR': 'SMALL',
-        FLOOR: 'FLOOR', PLANCHER: 'FLOOR', CEILING: 'CEILING', PLAFOND: 'CEILING', MROUND: 'MROUND', 'ARRONDI.AU.MULTIPLE': 'MROUND'
+        FLOOR: 'FLOOR', PLANCHER: 'FLOOR', CEILING: 'CEILING', PLAFOND: 'CEILING', MROUND: 'MROUND', 'ARRONDI.AU.MULTIPLE': 'MROUND',
+        TODAY: 'TODAY', AUJOURDHUI: 'TODAY', NOW: 'NOW', MAINTENANT: 'NOW', DATE: 'DATE', YEAR: 'YEAR', ANNEE: 'YEAR', MONTH: 'MONTH', MOIS: 'MONTH', DAY: 'DAY', JOUR: 'DAY', WEEKDAY: 'WEEKDAY', JOURSEM: 'WEEKDAY',
+        VALUE: 'VALUE', VALEUR: 'VALUE', ISTEXT: 'ISTEXT', ESTTEXTE: 'ISTEXT', ISLOGICAL: 'ISLOGICAL', ESTLOGIQUE: 'ISLOGICAL', ISERROR: 'ISERROR', ESTERREUR: 'ISERROR',
+        LOG: 'LOG', LN: 'LN', EXP: 'EXP', SUMSQ: 'SUMSQ', 'SOMME.CARRES': 'SUMSQ', RANK: 'RANK', 'RANG.EQ': 'RANK', RANG: 'RANK', SWITCH: 'SWITCH', 'SI.MULTIPLE': 'SWITCH'
       };
       const name = aliases[rawName] || null;
       if (!name) return '#NOM?';
       const values = flatten(args);
       const propagatedError = values.find(value => typeof value === 'string' && /^#(?:CYCLE|REF|DIV\/0|VALUE|NOM|FORMULE|NOMBRE)/.test(value));
-      if (propagatedError && !['CONCAT', 'IFERROR'].includes(name)) return propagatedError;
+      if (propagatedError && !['CONCAT', 'IFERROR', 'ISERROR'].includes(name)) return propagatedError;
       const numbers = values.filter(value => value !== '' && value !== null && value !== undefined).map(Number).filter(Number.isFinite);
       const n = index => Number(args[index]);
       switch (name) {
@@ -467,6 +470,60 @@ export function evaluateJacopoFormulaV13(input, grid, options = {}) {
         case 'CEILING':
         case 'MROUND': { const value = n(0), significance = n(1); if (!Number.isFinite(value) || !Number.isFinite(significance) || significance === 0) return '#NOMBRE!'; const ratio = value / Math.abs(significance); return (name === 'FLOOR' ? Math.floor(ratio) : name === 'CEILING' ? Math.ceil(ratio) : Math.round(ratio)) * Math.abs(significance); }
         case 'PI': return Math.PI;
+        case 'TODAY':
+        case 'NOW': {
+          const now = new Date();
+          const local = Date.UTC(now.getFullYear(), now.getMonth(), now.getDate(), now.getHours(), now.getMinutes(), now.getSeconds(), now.getMilliseconds());
+          const serial = (local - Date.UTC(1899, 11, 30)) / 86400000;
+          return name === 'TODAY' ? Math.floor(serial) : serial;
+        }
+        case 'DATE': {
+          if (args.length < 3) return '#N/A';
+          let year = Math.trunc(n(0));
+          if (year >= 0 && year < 1900) year += 1900;
+          const date = new Date(Date.UTC(year, Math.trunc(n(1)) - 1, Math.trunc(n(2))));
+          if (Number.isNaN(date.getTime())) return '#NOMBRE!';
+          return (date.getTime() - Date.UTC(1899, 11, 30)) / 86400000;
+        }
+        case 'YEAR':
+        case 'MONTH':
+        case 'DAY':
+        case 'WEEKDAY': {
+          const raw = args[0];
+          const date = typeof raw === 'number' && Number.isFinite(raw)
+            ? new Date(Date.UTC(1899, 11, 30) + Math.round(raw * 86400000))
+            : new Date(String(raw ?? ''));
+          if (Number.isNaN(date.getTime())) return '#VALEUR!';
+          if (name === 'YEAR') return date.getUTCFullYear();
+          if (name === 'MONTH') return date.getUTCMonth() + 1;
+          if (name === 'DAY') return date.getUTCDate();
+          const type = Math.trunc(n(1) || 1), weekday = date.getUTCDay();
+          if (![1, 2, 3].includes(type)) return '#NOMBRE!';
+          return type === 2 ? ((weekday + 6) % 7) + 1 : type === 3 ? (weekday + 6) % 7 : weekday + 1;
+        }
+        case 'VALUE': {
+          const text = String(args[0] ?? '').trim().replace(/[\s\u00a0]/g, '').replace(/[€$£]/g, '');
+          const normalized = text.includes(',') && text.includes('.') ? text.replace(/\./g, '').replace(',', '.') : text.replace(',', '.');
+          const value = Number(normalized);
+          return Number.isFinite(value) ? value : '#VALEUR!';
+        }
+        case 'ISTEXT': return typeof args[0] === 'string' && !/^#/.test(args[0]);
+        case 'ISLOGICAL': return typeof args[0] === 'boolean';
+        case 'ISERROR': return typeof args[0] === 'string' && /^#/.test(args[0]);
+        case 'LOG': { const value = n(0), base = args.length > 1 ? n(1) : 10; return value <= 0 || base <= 0 || base === 1 ? '#NOMBRE!' : Math.log(value) / Math.log(base); }
+        case 'LN': return n(0) <= 0 ? '#NOMBRE!' : Math.log(n(0));
+        case 'EXP': return Math.exp(n(0));
+        case 'SUMSQ': return numbers.reduce((sum, value) => sum + value * value, 0);
+        case 'RANK': {
+          const values = flatten([args[1] ?? []]).map(Number).filter(Number.isFinite), value = n(0), order = args.length > 2 ? Number(n(2)) : 0, descending = order === 0;
+          if (!Number.isFinite(value) || !values.length) return '#N/A';
+          return 1 + values.filter(candidate => descending ? candidate > value : candidate < value).length;
+        }
+        case 'SWITCH': {
+          if (args.length < 3) return '#N/A';
+          for (let index = 1; index + 1 < args.length; index += 2) if (String(args[0]) === String(args[index])) return args[index + 1];
+          return args.length % 2 === 0 ? args[args.length - 1] : '#N/A';
+        }
         case 'ROUND': {
           const factor = 10 ** Math.max(-12, Math.min(12, n(1) || 0));
           return Math.round((n(0) + Number.EPSILON) * factor) / factor;
@@ -523,7 +580,10 @@ export function jacopoFormulaToExcelV13(formula) {
     'JOINDRE.TEXTE':'TEXTJOIN', 'SOMMEPROD':'SUMPRODUCT', 'NB.SI.ENS':'COUNTIFS', 'SOMME.SI.ENS':'SUMIFS',
     'MOYENNE.SI.ENS':'AVERAGEIFS', 'SUBSTITUE':'SUBSTITUTE', 'SUPPRESPACE':'TRIM', 'CHERCHE':'SEARCH', 'TROUVE':'FIND',
     'ESTNUM':'ISNUMBER', 'ESTVIDE':'ISBLANK', 'TEXTE':'TEXT', 'GRANDE.VALEUR':'LARGE', 'PETITE.VALEUR':'SMALL',
-    'PLANCHER':'FLOOR', 'PLAFOND':'CEILING', 'ARRONDI.AU.MULTIPLE':'MROUND'
+    'PLANCHER':'FLOOR', 'PLAFOND':'CEILING', 'ARRONDI.AU.MULTIPLE':'MROUND',
+    'AUJOURDHUI':'TODAY', 'MAINTENANT':'NOW', 'ANNEE':'YEAR', 'MOIS':'MONTH', 'JOUR':'DAY', 'JOURSEM':'WEEKDAY',
+    'DATE':'DATE', 'VALEUR':'VALUE', 'ESTTEXTE':'ISTEXT', 'ESTLOGIQUE':'ISLOGICAL', 'ESTERREUR':'ISERROR',
+    'LOG':'LOG', 'LN':'LN', 'EXP':'EXP', 'SOMME.CARRES':'SUMSQ', 'RANG.EQ':'RANK', 'RANG':'RANK', 'SI.MULTIPLE':'SWITCH'
   };
   let out = '', index = 0, inString = false;
   while (index < formula.length) {
