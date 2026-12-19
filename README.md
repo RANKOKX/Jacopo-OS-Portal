@@ -1,107 +1,130 @@
-# Jacopo OS Portal V14
+# Jacopo OS Portal V15
 
-**Version :** 14.0  
+**Version :** 15.0  
 **Type :** application web statique HTML/CSS/JavaScript, prévue pour GitHub Pages et HTTPS.  
 **Langue :** français.
 
-Jacopo OS est une interface web de bureau. Elle ne remplace pas macOS et ne possède pas d'accès natif aux processus, fenêtres ou périphériques de l'ordinateur au-delà des API autorisées par le navigateur.
+Jacopo OS est un bureau web personnel inspiré de macOS. Il ne remplace pas macOS et ne possède pas d'accès natif aux processus, fenêtres système ou périphériques au-delà des API autorisées par le navigateur.
 
-## Nouveautés V14
+## Nouveautés V15
 
 ### Jacopo Tableur
-- Métadonnées de validation, mise en forme conditionnelle, styles et volets de gel organisés par feuille dans le projet Jacopo V14.
-- Format projet `.jbook.json` version 2 : données multi-feuilles et métadonnées par feuille. Les projets V13 version 1 restent lisibles et sont normalisés à l'ouverture.
-- Feuille technique masquée `__JACOPO_META` au format V14 version 3 dans les exports XLSX Jacopo. Les formats de métadonnées V12/V13 restent lisibles.
-- Import CSV/TSV avec gestion des guillemets, séparateurs, BOM UTF-8, CRLF et champs multilignes. Les guillemets inattendus et les champs mal formés sont rejetés avec un message explicite.
-- Export CSV UTF-8 avec BOM et protection contre les cellules textuelles commençant par `=`, `+`, `-` ou `@` (les littéraux numériques négatifs sont conservés).
-- Formules supplémentaires : `NB.VIDE`, `MEDIANE`, `ARRONDI.SUP`, `ARRONDI.INF`, `ENT`, `MOD`, `SIERREUR`, `JOINDRE.TEXTE`, `SOMMEPROD` et `PI`, en plus du sous-ensemble V13.
-- Gel de la ligne d'en-tête, en complément du gel de la première colonne.
-- L'export XLSX conserve les formules et les styles de format pris en charge ; `.jbook.json` est le format recommandé pour préserver les métadonnées Jacopo.
+
+- Règles conditionnelles multiples par feuille : jusqu'à 8 règles par feuille (`>=`, `<=`, texte contenant, égalité, cellule non vide), couleur choisie et retrait individuel ou global.
+- Règles conservées dans les projets `.jbook.json` V3 sous `metadataV15` et dans les métadonnées `__JACOPO_META` des XLSX Jacopo sous l'extension `v15`.
+- Lecture tolérante des métadonnées héritées V12/V13/V14. Les anciens classeurs sans extension V15 restent ouvrables.
+- Import et export multi-feuilles conservés ; `.jbook.json` reste le format de projet Jacopo recommandé.
+- Formules supplémentaires : `NB.SI.ENS`, `SOMME.SI.ENS`, `MOYENNE.SI.ENS`, `SUBSTITUE`, `SUPPRESPACE`, `CHERCHE`, `TROUVE`, `ESTNUM`, `ESTVIDE`, `TEXTE`, `GRANDE.VALEUR`, `PETITE.VALEUR`, `PLANCHER`, `PLAFOND` et `ARRONDI.AU.MULTIPLE`, en complément du sous-ensemble des versions précédentes.
+- Conversion des noms de fonctions françaises vers les noms de fonctions attendus dans les formules XLSX prises en charge.
+- Les règles, validations, styles et volets de gel existants sont conservés par feuille lorsque le format Jacopo le permet.
 
 ### Jacopo Présentation
-- Export TXT séparé des notes du présentateur, sans modifier le projet ou les diapositives.
-- Les transitions et notes des projets `.jdeck.json` V3 restent conservées ; les V1/V2 restent compatibles.
 
-### Finder, Navigateur et Notes
-- Finder : export CSV de l'inventaire visible, avec nom, type, taille, date, étiquette et dossier. Les contenus binaires ne sont pas inclus.
-- Navigateur : export JSON des onglets et historiques HTTP/HTTPS de la session. Ce fichier peut contenir des adresses consultées ; examinez-le avant de le partager.
-- Notes : impression de la note active dans une page isolée, sans modifier son contenu.
+- Nouveaux projets `.jdeck.json` version 4, avec normalisation des projets V1/V2/V3 et conservation des diapositives, notes et transitions reconnues.
+- Enregistrement Drive et export local passent par le normaliseur V15 ; les transitions reconnues restent une fonction du diaporama web Jacopo.
+- L'export PPTX reste disponible ; il n'encode pas les transitions Jacopo comme animations PowerPoint natives.
 
-### Cohérence et stabilité
-- Nouvelle feuille `assets/v14-golden-gate.css` : commandes plus cohérentes, surfaces de travail opaques, états pressés/sélectionnés/désactivés et focus clavier visibles.
-- Nouveau module `assets/v14-workspace.js` : normalisation des projets multi-feuilles, métadonnées V14 et import/export CSV robuste.
-- Les paramètres et fonctions V13/V12 restent compatibles ; aucune nouvelle bibliothèque tierce n'est ajoutée.
-- Le Dock reste fixé en bas ; les anciens réglages de position ne sont pas réintroduits.
-- Service Worker `jacopo-os-v14-shell` et références statiques `v=14.0`.
+### Jacopo Vidéo
+
+- Normalisation V15 des projets de sous-titres multi-entrées ; les entrées sont nettoyées, bornées et triées avant sauvegarde ou affichage.
+- Compatibilité maintenue avec les tableaux de sous-titres antérieurs et le champ Firestore historique `v12VideoCaptionProjects`.
+- Import/export SRT multi-blocs conservé. Le fichier SRT reste séparé de la vidéo et n'est pas incrusté automatiquement.
+
+### Commandes de l'application
+
+- Palette de commandes universelle dans les fenêtres qui possèdent une barre d'outils prise en charge.
+- Raccourci `Ctrl/Cmd + Maj + P` ou bouton « ⌘ Commandes ».
+- La palette ne fabrique pas d'actions : elle présente les boutons et liens actuellement visibles et activés dans la fenêtre active. Recherche, navigation avec les flèches, validation avec Entrée et fermeture avec Échap.
+
+### Formules et sécurité
+
+- L'évaluateur reste un parseur en JavaScript original : aucune utilisation de `eval`, `Function` ou exécution de code fourni dans une formule.
+- Les limites de profondeur, les références de cellule et les erreurs de formule sont conservées par le moteur historique ; les tests incluent des références circulaires et des expressions hostiles.
+
+### Finition Golden Gate
+
+- Nouvelle feuille `assets/v15-golden-gate.css` pour les outils, commandes, états pressés/désactivés, focus clavier, règles Tableur et palette de commandes.
+- Les contenus de travail restent opaques et lisibles ; le verre est réservé aux commandes et surfaces de navigation existantes.
+- Le Dock demeure fixé en bas ; aucun réglage de position n'est ajouté.
+- Réduction des animations/transparence et thèmes clair/sombre sont respectés dans les styles V15.
+
+## Applications conservées
+
+Le Pack Texte/Tableur/Présentation/PDF et les applications Studio Photo, Jacopo Dessin, Jacopo Vidéo, Traducteur, Finder, Navigateur, Notes, Photos, Musique, Calendrier, Rappels, Météo, Horloge, Calculatrice, Portefeuille, Shop et Réglages conservent leurs fonctions V14 antérieures. La V15 met particulièrement l'accent sur Tableur, les projets Présentation, la normalisation des sous-titres et l'accès aux commandes dans les fenêtres. Les autres applications ne sont pas présentées comme ayant toutes reçu un moteur métier neuf.
 
 ## Installation / publication
 
-1. Décompresser l'archive à la racine du dépôt GitHub Pages, sans créer un sous-dossier supplémentaire.
+1. Décompresser l'archive à la racine du dépôt GitHub Pages, sans créer de sous-dossier supplémentaire.
 2. Conserver `firebase-config.js` et `google-drive-config.js` avec les identifiants publics déjà configurés pour le projet.
 3. Vérifier les domaines autorisés dans Firebase Authentication et la configuration OAuth Google.
-4. Vérifier les règles Firestore et Storage sur le projet existant avant publication.
+4. Vérifier les règles Firestore et Storage du projet existant avant publication.
 5. Publier sur HTTPS.
-6. Après publication, recharger complètement une fois pour activer le Service Worker V14. Si l'ancienne interface reste affichée, fermer les onglets Jacopo puis rouvrir le site.
+6. Après publication, recharger complètement une fois pour activer le Service Worker `jacopo-os-v15-shell`. Si l'ancienne interface reste affichée, fermer les onglets Jacopo puis rouvrir le site.
 
-Aucun secret, aucun paiement, aucun service Blaze ni aucune nouvelle configuration Firebase n'est ajouté par cette version.
+Aucun secret, paiement, service Blaze ou nouvelle configuration Firebase n'est ajouté par cette version. Les quatre fichiers de configuration et de règles ont été comparés à la source V14 et préservés octet par octet.
 
-## Formats et persistance
+## Formats, compatibilité et persistance
 
 ### Tableur
-- `.jbook.json` version 2 conserve les données multi-feuilles et les métadonnées V14 par feuille. Les anciens projets version 1 sont acceptés.
-- La feuille masquée `__JACOPO_META` version 3 est un format de métadonnées spécifique à Jacopo. Les métadonnées V12/V13 restent lisibles. Excel et LibreOffice ne transforment pas automatiquement ces métadonnées en règles natives de validation ou de mise en forme conditionnelle.
-- Le CSV ne stocke qu'une feuille et ne conserve ni styles, ni validations, ni règles. Les formules sont exportées comme valeurs calculées lorsque le calcul Jacopo a pu les évaluer.
-- Le parseur limite les imports à 12 Mo, 10 000 lignes, 200 colonnes et 500 000 cellules ; les projets natifs sont limités à 8 Mo et les métadonnées XLSX à 60 Ko.
-- L'export CSV préfixe une apostrophe aux textes susceptibles d'être interprétés comme formules dans un tableur. Les nombres négatifs purs restent inchangés.
-- Le moteur de formules est un sous-ensemble ; il n'exécute ni macros, ni VBA, ni code arbitraire.
+
+- `.jbook.json` V3 conserve les feuilles, cellules et métadonnées Jacopo, dont `metadataV15.conditionalRulesBySheet`.
+- Les projets `.jbook.json` historiques et les métadonnées XLSX antérieures V12/V13/V14 restent lisibles par les normaliseurs existants.
+- La feuille masquée `__JACOPO_META` des XLSX Jacopo contient les métadonnées compatibles V14 plus l'extension JSON V15 (`v15.version = 1`). Les métadonnées sont propres à Jacopo : Excel/LibreOffice ne restaurent pas automatiquement ces règles en tant que règles natives.
+- Maximum 8 règles conditionnelles par feuille, 60 feuilles traitées par le normaliseur et 60 Ko de métadonnées XLSX. Les projets sont limités à 8 Mo.
+- Le CSV est mono-feuille ; styles, validations, règles et plusieurs feuilles ne peuvent pas y être conservés. Les règles Jacopo sont perdues dans un export CSV.
+- Le moteur de formules est un sous-ensemble et ne prend pas en charge les macros VBA, Power Query, tableaux croisés dynamiques ou l'intégralité de la grammaire Excel.
 
 ### Présentation
-- `.jdeck.json` V3 conserve diapositives, notes et transitions Jacopo ; les V1/V2 restent lisibles.
-- Le TXT des notes est un export séparé.
-- PPTX exporte les contenus compatibles ; les transitions Jacopo ne sont pas converties en animations natives PowerPoint.
+
+- `.jdeck.json` V4 conserve diapositives, notes, images intégrées et transitions reconnues ; V1/V2/V3 restent lisibles et sont normalisés lors de l'ouverture.
+- Les transitions s'exécutent dans le diaporama web Jacopo. Elles ne deviennent pas des animations PowerPoint natives dans l'export PPTX.
 - L'import de PPTX tiers en présentation Jacopo entièrement éditable n'est pas proposé.
 
 ### Vidéo
-- Les sous-titres multi-entrées restent synchronisés dans les préférences personnelles Firestore via le champ compatible historique `v12VideoCaptionProjects` et peuvent être importés/exportés en SRT.
-- Le SRT est un fichier séparé : les sous-titres ne sont pas incrustés dans la vidéo.
-- L'export vidéo dépend de `MediaRecorder`, `captureStream` et des codecs proposés par le navigateur.
 
-### Exports Finder / Navigateur / Notes
-- L'inventaire Finder CSV contient des métadonnées de fichiers, jamais leur contenu.
-- La session Navigateur JSON peut contenir les URL et l'historique de consultation. Ne diffusez pas ce fichier sans l'avoir relu.
-- L'impression Notes ouvre une fenêtre séparée ; les fenêtres pop-up doivent être autorisées.
+- Les sous-titres SRT multi-entrées sont limités à 100 entrées par projet et à 500 caractères par texte.
+- Ils sont normalisés avant sauvegarde et restent enregistrés dans le champ compatible historique `v12VideoCaptionProjects`, sans créer de seconde copie Firestore.
+- Les médias vidéo/audio ne sont pas téléversés par la fonction de sous-titres. Le SRT n'est pas incrusté dans la vidéo.
+- L'export vidéo dépend de `MediaRecorder`, `captureStream` et des codecs disponibles dans le navigateur.
+
+### Palette de commandes
+
+- Les commandes sont collectées depuis les éléments visibles et activés de la fenêtre active. Une action masquée, désactivée ou non représentée par un bouton/lien n'apparaît pas dans la palette.
+- La palette fonctionne dans la fenêtre et le document Jacopo ; elle ne commande pas les applications natives de l'ordinateur.
 
 ## Limites honnêtes
 
-- Les formules Tableur prises en charge constituent un sous-ensemble ; elles ne couvrent pas toute la grammaire Excel, les tableaux croisés dynamiques, Power Query ou VBA.
-- Les métadonnées XLSX et `.jbook.json` sont propres à Jacopo ; Excel/LibreOffice ne restaurent pas les règles Jacopo comme règles natives.
-- Les transitions de présentation sont propres au diaporama web Jacopo.
-- Le PDF et la vidéo restent soumis aux bibliothèques et codecs disponibles localement dans le navigateur.
-- Les services Firebase, Google Drive, MyMemory, Open-Meteo et les bibliothèques CDN nécessitent une connexion réseau.
+- Jacopo est une application web statique ; les capacités varient selon le navigateur, les permissions, le matériel et les services externes.
+- Les métadonnées XLSX et `.jbook.json` sont propres à Jacopo ; elles ne deviennent pas des règles Excel natives.
+- Les formules Tableur ne couvrent pas toute la grammaire Excel ; VBA, Power Query et tableaux croisés dynamiques ne sont pas disponibles.
+- Les transitions de présentation sont propres au diaporama web et ne sont pas converties en animations PPTX natives.
+- Le PDF et la vidéo restent soumis aux bibliothèques et codecs disponibles dans le navigateur.
+- Firebase, Google Drive, MyMemory, Open-Meteo et les bibliothèques CDN nécessitent une connexion réseau.
 - Les sites qui interdisent les iframes ne peuvent pas être forcés dans le Navigateur intégré ; il faut les ouvrir à l'extérieur.
 - Le verrouillage Jacopo demeure une barrière visuelle locale, non une authentification serveur.
 - Les 60 FPS ne sont pas certifiés ; les performances doivent être mesurées sur le matériel cible.
 - Les contrôles automatisés ne remplacent pas un test OAuth, Firestore, Drive ou une validation graphique en navigateur.
 
-## Contrôles automatisés fournis
+## Contrôles automatisés
 
-Depuis la racine de l'archive, exécuter :
+Depuis la racine de l'archive :
 
 ```bash
-find . -type f \( -name '*.js' -o -name '*.mjs' \) -print0 | xargs -0 -n1 node --check
-node --test tests/v13-workspace.test.mjs tests/v14-workspace.test.mjs
+find . -type f \( -name '*.js' -o -name '*.mjs' \) -print0 | while IFS= read -r -d '' file; do node --check "$file" || exit 1; done
+node --test tests/*.test.mjs
 ```
 
-La première commande vérifie chaque fichier JavaScript et ESM présent dans l'archive, y compris les configurations et le Service Worker. Les tests V13 vérifient la compatibilité des formules et projets antérieurs ; les tests V14 couvrent les métadonnées par feuille, la migration V13, l'import/export CSV et la protection des cellules interprétables comme formules.
+La première commande vérifie chaque fichier JavaScript et ESM, y compris les configurations et le Service Worker. Les tests V13/V14 préservent les compatibilités héritées ; `tests/v15-workspace.test.mjs` couvre les règles conditionnelles multiples, les métadonnées XLSX V15, la migration `.jbook.json`, la normalisation des présentations/sous-titres et les nouvelles formules.
 
 ## Fichiers importants
 
-- `app.js` : application et raccordement des logiciels.
-- `assets/v13-workspace.js` : évaluateur de formules et normalisation historique V13, étendus pour les formules V14.
-- `assets/v14-workspace.js` : format `.jbook.json` V2, métadonnées XLSX V14 et CSV robuste.
-- `assets/v14-golden-gate.css` : finition visuelle V14.
-- `service-worker.js` : cache V14.
+- `app.js` : application, raccordement des logiciels, palette de commandes et règles conditionnelles Tableur.
+- `assets/v13-workspace.js` : normalisation historique et évaluateur de formules étendu.
+- `assets/v14-workspace.js` : format `.jbook.json` V2/V14, métadonnées XLSX V14 et CSV robuste.
+- `assets/v15-workspace.js` : métadonnées XLSX V15, règles conditionnelles, projets Tableur V15, Présentation V4 et normalisation SRT.
+- `assets/v15-golden-gate.css` : finition visuelle V15 et palette de commandes.
+- `service-worker.js` : shell cache `jacopo-os-v15-shell`.
 - `privacy.html` : données traitées et services externes.
 - `THIRD_PARTY_NOTICES.md` : bibliothèques et licences.
 - `hig-review.md` : audit des écarts et limites.
-- `assets/checklist.md` : auto-contrôle et tests de publication.
+- `assets/checklist.md` : contrôles exécutés et tests de publication.
