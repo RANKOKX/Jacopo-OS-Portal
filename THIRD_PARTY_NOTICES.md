@@ -1,6 +1,6 @@
-# Notices des bibliothèques et services tiers — Jacopo OS Portal V15
+# Notices des bibliothèques et services tiers — Jacopo OS Portal V16
 
-Aucune nouvelle bibliothèque ou API distante n'est ajoutée en V15. Les fonctions V15 (métadonnées, règles conditionnelles, palette de commandes, formules et normalisation de projets) sont du JavaScript original Jacopo OS et utilisent les API natives du navigateur. L'évaluateur de formules ne s'appuie ni sur `eval`, ni sur `Function`, ni sur un moteur de calcul tiers.
+La V16 n'ajoute aucune nouvelle bibliothèque, police, API distante, clé, service payant ou dépendance de calcul. Les fonctions V16 (fonctions du parseur, translation des références relatives, historique des documents récents, styles et tests) sont du JavaScript/CSS original Jacopo OS. L'évaluateur de formules ne s'appuie ni sur `eval`, ni sur `Function`, ni sur un moteur de calcul tiers.
 
 | Projet / service | Version utilisée | Licence / conditions | Source |
 |---|---:|---|---|
@@ -16,14 +16,13 @@ Aucune nouvelle bibliothèque ou API distante n'est ajoutée en V15. Les fonctio
 | Open-Meteo | API HTTP distante | Conditions du fournisseur | https://open-meteo.com/en/terms |
 | Google Fonts (DM Sans, Manrope) | Chargement CSS distant | Polices sous SIL Open Font License | https://fonts.google.com/ |
 
-## Changements V15
+## Changements V16
 
-- `assets/v15-workspace.js` est du code original Jacopo OS : il étend les métadonnées XLSX V14 avec une extension V15 bornée, normalise les projets Tableur, Présentation et sous-titres, et réutilise l'évaluateur de formules historique.
-- `assets/v15-golden-gate.css` est une feuille CSS originale ; aucune dépendance n'est chargée pour ses animations ou sa palette de commandes.
-- `tests/v15-workspace.test.mjs` utilise `node:test` et `node:assert` intégrés à Node.js.
-- Les règles conditionnelles V15 sont enregistrées dans les formats Jacopo `.jbook.json` et `__JACOPO_META` XLSX ; elles ne sont pas transformées en règles Excel natives.
-- La palette de commandes ne contacte aucun service distant. Elle recherche dans les boutons/liens visibles et activés de la fenêtre active.
-- Aucune nouvelle bibliothèque, police, API météo, API de traduction, clé ou ressource propriétaire n'est ajoutée en V15.
+- `assets/v16-workspace.js` est du code original Jacopo OS : il nettoie et borne l'historique des documents récents, effectue la recherche sur les noms des éléments, analyse les adresses A1 et translate les références relatives ou absolues lors du remplissage de plages.
+- `assets/v13-workspace.js` reste le parseur de formules partagé ; la V16 lui ajoute des fonctions de date, de conversion, de type, de logarithme, de somme des carrés, de classement et de sélection multiple. Les opérations utilisent le parseur sécurisé existant, sans exécution de code depuis les cellules.
+- `assets/v16-golden-gate.css` est une feuille CSS originale : focus visible, contrastes, modes de réduction des animations et affichage des documents récents. Aucun moteur de style externe n'est chargé.
+- `tests/v16-workspace.test.mjs` utilise uniquement `node:test` et `node:assert` intégrés à Node.js.
+- Les fonctions V16 ne modifient pas les licences des bibliothèques historiques et ne copient pas les bibliothèques distantes dans l'archive.
 
 ## Résumé des obligations
 
@@ -34,9 +33,9 @@ Aucune nouvelle bibliothèque ou API distante n'est ajoutée en V15. Les fonctio
 - **MyMemory** : le texte soumis est envoyé au service distant. Ses limites, disponibilité, conservation éventuelle et conditions dépendent du fournisseur.
 - **Open-Meteo** : les requêtes météo sont transmises au service distant ; les conditions d'utilisation du fournisseur s'appliquent.
 
-Les bibliothèques tierces ne sont pas copiées dans cette archive ; elles sont importées dynamiquement à l'exécution. Vérifier les conditions exactes de chaque version au moment d'une redistribution ou d'une modification du mode d'intégration.
+Les bibliothèques tierces ne sont pas copiées dans cette archive ; elles sont importées dynamiquement à l'exécution par les applications qui en ont besoin. Vérifier les conditions exactes de chaque version au moment d'une redistribution ou d'une modification du mode d'intégration.
 
-## Services externes
+## Services externes déjà utilisés
 
 - **Firebase Authentication / Firestore** : connexion Google et stockage isolé par utilisateur sous `users/{uid}`.
 - **Google Drive API** : scope `drive.file`, accès aux fichiers créés ou ouverts avec l'application et au dossier « Jacopo OS Portal ».

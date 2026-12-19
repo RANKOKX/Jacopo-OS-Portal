@@ -1,9 +1,10 @@
-import { firebaseConfig, firebaseConfigured } from './firebase-config.js?v=15.0';
-import { GOOGLE_DRIVE_CLIENT_ID } from './google-drive-config.js?v=15.0';
-import { JACOPO_META_SHEET, encodeJacopoSheetMetadata, decodeJacopoSheetMetadata, secondsToSrtTime, parseSrtDocument, buildSrtDocument } from './assets/v12-document-formats.js?v=15.0';
-import { encodeJacopoSheetMetadataV13, decodeJacopoSheetMetadataV13, normalizeJacopoWorkbookProjectV13, evaluateJacopoFormulaV13, jacopoFormulaToExcelV13 } from './assets/v13-workspace.js?v=15.0';
-import { encodeJacopoSheetMetadataV14, decodeJacopoSheetMetadataV14, normalizeJacopoWorkbookProjectV14, workbookProjectToLegacyV14, parseDelimitedTextV14, serializeDelimitedTextV14, detectDelimitedTextV14 } from './assets/v14-workspace.js?v=15.0';
-import { encodeJacopoSheetMetadataV15, decodeJacopoSheetMetadataV15, normalizeJacopoWorkbookProjectV15, normalizeJacopoDeckProjectV15, normalizeJacopoCaptionProjectV15, sanitizeConditionalRulesV15, evaluateConditionalRuleV15, evaluateJacopoFormulaV15, jacopoFormulaToExcelV15 } from './assets/v15-workspace.js?v=15.0';
+import { firebaseConfig, firebaseConfigured } from './firebase-config.js?v=16.0';
+import { GOOGLE_DRIVE_CLIENT_ID } from './google-drive-config.js?v=16.0';
+import { JACOPO_META_SHEET, encodeJacopoSheetMetadata, decodeJacopoSheetMetadata, secondsToSrtTime, parseSrtDocument, buildSrtDocument } from './assets/v12-document-formats.js?v=16.0';
+import { encodeJacopoSheetMetadataV13, decodeJacopoSheetMetadataV13, normalizeJacopoWorkbookProjectV13, evaluateJacopoFormulaV13, jacopoFormulaToExcelV13 } from './assets/v13-workspace.js?v=16.0';
+import { encodeJacopoSheetMetadataV14, decodeJacopoSheetMetadataV14, normalizeJacopoWorkbookProjectV14, workbookProjectToLegacyV14, parseDelimitedTextV14, serializeDelimitedTextV14, detectDelimitedTextV14 } from './assets/v14-workspace.js?v=16.0';
+import { encodeJacopoSheetMetadataV15, decodeJacopoSheetMetadataV15, normalizeJacopoWorkbookProjectV15, normalizeJacopoDeckProjectV15, normalizeJacopoCaptionProjectV15, sanitizeConditionalRulesV15, evaluateConditionalRuleV15, evaluateJacopoFormulaV15, jacopoFormulaToExcelV15 } from './assets/v15-workspace.js?v=16.0';
+import { normalizeWorkspaceRecentsV16, recordWorkspaceRecentV16, searchWorkspaceItemsV16, parseCellAddressV16, translateFormulaReferencesV16 } from './assets/v16-workspace.js?v=16.0';
 
 const $ = (id) => document.getElementById(id);
 const state = {
@@ -222,7 +223,7 @@ function normalizeUrl(v){let value=v.trim();if(!value)return'https://www.google.
 async function addBookmark(tab=currentBrowserTab()){try{const u=tab.url;const id=btoa(unescape(encodeURIComponent(u))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=/g,'').slice(0,100);await state.fb.setDoc(state.fb.doc(state.db,'users',state.user.uid,'bookmarks',id),{url:u,title:tab.title||browserTitle(u),createdAt:state.fb.serverTimestamp()});notify('Favori ajouté',tab.title||browserTitle(u));}catch(e){notify('Favori',codeMessage(e));}}
 
 function renderSettings(target){const user=state.user;target.innerHTML=`<div class="settings-layout"><nav class="settings-nav">${[['general','Général'],['profile','Compte'],['appearance','Apparence'],['desktop','Bureau et Dock'],['wallpaper','Fond d’écran'],['sync','Synchronisation et Drive'],['data','Données'],['about','À propos']].map(([id,label])=>`<button data-tab="${id}" class="${state.settingsTab===id?'active':''}">${label}</button>`).join('')}</nav><section class="settings-content" id="settings-content"></section></div>`;target.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{state.settingsTab=b.dataset.tab;renderSettings(target);});renderSettingsTab(target.querySelector('#settings-content'));}
-function renderSettingsTab(el){const tab=state.settingsTab;const user=state.user;if(tab==='profile'){el.innerHTML=`<h2>Compte Google</h2><div class="profile-row"><img src="${escapeHtml(user.photoURL||'')}" alt=""><div><b>${escapeHtml(user.displayName||'Utilisateur')}</b><small>${escapeHtml(user.email||'')}</small></div></div><p class="muted small">Votre espace est isolé de celui des autres comptes Google.</p><button class="tool-button" id="logout">Se déconnecter</button>`;el.querySelector('#logout').onclick=logout;return;}if(tab==='appearance'){el.innerHTML=`<h2>Apparence</h2>${settingSelect('Thème','theme',[['auto','Automatique'],['light','Clair'],['dark','Sombre']])}${settingSelect('Fond d’écran','wallpaper',[['golden-gate','Golden Gate'],['golden-bay','Baie de San Francisco'],['yosemite','Yosemite'],['big-sur','Big Sur'],['fog','Brume'],['aurora','Aurore'],['dusk','Crépuscule'],['ocean','Océan'],['graphite','Graphite']])}<div class="setting-row"><span>Taille du Dock</span><input id="settings-dock" type="range" min="70" max="120" value="${state.prefs.dockSize}"></div><div class="setting-row"><span>Sons d’interface</span><input id="settings-sound" type="checkbox" ${state.prefs.sounds?'checked':''}></div><div class="setting-row"><span>Transparence Liquid Glass</span><input id="settings-glass" type="range" min="0" max="100" value="${Math.round((state.prefs.glass??.48)*100)}"></div><div class="setting-row"><span>Animations réduites</span><input id="settings-motion" type="checkbox" ${state.prefs.reducedMotion?'checked':''}></div><div class="setting-row"><span>Masquer automatiquement le Dock</span><input id="settings-autohide" type="checkbox" ${state.prefs.dockAutoHide?'checked':''}></div><div class="setting-row"><span>Couleur d’accent</span><input id="settings-accent" type="color" value="${state.prefs.accent||'#0a84ff'}"></div>`;el.querySelector('#settings-dock').oninput=e=>savePrefs({dockSize:Number(e.target.value)});el.querySelector('#settings-sound').onchange=e=>savePrefs({sounds:e.target.checked});el.querySelector('#setting-theme').onchange=e=>savePrefs({theme:e.target.value});el.querySelector('#setting-wallpaper').onchange=e=>savePrefs({wallpaper:e.target.value,wallpaperAsset:{type:'default'},wallpaperDriveFileId:null,wallpaperImage:null});el.querySelector('#settings-glass').oninput=e=>savePrefs({glass:Number(e.target.value)/100});el.querySelector('#settings-motion').onchange=e=>savePrefs({reducedMotion:e.target.checked});el.querySelector('#settings-autohide').onchange=e=>savePrefs({dockAutoHide:e.target.checked});el.querySelector('#settings-accent').oninput=e=>savePrefs({accent:e.target.value});return;}if(tab==='desktop'){el.innerHTML=`<h2>Bureau et Dock</h2><div class="setting-row"><span>Taille du Dock</span><input id="settings-dock" type="range" min="70" max="120" value="${state.prefs.dockSize||100}"></div><div class="setting-row"><span>Masquer automatiquement le Dock</span><input id="settings-autohide" type="checkbox" ${state.prefs.dockAutoHide?'checked':''}></div><div class="setting-row"><span>Réinitialiser les positions du bureau</span><button class="tool-button" id="reset-desktop">Réinitialiser</button></div><p class="muted small">Les positions des icônes et les dimensions des fenêtres sont synchronisées dans vos préférences Firestore.</p>`;el.querySelector('#settings-dock').oninput=e=>savePrefs({dockSize:Number(e.target.value)});el.querySelector('#settings-autohide').onchange=e=>savePrefs({dockAutoHide:e.target.checked});el.querySelector('#reset-desktop').onclick=async()=>{if(confirm('Réinitialiser les positions des icônes et fenêtres ?')){for(const item of state.items.filter(i=>i.desktopPosition))await updateItem(item.id,{desktopPosition:null});await savePrefs({desktopPositions:{},windowGeometry:{}});notify('Bureau','Les positions ont été réinitialisées.');}};return;}if(tab==='wallpaper'){el.innerHTML=`<h2>Fond d’écran</h2><p class="muted small">Choisissez un fond intégré ou une photo personnelle déjà importée dans Drive.</p><div class="wallpaper-settings-grid"><button data-wallpaper="golden-gate"><img src="assets/wallpapers/thumbs/golden-gate-sunset.jpg" alt=""><span>Golden Gate</span></button><button data-wallpaper="golden-bay"><img src="assets/wallpapers/thumbs/golden-gate-bay.jpg" alt=""><span>Baie</span></button><button data-wallpaper="yosemite"><img src="assets/wallpapers/thumbs/yosemite-valley.jpg" alt=""><span>Yosemite</span></button><button data-wallpaper="big-sur"><img src="assets/wallpapers/thumbs/big-sur-mcway-falls.jpg" alt=""><span>Big Sur</span></button><button data-wallpaper="fog"><img src="assets/wallpapers/thumbs/big-sur-fog.jpg" alt=""><span>Brume</span></button></div><button class="tool-button" id="wallpaper-custom">Plus d’options…</button>`;el.querySelectorAll('[data-wallpaper]').forEach(b=>b.onclick=()=>savePrefs({wallpaper:b.dataset.wallpaper,wallpaperAsset:{type:'default'},wallpaperDriveFileId:null,wallpaperImage:null}));el.querySelector('#wallpaper-custom').onclick=()=>window.ggWallpaper?.open(el.querySelector('#wallpaper-custom'));return;}if(tab==='sync'){el.innerHTML=`<h2>Synchronisation</h2><div class="setting-row"><span>État Firestore<small>Vos notes, réglages et métadonnées sont synchronisés.</small></span><b>${state.ownerReady?'Connecté':'Non connecté'}</b></div><div class="setting-row"><span>Google Drive<small>${state.driveAccountEmail?escapeHtml(state.driveAccountEmail):'Stockage personnel de vos fichiers'}</small></span><b>${driveReady()?'Connecté':'Non connecté'}</b></div><button class="tool-button primary-button" id="drive-connect">${driveReady()?'Reconnecter Google Drive':'Connecter Google Drive'}</button><div class="setting-row"><span>Quota Drive utilisé</span><b>${state.driveQuota?.usage?formatBytes(Number(state.driveQuota.usage)):'Indisponible'}</b></div><div class="setting-row"><span>Quota Drive restant</span><b>${state.driveQuota?.limit&&state.driveQuota?.usage?formatBytes(Number(state.driveQuota.limit)-Number(state.driveQuota.usage)):'Indisponible'}</b></div><button class="tool-button" id="sync-reload">Recharger les données</button><p class="muted small">Le compte Drive doit correspondre à ${escapeHtml(user.email||'votre compte OS')}. Les jetons restent uniquement en mémoire.</p>`;el.querySelector('#drive-connect').onclick=connectDrive;el.querySelector('#sync-reload').onclick=()=>{cleanupListeners();listenWorkspace();notify('Synchronisation','Écouteurs Firestore réactivés.');};return;}if(tab==='data'){el.innerHTML=`<h2>Données personnelles</h2><p class="muted small">Exportez les métadonnées, notes et réglages au format JSON. Les fichiers binaires ne sont pas inclus.</p><button class="tool-button" id="export-json">Exporter mes données</button><div class="setting-row"><span>Réinitialiser les réglages<small>Les fichiers et notes ne seront pas supprimés.</small></span><button class="tool-button" id="reset-prefs">Réinitialiser</button></div>`;el.querySelector('#export-json').onclick=exportData;el.querySelector('#reset-prefs').onclick=async()=>{if(confirm('Réinitialiser les réglages sans supprimer les fichiers ?'))await savePrefs({theme:'dark',wallpaper:'golden-gate',dockSize:100,sounds:true,reducedMotion:false,accent:'#8d9cff'});};return;}if(tab==='about'){el.innerHTML=`<h2>À propos de Jacopo OS Portal</h2><p>Version 15.0 · macOS 27 Golden Gate</p><p class="muted small">Un bureau web personnel, multi-appareil et multi-utilisateur, propulsé par Firebase et Google Drive.</p><p><a href="privacy.html" target="_blank" rel="noopener">Politique de confidentialité</a></p>`;return;}el.innerHTML=`<h2>Général</h2><div class="setting-row"><span>Jacopo OS Portal<small>Votre bureau personnel synchronisé</small></span><b>Version 15.0</b></div><div class="setting-row"><span>Session Google</span><b>Active</b></div><div class="setting-row"><span>Éléments enregistrés</span><b>${state.items.filter(i=>!i.deleted).length}</b></div><p class="muted small">Chaque compte Google possède son propre espace Firestore, isolé par UID.</p>`;}
+function renderSettingsTab(el){const tab=state.settingsTab;const user=state.user;if(tab==='profile'){el.innerHTML=`<h2>Compte Google</h2><div class="profile-row"><img src="${escapeHtml(user.photoURL||'')}" alt=""><div><b>${escapeHtml(user.displayName||'Utilisateur')}</b><small>${escapeHtml(user.email||'')}</small></div></div><p class="muted small">Votre espace est isolé de celui des autres comptes Google.</p><button class="tool-button" id="logout">Se déconnecter</button>`;el.querySelector('#logout').onclick=logout;return;}if(tab==='appearance'){el.innerHTML=`<h2>Apparence</h2>${settingSelect('Thème','theme',[['auto','Automatique'],['light','Clair'],['dark','Sombre']])}${settingSelect('Fond d’écran','wallpaper',[['golden-gate','Golden Gate'],['golden-bay','Baie de San Francisco'],['yosemite','Yosemite'],['big-sur','Big Sur'],['fog','Brume'],['aurora','Aurore'],['dusk','Crépuscule'],['ocean','Océan'],['graphite','Graphite']])}<div class="setting-row"><span>Taille du Dock</span><input id="settings-dock" type="range" min="70" max="120" value="${state.prefs.dockSize}"></div><div class="setting-row"><span>Sons d’interface</span><input id="settings-sound" type="checkbox" ${state.prefs.sounds?'checked':''}></div><div class="setting-row"><span>Transparence Liquid Glass</span><input id="settings-glass" type="range" min="0" max="100" value="${Math.round((state.prefs.glass??.48)*100)}"></div><div class="setting-row"><span>Animations réduites</span><input id="settings-motion" type="checkbox" ${state.prefs.reducedMotion?'checked':''}></div><div class="setting-row"><span>Masquer automatiquement le Dock</span><input id="settings-autohide" type="checkbox" ${state.prefs.dockAutoHide?'checked':''}></div><div class="setting-row"><span>Couleur d’accent</span><input id="settings-accent" type="color" value="${state.prefs.accent||'#0a84ff'}"></div>`;el.querySelector('#settings-dock').oninput=e=>savePrefs({dockSize:Number(e.target.value)});el.querySelector('#settings-sound').onchange=e=>savePrefs({sounds:e.target.checked});el.querySelector('#setting-theme').onchange=e=>savePrefs({theme:e.target.value});el.querySelector('#setting-wallpaper').onchange=e=>savePrefs({wallpaper:e.target.value,wallpaperAsset:{type:'default'},wallpaperDriveFileId:null,wallpaperImage:null});el.querySelector('#settings-glass').oninput=e=>savePrefs({glass:Number(e.target.value)/100});el.querySelector('#settings-motion').onchange=e=>savePrefs({reducedMotion:e.target.checked});el.querySelector('#settings-autohide').onchange=e=>savePrefs({dockAutoHide:e.target.checked});el.querySelector('#settings-accent').oninput=e=>savePrefs({accent:e.target.value});return;}if(tab==='desktop'){el.innerHTML=`<h2>Bureau et Dock</h2><div class="setting-row"><span>Taille du Dock</span><input id="settings-dock" type="range" min="70" max="120" value="${state.prefs.dockSize||100}"></div><div class="setting-row"><span>Masquer automatiquement le Dock</span><input id="settings-autohide" type="checkbox" ${state.prefs.dockAutoHide?'checked':''}></div><div class="setting-row"><span>Réinitialiser les positions du bureau</span><button class="tool-button" id="reset-desktop">Réinitialiser</button></div><p class="muted small">Les positions des icônes et les dimensions des fenêtres sont synchronisées dans vos préférences Firestore.</p>`;el.querySelector('#settings-dock').oninput=e=>savePrefs({dockSize:Number(e.target.value)});el.querySelector('#settings-autohide').onchange=e=>savePrefs({dockAutoHide:e.target.checked});el.querySelector('#reset-desktop').onclick=async()=>{if(confirm('Réinitialiser les positions des icônes et fenêtres ?')){for(const item of state.items.filter(i=>i.desktopPosition))await updateItem(item.id,{desktopPosition:null});await savePrefs({desktopPositions:{},windowGeometry:{}});notify('Bureau','Les positions ont été réinitialisées.');}};return;}if(tab==='wallpaper'){el.innerHTML=`<h2>Fond d’écran</h2><p class="muted small">Choisissez un fond intégré ou une photo personnelle déjà importée dans Drive.</p><div class="wallpaper-settings-grid"><button data-wallpaper="golden-gate"><img src="assets/wallpapers/thumbs/golden-gate-sunset.jpg" alt=""><span>Golden Gate</span></button><button data-wallpaper="golden-bay"><img src="assets/wallpapers/thumbs/golden-gate-bay.jpg" alt=""><span>Baie</span></button><button data-wallpaper="yosemite"><img src="assets/wallpapers/thumbs/yosemite-valley.jpg" alt=""><span>Yosemite</span></button><button data-wallpaper="big-sur"><img src="assets/wallpapers/thumbs/big-sur-mcway-falls.jpg" alt=""><span>Big Sur</span></button><button data-wallpaper="fog"><img src="assets/wallpapers/thumbs/big-sur-fog.jpg" alt=""><span>Brume</span></button></div><button class="tool-button" id="wallpaper-custom">Plus d’options…</button>`;el.querySelectorAll('[data-wallpaper]').forEach(b=>b.onclick=()=>savePrefs({wallpaper:b.dataset.wallpaper,wallpaperAsset:{type:'default'},wallpaperDriveFileId:null,wallpaperImage:null}));el.querySelector('#wallpaper-custom').onclick=()=>window.ggWallpaper?.open(el.querySelector('#wallpaper-custom'));return;}if(tab==='sync'){el.innerHTML=`<h2>Synchronisation</h2><div class="setting-row"><span>État Firestore<small>Vos notes, réglages et métadonnées sont synchronisés.</small></span><b>${state.ownerReady?'Connecté':'Non connecté'}</b></div><div class="setting-row"><span>Google Drive<small>${state.driveAccountEmail?escapeHtml(state.driveAccountEmail):'Stockage personnel de vos fichiers'}</small></span><b>${driveReady()?'Connecté':'Non connecté'}</b></div><button class="tool-button primary-button" id="drive-connect">${driveReady()?'Reconnecter Google Drive':'Connecter Google Drive'}</button><div class="setting-row"><span>Quota Drive utilisé</span><b>${state.driveQuota?.usage?formatBytes(Number(state.driveQuota.usage)):'Indisponible'}</b></div><div class="setting-row"><span>Quota Drive restant</span><b>${state.driveQuota?.limit&&state.driveQuota?.usage?formatBytes(Number(state.driveQuota.limit)-Number(state.driveQuota.usage)):'Indisponible'}</b></div><button class="tool-button" id="sync-reload">Recharger les données</button><p class="muted small">Le compte Drive doit correspondre à ${escapeHtml(user.email||'votre compte OS')}. Les jetons restent uniquement en mémoire.</p>`;el.querySelector('#drive-connect').onclick=connectDrive;el.querySelector('#sync-reload').onclick=()=>{cleanupListeners();listenWorkspace();notify('Synchronisation','Écouteurs Firestore réactivés.');};return;}if(tab==='data'){el.innerHTML=`<h2>Données personnelles</h2><p class="muted small">Exportez les métadonnées, notes et réglages au format JSON. Les fichiers binaires ne sont pas inclus.</p><button class="tool-button" id="export-json">Exporter mes données</button><div class="setting-row"><span>Réinitialiser les réglages<small>Les fichiers et notes ne seront pas supprimés.</small></span><button class="tool-button" id="reset-prefs">Réinitialiser</button></div>`;el.querySelector('#export-json').onclick=exportData;el.querySelector('#reset-prefs').onclick=async()=>{if(confirm('Réinitialiser les réglages sans supprimer les fichiers ?'))await savePrefs({theme:'dark',wallpaper:'golden-gate',dockSize:100,sounds:true,reducedMotion:false,accent:'#8d9cff'});};return;}if(tab==='about'){el.innerHTML=`<h2>À propos de Jacopo OS Portal</h2><p>Version 16.0 · macOS 27 Golden Gate</p><p class="muted small">Un bureau web personnel, multi-appareil et multi-utilisateur, propulsé par Firebase et Google Drive.</p><p><a href="privacy.html" target="_blank" rel="noopener">Politique de confidentialité</a></p>`;return;}el.innerHTML=`<h2>Général</h2><div class="setting-row"><span>Jacopo OS Portal<small>Votre bureau personnel synchronisé</small></span><b>Version 16.0</b></div><div class="setting-row"><span>Session Google</span><b>Active</b></div><div class="setting-row"><span>Éléments enregistrés</span><b>${state.items.filter(i=>!i.deleted).length}</b></div><p class="muted small">Chaque compte Google possède son propre espace Firestore, isolé par UID.</p>`;}
 function settingSelect(label,key,options){return `<div class="setting-row"><span>${label}</span><select id="setting-${key}" class="tool-input">${options.map(([v,l])=>`<option value="${v}" ${state.prefs[key]===v?'selected':''}>${l}</option>`).join('')}</select></div>`;}
 async function savePrefs(patch){state.prefs={...state.prefs,...patch};applyPrefs();renderDesktopIcons();try{await state.fb.setDoc(state.fb.doc(state.db,'users',state.user.uid,'settings','preferences'),state.prefs,{merge:true});return true;}catch(e){notify('Réglages non enregistrés',codeMessage(e));return false;}}
 async function exportData(){const data={exportedAt:new Date().toISOString(),user:{email:state.user.email,displayName:state.user.displayName},preferences:state.prefs,items:state.items,bookmarks:state.bookmarks};const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='jacopo-os-export.json';a.click();URL.revokeObjectURL(url);}
@@ -1621,7 +1622,7 @@ const v7SetStatus=(text,kind='info')=>{const el=document.querySelector('[data-v7
 
 function v7InstallPWA(){
  if('serviceWorker' in navigator && location.protocol!=='file:'){
-  navigator.serviceWorker.register(new URL('service-worker.js?v=15.0',document.baseURI)).then(reg=>{reg.update().catch(()=>{});}).catch(err=>console.warn('Service Worker non disponible',err));
+  navigator.serviceWorker.register(new URL('service-worker.js?v=16.0',document.baseURI)).then(reg=>{reg.update().catch(()=>{});}).catch(err=>console.warn('Service Worker non disponible',err));
  }
  const update=()=>{if(!navigator.onLine)v7SetStatus('Hors ligne · les fichiers déjà chargés restent visibles, les services cloud sont indisponibles.','warning');else v7SetStatus('');};
  window.addEventListener('online',update);window.addEventListener('offline',update);update();
@@ -2145,8 +2146,8 @@ function v8SettingsPanel(id){const p=state.prefs;
  if(id==='privacy')return `<div class="v8-status-row"><b>Isolation Firestore</b><span>users/{uid} · espace par compte</span></div><div class="v8-status-row"><b>Google Drive</b><span>Scope drive.file · fichiers créés ou ouverts avec l’application</span></div><p class="v8-hint">Le verrouillage local ne sécurise pas les données déjà téléchargées, ne remplace pas l’écran de verrouillage du système et ne protège pas contre une personne ayant accès aux outils développeur ou au profil du navigateur.</p><a href="privacy.html" target="_blank" rel="noopener">Lire la politique de confidentialité</a>`;
  if(id==='storage')return `<div class="v8-status-card"><b>Google Drive</b><p>${driveReady()?'Connecté':'Non connecté'} · ${state.driveQuota?.usage?formatBytes(Number(state.driveQuota.usage))+' utilisés':'Occupation inconnue'} / ${state.driveQuota?.limit?formatBytes(Number(state.driveQuota.limit)):'quota non communiqué'}</p></div><div class="v8-status-card"><b>Firestore</b><p>${(state.items||[]).length} éléments reçus dans la session. Le client ne dispose pas d’une mesure fiable de la taille facturée des données.</p></div>`;
  if(id==='backup')return `<button class="primary-button" id="v6-export">Exporter mes données JSON</button><button class="tool-button" id="v6-reset-prefs">Réinitialiser les préférences</button><button class="tool-button" id="v6-reset-apps">Désinstaller les applications du Shop</button><p class="v8-hint">Les fichiers du Drive ne sont pas supprimés. L’export concerne les éléments et préférences accessibles depuis cette session.</p>`;
- if(id==='updates')return `<div class="v8-status-card"><b>Jacopo OS Portal V15.0</b><p>Version 15.0 · publication statique GitHub Pages.</p></div><button class="primary-button" id="v8-reload">Recharger la version publiée</button><p class="v8-hint">Les applications du Shop sont incluses dans le code livré ; le Shop synchronise leur état d’installation, pas des binaires distincts.</p>`;
- if(id==='about')return `<div class="v8-about"><img src="assets/icons/jacopo-mark.svg" alt=""><h3>Jacopo OS Portal</h3><b>Version V15.0</b><p>Un bureau web personnel, multi-utilisateur, propulsé par Firebase et Google Drive.</p><a href="privacy.html" target="_blank" rel="noopener">Confidentialité</a></div>`;
+ if(id==='updates')return `<div class="v8-status-card"><b>Jacopo OS Portal V16.0</b><p>Version 16.0 · publication statique GitHub Pages.</p></div><button class="primary-button" id="v8-reload">Recharger la version publiée</button><p class="v8-hint">Les applications du Shop sont incluses dans le code livré ; le Shop synchronise leur état d’installation, pas des binaires distincts.</p>`;
+ if(id==='about')return `<div class="v8-about"><img src="assets/icons/jacopo-mark.svg" alt=""><h3>Jacopo OS Portal</h3><b>Version V16.0</b><p>Un bureau web personnel, multi-utilisateur, propulsé par Firebase et Google Drive.</p><a href="privacy.html" target="_blank" rel="noopener">Confidentialité</a></div>`;
  if(id==='jacopoos')return `<div class="v8-status-row"><b>Compte Firebase</b><span>${state.user?.email?escapeHtml(state.user.email):'Non connecté'}</span></div><div class="v8-status-row"><b>Firestore users/{uid}</b><span>${state.ownerReady?'Synchronisé':'Indisponible'}</span></div><div class="v8-status-row"><b>Google Drive personnel</b><span>${driveReady()?'Connecté':'Non connecté'}</span></div><button class="primary-button" id="v8-drive-connect">${driveReady()?'Actualiser Google Drive':'Connecter Google Drive'}</button><h3>Verrouillage de Jacopo OS</h3>${v8PasswordSettingsMarkup()}<h3>Applications installées</h3><div class="v8-installed-list">${state.installedApps.length?state.installedApps.map(app=>`<div><span class="v8-app-mini">${v6Icon(app)}</span><b>${escapeHtml(v6AppLabel(app))}</b><span>V${escapeHtml(V7_APP_VERSIONS[app]||'10.0.0')}</span><button type="button" data-v8-uninstall="${app}">Désinstaller</button></div>`).join(''):'<p class="v8-hint">Aucune application du Shop installée.</p>'}</div><h3>Données personnelles</h3><p>${(state.items||[]).filter(x=>!x.deleted).length} élément(s) synchronisé(s), ${state.installedApps.length} application(s) installée(s).</p><div class="v8-actions"><button class="tool-button" id="v6-export">Exporter mes données</button><button class="tool-button" id="v8-reset-local">Réinitialiser mes préférences Jacopo OS</button></div><p class="v8-hint">La réinitialisation ne supprime pas les fichiers du Drive ni le compte Google. Pour supprimer vos données cloud, utilisez votre compte et les procédures indiquées dans la politique de confidentialité.</p>`;
  return '';
 }
@@ -2219,7 +2220,7 @@ function v8DrawRender(target){
 
 // Jacopo Vidéo : timeline multi-pistes et export local via MediaRecorder si disponible.
 function v8VideoRender(target,extra={}){
- target.innerHTML=`<div class="v8-video-app"><header class="v8-editor-head"><div><span class="v8-kicker">CRÉATION · MONTAGE</span><h2>Jacopo Vidéo</h2><p>Montez une séquence sur plusieurs pistes, puis exportez-la avec les codecs du navigateur.</p></div><label class="v8-file-button">Importer des médias<input type="file" accept="video/*,audio/*,image/*" multiple data-video-files hidden></label></header><div class="v8-video-layout"><section class="v8-video-preview"><div class="v8-preview-screen" data-video-screen><span>Importez des clips pour commencer</span></div><div class="v8-preview-controls"><button data-video-play>Lire / Pause</button><span data-video-time>00:00</span><label>Volume <input type="range" min="0" max="100" value="100" data-video-volume></label></div><div class="v8-video-settings"><label>Texte / sous-titres<input type="text" data-video-title placeholder="Texte à afficher"></label><label>Vitesse<select data-video-speed><option value="0.5">0,5×</option><option value="1" selected>1×</option><option value="1.5">1,5×</option><option value="2">2×</option></select></label><label>Transition<select data-video-transition><option value="none">Aucune</option><option value="fade">Fondu au noir et retour</option></select></label><label>Filtre<select data-video-filter><option value="none">Normal</option><option value="grayscale(1)">Noir et blanc</option><option value="sepia(1)">Sépia</option><option value="contrast(1.25) saturate(1.15)">Contraste</option><option value="brightness(1.15) saturate(1.1)">Lumineux</option><option value="blur(1.5px)">Flou léger</option></select></label></div></section><section class="v8-timeline"><div class="v8-timeline-head"><b>Timeline</b><div><button data-video-split>Diviser le clip sélectionné</button><button data-video-left>Déplacer ←</button><button data-video-right>Déplacer →</button><button data-video-delete>Supprimer</button></div></div><div class="v8-track" data-video-track="video"><b>Vidéo / Images</b><div data-video-lane="visual"></div></div><div class="v8-track" data-video-track="audio"><b>Audio</b><div data-video-lane="audio"></div></div><div class="v8-track" data-video-track="text"><b>Texte</b><div data-video-lane="text"><span>Texte affiché sur l’aperçu et l’export.</span></div></div></section></div><footer class="v8-editor-foot"><span class="v8-video-status" data-video-status>Prêt · aucun média importé.</span><span class="v8-spacer"></span><button class="primary-button" data-video-export>Exporter la séquence</button></footer><p class="v8-hint">Limite V15.0 : l’export compose les pistes visuelles en WebM ou MP4 lorsque MediaRecorder le permet. La piste audio séparée est éditable dans la timeline mais n’est pas mixée dans l’export de cette version ; le montage avancé (multi-effets simultanés, transitions complexes, accélération matérielle) n’est pas un remplacement de logiciel vidéo natif.</p></div>`;
+ target.innerHTML=`<div class="v8-video-app"><header class="v8-editor-head"><div><span class="v8-kicker">CRÉATION · MONTAGE</span><h2>Jacopo Vidéo</h2><p>Montez une séquence sur plusieurs pistes, puis exportez-la avec les codecs du navigateur.</p></div><label class="v8-file-button">Importer des médias<input type="file" accept="video/*,audio/*,image/*" multiple data-video-files hidden></label></header><div class="v8-video-layout"><section class="v8-video-preview"><div class="v8-preview-screen" data-video-screen><span>Importez des clips pour commencer</span></div><div class="v8-preview-controls"><button data-video-play>Lire / Pause</button><span data-video-time>00:00</span><label>Volume <input type="range" min="0" max="100" value="100" data-video-volume></label></div><div class="v8-video-settings"><label>Texte / sous-titres<input type="text" data-video-title placeholder="Texte à afficher"></label><label>Vitesse<select data-video-speed><option value="0.5">0,5×</option><option value="1" selected>1×</option><option value="1.5">1,5×</option><option value="2">2×</option></select></label><label>Transition<select data-video-transition><option value="none">Aucune</option><option value="fade">Fondu au noir et retour</option></select></label><label>Filtre<select data-video-filter><option value="none">Normal</option><option value="grayscale(1)">Noir et blanc</option><option value="sepia(1)">Sépia</option><option value="contrast(1.25) saturate(1.15)">Contraste</option><option value="brightness(1.15) saturate(1.1)">Lumineux</option><option value="blur(1.5px)">Flou léger</option></select></label></div></section><section class="v8-timeline"><div class="v8-timeline-head"><b>Timeline</b><div><button data-video-split>Diviser le clip sélectionné</button><button data-video-left>Déplacer ←</button><button data-video-right>Déplacer →</button><button data-video-delete>Supprimer</button></div></div><div class="v8-track" data-video-track="video"><b>Vidéo / Images</b><div data-video-lane="visual"></div></div><div class="v8-track" data-video-track="audio"><b>Audio</b><div data-video-lane="audio"></div></div><div class="v8-track" data-video-track="text"><b>Texte</b><div data-video-lane="text"><span>Texte affiché sur l’aperçu et l’export.</span></div></div></section></div><footer class="v8-editor-foot"><span class="v8-video-status" data-video-status>Prêt · aucun média importé.</span><span class="v8-spacer"></span><button class="primary-button" data-video-export>Exporter la séquence</button></footer><p class="v8-hint">Limite V16.0 : l’export compose les pistes visuelles en WebM ou MP4 lorsque MediaRecorder le permet. La piste audio séparée est éditable dans la timeline mais n’est pas mixée dans l’export de cette version ; le montage avancé (multi-effets simultanés, transitions complexes, accélération matérielle) n’est pas un remplacement de logiciel vidéo natif.</p></div>`;
  const media=[],objectUrls=[],screen=target.querySelector('[data-video-screen]'),visualLane=target.querySelector('[data-video-lane=visual]'),audioLane=target.querySelector('[data-video-lane=audio]'),status=target.querySelector('[data-video-status]');let selected=-1,previewMedia=null,playTimer=null;
  const fmt=t=>{t=Math.max(0,Number(t)||0);return `${String(Math.floor(t/60)).padStart(2,'0')}:${String(Math.floor(t%60)).padStart(2,'0')}`;};
  const render=()=>{visualLane.innerHTML='';audioLane.innerHTML='';media.forEach((m,i)=>{const b=document.createElement('button');b.className='v8-clip '+(i===selected?'selected':'');b.innerHTML=`<b>${escapeHtml(m.name)}</b><small>${fmt(m.start)}–${fmt(m.end)}</small>`;b.onclick=()=>select(i);(m.type==='audio'?audioLane:visualLane).append(b);});status.textContent=`${media.length} média(s) · ${media.filter(m=>m.type!=='audio').length} clip(s) visuel(s).`;
@@ -2776,6 +2777,31 @@ async function v10RenderSheet(target,extra={}){
   getProject:()=>normalizeJacopoWorkbookProjectV14({format:'jacopo-workbook',version:2,name,sheets:v10Clone(sheets),activeSheet:active,metadata:{validations:target.__v12SheetMeta?.validations||{},conditions:target.__v12SheetMeta?.conditions||{},cellStyles:v10Clone(cellStyles),frozenColumns:target.__v12SheetMeta?.frozenColumns||0,frozenRows:target.__v12SheetMeta?.frozenRows||0,frozenColumnsBySheet:target.__v12SheetMeta?.frozenColumnsBySheet||[],frozenRowsBySheet:target.__v12SheetMeta?.frozenRowsBySheet||[]}}),
   importProject:project=>{const clean=normalizeJacopoWorkbookProjectV14(project);if(!confirm('Remplacer le classeur actuellement ouvert par ce projet Jacopo ?'))return false;sheets=clean.sheets.map(s=>({name:s.name,data:s.data}));active=clean.activeSheet;selected={r:0,c:0};cellStyles=v10Clone(clean.metadata.cellStyles||{});const meta=target.__v12SheetMeta||{validations:{},conditions:{}};meta.validations=meta.validations||{};meta.conditions=meta.conditions||{};Object.keys(meta.validations).forEach(key=>delete meta.validations[key]);Object.assign(meta.validations,clean.metadata.validations||{});Object.keys(meta.conditions).forEach(key=>delete meta.conditions[key]);Object.assign(meta.conditions,clean.metadata.conditions||{});meta.cellStyles=v10Clone(clean.metadata.cellStyles||{});meta.frozenColumns=clean.metadata.frozenColumns||0;meta.frozenRows=clean.metadata.frozenRows||0;meta.frozenColumnsBySheet=clean.metadata.frozenColumnsBySheet||clean.sheetMetadata.map(x=>x.frozenColumns||0);meta.frozenRowsBySheet=clean.metadata.frozenRowsBySheet||clean.sheetMetadata.map(x=>x.frozenRows||0);target.__v12SheetMeta=meta;name=clean.name.endsWith('.xlsx')?clean.name:`${clean.name}.xlsx`;target.querySelector('[data-v10-book-name]').value=name;draw();const freezeOn=Number(meta.frozenColumnsBySheet?.[active]??(active===0?meta.frozenColumns:0))===1;const freezeRowOn=Number(meta.frozenRowsBySheet?.[active]??(active===0?meta.frozenRows:0))>0;target.querySelector('[data-v10-grid]')?.classList.toggle('v11-freeze-first-col',freezeOn);target.querySelector('[data-v10-grid]')?.classList.toggle('v14-freeze-header-row',freezeRowOn);const freezeButton=target.querySelector('[data-v11-freeze]');if(freezeButton){freezeButton.setAttribute('aria-pressed',String(freezeOn));freezeButton.textContent=freezeOn?'Libérer la colonne':'Geler la première colonne';}target.querySelector('[data-v10-sheet-tab].active')?.click();markDirty();status.textContent='Projet Jacopo V14 importé · enregistrement requis';return true;},
   setFrozenColumns:value=>{target.__v12SheetMeta=target.__v12SheetMeta||{validations:{},conditions:{}};target.__v12SheetMeta.frozenColumns=value?1:0;const table=target.querySelector('[data-v10-grid]');table?.classList.toggle('v11-freeze-first-col',!!value);const button=target.querySelector('[data-v11-freeze]');if(button){button.setAttribute('aria-pressed',String(!!value));button.textContent=value?'Libérer la colonne':'Geler la première colonne';}},
+  getActiveSelection:()=>({...selected}),
+  fillRange:(endAddress,direction='down')=>{
+   const end=parseCellAddressV16(endAddress);if(!end)return false;
+   const start={row:selected.r,column:selected.c};
+   if(direction==='down'&&(end.column!==start.column||end.row<=start.row))return false;
+   if(direction==='right'&&(end.row!==start.row||end.column<=start.column))return false;
+   if(!['down','right'].includes(direction))return false;
+   const source=current().data[start.row]?.[start.column]??'';snapshot();
+   const rowEnd=direction==='down'?end.row:start.row,columnEnd=direction==='right'?end.column:start.column;
+   for(let row=start.row;row<=rowEnd;row++)for(let column=start.column;column<=columnEnd;column++){
+    const rowOffset=row-start.row,columnOffset=column-start.column;
+    ensureSize(row,column);
+    current().data[row][column]=typeof source==='string'&&source.startsWith('=')?translateFormulaReferencesV16(source,rowOffset,columnOffset):source;
+   }
+   draw();selectCell(start.row,start.column,false);markDirty();return (rowEnd-start.row+1)*(columnEnd-start.column+1)-1;
+  },
+  pasteMatrix:(startRow,startColumn,matrix)=>{
+   const row=Number(startRow),column=Number(startColumn);
+   if(!Number.isInteger(row)||!Number.isInteger(column)||row<0||column<0||row>=10000||column>=200||!Array.isArray(matrix))return false;
+   const rows=matrix.slice(0,10000-row);let count=0;
+   if(rows.reduce((total,cells)=>total+(Array.isArray(cells)?Math.min(cells.length,200-column):0),0)>200000)throw new RangeError('Le collage dépasse 200 000 cellules.');
+   snapshot();
+   rows.forEach((cells,rowOffset)=>{if(!Array.isArray(cells))return;cells.slice(0,200-column).forEach((value,columnOffset)=>{ensureSize(row+rowOffset,column+columnOffset);current().data[row+rowOffset][column+columnOffset]=String(value??'');count++;});});
+   draw();selectCell(row,column,false);markDirty();return count;
+  },
   getName:()=>name
  };
  draw();
@@ -3661,6 +3687,40 @@ for(const [id,meta] of Object.entries(V15_APP_METADATA)){
 }
 for(const id of [...V6_PACK_APPS,...V8_NEW_APPS])V7_APP_VERSIONS[id]='15.0.0';
 
+/* Jacopo OS Portal V16 — version d'espace et métadonnées des applications. */
+const JACOPO_V16_VERSION='16.0';
+const V16_APP_METADATA={
+ 'jacopo-pack':{version:'16.0.0',description:'Pack Jacopo V16 : Tableur enrichi (dates, statistiques, remplissage relatif et collage tabulaire robuste), Texte, Présentation et PDF.'},
+ 'jacopo-sheet':{version:'16.0.0',description:'Classeur multi-feuilles avec règles, validations, fonctions de dates/statistiques, références relatives, remplissage rapide, collage tabulaire et exports.'},
+ 'jacopo-slides':{version:'16.0.0',description:'Présentation Jacopo avec notes, transitions web et exports PPTX, PDF et projet Jacopo.'},
+ 'jacopo-text':{version:'16.0.0',description:'Éditeur de texte avec mise en forme, tableaux, images et exports DOCX, HTML, TXT et Markdown.'},
+ 'jacopo-pdf':{version:'16.0.0',description:'Lecture et outils PDF selon les capacités du navigateur et des bibliothèques chargées à la demande.'},
+ 'studio-photo':{version:'16.0.0',description:'Retouche photo par calques raster, réglages et export image aplati.'},
+ 'jacopo-draw':{version:'16.0.0',description:'Dessin multi-calque avec outils de tracé, formes, texte et export PNG.'},
+ 'jacopo-video':{version:'16.0.0',description:'Montage web avec timeline et gestion de sous-titres SRT ; l’encodage dépend des codecs du navigateur.'},
+ 'translator':{version:'16.0.0',description:'Traduction en ligne via MyMemory, historique et export TXT.'},
+ 'explorer':{version:'16.0.0',description:'Finder avec recherche, onglets, favoris, étiquettes, récents, aperçu et export d’inventaire.'},
+ 'browser':{version:'16.0.0',description:'Navigateur intégré avec recherche, onglets, historique, favoris et export de session.'},
+ 'notes':{version:'16.0.0',description:'Notes synchronisées avec exports TXT/Markdown, impression et accès aux documents récents.'},
+ 'photos':{version:'16.0.0',description:'Bibliothèque de photos avec aperçu et ouverture dans Studio Photo.'},
+ 'music':{version:'16.0.0',description:'Lecteur musical et gestion de playlists ; les médias restent des fichiers séparés.'},
+ 'calendar':{version:'16.0.0',description:'Calendrier Jacopo avec export ICS.'},
+ 'reminders':{version:'16.0.0',description:'Rappels synchronisés avec export CSV.'},
+ 'weather':{version:'16.0.0',description:'Météo basée sur Open-Meteo et les permissions disponibles.'},
+ 'clock':{version:'16.0.0',description:'Horloge, minuteur et chronomètre du navigateur.'},
+ 'calculator':{version:'16.0.0',description:'Calculatrice scientifique et formules mathématiques étendues.'},
+ 'wallet':{version:'16.0.0',description:'Portefeuille personnel local/cloud avec export CSV de champs non sensibles ; aucun paiement.'},
+ 'shop':{version:'16.0.0',description:'Catalogue Jacopo avec installation par utilisateur et export JSON.'},
+ 'settings':{version:'16.0.0',description:'Réglages Jacopo avec apparence, accessibilité, confidentialité et préférences.'},
+ 'trash':{version:'16.0.0',description:'Corbeille avec restauration et suppression selon les permissions des fichiers.'}
+};
+for(const [id,meta] of Object.entries(V16_APP_METADATA)){
+ const info=V6_APP_INFO[id];if(info)Object.assign(info,meta);
+ const entry=V6_CATALOG.find(x=>x.id===id);if(entry)Object.assign(entry,meta);
+ V7_APP_VERSIONS[id]='16.0.0';
+}
+for(const id of [...V6_PACK_APPS,...V8_NEW_APPS])V7_APP_VERSIONS[id]='16.0.0';
+
 /* Tableur V15 : plusieurs règles conditionnelles par feuille, conservées en XLSX et .jbook.json. */
 function v15SheetRuleLabel(rule){
  if(rule.operator==='gte')return `≥ ${rule.value}`;
@@ -3795,3 +3855,165 @@ applyPrefs=function(){const result=v15ApplyPrefsBase();try{v15ApplyPolish();}cat
 const v15InitializeBase=initializeWorkspace;
 initializeWorkspace=async function(){const result=await v15InitializeBase();try{v15ApplyPolish();v15CommandPalette.ensure();}catch(error){console.warn('Initialisation V15 partielle',error);}return result;};
 setTimeout(()=>{try{v15ApplyPolish();v15CommandPalette.ensure();}catch{}},360);
+
+
+/* ═════════════════════════════════ Jacopo OS Portal 16.0 ═════════════════════════════════ */
+let v16RecentSaveTimer=null;
+function v16RecordRecent(item,app=''){
+ if(!item||item.deleted||!item.id)return;
+ const recents=recordWorkspaceRecentV16(state.prefs.v16RecentDocuments,item,app,Date.now());
+ state.prefs={...state.prefs,v16RecentDocuments:recents};
+ clearTimeout(v16RecentSaveTimer);
+ v16RecentSaveTimer=setTimeout(()=>{
+  if(state.user&&state.fb)savePrefs({v16RecentDocuments:recents}).catch(error=>console.warn('Récents V16 non synchronisés',error));
+ },700);
+}
+function v16RenderRecentPanel(query=''){
+ const launchpad=$('launchpad'),grid=$('launchpad-grid');if(!launchpad||!grid)return;
+ let panel=launchpad.querySelector('[data-v16-recents]');
+ if(!panel){panel=document.createElement('section');panel.className='v16-recents';panel.dataset.v16Recents='1';grid.insertAdjacentElement('afterend',panel);}
+ const needle=String(query||'').trim();
+ const recents=normalizeWorkspaceRecentsV16(state.prefs.v16RecentDocuments)
+  .map(entry=>({entry,item:state.items.find(item=>item.id===entry.id&&!item.deleted)}))
+  .filter(record=>record.item)
+  .filter(record=>!needle||record.entry.name.toLocaleLowerCase('fr').includes(needle.toLocaleLowerCase('fr')))
+  .slice(0,8);
+ panel.replaceChildren();
+ const heading=document.createElement('div');heading.className='v16-recents-heading';
+ const title=document.createElement('strong');title.textContent='Récemment ouverts';
+ const clear=document.createElement('button');clear.type='button';clear.className='v16-recents-clear';clear.textContent='Effacer l’historique';clear.disabled=!recents.length;
+ clear.addEventListener('click',()=>{state.prefs={...state.prefs,v16RecentDocuments:[]};panel.replaceChildren();v16RenderRecentPanel(query);savePrefs({v16RecentDocuments:[]}).then(()=>notify('Récents','L’historique des documents a été effacé.','success'));});
+ heading.append(title,clear);panel.append(heading);
+ if(!recents.length){const empty=document.createElement('p');empty.className='v16-recents-empty';empty.textContent=needle?'Aucun document récent correspondant.':'Les documents ouverts apparaîtront ici.';panel.append(empty);return;}
+ const list=document.createElement('div');list.className='v16-recents-list';
+ recents.forEach(({entry,item})=>{
+  const button=document.createElement('button');button.type='button';button.className='v16-recent-item';
+  const glyph=document.createElement('span');glyph.className='v16-recent-glyph';glyph.textContent=entry.type==='note'?'▤':(/\.(png|jpe?g|gif|webp|heic)$/i.test(item.name||'')?'▧':'▱');
+  const copy=document.createElement('span');copy.className='v16-recent-copy';
+  const name=document.createElement('strong');name.textContent=entry.name;
+  const meta=document.createElement('small');meta.textContent=entry.app?`Ouvrir · ${entry.app}`:'Ouvrir le document';
+  copy.append(name,meta);button.append(glyph,copy);button.title=`Ouvrir ${entry.name}`;
+  button.addEventListener('click',()=>openItem(item.id));list.append(button);
+ });
+ panel.append(list);
+}
+const v16OpenItemBase=openItem;
+openItem=function(id){
+ const item=state.items.find(entry=>entry.id===id&&!entry.deleted);
+ const result=v16OpenItemBase(id);
+ if(item&&item.type!=='folder'){const kind=fileKind(item),app=item.type==='note'||kind==='text'?'notes':kind==='image'?'photos':kind==='audio'?'music':'explorer';v16RecordRecent(item,app);}
+ return result;
+};
+const v16OpenAppBase=openApp;
+openApp=function(app,extra={}){
+ const item=extra?.itemId?state.items.find(entry=>entry.id===extra.itemId&&!entry.deleted):null;
+ const result=v16OpenAppBase(app,extra);
+ if(item&&item.type!=='folder')v16RecordRecent(item,app);
+ return result;
+};
+const v16LaunchpadBase=renderLaunchpadV6;
+renderLaunchpadV6=function(query=''){
+ const result=v16LaunchpadBase(query);
+ try{v16RenderRecentPanel(query);}catch(error){console.warn('Panneau des récents V16 indisponible',error);}
+ return result;
+};
+openLaunchpad=function(){renderLaunchpadV6('');$('launchpad').classList.remove('hidden');$('mission-control').classList.add('hidden');v16RenderRecentPanel('');setTimeout(()=>$('launchpad-search')?.focus(),40);};
+if($('launchpad-search'))$('launchpad-search').oninput=event=>renderLaunchpadV6(event.target.value);
+const v16SearchGlobalBase=searchGlobal;
+searchGlobal=function(query){
+ const result=v16SearchGlobalBase(query);
+ const host=$('search-results');
+ if(!host||!String(query||'').trim())return result;
+ const existing=new Set([...host.querySelectorAll('[data-result]')].map(button=>button.textContent.trim().toLocaleLowerCase('fr')));
+ for(const item of searchWorkspaceItemsV16(state.items,query,6)){
+  if(existing.has(item.name.toLocaleLowerCase('fr')))continue;
+  const button=document.createElement('button');button.className='search-result v16-search-result';button.dataset.v16SearchItem=item.id;
+  const mark=document.createElement('span');mark.textContent='▱';
+  const label=document.createElement('span');label.textContent=item.name;
+  const type=document.createElement('small');type.textContent=item.type==='note'?'Note récente':'Document récent';label.append(type);button.append(mark,label);
+  button.addEventListener('click',()=>{openItem(item.id);$('search-panel').classList.add('hidden');});host.append(button);
+ }
+ return result;
+};
+function v16EnhanceWorkbook(target){
+ const grid=target.querySelector('[data-v10-grid]'),api=target.__v13WorkbookApi;
+ if(!grid||!api)return;
+ const bar=target.querySelector('.v11-sheet-probar,.v10-sheet-ribbon');
+ if(bar&&!bar.querySelector('[data-v16-fill-down]')){
+  const addFillButton=(label,attribute,direction)=>{
+   const button=document.createElement('button');button.type='button';button.className='tool-button v16-fill-control';button.dataset[attribute]='1';button.textContent=label;
+   button.title=direction==='down'?'Remplir vers le bas · Ctrl/Cmd + D':'Remplir vers la droite · Ctrl/Cmd + R';
+   button.addEventListener('click',()=>{
+    const selection=api.getActiveSelection?.()||{r:0,c:0};
+    const column=index=>{let number=index+1,text='';while(number){const rem=(number-1)%26;text=String.fromCharCode(65+rem)+text;number=Math.floor((number-1)/26);}return text;};
+    const end=direction==='down'?`${column(selection.c)}${selection.r+10}`:`${column(selection.c+10)}${selection.r+1}`;
+    const address=prompt(direction==='down'?'Dernière cellule à remplir (ex. A20)':'Dernière cellule à remplir (ex. K1)',end);
+    if(address===null)return;
+    const count=api.fillRange?.(address,direction);
+    if(count===false)return notify('Tableur','Adresse invalide ou incompatible avec la direction de remplissage.','error');
+    notify('Tableur',`${count} cellule(s) remplie(s). Les références relatives ont été ajustées.`,'success');
+   });
+   bar.append(button);
+  };
+  addFillButton('Remplir ↓','v16FillDown','down');
+  addFillButton('Remplir →','v16FillRight','right');
+ }
+ if(!grid.dataset.v16PasteEvents){
+  grid.dataset.v16PasteEvents='1';
+  grid.addEventListener('paste',event=>{
+   const input=event.target.closest('input[data-v10-r][data-v10-c]');
+   const raw=event.clipboardData?.getData('text/plain');
+   if(!input||!raw||!/[\t\r\n]/.test(raw))return;
+   event.preventDefault();event.stopImmediatePropagation();
+   try{
+    const matrix=parseDelimitedTextV14(raw,'\t',{maxRows:10000,maxColumns:200});
+    const count=api.pasteMatrix?.(Number(input.dataset.v10R),Number(input.dataset.v10C),matrix);
+    if(count===false)throw new Error('La plage collée dépasse les limites de la feuille.');
+    notify('Tableur',`${count} cellule(s) collée(s) depuis le presse-papiers.`,'success');
+   }catch(error){notify('Collage impossible',error.message||'Le contenu du presse-papiers est invalide.','error');}
+  },true);
+  grid.addEventListener('keydown',event=>{
+   const input=event.target.closest('input[data-v10-r][data-v10-c]');
+   if(!input||!(event.metaKey||event.ctrlKey)||event.altKey||event.shiftKey)return;
+   const key=event.key.toLowerCase(),direction=key==='d'?'down':key==='r'?'right':null;
+   if(!direction)return;
+   event.preventDefault();event.stopImmediatePropagation();
+   const selection=api.getActiveSelection?.()||{r:Number(input.dataset.v10R),c:Number(input.dataset.v10C)};
+   const column=index=>{let number=index+1,text='';while(number){const rem=(number-1)%26;text=String.fromCharCode(65+rem)+text;number=Math.floor((number-1)/26);}return text;};
+   const end=direction==='down'?`${column(selection.c)}${selection.r+10}`:`${column(selection.c+10)}${selection.r+1}`;
+   const address=prompt(direction==='down'?'Remplir vers le bas jusqu’à quelle cellule ?':'Remplir vers la droite jusqu’à quelle cellule ?',end);
+   if(address===null)return;
+   const count=api.fillRange?.(address,direction);
+   if(count===false)notify('Tableur','Adresse invalide ou incompatible avec la direction de remplissage.','error');
+   else notify('Tableur',`${count} cellule(s) remplies.`,'success');
+  },true);
+ }
+}
+const v16RenderAppBase=renderApp;
+renderApp=function(app,extra={}){
+ const result=v16RenderAppBase(app,extra);
+ const enhance=()=>{try{if(app==='jacopo-sheet')v16EnhanceWorkbook($(`content-${app}`));document.documentElement.dataset.jacopoVersion=JACOPO_V16_VERSION;document.documentElement.classList.add('v16-workspace');}catch(error){console.warn('Améliorations V16 partielles',error);}};
+ if(result&&typeof result.then==='function')return result.then(value=>{requestAnimationFrame(enhance);setTimeout(enhance,220);return value;});
+ requestAnimationFrame(enhance);setTimeout(enhance,220);return result;
+};
+const v16LaunchpadObserver=typeof MutationObserver==='function'?new MutationObserver(()=>{if(!$('launchpad')?.classList.contains('hidden'))v16RenderRecentPanel($('launchpad-search')?.value||'');}):null;
+if(v16LaunchpadObserver&&$('launchpad-grid'))v16LaunchpadObserver.observe($('launchpad-grid'),{childList:true});
+const v16ApplyPrefsBase=applyPrefs;
+applyPrefs=function(){
+ const result=v16ApplyPrefsBase();
+ document.documentElement.dataset.jacopoVersion=JACOPO_V16_VERSION;
+ document.documentElement.classList.add('v16-workspace');
+ return result;
+};
+const v16InitializeBase=initializeWorkspace;
+initializeWorkspace=async function(){
+ const result=await v16InitializeBase();
+ try{
+  state.prefs={...state.prefs,v16RecentDocuments:normalizeWorkspaceRecentsV16(state.prefs.v16RecentDocuments)};
+  v16RenderRecentPanel($('launchpad-search')?.value||'');
+  document.documentElement.dataset.jacopoVersion=JACOPO_V16_VERSION;
+  document.documentElement.classList.add('v16-workspace');
+ }catch(error){console.warn('Initialisation V16 partielle',error);}
+ return result;
+};
+setTimeout(()=>{try{document.documentElement.dataset.jacopoVersion=JACOPO_V16_VERSION;document.documentElement.classList.add('v16-workspace');v16RenderRecentPanel('');}catch{}},420);

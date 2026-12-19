@@ -1,130 +1,120 @@
-# Jacopo OS Portal V15
+# Jacopo OS Portal — V16 Golden Gate
 
-**Version :** 15.0  
-**Type :** application web statique HTML/CSS/JavaScript, prévue pour GitHub Pages et HTTPS.  
-**Langue :** français.
+**Version livrée :** 16.0.0  
+**Langue :** français  
+**Hébergement visé :** GitHub Pages (site statique HTTPS)  
+**Dépôt :** `RANKOKX/Jacopo-OS-Portal`  
+**URL :** <https://rankokx.github.io/Jacopo-OS-Portal/>
 
-Jacopo OS est un bureau web personnel inspiré de macOS. Il ne remplace pas macOS et ne possède pas d'accès natif aux processus, fenêtres système ou périphériques au-delà des API autorisées par le navigateur.
+Jacopo OS Portal est un bureau web personnel inspiré de macOS. Il ne remplace pas macOS : il fonctionne dans un navigateur et reste soumis à ses API, permissions, quotas, codecs et limites de sécurité.
 
-## Nouveautés V15
+## Nouveautés V16
 
-### Jacopo Tableur
+### Tableur : calculs, remplissage et collage
 
-- Règles conditionnelles multiples par feuille : jusqu'à 8 règles par feuille (`>=`, `<=`, texte contenant, égalité, cellule non vide), couleur choisie et retrait individuel ou global.
-- Règles conservées dans les projets `.jbook.json` V3 sous `metadataV15` et dans les métadonnées `__JACOPO_META` des XLSX Jacopo sous l'extension `v15`.
-- Lecture tolérante des métadonnées héritées V12/V13/V14. Les anciens classeurs sans extension V15 restent ouvrables.
-- Import et export multi-feuilles conservés ; `.jbook.json` reste le format de projet Jacopo recommandé.
-- Formules supplémentaires : `NB.SI.ENS`, `SOMME.SI.ENS`, `MOYENNE.SI.ENS`, `SUBSTITUE`, `SUPPRESPACE`, `CHERCHE`, `TROUVE`, `ESTNUM`, `ESTVIDE`, `TEXTE`, `GRANDE.VALEUR`, `PETITE.VALEUR`, `PLANCHER`, `PLAFOND` et `ARRONDI.AU.MULTIPLE`, en complément du sous-ensemble des versions précédentes.
-- Conversion des noms de fonctions françaises vers les noms de fonctions attendus dans les formules XLSX prises en charge.
-- Les règles, validations, styles et volets de gel existants sont conservés par feuille lorsque le format Jacopo le permet.
+- Nouvelles fonctions dans le parseur sécurisé partagé : `AUJOURDHUI`, `MAINTENANT`, `DATE`, `ANNEE`, `MOIS`, `JOUR`, `JOURSEM`, `VALEUR`, `ESTTEXTE`, `ESTLOGIQUE`, `ESTERREUR`, `LOG`, `LN`, `EXP`, `SOMME.CARRES`, `RANG` / `RANG.EQ` et `SI.MULTIPLE`.
+- `JOURSEM` prend en charge les types 1, 2 et 3 ; les autres types renvoient une erreur de fonction plutôt que de produire une valeur ambiguë.
+- Remplissage vers le bas ou vers la droite depuis la cellule sélectionnée. Les références A1 relatives sont décalées ; les références absolues avec `$` restent fixes. Un décalage hors limites produit `#REF!`.
+- Raccourcis `Ctrl/Cmd + D` (remplir vers le bas) et `Ctrl/Cmd + R` (remplir vers la droite) lorsque la grille du Tableur a le focus.
+- Collage multi-cellules depuis un texte tabulé (TSV), avec limites de plage contrôlées avant l'écriture. Les cellules sont collées comme valeurs/formules textuelles ; les styles du presse-papiers ne sont pas importés.
+- La conversion des nouvelles fonctions françaises vers les noms Excel correspondants est couverte par les tests. La compatibilité reste celle du sous-ensemble de formules Jacopo.
 
-### Jacopo Présentation
+### Documents récents et recherche
 
-- Nouveaux projets `.jdeck.json` version 4, avec normalisation des projets V1/V2/V3 et conservation des diapositives, notes et transitions reconnues.
-- Enregistrement Drive et export local passent par le normaliseur V15 ; les transitions reconnues restent une fonction du diaporama web Jacopo.
-- L'export PPTX reste disponible ; il n'encode pas les transitions Jacopo comme animations PowerPoint natives.
+- Les 12 derniers documents ouverts sont affichés dans Launchpad ; le panneau montre jusqu'à 8 entrées.
+- La recherche Launchpad filtre également ces documents récents, et Spotlight ajoute des résultats correspondants parmi les fichiers connus.
+- « Effacer l'historique » retire uniquement la liste des références récentes. Cela ne supprime ni notes ni fichiers.
+- Seules les métadonnées minimales (ID de l'élément, nom, type, application et date d'ouverture) sont enregistrées dans les préférences Firestore personnelles ; le contenu des fichiers n'est pas recopié dans cet historique.
 
-### Jacopo Vidéo
+### Système et interface
 
-- Normalisation V15 des projets de sous-titres multi-entrées ; les entrées sont nettoyées, bornées et triées avant sauvegarde ou affichage.
-- Compatibilité maintenue avec les tableaux de sous-titres antérieurs et le champ Firestore historique `v12VideoCaptionProjects`.
-- Import/export SRT multi-blocs conservé. Le fichier SRT reste séparé de la vidéo et n'est pas incrusté automatiquement.
-
-### Commandes de l'application
-
-- Palette de commandes universelle dans les fenêtres qui possèdent une barre d'outils prise en charge.
-- Raccourci `Ctrl/Cmd + Maj + P` ou bouton « ⌘ Commandes ».
-- La palette ne fabrique pas d'actions : elle présente les boutons et liens actuellement visibles et activés dans la fenêtre active. Recherche, navigation avec les flèches, validation avec Entrée et fermeture avec Échap.
-
-### Formules et sécurité
-
-- L'évaluateur reste un parseur en JavaScript original : aucune utilisation de `eval`, `Function` ou exécution de code fourni dans une formule.
-- Les limites de profondeur, les références de cellule et les erreurs de formule sont conservées par le moteur historique ; les tests incluent des références circulaires et des expressions hostiles.
-
-### Finition Golden Gate
-
-- Nouvelle feuille `assets/v15-golden-gate.css` pour les outils, commandes, états pressés/désactivés, focus clavier, règles Tableur et palette de commandes.
-- Les contenus de travail restent opaques et lisibles ; le verre est réservé aux commandes et surfaces de navigation existantes.
-- Le Dock demeure fixé en bas ; aucun réglage de position n'est ajouté.
-- Réduction des animations/transparence et thèmes clair/sombre sont respectés dans les styles V15.
+- Feuille `assets/v16-golden-gate.css` : focus clavier visible, états de contraste renforcé et forced-colors, prise en compte de la réduction des animations et traitements clair/sombre pour la nouvelle surface des récents.
+- Les surfaces de travail des logiciels restent opaques ; les matériaux translucides sont réservés aux contrôles et éléments de navigation.
+- Le Dock demeure fixé en bas et aucun réglage de position du Dock n'est ajouté.
+- Version applicative, titre, description PWA, Service Worker et paramètres de cache sont passés en V16 (`v=16.0`, cache `jacopo-os-v16-shell`).
+- Les applications existantes reçoivent les métadonnées de catalogue `16.0.0`. Cela ne signifie pas que chaque moteur applicatif a été réécrit en V16 : les améliorations fonctionnelles spécifiques de cette version concernent surtout le Tableur, Launchpad et la recherche.
 
 ## Applications conservées
 
-Le Pack Texte/Tableur/Présentation/PDF et les applications Studio Photo, Jacopo Dessin, Jacopo Vidéo, Traducteur, Finder, Navigateur, Notes, Photos, Musique, Calendrier, Rappels, Météo, Horloge, Calculatrice, Portefeuille, Shop et Réglages conservent leurs fonctions V14 antérieures. La V15 met particulièrement l'accent sur Tableur, les projets Présentation, la normalisation des sous-titres et l'accès aux commandes dans les fenêtres. Les autres applications ne sont pas présentées comme ayant toutes reçu un moteur métier neuf.
+Le portail conserve les applications et le Pack existants : **Tableur, Présentation, Texte, PDF, Studio Photo, Dessin, Vidéo, Traducteur, Finder, Navigateur, Notes, Photos, Musique, Calendrier, Rappels, Météo, Horloge, Calculatrice, Portefeuille, Shop et Réglages**, ainsi que le Terminal, la Corbeille, les widgets, le Centre de contrôle, le bureau, Launchpad et la PWA.
 
-## Installation / publication
+Les fonctions historiques sont conservées dans la mesure des parcours déjà implémentés par V15 et les versions antérieures : feuilles/classeurs multi-feuilles et exports, projets de diapositives et exports, documents texte, outils PDF disponibles, retouche photo raster, dessin, timeline vidéo, sous-titres SRT, traduction en ligne, recherche de fichiers, onglets/favoris du Navigateur, notes, calendrier, rappels, météo, outils d'horloge/calculatrice, portefeuille sans paiement, catalogue Shop et réglages. Les détails et limites figurent dans les interfaces et la politique de confidentialité.
 
-1. Décompresser l'archive à la racine du dépôt GitHub Pages, sans créer de sous-dossier supplémentaire.
-2. Conserver `firebase-config.js` et `google-drive-config.js` avec les identifiants publics déjà configurés pour le projet.
-3. Vérifier les domaines autorisés dans Firebase Authentication et la configuration OAuth Google.
-4. Vérifier les règles Firestore et Storage du projet existant avant publication.
-5. Publier sur HTTPS.
-6. Après publication, recharger complètement une fois pour activer le Service Worker `jacopo-os-v15-shell`. Si l'ancienne interface reste affichée, fermer les onglets Jacopo puis rouvrir le site.
+## Architecture, données et sécurité
 
-Aucun secret, paiement, service Blaze ou nouvelle configuration Firebase n'est ajouté par cette version. Les quatre fichiers de configuration et de règles ont été comparés à la source V14 et préservés octet par octet.
+- Site statique : aucune API backend Jacopo n'est ajoutée par V16.
+- **Firebase Authentication** assure la connexion Google. Les données utilisateur sont stockées dans l'espace Firestore personnel `users/{uid}` ; les règles existantes restent celles du dépôt et doivent être conservées telles quelles.
+- **Google Drive** est le stockage personnel des fichiers. Le scope OAuth reste `https://www.googleapis.com/auth/drive.file` ; aucun accès global au Drive n'est demandé.
+- Les préférences, dont la liste V16 des récents, restent liées au compte de l'utilisateur connecté.
+- Aucun service Firebase Blaze, moyen de paiement, abonnement ou nouveau secret n'est introduit.
+- `firebase-config.js` et `google-drive-config.js` sont les fichiers de configuration propres au projet : conservez vos exemplaires existants. Ne les remplacez pas par des fichiers d'exemple.
+- `firestore.rules` et `storage.rules` sont conservés sans modification dans cette livraison. Vérifiez-les dans la console du projet avant publication ; une archive statique ne peut pas garantir la configuration du projet Firebase distant.
+- Le mot de passe local existant reste une barrière visuelle locale ; ce n'est pas une authentification serveur ou un coffre-fort.
 
-## Formats, compatibilité et persistance
+## Installation et publication GitHub Pages
+
+1. Décompresser le ZIP à la racine du dépôt `RANKOKX/Jacopo-OS-Portal`, sans créer de sous-dossier supplémentaire.
+2. Conserver les fichiers `firebase-config.js` et `google-drive-config.js` du projet, ainsi que les règles Firestore/Storage.
+3. Vérifier les domaines autorisés dans Firebase Authentication et les paramètres OAuth de Google ; l'URL de production doit être en HTTPS.
+4. Activer GitHub Pages sur la branche et le dossier configurés pour le dépôt.
+5. Publier, puis ouvrir le site en HTTPS. Le nouveau Service Worker utilise `jacopo-os-v16-shell` et les ressources applicatives sont demandées avec `v=16.0`.
+6. Si un ancien écran reste visible, fermer les anciens onglets du site puis recharger. Ne supprimez pas les fichiers de configuration pour résoudre un problème de cache.
+
+## Formats et limites fonctionnelles
 
 ### Tableur
 
-- `.jbook.json` V3 conserve les feuilles, cellules et métadonnées Jacopo, dont `metadataV15.conditionalRulesBySheet`.
-- Les projets `.jbook.json` historiques et les métadonnées XLSX antérieures V12/V13/V14 restent lisibles par les normaliseurs existants.
-- La feuille masquée `__JACOPO_META` des XLSX Jacopo contient les métadonnées compatibles V14 plus l'extension JSON V15 (`v15.version = 1`). Les métadonnées sont propres à Jacopo : Excel/LibreOffice ne restaurent pas automatiquement ces règles en tant que règles natives.
-- Maximum 8 règles conditionnelles par feuille, 60 feuilles traitées par le normaliseur et 60 Ko de métadonnées XLSX. Les projets sont limités à 8 Mo.
-- Le CSV est mono-feuille ; styles, validations, règles et plusieurs feuilles ne peuvent pas y être conservés. Les règles Jacopo sont perdues dans un export CSV.
-- Le moteur de formules est un sous-ensemble et ne prend pas en charge les macros VBA, Power Query, tableaux croisés dynamiques ou l'intégralité de la grammaire Excel.
+- L'évaluateur est un parseur Jacopo sécurisé, pas un moteur Excel complet. Il n'exécute pas de macros et n'utilise pas `eval` ou `new Function`.
+- Le remplissage V16 reconnaît les références A1 et les marqueurs absolus `$A$1`, `$A1`, `A$1`. Les références structurées Excel, noms de plages, références 3D, références inter-feuilles et toute la grammaire Excel ne sont pas garanties.
+- Les fonctions répertoriées plus haut sont celles ajoutées ou étendues en V16 ; d'autres fonctions présentes dans les versions précédentes sont conservées.
+- Les projets `.jbook.json` et métadonnées Jacopo restent le format natif de conservation. Les extensions de métadonnées Jacopo ne deviennent pas des règles natives dans Excel/LibreOffice.
+- Le CSV est mono-feuille ; styles, validations, règles conditionnelles, mise en forme et plusieurs feuilles ne sont pas conservés.
+- VBA, Power Query, tableaux croisés dynamiques et actualisation de données externes ne sont pas pris en charge.
 
-### Présentation
+### Présentation, Texte et PDF
 
-- `.jdeck.json` V4 conserve diapositives, notes, images intégrées et transitions reconnues ; V1/V2/V3 restent lisibles et sont normalisés lors de l'ouverture.
-- Les transitions s'exécutent dans le diaporama web Jacopo. Elles ne deviennent pas des animations PowerPoint natives dans l'export PPTX.
+- `.jdeck.json` est le format de projet Jacopo modifiable. L'export PPTX est destiné à la compatibilité des diapositives ; les transitions Jacopo ne sont pas garanties comme animations PowerPoint natives.
 - L'import de PPTX tiers en présentation Jacopo entièrement éditable n'est pas proposé.
+- Jacopo Texte propose des fonctions d'édition et d'export web ; ce n'est pas un remplacement complet de Microsoft Word.
+- Les fonctions PDF dépendent des bibliothèques chargées à la demande et du navigateur. L'édition avancée de structure, l'OCR général et la reproduction complète d'Acrobat ne sont pas promises.
 
-### Vidéo
+### Photo, Dessin et Vidéo
 
-- Les sous-titres SRT multi-entrées sont limités à 100 entrées par projet et à 500 caractères par texte.
-- Ils sont normalisés avant sauvegarde et restent enregistrés dans le champ compatible historique `v12VideoCaptionProjects`, sans créer de seconde copie Firestore.
-- Les médias vidéo/audio ne sont pas téléversés par la fonction de sous-titres. Le SRT n'est pas incrusté dans la vidéo.
-- L'export vidéo dépend de `MediaRecorder`, `captureStream` et des codecs disponibles dans le navigateur.
+- Studio Photo travaille sur des images raster et exporte un rendu aplati ; ce n'est pas un pipeline RAW/PSD professionnel.
+- Dessin reste un éditeur de dessin web ; les calques disponibles ne valent pas un système vectoriel complet.
+- L'export vidéo dépend de `MediaRecorder`, `captureStream` et des codecs pris en charge par le navigateur et l'appareil. Il n'est pas garanti sur chaque navigateur.
+- Les sous-titres SRT restent des fichiers séparés ; ils ne sont pas automatiquement incrustés dans la vidéo.
 
-### Palette de commandes
+### Services en ligne et navigateur
 
-- Les commandes sont collectées depuis les éléments visibles et activés de la fenêtre active. Une action masquée, désactivée ou non représentée par un bouton/lien n'apparaît pas dans la palette.
-- La palette fonctionne dans la fenêtre et le document Jacopo ; elle ne commande pas les applications natives de l'ordinateur.
+- Traducteur (MyMemory), Météo (Open-Meteo), Firebase, Google Drive, Google Fonts et les bibliothèques CDN nécessitent une connexion réseau et dépendent de leurs fournisseurs.
+- Le texte envoyé au Traducteur est transmis au fournisseur externe ; ne lui soumettez pas d'informations confidentielles ou sensibles.
+- Les sites interdisant l'intégration en iframe ne peuvent pas être forcés dans le Navigateur interne : ouvrez-les dans un navigateur externe.
+- Les API de localisation, presse-papiers, capture, audio, vidéo et autres fonctions matérielles dépendent du navigateur, du HTTPS et des autorisations accordées.
 
-## Limites honnêtes
+### Système web
 
-- Jacopo est une application web statique ; les capacités varient selon le navigateur, les permissions, le matériel et les services externes.
-- Les métadonnées XLSX et `.jbook.json` sont propres à Jacopo ; elles ne deviennent pas des règles Excel natives.
-- Les formules Tableur ne couvrent pas toute la grammaire Excel ; VBA, Power Query et tableaux croisés dynamiques ne sont pas disponibles.
-- Les transitions de présentation sont propres au diaporama web et ne sont pas converties en animations PPTX natives.
-- Le PDF et la vidéo restent soumis aux bibliothèques et codecs disponibles dans le navigateur.
-- Firebase, Google Drive, MyMemory, Open-Meteo et les bibliothèques CDN nécessitent une connexion réseau.
-- Les sites qui interdisent les iframes ne peuvent pas être forcés dans le Navigateur intégré ; il faut les ouvrir à l'extérieur.
-- Le verrouillage Jacopo demeure une barrière visuelle locale, non une authentification serveur.
-- Les 60 FPS ne sont pas certifiés ; les performances doivent être mesurées sur le matériel cible.
-- Les contrôles automatisés ne remplacent pas un test OAuth, Firestore, Drive ou une validation graphique en navigateur.
+- Jacopo ne contrôle pas les processus, fenêtres système, pilotes, appareils, fichiers système ou applications natives de l'ordinateur.
+- Le verrouillage local ne protège pas les données chargées en mémoire et ne remplace pas le verrouillage de session du système.
+- Le mode hors ligne peut afficher le shell statique mis en cache ; il ne promet pas la synchronisation cloud hors ligne, l'accès Drive, les API météo/traduction ou le chargement des bibliothèques distantes.
+- Les performances varient avec l'appareil, le navigateur, les fichiers et les codecs. **60 FPS ne sont pas certifiés.**
 
-## Contrôles automatisés
+## Dépendances et licences
 
-Depuis la racine de l'archive :
+Aucune nouvelle bibliothèque, police, API distante ou dépendance de calcul n'est ajoutée par V16. Les bibliothèques déjà utilisées par les applications existantes continuent d'être chargées à la demande depuis leurs sources déclarées. Le code V16, le parseur et les tests V16 sont du code original du projet et utilisent les API du navigateur et les modules natifs Node pour les tests. Voir [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md) et [`assets/wallpapers/CREDITS.md`](assets/wallpapers/CREDITS.md) pour les dépendances, licences et crédits déjà présents.
+
+## Tests et auto-contrôle
+
+Depuis la racine du projet, avec une version de Node.js qui prend en charge les modules ES et `node:test` :
 
 ```bash
 find . -type f \( -name '*.js' -o -name '*.mjs' \) -print0 | while IFS= read -r -d '' file; do node --check "$file" || exit 1; done
 node --test tests/*.test.mjs
+unzip -t ../Jacopo-OS-Portal-V16.zip
 ```
 
-La première commande vérifie chaque fichier JavaScript et ESM, y compris les configurations et le Service Worker. Les tests V13/V14 préservent les compatibilités héritées ; `tests/v15-workspace.test.mjs` couvre les règles conditionnelles multiples, les métadonnées XLSX V15, la migration `.jbook.json`, la normalisation des présentations/sous-titres et les nouvelles formules.
+La livraison V16 est accompagnée de [`assets/checklist.md`](assets/checklist.md), qui distingue les vérifications exécutées des tests qui nécessitent encore un vrai compte et le navigateur de production. [`V16_FILE_MANIFEST.txt`](V16_FILE_MANIFEST.txt) donne la liste exhaustive des 73 fichiers embarqués.
 
-## Fichiers importants
+## Historique de compatibilité
 
-- `app.js` : application, raccordement des logiciels, palette de commandes et règles conditionnelles Tableur.
-- `assets/v13-workspace.js` : normalisation historique et évaluateur de formules étendu.
-- `assets/v14-workspace.js` : format `.jbook.json` V2/V14, métadonnées XLSX V14 et CSV robuste.
-- `assets/v15-workspace.js` : métadonnées XLSX V15, règles conditionnelles, projets Tableur V15, Présentation V4 et normalisation SRT.
-- `assets/v15-golden-gate.css` : finition visuelle V15 et palette de commandes.
-- `service-worker.js` : shell cache `jacopo-os-v15-shell`.
-- `privacy.html` : données traitées et services externes.
-- `THIRD_PARTY_NOTICES.md` : bibliothèques et licences.
-- `hig-review.md` : audit des écarts et limites.
-- `assets/checklist.md` : contrôles exécutés et tests de publication.
+La V16 est construite sur l'archive V15 fournie. Les modules V13, V14 et V15, les formats historiques, les applications, les fonds/crédits, le Pack, les widgets, la PWA, la politique de confidentialité, le Dock fixe et les fonctionnalités existantes sont conservés sauf mention contraire explicite. Les fichiers de configuration Firebase/Drive et les règles Firestore/Storage sont inchangés octet par octet par rapport à la source V15 fournie.

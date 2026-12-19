@@ -1,90 +1,76 @@
-# Audit Golden Gate — Jacopo OS Portal V15
+# Audit Golden Gate — Jacopo OS Portal V16
 
-**Base comparée :** archive V14 jointe (`jacopo-os-portal-v14-current.zip`).  
-**Version livrée :** V15.0.  
-**Référentiel de conception :** recommandations Apple actuelles pour macOS, matériaux et barres d'outils. Apple décrit Liquid Glass comme une couche fonctionnelle pour les commandes et la navigation, sans l'étendre aux surfaces de contenu ; les matériaux doivent rester lisibles et s'adapter à la réduction de transparence/au contraste. Les recommandations macOS mettent également l'accent sur les fenêtres manipulables, la barre de menus, les raccourcis et les outils accessibles. Voir les liens de référence en fin de document.
+**Base comparée :** archive V15 fournie (`jacopo-os-portal-v15-current.zip`).  
+**Version livrée :** V16.0.0.  
+**Direction visuelle demandée :** macOS 27 Golden Gate / Liquid Glass. Cet audit compare des principes d'interface et de lisibilité ; il ne prétend pas reproduire le code, les composants ou les API Apple.
 
-## Audit des surfaces V14 → V15
+## Synthèse de la V16
 
-| Surface | Décision V15 / écart traité | Limite honnête |
+La V16 est une évolution incrémentale de la V15, pas une réécriture complète de toutes les applications. Elle approfondit le Tableur (fonctions et remplissage de formules), ajoute un historique de documents récents commun à Launchpad et Spotlight, actualise le cache PWA et harmonise certains états d'accessibilité. Les systèmes Firebase, Drive, fichiers, sécurité et applications historiques restent fondés sur la base V15.
+
+| Surface | V16 / état livré | Limite honnête |
 |---|---|---|
-| Connexion et verrouillage | Palettes V11/V12/V14 conservées ; V15 n'altère ni Firebase Auth ni le hash du mot de passe existant. Les styles généraux de contrôles et de focus sont harmonisés. | Le verrou Jacopo reste visuel/local ; OAuth doit être testé sur le domaine de production. |
-| Bureau | Couche d'interface V15 et focus clavier harmonisés après initialisation/rendu. | Bureau web dans le viewport ; pas de contrôle du bureau système. |
-| Barre de menus | Styles antérieurs conservés ; la palette de commandes fournit un accès aux commandes réelles de la fenêtre active. | Les menus système macOS ne sont pas exposés à un site web. |
-| Dock | Position basse imposée à nouveau par le polish V15. | Pas de Dock natif ; interactions et limites restent celles du DOM. |
-| Fenêtres | Commandes de fenêtre existantes conservées ; boutons et états de focus reçoivent la finition V15. | Pas d'API native AppKit ; les gestes peuvent différer selon le navigateur. |
-| Finder | Fonctions V14 conservées ; finition des barres d'outils et palette contextuelle si la fenêtre possède une barre compatible. | L'inventaire/export ne constitue pas un accès libre au système de fichiers. |
-| Spotlight / Launchpad / Mission Control | Systèmes existants conservés ; pas de remplacement de leur moteur. | Les résultats se limitent aux données et applications connues du portail. |
-| Centre de contrôle / notifications / widgets | Panneaux V14 conservés ; styles d'interface V15 ajoutés sans modifier le schéma Firestore. | Météo, batterie, audio et notifications dépendent des API et permissions. |
-| Réglages | Recherche, préférences et contrôles existants préservés ; focus/états V15 appliqués. | Chaque réglage reste limité aux possibilités du navigateur. |
-| Shop | Versions de catalogue mises à 15.0.0 ; fiches et actions d'installation V14 préservées. | Mise à jour du catalogue ne signifie pas livraison d'un binaire natif. |
-| Pack / Tableur | Règles conditionnelles multiples par feuille, jusqu'à 8, ajout/retrait, couleurs, calcul de comparaison et sauvegarde par projet/XLSX. Fonctions de calcul étendues dans le moteur partagé. | Métadonnées propres à Jacopo ; le moteur n'est pas Excel complet. |
-| Pack / Présentation | Projets `.jdeck.json` V4 ; V1/V2/V3 migrés, notes et transitions conservées à l'enregistrement, à l'export et à la réouverture. | Les transitions restent web ; pas d'animation PPTX native ni import PPTX tiers totalement éditable. |
-| Pack / Texte | Finition des contrôles et commandes ; fonctions V14 préservées. | Ce n'est pas un moteur Word complet ni un moteur de pagination natif. |
-| Pack / PDF | Finition et intégration de commandes ; fonctions V14 de lecture/recherche/miniatures/fusion locale conservées. | Pas d'OCR ni d'édition professionnelle de contenu PDF. |
-| Studio Photo | Outils et surface opaque harmonisés via le CSS commun ; fonctionnalités V14 conservées. | Export raster aplati, pas de pipeline RAW/PSD professionnel. |
-| Jacopo Dessin | Finition de la toile et des outils ; fonctions V14 conservées. | Les calques raster n'équivalent pas à un éditeur vectoriel professionnel. |
-| Jacopo Vidéo | Sous-titres normalisés par le module V15, limites contrôlées et compatibilité avec le champ Firestore historique maintenue. | Le SRT reste séparé ; pas d'incrustation automatique, export vidéo dépendant des codecs. |
-| Traducteur | Contrôles communs préservés. | MyMemory demeure un service tiers auquel le texte soumis est transmis. |
-| Navigateur | Barre, boutons et palette de commandes harmonisés ; navigation V14 conservée. | Les sites qui interdisent les iframes doivent s'ouvrir à l'extérieur ; ce n'est pas Chrome. |
-| Notes | Outils et états unifiés ; fonctions TXT/Markdown/impression V14 préservées. | Pas de moteur collaboratif natif. |
-| Photos / Musique | Surfaces de contrôle harmonisées ; fonctions catalogue/playlist V14 préservées. | Exports d'inventaire/playlists ne copient pas les médias eux-mêmes. |
-| Calendrier / Rappels | Commandes communes préservées ; export ICS/CSV V14 maintenu. | Pas de synchronisation système/native ajoutée en V15. |
-| Météo / Horloge / Calculatrice | Finition commune ; fonctions V14 conservées. | Météo dépend du réseau ; APIs matérielles et performances dépendent du navigateur. |
-| Portefeuille | UI et exports existants préservés. | Aucun paiement ; ne pas saisir de CVV/PIN/numéro bancaire complet. |
-| Corbeille | Actions V14 conservées et contrôles harmonisés. | Restauration dépend de l'origine et des permissions du fichier. |
-| Shell / PWA | Cache `jacopo-os-v15-shell`, références statiques `v=15.0`, CSS/module/tests V15 intégrés au shell. | Le Service Worker ne met pas en cache les sessions, données cloud, APIs ni CDN externes. |
+| Authentification et données | Firebase Auth Google et séparation Firestore `users/{uid}` conservées ; les récents sont stockés comme métadonnées de préférences du compte. | OAuth, règles distantes et isolation réelle entre deux comptes doivent être vérifiés sur le projet Firebase de production. |
+| Google Drive | Scope `drive.file` et stockage Drive personnel conservés ; aucune nouvelle permission. | Le fonctionnement dépend de l'OAuth configuré et des consentements Drive du compte. |
+| Bureau | Ajout de l'état `data-jacopo-version=16.0` et couche V16 chargée après les styles antérieurs. | Le bureau reste une page web ; les fenêtres ne sont pas des fenêtres natives du système. |
+| Dock | Position basse historique préservée ; aucun contrôle de position ajouté. | Pas un Dock macOS natif et aucune garantie de comportement identique sur tous les viewports. |
+| Launchpad | Panneau « Récemment ouverts », filtre par recherche, ouverture d'un élément et suppression de l'historique sans supprimer les fichiers. | 12 références maximum, 8 visibles dans le panneau ; une entrée n'est affichée que si l'élément existe encore dans l'espace courant. |
+| Spotlight | Les résultats de recherche existants sont conservés et les noms de documents correspondants peuvent être ajoutés. | Recherche sur les noms des éléments connus, pas indexation du contenu complet ni du système de fichiers de l'ordinateur. |
+| Tableur | Nouvelles fonctions de date/statistiques/types, traduction Excel de leurs noms, remplissage vers le bas/droite avec références relatives/absolues, collage tabulé multi-cellules. | Sous-ensemble de formules Jacopo ; le remplissage gère références A1, pas toute la grammaire des références Excel. |
+| Présentation | Moteur existant et projets Jacopo/PPTX/PDF conservés ; version de catalogue 16.0.0. | Pas de nouvel éditeur PPTX natif ; transitions restent web et import PPTX tiers totalement éditable non pris en charge. |
+| Texte / PDF | Pack et applications V15 conservés, bibliothèques externes chargées via leurs parcours existants. | Les capacités dépendent des bibliothèques et du navigateur ; pas de parité complète Word/Acrobat. |
+| Studio Photo / Dessin / Vidéo | Fonctionnalités V15 conservées et descriptions de catalogue actualisées. | Photo raster ; dessin non équivalent à un logiciel vectoriel complet ; export vidéo dépend des codecs du navigateur ; SRT séparé. |
+| Finder / Navigateur | Fonctions existantes préservées ; Launchpad/Spotlight offrent l'accès complémentaire aux documents récents. | Finder n'est pas un accès libre au système de fichiers ; les iframes peuvent être bloquées par les sites. |
+| Notes / Photos / Musique / Calendrier / Rappels | Fonctions de V15 conservées ; documents et notes ouvrables via les parcours existants. | Les médias eux-mêmes ne sont pas incorporés à l'historique récent ; les exports ne garantissent pas la synchronisation avec les apps natives. |
+| Météo / Horloge / Calculatrice / Portefeuille | Applications existantes et leurs intégrations conservées. | Météo dépend d'Open-Meteo/réseau ; aucune fonction de paiement ; API matérielles variables. |
+| Shop / Réglages | Catalogue et état d'installation par utilisateur conservés ; métadonnées visibles passées en 16.0.0. | Le Shop ne distribue pas de binaires natifs ; les réglages restent ceux du portail web. |
+| Styles et accessibilité | Focus visible, contours renforcés, forced-colors, prise en compte de `prefers-reduced-motion` et du réglage utilisateur ; modes clair/sombre du panneau récent. | Le contraste complet doit être validé visuellement sur les fenêtres et contenus de chaque application, pas seulement par parsing CSS. |
+| PWA | Cache shell `jacopo-os-v16-shell`, ressources locales `v=16.0`, module V16 et CSS V16 dans le shell. | Le cache n'inclut ni les sessions, ni les fichiers cloud, ni les services/API externes, et aucune synchronisation cloud hors ligne n'est promise. |
 
-## Détails d'implémentation V15
+## Détails d'implémentation
 
 ### Tableur
 
-- `sanitizeConditionalRulesV15` autorise cinq opérateurs (`gte`, `lte`, `contains`, `equals`, `notEmpty`), filtre les valeurs invalides et limite chaque feuille à huit règles ; le normaliseur traite jusqu'à 60 feuilles.
-- Les règles sont évaluées en JavaScript sans exécuter de code contenu dans les cellules.
-- Les projets `.jbook.json` V3 utilisent `metadataV15.conditionalRulesBySheet`.
-- Les XLSX Jacopo conservent les métadonnées V14 et ajoutent `v15.version = 1` dans la feuille masquée `__JACOPO_META` ; le décodeur retombe proprement sur V14 si l'extension manque ou est invalide.
-- L'enregistrement utilise le parcours Tableur existant ; l'export CSV reste mono-feuille et ne conserve pas ces règles.
-- Les alias de formules françaises sont évalués par le parseur sécurisé partagé et convertis vers les noms XLSX pris en charge.
+- Le parseur de formules partagé reçoit des alias français et des fonctions : `TODAY/AUJOURDHUI`, `NOW/MAINTENANT`, `DATE`, `YEAR/ANNEE`, `MONTH/MOIS`, `DAY/JOUR`, `WEEKDAY/JOURSEM`, `VALUE/VALEUR`, `ISTEXT/ESTTEXTE`, `ISLOGICAL/ESTLOGIQUE`, `ISERROR/ESTERREUR`, `LOG`, `LN`, `EXP`, `SUMSQ/SOMME.CARRES`, `RANK/RANG.EQ/RANG` et `SWITCH/SI.MULTIPLE`.
+- Les dates utilisent un numéro de série compatible avec l'origine Excel 1899-12-30 ; `JOURSEM` prend en charge les types 1, 2 et 3.
+- L'algorithme de remplissage respecte les ancres de ligne et de colonne (`$`) et les chaînes constantes entre guillemets. Les références hors des limites V16 deviennent `#REF!`.
+- La grille expose `getActiveSelection`, `fillRange` et `pasteMatrix` au raccordement V16. Le collage est borné à 200 000 cellules et à la zone 10 000 lignes × 200 colonnes.
+- Les nouveaux comportements sont testés dans `tests/v16-workspace.test.mjs`. Les tests portent sur les helpers et le parseur, mais ne simulent pas la totalité des interactions graphiques dans un navigateur.
 
-### Présentation
+### Documents récents
 
-- Les nouveaux projets `.jdeck.json` sont normalisés en V4.
-- Les projets V1/V2/V3 restent lisibles ; notes, contenus et transitions reconnues sont conservés.
-- Le normaliseur V15 est raccordé aux parcours de sauvegarde Drive, d'import et d'export local.
+- La normalisation rejette les ID vides, noms invalides, dates non numériques, types inconnus et applications mal formées ; elle dédoublonne par ID et limite l'historique à 12.
+- L'écriture ajoute uniquement l'ID, le nom, l'application, le type et l'horodatage. Le contenu d'un fichier n'est pas dupliqué dans `v16RecentDocuments`.
+- Le panneau Launchpad montre au maximum huit éléments encore présents dans `state.items`. Le bouton d'effacement remet la liste à vide sans invoquer la suppression d'un fichier.
 
-### Sous-titres Vidéo
+### Apparence Golden Gate
 
-- La normalisation V15 nettoie les IDs/horodatages/textes et borne les entrées à 100.
-- Les anciens tableaux V12/V13 continuent d'être lus.
-- L'écriture conserve le champ Firestore historique `v12VideoCaptionProjects`, sans créer une seconde copie.
+La V16 conserve la séparation demandée entre chrome d'interface et surface de travail : les contrôles peuvent utiliser un matériau translucide, mais les zones contenant documents, tableaux, diapositives, images ou édition demeurent opaques. Le nouveau CSS privilégie le focus visible et des états distincts en clair/sombre. Il ajoute des règles pour contraste forcé et mouvements réduits sans modifier les fonds/crédits historiques.
 
-### Palette de commandes
+## Vérification du démarrage et de la maintenance
 
-- Raccourci `Ctrl/Cmd + Maj + P` et bouton de barre d'outils dans les applications dont la fenêtre possède un sélecteur d'outils pris en charge.
-- La palette collecte les boutons et liens HTTP visibles, activés et dotés d'un libellé dans la fenêtre active ; elle exécute leur vraie action via `.click()`.
-- Elle n'invente pas de fonction absente et n'envoie aucune donnée à un service distant.
+- L'initialisation V16 est ajoutée comme enveloppe de l'initialiseur historique ; elle appelle d'abord l'initialiseur V15, puis normalise les récents et réapplique la version visuelle.
+- `applyPrefs` est également enveloppé pour que les modifications de thème/réglages ne rétablissent pas le marqueur V15.
+- Le Service Worker conserve une stratégie résiliente : chaque ressource du shell est ajoutée individuellement avec gestion d'erreur, et `skipWaiting` est exécuté après le parcours.
+- Les fonctions historiques V13/V14/V15 et leurs formats sont conservés. Les nouveaux calculs sont sans `eval`/`new Function`.
 
-## Validation réellement exécutée
+## Auto-contrôle de livraison
 
-Les résultats et limites exactes sont inscrits dans `assets/checklist.md`. Au moment de la livraison :
+Les résultats effectivement obtenus sont consignés dans `assets/checklist.md`. Les contrôles à distinguer : syntaxe JavaScript, tests unitaires, parsing CSS/HTML/JSON, vérification des ressources et importations locales, serveur HTTP local, test d'intégrité ZIP et comparaison SHA-256 des fichiers de configuration/règles. Ces vérifications statiques ne certifient pas un parcours graphique réel.
 
-- `node --check` sur les 13 fichiers `.js` et `.mjs` présents : réussite.
-- `node --test tests/*.test.mjs` : 42 tests réussis, aucun échec.
-- Analyse CSS, parsing HTML/JSON, vérification des références locales, shell Service Worker et intégrité ZIP : exécutés et consignés dans la checklist.
-- Les quatre fichiers Firebase/Drive/règles ont été comparés octet par octet à V14.
-- Pas de parcours visuel interactif navigateur, OAuth, Firestore ou Drive certifié dans l'environnement de travail.
+## Limites de comparaison et tests restant sur l'appareil cible
 
-## Principes de design et limites
-
-La V15 applique les principes plutôt que copier une interface macOS : verre limité aux contrôles et à la navigation ; zones de travail opaques ; focus visible ; états pressés/désactivés ; animations courtes ; réduction des animations et transparence. Elle n'émule pas les API natives, les fenêtres système, les processus, les codecs ni le comportement exact d'un Mac.
-
-**60 FPS ne sont pas certifiés.** Une validation graphique et une mesure des temps de rendu doivent être effectuées sur l'appareil cible, avec classeurs, présentations, PDF, images et vidéos représentatifs.
+- Pas d'accès aux API natives AppKit, au système de fenêtres, aux processus, aux périphériques ou aux fichiers système.
+- Pas de test OAuth/Firestore/Drive en production ; aucun compte utilisateur n'est connecté pour cette livraison.
+- Pas de test visuel graphique automatisé de bout en bout déclaré réussi ; contraste et mise en page doivent être inspectés sur un écran réel.
+- Les performances 60 FPS ne sont pas garanties.
+- Il faut encore tester deux comptes Google distincts, l'import/export d'un grand classeur, un gros PDF, une vidéo avec codecs, l'usage clavier, les thèmes clair/sombre, le contraste forcé et le Service Worker en HTTPS.
 
 ## Références de conception et formats
 
-- Apple Human Interface Guidelines — Materials : https://developer.apple.com/design/human-interface-guidelines/materials
-- Apple Human Interface Guidelines — Designing for macOS : https://developer.apple.com/design/human-interface-guidelines/designing-for-macos/
-- Apple Human Interface Guidelines — Toolbars : https://developer.apple.com/design/human-interface-guidelines/toolbars/
-- Apple Developer — Adopting Liquid Glass : https://developer.apple.com/documentation/TechnologyOverviews/adopting-liquid-glass
-- SheetJS — Sheet visibility : https://docs.sheetjs.com/docs/csf/features/visibility/
-- Library of Congress — SubRip : https://www.loc.gov/preservation/digital/formats/fdd/fdd000569.shtml
+- Apple Human Interface Guidelines — Materials: https://developer.apple.com/design/human-interface-guidelines/materials
+- Apple Human Interface Guidelines — Designing for macOS: https://developer.apple.com/design/human-interface-guidelines/designing-for-macos/
+- Apple Human Interface Guidelines — Toolbars: https://developer.apple.com/design/human-interface-guidelines/toolbars/
+- Apple Developer — Adopting Liquid Glass: https://developer.apple.com/documentation/TechnologyOverviews/adopting-liquid-glass
+- SheetJS — Sheet visibility: https://docs.sheetjs.com/docs/csf/features/visibility/
+- Library of Congress — SubRip: https://www.loc.gov/preservation/digital/formats/fdd/fdd000569.shtml
