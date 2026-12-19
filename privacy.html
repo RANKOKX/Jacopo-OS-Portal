@@ -49,7 +49,11 @@
     <p>L'application Météo utilise le service public Open-Meteo. Une recherche de ville transmet le nom de la ville au service. La géolocalisation du navigateur n'est demandée qu'après votre clic sur « Ma position » ; si vous l'autorisez, les coordonnées sont utilisées pour demander les prévisions. La météo peut être indisponible en cas de panne ou de perte de connexion.</p>
     <p>Les fonctions de partage et de presse-papiers utilisent les API du navigateur uniquement après votre action.</p>
     <p>Les nouvelles fonctions de bureau (historique du presse-papiers, capture d’écran, partage, dictionnaire et conversions) ne sont activées qu’à la demande. L’historique du presse-papiers reste local à l’onglet et n’est pas synchronisé avec Firestore.</p>
-    <h2>7. Contact</h2>
+    <h2>7. Fonctions de bureau V7 et mode hors ligne</h2>
+    <p>Les widgets, onglets Finder, dispositions de fenêtres et historiques d'installation sont enregistrés dans les préférences ou métadonnées Firestore de votre compte connecté, sous votre chemin utilisateur. Les positions des widgets sont synchronisées dans vos préférences personnelles.</p>
+    <p>L'écran de verrouillage V7 est un verrouillage visuel de l'interface et ne constitue pas une protection de l'appareil ni une authentification supplémentaire. Le presse-papiers conserve un historique local à l'onglet ; l'accès au presse-papiers système est demandé uniquement après une action de l'utilisateur.</p>
+    <p>Le manifeste PWA et le Service Worker peuvent mettre en cache les ressources statiques du portail sur le même appareil. Ils ne mettent pas en cache les jetons d'authentification, les fichiers Drive ou les données Firestore. Les services cloud et les bibliothèques hébergées sur CDN nécessitent une connexion réseau.</p>
+    <h2>8. Contact</h2>
     <p>Pour toute question relative à la confidentialité : <a href="mailto:gabrielpezzoli03@gmail.com">gabrielpezzoli03@gmail.com</a>.</p>
   </main>
 </body>

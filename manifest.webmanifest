@@ -1,0 +1,31 @@
+{
+  "name": "Jacopo OS Portal",
+  "short_name": "Jacopo OS",
+  "description": "Votre bureau personnel Jacopo OS",
+  "lang": "fr-FR",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#101a30",
+  "theme_color": "#101a30",
+  "icons": [
+    {
+      "src": "assets/icons/jacopo-pwa-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "assets/icons/jacopo-pwa-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "assets/icons/jacopo-mark.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}

@@ -1,6 +1,6 @@
-# Notices des bibliothèques tierces — Jacopo OS Portal V6
+# Notices des bibliothèques tierces — Jacopo OS Portal V7
 
-Les bibliothèques sont chargées à la demande depuis jsDelivr. Elles ne sont pas intégrées dans l'archive et ne sont pas nécessaires au démarrage de Jacopo OS.
+Les bibliothèques de documents et de capture sont chargées à la demande depuis jsDelivr. Le SDK Firebase JavaScript est importé depuis gstatic.com pour l'authentification et Firestore. Ces dépendances ne sont pas intégrées dans l'archive et ne sont pas nécessaires au rendu initial du shell. La PWA et le Service Worker n'ajoutent pas de bibliothèque tierce.
 
 | Projet | Version utilisée | Licence | Source officielle |
 |---|---:|---|---|
@@ -11,6 +11,7 @@ Les bibliothèques sont chargées à la demande depuis jsDelivr. Elles ne sont p
 | PDF.js | 4.10.38 | Apache License 2.0 | https://github.com/mozilla/pdf.js |
 | pdf-lib | 1.17.1 | MIT | https://github.com/Hopding/pdf-lib |
 | html2canvas | 1.4.1 | MIT | https://github.com/niklasvh/html2canvas |
+| Firebase JavaScript SDK | 10.14.1 | Apache License 2.0 | https://github.com/firebase/firebase-js-sdk |
 
 ## Résumé des obligations
 

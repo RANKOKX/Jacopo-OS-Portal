@@ -63,7 +63,7 @@ Les valeurs géométriques du fichier de tokens sont des approximations de maque
 ## Contrôles exécutables effectués avant livraison
 
 - `node --check app.js` : syntaxe valide.
-- Vérification des imports versionnés `firebase-config.js?v=6.0` et `google-drive-config.js?v=6.0`.
+- Vérification des imports versionnés `firebase-config.js?v=7.0` et `google-drive-config.js?v=7.0`.
 - Vérification des chemins CSS/JS versionnés dans `index.html`.
 - Vérification du Client ID Drive exporté et des règles Firestore par UID.
 - Vérification de l'absence de séquences littérales retours à la ligne échappés dans les fichiers du projet (les fins de ligne sont de vrais retours à la ligne).
@@ -94,7 +94,7 @@ Les tests de rendu visuel, OAuth, quotas, transferts Drive, synchronisation entr
 
 ### Vérifications
 - Syntaxe JavaScript vérifiée avec `node --check`.
-- Les chemins d'import Firebase/Drive sont versionnés `v=6.0`.
+- Les chemins d'import Firebase/Drive sont versionnés `v=7.0`.
 - Les configurations Firebase et Drive sont identiques à celles de l'archive V4 fournie.
 - Les règles Firestore continuent à isoler les utilisateurs par UID et couvrent `appData`.
 - L'intégrité ZIP et les chemins des assets sont contrôlés avant livraison.
@@ -163,3 +163,22 @@ Les tests réels OAuth, Drive, multi-navigateurs et animations GPU doivent encor
 - [x] Capture html2canvas susceptible d'omettre les iframes et ressources cross-origin.
 - [x] Dictionnaire local limité et absence de taux de change live.
 - [x] Terminal simulé retiré du Dock par défaut.
+
+
+## Revue V7 — Design, session et fiabilité
+
+- [x] Écran de verrouillage visuel personnalisé avec avatar Google, date/heure et indicateurs.
+- [x] Widgets bureau déplaçables ; positions stockées dans les préférences utilisateur.
+- [x] Tuilage des fenêtres et aperçu de destination.
+- [x] Restauration de session et bureaux virtuels conservés.
+- [x] Onglets Finder persistants, favoris et accès aux fichiers récents.
+- [x] Spotlight enrichi : calcul, conversions, dictionnaire local, actions rapides et navigation clavier.
+- [x] Shop : badge de version, synchronisation d'installation, historique et recommandations.
+- [x] Pack : modèles, documents récents, autosave visible, fonctions Tableur supplémentaires et graphiques intégrés.
+- [x] Manifest PWA et Service Worker pour les ressources statiques.
+- [x] Repli explicite pour les limites réseau et les erreurs par application.
+- [x] Préférences de réduction des animations et de transparence documentées.
+- [x] Les limites du verrouillage web, des widgets Météo/Musique, du Shop sans binaire séparé et du mode hors ligne sont expliquées.
+
+### Vérifications qui nécessitent le site de production
+OAuth réel, synchronisation multi-comptes, enregistrement Drive, installation PWA et interaction graphique sur les navigateurs cibles.

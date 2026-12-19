@@ -1,5 +1,5 @@
-import { firebaseConfig, firebaseConfigured } from './firebase-config.js?v=6.0';
-import { GOOGLE_DRIVE_CLIENT_ID } from './google-drive-config.js?v=6.0';
+import { firebaseConfig, firebaseConfigured } from './firebase-config.js?v=7.0';
+import { GOOGLE_DRIVE_CLIENT_ID } from './google-drive-config.js?v=7.0';
 
 const $ = (id) => document.getElementById(id);
 const state = {
@@ -39,7 +39,7 @@ function showDesktop(){ clearTimeout(window.__jacopoBootGuard);$('boot').classLi
 function codeMessage(err){const code=err?.code||'';const map={'auth/unauthorized-domain':'Ce domaine GitHub Pages n’est pas autorisé dans Firebase Authentication.','auth/popup-closed-by-user':'La fenêtre de connexion a été fermée.','auth/popup-blocked':'Le navigateur a bloqué la fenêtre Google. Autorisez les fenêtres pop-up.','permission-denied':'Accès refusé par les règles de sécurité Firebase.','unavailable':'Firebase est temporairement indisponible. Vérifiez votre connexion.','failed-precondition':'Une configuration Firebase manque ou un index est nécessaire.'};return map[code]||err?.message||'Une erreur inattendue est survenue.';}
 
 async function bootFirebase(){
-  if(!firebaseConfigured){$('boot-status').textContent='Configuration Firebase à compléter';setTimeout(()=>{ $('boot').classList.add('hidden');showLogin();$('login-message').textContent='Complétez firebase-config.js puis rechargez cette page pour activer la connexion.'; },500);return;}
+  if(!firebaseConfigured){$('boot-status').textContent='Configuration Firebase à compléter';setTimeout(()=>{ $('boot').classList.add('hidden');showLogin();$('login-message').textContent='Complétez firebase-config.js puis rechargez cette page pour activer la connexion.';const retry=$('boot-retry');if(retry){retry.classList.remove('hidden');retry.textContent='Réessayer';$('login-screen').querySelector('.login-card')?.append(retry);}},500);return;}
   try{
     const [appMod,authMod,firestoreMod]=await Promise.all([
       import('https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js'),import('https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js'),import('https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js')
@@ -245,7 +245,7 @@ window.__jacopoBootGuard=setTimeout(()=>{if(!$('boot').classList.contains('hidde
 let progress=0;const bootTimer=setInterval(()=>{progress=Math.min(88,progress+Math.random()*18);$('boot-progress').style.width=progress+'%';if(progress>=88)clearInterval(bootTimer);},130);bootFirebase();
 
 
-/* ───────────────── Jacopo OS Portal 6.0 — Golden Gate interaction layer ───────────────── */
+/* ───────────────── Jacopo OS Portal 7.0 — Golden Gate interaction layer ───────────────── */
 function saveWindowGeometry(app,el){if(!state.user||!state.fb)return;const wins={...(state.prefs.windowGeometry||{}),[app]:{left:Math.round(el.offsetLeft),top:Math.round(el.offsetTop),width:Math.round(el.offsetWidth),height:Math.round(el.offsetHeight)}};savePrefs({windowGeometry:wins});}
 function restoreWindowGeometry(app,el){const g=state.prefs.windowGeometry?.[app];if(!g)return;const w=Math.min(g.width||el.offsetWidth,innerWidth-24),h=Math.min(g.height||el.offsetHeight,innerHeight-70);el.style.width=w+'px';el.style.height=h+'px';el.style.left=Math.max(8,Math.min(innerWidth-w-8,g.left||80))+'px';el.style.top=Math.max(38,Math.min(innerHeight-h-70,g.top||70))+'px';}
 function toggleWindowZoom(el){if(!el.dataset.restoreRect){el.dataset.restoreRect=JSON.stringify({left:el.style.left,top:el.style.top,width:el.style.width,height:el.style.height});el.classList.add('maximized');el.style.left='18px';el.style.top='42px';el.style.width='calc(100vw - 36px)';el.style.height='calc(100vh - 128px)';}else{try{const r=JSON.parse(el.dataset.restoreRect);Object.assign(el.style,{left:r.left,top:r.top,width:r.width,height:r.height});}catch{}delete el.dataset.restoreRect;el.classList.remove('maximized');}saveWindowGeometry(el.dataset.app,el);}
@@ -280,7 +280,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 /* ─────────────────────────────────────────────────────────────────────────────────────── */
 
 
-/* ═════════════════════════════════ Jacopo OS Portal 6.0 ═════════════════════════════════
+/* ═════════════════════════════════ Jacopo OS Portal 7.0 ═════════════════════════════════
    Liquid Glass réfractif, Genie Dock, interactions de dépôt et applications personnelles.
    Les données V5 résident sous users/{uid}/appData : aucun changement aux collections V4.
 */
@@ -770,13 +770,13 @@ const V6_PACK_APPS=['jacopo-text','jacopo-sheet','jacopo-slides','jacopo-pdf'];
 const v6IconSvgBase=iconSvg;
 iconSvg=function(name){return name==='shop'||V6_PACK_APPS.includes(name)?v6Icon(name):v6IconSvgBase(name);};
 const V6_APP_INFO={
- 'jacopo-text':{name:'Jacopo Texte',short:'Texte',tag:'DOC',description:'Rédigez des documents, structurez vos idées et exportez en DOCX ou PDF.',category:'Productivité',version:'1.0.0',size:'~1,2 Mo + bibliothèque à la demande',permissions:'Fichiers choisis, Google Drive personnel',color:'#3978d8',new:true},
- 'jacopo-sheet':{name:'Jacopo Tableur',short:'Tableur',tag:'XLS',description:'Organisez vos données, utilisez des formules et créez des graphiques simples.',category:'Productivité',version:'1.0.0',size:'~2,5 Mo + bibliothèque à la demande',permissions:'Fichiers choisis, Google Drive personnel',color:'#27865b',new:true},
- 'jacopo-slides':{name:'Jacopo Présentation',short:'Présentation',tag:'PRE',description:'Créez des diapositives claires, ajoutez des visuels et présentez en plein écran.',category:'Productivité',version:'1.0.0',size:'~1,8 Mo + bibliothèque à la demande',permissions:'Fichiers choisis, Google Drive personnel',color:'#d16b42',new:true},
- 'jacopo-pdf':{name:'Jacopo PDF',short:'PDF',tag:'PDF',description:'Lisez vos PDF, annotez-les, ajoutez une signature et exportez une copie.',category:'Productivité',version:'1.0.0',size:'~3 Mo + bibliothèque à la demande',permissions:'Fichiers PDF choisis, Google Drive personnel',color:'#c34d55',new:true}
+ 'jacopo-text':{name:'Jacopo Texte',short:'Texte',tag:'DOC',description:'Rédigez des documents, structurez vos idées et exportez en DOCX ou PDF.',category:'Productivité',version:'7.0.0',size:'~1,2 Mo + bibliothèque à la demande',permissions:'Fichiers choisis, Google Drive personnel',color:'#3978d8',new:true},
+ 'jacopo-sheet':{name:'Jacopo Tableur',short:'Tableur',tag:'XLS',description:'Organisez vos données, utilisez des formules et créez des graphiques simples.',category:'Productivité',version:'7.0.0',size:'~2,5 Mo + bibliothèque à la demande',permissions:'Fichiers choisis, Google Drive personnel',color:'#27865b',new:true},
+ 'jacopo-slides':{name:'Jacopo Présentation',short:'Présentation',tag:'PRE',description:'Créez des diapositives claires, ajoutez des visuels et présentez en plein écran.',category:'Productivité',version:'7.0.0',size:'~1,8 Mo + bibliothèque à la demande',permissions:'Fichiers choisis, Google Drive personnel',color:'#d16b42',new:true},
+ 'jacopo-pdf':{name:'Jacopo PDF',short:'PDF',tag:'PDF',description:'Lisez vos PDF, annotez-les, ajoutez une signature et exportez une copie.',category:'Productivité',version:'7.0.0',size:'~3 Mo + bibliothèque à la demande',permissions:'Fichiers PDF choisis, Google Drive personnel',color:'#c34d55',new:true}
 };
 const V6_CATALOG=[
- {id:'jacopo-pack',name:'Pack Jacopo OS',subtitle:'Texte · Tableur · Présentation · PDF',description:'Les quatre outils essentiels de création et de lecture de documents, conçus pour fonctionner ensemble dans Jacopo OS.',category:'Productivité',version:'1.0.0',size:'~8,5 Mo au total, chargement à la demande',permissions:'Fichiers sélectionnés et Google Drive personnel',new:true,bundle:V6_PACK_APPS,featured:true,color:'#536fbd'},
+ {id:'jacopo-pack',name:'Pack Jacopo OS',subtitle:'Texte · Tableur · Présentation · PDF',description:'Les quatre outils essentiels de création et de lecture de documents, conçus pour fonctionner ensemble dans Jacopo OS.',category:'Productivité',version:'7.0.0',size:'~8,5 Mo au total, chargement à la demande',permissions:'Fichiers sélectionnés et Google Drive personnel',new:true,bundle:V6_PACK_APPS,featured:true,color:'#536fbd'},
  ...V6_PACK_APPS.map(id=>({id,...V6_APP_INFO[id]}))
 ];
 const V6_LIB_URLS={
@@ -1079,7 +1079,7 @@ async function v6RenderSheet(target,extra={}){
  const file=target.querySelector('[data-sheet-file]'),nameInput=target.querySelector('[data-doc-name]');nameInput.onchange=()=>{name=nameInput.value||'Sans titre.xlsx';};
  target.querySelector('[data-v6-action="new"]').onclick=()=>{grid=Array.from({length:20},()=>Array(10).fill(''));name='Sans titre.xlsx';nameInput.value=name;draw();};
  target.querySelector('[data-v6-action="open"]').onclick=()=>file.click();
- file.onchange=async e=>{const f=e.target.files?.[0];if(!f)return;name=f.name;nameInput.value=name;try{if(/\.csv$/i.test(f.name)){const text=await f.text();grid=text.split(/\r?\n/).map(line=>line.split(','));}else{const x=await v6LoadLib('xlsx'),wb=x.read(await f.arrayBuffer(),{type:'array'});grid=x.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{header:1,defval:''});}draw();}catch(err){notify('Ouverture tableur',err.message,'error');}};
+ file.onchange=async e=>{const f=e.target.files?.[0];if(!f)return;name=f.name;nameInput.value=name;try{if(/\.csv$/i.test(f.name)){const text=await f.text();grid=text.split(/\r?\x0a/).map(line=>line.split(','));}else{const x=await v6LoadLib('xlsx'),wb=x.read(await f.arrayBuffer(),{type:'array'});grid=x.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{header:1,defval:''});}draw();}catch(err){notify('Ouverture tableur',err.message,'error');}};
  target.querySelector('[data-v6-action="save"]').onclick=async()=>{try{const x=await v6LoadLib('xlsx'),wb=x.utils.book_new(),ws=x.utils.aoa_to_sheet(grid);grid.forEach((row,r)=>row.forEach((v,c)=>{if(typeof v==='string'&&v.startsWith('=')){const addr=x.utils.encode_cell({r,c});ws[addr]={t:'n',f:v6ExcelFormula(v)};}}));x.utils.book_append_sheet(wb,ws,'Feuille 1');const out=x.write(wb,{bookType:'xlsx',type:'array'});const blob=new Blob([out],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});savedDriveId=await v6DriveSave(name,blob,blob.type,savedDriveId);status.textContent='Enregistré dans Drive';notify('Jacopo Tableur','Classeur enregistré.','success');}catch(e){status.textContent='Non enregistré';notify('Jacopo Tableur',e.message,'error');}};
  target.querySelector('[data-sheet-copy-file]').onclick=()=>{const copyName=prompt('Nom de la copie',name.replace(/\.[^.]+$/,'')+' - copie.xlsx');if(copyName){name=copyName;nameInput.value=name;savedDriveId=null;target.querySelector('[data-v6-action="save"]').click();}};
  target.querySelector('[data-v6-action="xlsx"]').onclick=async()=>{try{const x=await v6LoadLib('xlsx'),wb=x.utils.book_new(),ws=x.utils.aoa_to_sheet(grid);grid.forEach((row,r)=>row.forEach((v,c)=>{if(typeof v==='string'&&v.startsWith('=')){const addr=x.utils.encode_cell({r,c});ws[addr]={t:'n',f:v6ExcelFormula(v)};}}));x.utils.book_append_sheet(wb,ws,'Feuille 1');v6Download(new Blob([x.write(wb,{bookType:'xlsx',type:'array'})]),name.replace(/\.[^.]+$/,'')+'.xlsx');}catch(e){notify('Export XLSX',e.message,'error');}};
@@ -1098,7 +1098,7 @@ async function v6RenderSheet(target,extra={}){
 }
 function v6BlobDataUrl(blob){return new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(reader.result);reader.onerror=()=>reject(new Error('Lecture de l’image impossible.'));reader.readAsDataURL(blob);});}
 async function v6RenderSlides(target,extra={}){
- target.innerHTML=`${v6DocumentHeader('Jacopo Présentation',`<input class="v6-inline-name" data-slide-name value="${escapeHtml(v6FileName(extra,'pptx'))}" aria-label="Nom de la présentation"><button class="tool-button" data-slide-new>Nouvelle</button>${v6ToolButton('Ajouter une diapositive','add')}<button class="tool-button" data-slide-image>Image URL</button><button class="tool-button" data-slide-photo>Photo Drive</button><button class="tool-button" data-slide-shape>Forme</button>${v6ToolButton('Ouvrir','open')}${v6ToolButton('Enregistrer','save')}<button class="tool-button" data-slide-copy>Copier</button>${v6ToolButton('PPTX','pptx')}<button class="tool-button" data-slide-pdf>PDF</button>${v6ToolButton('Présenter','present')}`)}<div class="v6-slide-layout"><aside data-slide-list></aside><section class="v6-slide-stage"><div class="v6-slide" data-slide><input data-slide-title value="Titre de la présentation"><textarea data-slide-body placeholder="Votre contenu…"></textarea><img data-slide-preview hidden alt="Visuel de la diapositive"></div></section></div><input type="file" data-slide-file accept=".pptx" hidden><p class="v6-doc-foot">L’ouverture de fichiers PPTX existants est expérimentale ; création et export sont pris en charge.</p>`;
+ target.innerHTML=`${v6DocumentHeader('Jacopo Présentation',`<input class="v6-inline-name" data-slide-name value="${escapeHtml(v6FileName(extra,'pptx'))}" aria-label="Nom de la présentation"><button class="tool-button" data-slide-new>Nouvelle</button>${v6ToolButton('Ajouter une diapositive','add')}<button class="tool-button" data-slide-image>Image URL</button><button class="tool-button" data-slide-photo>Photo Drive</button><button class="tool-button" data-slide-shape>Forme</button>${v6ToolButton('Ouvrir','open')}${v6ToolButton('Enregistrer','save')}<button class="tool-button" data-slide-copy>Copier</button>${v6ToolButton('PPTX','pptx')}<button class="tool-button" data-slide-pdf>PDF</button>${v6ToolButton('Présenter','present')}`)}<div class="v6-slide-layout"><aside data-slide-list></aside><section class="v6-slide-stage"><div class="v6-slide" data-slide><input data-slide-title value="Titre de la présentation"><textarea data-slide-body placeholder="Votre contenu…"></textarea><img data-slide-preview hidden alt="Visuel de la diapositive"></div></section></div><input type="file" data-slide-file accept=".pptx" hidden><p class="v6-doc-foot">L’import et l’édition de PPTX existants ne sont pas pris en charge ; création et export sont disponibles.</p>`;
  let slides=[{title:'Bienvenue',body:'Votre présentation Jacopo OS',image:null,shape:false}],active=0,name=v6FileName(extra,'pptx');const item=extra.itemId?state.items.find(x=>x.id===extra.itemId):null;let savedDriveId=item?.driveFileId||null;const status=target.querySelector('[data-save-state]');
  const title=target.querySelector('[data-slide-title]'),body=target.querySelector('[data-slide-body]'),nameInput=target.querySelector('[data-slide-name]');nameInput.onchange=()=>{name=nameInput.value||'Sans titre.pptx';};
  if(item){status.textContent='Import PPTX non pris en charge';notify('Jacopo Présentation','La V6 peut créer et exporter des PPTX, mais ne sait pas encore ouvrir un PPTX existant.');}
@@ -1207,8 +1207,8 @@ function v6SettingsContent(id){
  if(id==='privacy')return `<div class="v6-status-card"><b>Confidentialité par compte</b><p>Les données Firestore restent sous users/{uid}. Les fichiers sont stockés dans le Drive personnel avec le scope drive.file. Aucun paiement, aucun secret embarqué.</p></div><a href="privacy.html" target="_blank" rel="noopener">Lire la politique de confidentialité</a>`;
  if(id==='storage')return `<div class="v6-status-card"><b>Google Drive</b><p>${driveReady()?'Connecté':'Non connecté'} · ${state.driveQuota?.usage?formatBytes(Number(state.driveQuota.usage))+' utilisés':'Quota indisponible'} / ${state.driveQuota?.limit?formatBytes(Number(state.driveQuota.limit)):'—'}</p></div><div class="v6-status-card"><b>Firestore</b><p>${state.items.length} éléments synchronisés. Firebase ne fournit pas de quota utilisateur exact depuis ce client ; aucune valeur fictive n’est affichée.</p></div>`;
  if(id==='backup')return `<button class="primary-button" id="v6-export">Exporter mes données JSON</button><button class="tool-button" id="v6-reset-prefs">Réinitialiser les préférences</button><button class="tool-button" id="v6-reset-apps">Réinitialiser les applications installées</button><p>Les fichiers Drive et les documents personnels ne sont pas supprimés par ces réinitialisations.</p>`;
- if(id==='updates')return `<div class="v6-status-card"><b>Jacopo OS Portal V6.0</b><p>Version statique. Les mises à jour sont publiées par Gabriel/Jacopo sur GitHub Pages.</p></div><button class="tool-button" id="v6-check-updates">Vérifier la version chargée</button>`;
- return `<h3>Jacopo OS Portal V6.0</h3><p>Un bureau web personnel, multi-utilisateur, propulsé par Firebase et Google Drive.</p><p>${state.items.filter(i=>!i.deleted).length} éléments · ${state.installedApps.length} application(s) installée(s).</p><p><a href="privacy.html" target="_blank" rel="noopener">Confidentialité</a></p>`;
+ if(id==='updates')return `<div class="v6-status-card"><b>Jacopo OS Portal V7.0</b><p>Version statique. Les mises à jour sont publiées par Gabriel/Jacopo sur GitHub Pages.</p></div><button class="tool-button" id="v6-check-updates">Vérifier la version chargée</button>`;
+ return `<h3>Jacopo OS Portal V7.0</h3><p>Un bureau web personnel, multi-utilisateur, propulsé par Firebase et Google Drive.</p><p>${state.items.filter(i=>!i.deleted).length} éléments · ${state.installedApps.length} application(s) installée(s).</p><p><a href="privacy.html" target="_blank" rel="noopener">Confidentialité</a></p>`;
 }
 function v6RenderSettings(target){
  const q=state.v6SettingsQuery||'',sections=V6_SETTINGS.filter(([id,label])=>`${label} ${V6_SETTINGS_COPY[id]}`.toLocaleLowerCase('fr').includes(q.toLocaleLowerCase('fr')));
@@ -1235,7 +1235,7 @@ function v6BindSettings(el,id){
  el.querySelector('#v6-export')?.addEventListener('click',exportData);
  el.querySelector('#v6-reset-prefs')?.addEventListener('click',async()=>{if(confirm('Réinitialiser toutes les préférences ?'))await savePrefs({theme:'auto',accent:'#0a84ff',glassIntensity:48,dockSize:100,dockAutoHide:false,reducedMotion:false,reduceTransparency:false,highContrast:false,textScale:100,dockPosition:'bottom'});});
  el.querySelector('#v6-reset-apps')?.addEventListener('click',async()=>{if(confirm('Désinstaller toutes les applications du Pack ? Les documents seront conservés.')){state.installedApps=[];await v6PersistInstalled();v6UpdateAppsInUI();}});
- el.querySelector('#v6-check-updates')?.addEventListener('click',()=>notify('Mises à jour','Vous utilisez Jacopo OS Portal V6.0.'));
+ el.querySelector('#v6-check-updates')?.addEventListener('click',()=>notify('Mises à jour','Vous utilisez Jacopo OS Portal V7.0.'));
  el.querySelectorAll('[data-shortcut]').forEach(s=>s.onchange=()=>savePrefs({shortcuts:{...(state.prefs.shortcuts||{}),[s.dataset.shortcut]:s.value}}));
 }
 const v6RenderSettingsBase=renderSettings;
@@ -1592,3 +1592,427 @@ document.addEventListener('keydown',e=>{
 },true);
 v6InstallDesktopFeatureControls();
 v6SyncFeatureVisibility();
+
+
+/* ═════════════════════════════ Jacopo OS Portal 7.0 ═════════════════════════════
+   Version centrée sur la cohérence du bureau, la fiabilité et les flux quotidiens.
+*/
+const V7_VERSION='7.0.0';
+const V7_APP_VERSIONS={'jacopo-text':'7.0.0','jacopo-sheet':'7.0.0','jacopo-slides':'7.0.0','jacopo-pdf':'7.0.0'};
+state.v7Locked=false;
+state.v7FinderTabs=state.v7FinderTabs||[{name:'Mon espace',parentId:null,query:'',sort:'name',view:'grid'}];
+state.v7FinderTabIndex=0;
+state.v7WidgetLayout=state.v7WidgetLayout||{};
+state.v7SpotlightIndex=-1;
+state.v7TileTarget=null;
+state.v7InstalledVersions=state.v7InstalledVersions||{};
+state.v7SessionWindows=[];
+state.v7LockOverlay=null;
+
+const v7El=(tag,attrs={},children=[])=>{
+ const el=document.createElement(tag);Object.entries(attrs).forEach(([k,v])=>{if(k==='class')el.className=v;else if(k==='text')el.textContent=v;else if(k==='html')el.innerHTML=v;else el.setAttribute(k,String(v));});
+ children.forEach(c=>el.append(c));return el;
+};
+const v7SavePref=async patch=>{try{await savePrefs(patch);}catch(e){console.warn('Préférence V7 non synchronisée',e);}};
+const v7SetStatus=(text,kind='info')=>{const el=document.querySelector('[data-v7-offline]');if(el){el.textContent=text;el.dataset.kind=kind;el.classList.toggle('hidden',!text);}};
+
+function v7InstallPWA(){
+ if('serviceWorker' in navigator && location.protocol!=='file:'){
+  navigator.serviceWorker.register(new URL('service-worker.js?v=7.0',document.baseURI)).then(reg=>{reg.update().catch(()=>{});}).catch(err=>console.warn('Service Worker non disponible',err));
+ }
+ const update=()=>{if(!navigator.onLine)v7SetStatus('Hors ligne · les fichiers déjà chargés restent visibles, les services cloud sont indisponibles.','warning');else v7SetStatus('');};
+ window.addEventListener('online',update);window.addEventListener('offline',update);update();
+ window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();state.v7InstallPrompt=e;const b=$('v7-pwa-install');if(b)b.classList.remove('hidden');});
+}
+function v7InstallChrome(){
+ const right=document.querySelector('#menubar .menu-right');if(!right)return;
+ if(!$('v7-lock-button')){const b=v7El('button',{id:'v7-lock-button',class:'status-button',type:'button',title:'Verrouiller Jacopo OS', 'aria-label':'Verrouiller Jacopo OS',html:'<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>'});b.onclick=v7Lock;right.insertBefore(b,$('search-open'));}
+ const widgetButton=$('v6-widgets-open');
+ if(widgetButton){widgetButton.title='Widgets du bureau';widgetButton.setAttribute('aria-label','Widgets du bureau');widgetButton.onclick=()=>{const layer=$('v7-widget-layer');if(layer&&!layer.classList.contains('hidden'))layer.classList.add('hidden');else v7RenderWidgets();};}
+ $('control-panel')?.querySelector('[data-v6-notifications]')?.remove();
+ if(!$('v7-pwa-install')){const b=v7El('button',{id:'v7-pwa-install',class:'status-button hidden',type:'button',title:'Installer Jacopo OS', 'aria-label':'Installer Jacopo OS',text:'↓'});b.onclick=async()=>{if(!state.v7InstallPrompt)return;state.v7InstallPrompt.prompt();await state.v7InstallPrompt.userChoice;state.v7InstallPrompt=null;b.classList.add('hidden');};right.insertBefore(b,$('search-open'));}
+ if(!$('v7-offline-banner')){const b=v7El('div',{id:'v7-offline-banner',class:'v7-offline-banner hidden','data-v7-offline':'','aria-live':'polite'});$('desktop-shell').prepend(b);}
+}
+function v7EnsureLockOverlay(){
+ if($('v7-lock-screen'))return $('v7-lock-screen');
+ const overlay=v7El('section',{id:'v7-lock-screen',class:'v7-lock-screen hidden',role:'dialog','aria-modal':'true','aria-label':'Écran de verrouillage'});
+ overlay.innerHTML=`<div class="v7-lock-backdrop"></div><div class="v7-lock-content"><div class="v7-lock-top"><span class="v7-lock-brand">${iconSvg('shop')}<b>Jacopo OS</b></span><span>Votre espace personnel</span></div><div class="v7-lock-center"><img id="v7-lock-avatar" alt="" /><div class="v7-lock-time" id="v7-lock-time">--:--</div><div class="v7-lock-date" id="v7-lock-date"></div><div class="v7-lock-widgets" id="v7-lock-widgets"></div><button class="primary-button v7-unlock" id="v7-unlock">Déverrouiller le bureau <span>↗</span></button><small>Verrouillage de l’interface Jacopo OS · pas un verrouillage de sécurité de l’appareil</small></div><div class="v7-lock-bottom"><span id="v7-lock-user">Session personnelle</span><button type="button" id="v7-lock-logout">Se déconnecter</button></div></div>`;
+ document.body.append(overlay);
+ overlay.querySelector('#v7-unlock').onclick=v7Unlock;
+ overlay.querySelector('#v7-lock-logout').onclick=()=>logout();
+ overlay.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();v7Unlock();}});
+ return overlay;
+}
+function v7UpdateLockClock(){
+ const d=new Date();const time=$('v7-lock-time'),date=$('v7-lock-date');
+ if(time)time.textContent=d.toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'});
+ if(date)date.textContent=d.toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'});
+}
+function v7Lock(){
+ if(state.v7Locked)return;
+ state.v7Locked=true;
+ const overlay=v7EnsureLockOverlay();
+ const avatar=$('v7-lock-avatar');if(avatar)avatar.src=state.user?.photoURL||'assets/icons/jacopo-mark.svg';
+ $('v7-lock-user').textContent=state.user?.displayName||state.user?.email||'Session Jacopo OS';
+ const items=state.items||[],events=typeof v5Items==='function'?v5Items('event').slice(0,1):[],reminders=typeof v5Items==='function'?v5Items('reminder').filter(x=>!x.done).slice(0,2):[];
+ $('v7-lock-widgets').innerHTML=state.prefs.v7LockWidgets===false?'':`<div><b>${items.filter(x=>!x.deleted).length}</b><span>éléments dans votre espace</span></div><div><b>${reminders.length}</b><span>rappel(s) à suivre</span></div><div><b>${events.length}</b><span>événement(s) à venir</span></div>`;
+ overlay.classList.remove('hidden','v7-unlocking');v7UpdateLockClock();$('desktop-shell').classList.add('v7-is-locked');
+ $('v7-unlock').focus();
+ document.querySelectorAll('.v6-feature-panel').forEach(x=>x.remove());
+ ['search-panel','control-panel','launchpad','mission-control'].forEach(id=>$(id)?.classList.add('hidden'));
+}
+function v7Unlock(){
+ if(!state.v7Locked)return;
+ state.v7Locked=false;const overlay=$('v7-lock-screen');overlay?.classList.add('v7-unlocking');setTimeout(()=>{overlay?.classList.add('hidden');overlay?.classList.remove('v7-unlocking');},180);$('desktop-shell')?.classList.remove('v7-is-locked');
+ const active=activeWindow?.();if(active?.el)focusWindow(active.el);
+}
+function v7RenderWidgets(){
+ const host=$('desktop');if(!host)return;
+ let layer=$('v7-widget-layer');
+ if(!layer){layer=v7El('div',{id:'v7-widget-layer',class:'v7-widget-layer','aria-label':'Widgets du bureau'});host.append(layer);}
+ if(state.prefs.v7WidgetsEnabled===false||state.prefs.widgetsEnabled===false){layer.classList.add('hidden');return;}
+ layer.classList.remove('hidden');
+ const reminders=typeof v5Items==='function'?v5Items('reminder').filter(x=>!x.done).slice(0,3):[];
+ const events=typeof v5Items==='function'?v5Items('event').slice(0,2):[];
+ const recent=(state.items||[]).filter(x=>!x.deleted).sort((a,b)=>dateValue(b.updatedAt||b.createdAt)-dateValue(a.updatedAt||a.createdAt)).slice(0,3);
+ const drive=driveReady()?'Drive connecté':'Drive non connecté';
+ const widgetData=[
+  {id:'clock',title:'Aujourd’hui',body:`<strong class="v7-widget-clock">${new Date().toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'})}</strong><span>${new Date().toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'})}</span>`},
+  {id:'calendar',title:'Calendrier',body:events.length?events.map(x=>`<button data-v7-open="calendar">${escapeHtml(x.title||x.name||'Événement')}</button>`).join(''):'<span>Aucun événement enregistré</span><button data-v7-open="calendar">Ouvrir Calendrier</button>'},
+  {id:'reminders',title:'Rappels',body:reminders.length?reminders.map(x=>`<button data-v7-open="reminders">${escapeHtml(x.title||x.name||'Rappel')}</button>`).join(''):'<span>Aucun rappel en attente</span><button data-v7-open="reminders">Ouvrir Rappels</button>'},
+  {id:'storage',title:'Espace personnel',body:`<strong>${escapeHtml(drive)}</strong><span>${state.driveQuota?.usage?`${(Number(state.driveQuota.usage)/1e9).toFixed(2)} Go utilisés`:'Quota Drive non communiqué'}</span><button data-v7-open="explorer">Ouvrir Finder</button>`},
+  {id:'weather',title:'Météo',body:'<span>Consultez les prévisions dans l’application Météo.</span><button data-v7-open="weather">Ouvrir Météo</button>'},
+  {id:'music',title:'Musique',body:'<span>Retrouvez votre lecteur et vos fichiers audio.</span><button data-v7-open="music">Ouvrir Musique</button>'},
+  {id:'recent',title:'Récemment modifiés',body:recent.length?recent.map(x=>`<button data-v7-file="${x.id}">${escapeHtml(x.name)}</button>`).join(''):'<span>Aucun fichier récent</span>'}
+ ];
+ layer.innerHTML=widgetData.map(w=>`<article class="v7-widget" data-v7-widget="${w.id}" tabindex="0"><header><b>${w.title}</b><span class="v7-widget-grip" title="Déplacer">⠿</span></header><div>${w.body}</div></article>`).join('');
+ layer.querySelectorAll('[data-v7-widget]').forEach(card=>{
+  const id=card.dataset.v7Widget,pos=state.prefs.v7WidgetLayout?.[id];
+  if(pos){card.style.left=pos.left+'px';card.style.top=pos.top+'px';}
+  const head=card.querySelector('header');let drag=null;
+  head.addEventListener('pointerdown',e=>{if(e.target.closest('button'))return;drag={x:e.clientX,y:e.clientY,left:card.offsetLeft,top:card.offsetTop};head.setPointerCapture?.(e.pointerId);});
+  head.addEventListener('pointermove',e=>{if(!drag)return;card.style.left=Math.max(0,Math.min(innerWidth-card.offsetWidth,drag.left+e.clientX-drag.x))+'px';card.style.top=Math.max(48,Math.min(innerHeight-card.offsetHeight-90,drag.top+e.clientY-drag.y))+'px';});
+  head.addEventListener('pointerup',async()=>{if(!drag)return;drag=null;const layout={...(state.prefs.v7WidgetLayout||{}),[id]:{left:card.offsetLeft,top:card.offsetTop}};state.prefs.v7WidgetLayout=layout;await v7SavePref({v7WidgetLayout:layout});});
+ });
+ layer.querySelectorAll('[data-v7-open]').forEach(b=>b.onclick=()=>openApp(b.dataset.v7Open));
+ layer.querySelectorAll('[data-v7-file]').forEach(b=>b.onclick=()=>openItem(b.dataset.v7File));
+ v7UpdateLockClock();
+}
+function v7EnhanceSettings(){
+ if(!V6_SETTINGS.some(x=>x[0]==='v7desktop'))V6_SETTINGS.push(['v7desktop','Bureau et session','layout-dashboard']);
+ const prior=v6SettingsContent;
+ v6SettingsContent=function(id){
+  if(id==='v7desktop')return `${v6SettingsControl('Afficher les widgets du bureau','v7WidgetsEnabled')}${v6SettingsControl('Restaurer les fenêtres après rechargement','v7RestoreWindows')}${v6SettingsControl('Verrouiller automatiquement au démarrage','v7LockOnStart')}${v6SettingsControl('Afficher les widgets sur l’écran verrouillé','v7LockWidgets')}<p class="muted tiny">Les widgets affichent des données locales et des informations déjà accessibles à votre session. Ils ne contrôlent pas les réglages matériels de l’appareil.</p><div class="v6-feature-actions"><button class="tool-button" id="v7-reset-widget-layout">Réinitialiser la disposition des widgets</button><button class="tool-button" id="v7-lock-now">Verrouiller maintenant</button></div>`;
+  return prior(id);
+ };
+ const bind=v6BindSettings;
+ v6BindSettings=function(el,id){bind(el,id);if(id==='v7desktop'){el.querySelector('#v7-reset-widget-layout')?.addEventListener('click',async()=>{await savePrefs({v7WidgetLayout:{}});v7RenderWidgets();});el.querySelector('#v7-lock-now')?.addEventListener('click',v7Lock);}};
+}
+v7EnhanceSettings();
+
+function v7SaveWindowSession(){
+ const apps=[...state.windows.entries()].filter(([id,w])=>w.el&&!w.el.classList.contains('minimized')).map(([id,w])=>({app:id,desktop:Number(w.el.dataset.v6Desktop||0)}));
+ state.v7SessionWindows=apps;
+ v7SavePref({v7WindowSession:apps});
+}
+function v7RestoreWindowSession(){
+ if(state.prefs.v7RestoreWindows===false||state.v7SessionRestoreDone)return;
+ const apps=Array.isArray(state.prefs.v7WindowSession)?state.prefs.v7WindowSession:[];
+ state.v7SessionRestoreDone=true;
+ apps.slice(0,8).forEach((record,i)=>{const id=typeof record==='string'?record:record.app,desktop=typeof record==='string'?0:Number(record.desktop||0);if(!APP_NAMES[id]||(V6_PACK_APPS.includes(id)&&!v6IsInstalled(id)))return;setTimeout(()=>{if(!state.windows.has(id))openApp(id);const win=state.windows.get(id);if(win){win.el.dataset.v6Desktop=String(desktop);win.el.style.display=desktop===(state.v6DesktopIndex||0)?'flex':'none';}},i*90);});
+}
+const v7OpenAppBase=openApp;
+openApp=function(app,extra={}){
+ const result=v7OpenAppBase(app,extra);
+ setTimeout(v7SaveWindowSession,100);
+ return result;
+};
+const v7CloseWindowBase=closeWindow;
+closeWindow=function(app){const result=v7CloseWindowBase(app);setTimeout(v7SaveWindowSession,220);return result;};
+window.addEventListener('beforeunload',()=>{state.prefs.v7WindowSession=[...state.windows.entries()].map(([app,w])=>({app,desktop:Number(w.el.dataset.v6Desktop||0)}));});
+
+function v7TileWindow(win,edge){
+ if(!win)return;
+ const el=win.el||win;el.ggResetPosition?.();el.classList.remove('v7-tile-left','v7-tile-right','v7-tile-top','v7-tile-bottom');
+ const w=innerWidth,h=innerHeight-52-90;
+ if(edge==='left')Object.assign(el.style,{left:'10px',top:'58px',width:`${Math.floor(w/2-16)}px`,height:`${Math.floor(h)}px`});
+ if(edge==='right')Object.assign(el.style,{left:`${Math.floor(w/2+6)}px`,top:'58px',width:`${Math.floor(w/2-16)}px`,height:`${Math.floor(h)}px`});
+ if(edge==='top')Object.assign(el.style,{left:'10px',top:'58px',width:`${w-20}px`,height:`${Math.floor(h/2-8)}px`});
+ if(edge==='bottom')Object.assign(el.style,{left:'10px',top:`${Math.floor(h/2+58)}px`,width:`${w-20}px`,height:`${Math.floor(h/2-8)}px`});
+ el.dataset.v7Tile=edge;el.classList.add(`v7-tile-${edge}`);if(typeof saveWindowGeometry==='function')saveWindowGeometry(el.dataset.app,el);
+}
+function v7InstallTiling(){
+ const layer=$('window-layer');if(!layer)return;
+ const preview=v7El('div',{id:'v7-tile-preview',class:'v7-tile-preview hidden','aria-hidden':'true'});document.body.append(preview);
+ let edge=null;
+ document.addEventListener('pointermove',e=>{
+  const win=e.target.closest?.('.os-window');if(!win||!(e.buttons&1)){preview.classList.add('hidden');edge=null;return;}
+  const margin=18;edge=e.clientX<margin?'left':e.clientX>innerWidth-margin?'right':e.clientY<65?'top':e.clientY>innerHeight-80?'bottom':null;
+  if(!edge){preview.classList.add('hidden');return;}
+  Object.assign(preview.style,{left:edge==='left'?'8px':edge==='right'?'50%':'8px',top:edge==='top'?'58px':edge==='bottom'?'50%':'58px',width:edge==='left'||edge==='right'?'calc(50% - 16px)':'calc(100% - 16px)',height:edge==='top'||edge==='bottom'?'calc(50% - 75px)':'calc(100% - 148px)'});
+  preview.classList.remove('hidden');
+ },true);
+ document.addEventListener('pointerup',e=>{
+  const win=e.target.closest?.('.os-window');if(win&&edge)v7TileWindow(win,edge);
+  edge=null;preview.classList.add('hidden');
+ },true);
+}
+function v7TileActive(edge){const win=[...state.windows.values()].find(w=>w.el.classList.contains('is-active'));if(win)v7TileWindow(win,edge);}
+v7InstallTiling();
+
+function v7RenderFinderTabs(target){
+ if(!target||target.dataset.v7FinderTabs==='1')return;
+ target.dataset.v7FinderTabs='1';
+ const layout=target.querySelector('.finder-layout');
+ const host=layout?target:target;
+ const bar=v7El('div',{class:'v7-finder-tabs'});
+ const tabs=state.v7FinderTabs;
+ bar.innerHTML=`${tabs.map((tab,i)=>`<button class="v7-finder-tab ${i===state.v7FinderTabIndex?'active':''}" data-v7-tab="${i}">${escapeHtml(tab.name||'Mon espace')}<span data-v7-tab-close="${i}" aria-label="Fermer l’onglet">×</span></button>`).join('')}<button class="v7-finder-new" title="Nouvel onglet">＋</button>`;
+ if(layout)layout.before(bar);else host.prepend(bar);
+ bar.querySelectorAll('[data-v7-tab]').forEach(b=>b.onclick=async e=>{
+  if(e.target.closest('[data-v7-tab-close]'))return;
+  state.v7FinderTabIndex=Number(b.dataset.v7Tab);const t=state.v7FinderTabs[state.v7FinderTabIndex];target.dataset.v7FinderTabs='0';renderExplorer(target,{parentId:t.parentId,query:t.query,sort:t.sort,view:t.view});
+ });
+ bar.querySelectorAll('[data-v7-tab-close]').forEach(b=>b.onclick=async e=>{
+  e.stopPropagation();const index=Number(b.dataset.v7TabClose);if(state.v7FinderTabs.length===1){state.v7FinderTabs=[{name:'Mon espace',parentId:null,query:'',sort:'name',view:'grid'}];state.v7FinderTabIndex=0;}
+  else{state.v7FinderTabs.splice(index,1);state.v7FinderTabIndex=Math.max(0,Math.min(state.v7FinderTabIndex,state.v7FinderTabs.length-1));}
+  await v7SavePref({v7FinderTabs:state.v7FinderTabs});target.dataset.v7FinderTabs='0';const t=state.v7FinderTabs[state.v7FinderTabIndex];renderExplorer(target,{parentId:t.parentId,query:t.query,sort:t.sort,view:t.view});
+ });
+ bar.querySelector('.v7-finder-new').onclick=async()=>{const t={name:'Nouvel onglet',parentId:null,query:'',sort:'name',view:'grid'};state.v7FinderTabs.push(t);state.v7FinderTabIndex=state.v7FinderTabs.length-1;await v7SavePref({v7FinderTabs:state.v7FinderTabs});target.dataset.v7FinderTabs='0';renderExplorer(target,{parentId:null,query:'',sort:'name',view:'grid'});};
+}
+const v7RenderExplorerBase=renderExplorer;
+renderExplorer=function(target,opts={}){
+ target.dataset.v7FinderTabs='0';
+ const result=v7RenderExplorerBase(target,opts);
+ const view=state.explorerOptions||{},parent=view.parentId??null;
+ const tab=state.v7FinderTabs[state.v7FinderTabIndex]||state.v7FinderTabs[0];
+ if(tab){tab.parentId=parent;tab.query=view.query||'';tab.sort=view.sort||'name';tab.view=view.view||'grid';tab.name=parent?(state.items.find(x=>x.id===parent)?.name||'Dossier'):'Mon espace';}
+ const tabSnapshot=JSON.stringify(state.v7FinderTabs);if(state.v7LastFinderTabs!==tabSnapshot){state.v7LastFinderTabs=tabSnapshot;clearTimeout(state.v7FinderSaveTimer);state.v7FinderSaveTimer=setTimeout(()=>v7SavePref({v7FinderTabs:state.v7FinderTabs}),500);}
+ v7RenderFinderTabs(target);
+ const toolbar=target.querySelector('.explorer-toolbar');
+ if(toolbar&&!toolbar.querySelector('[data-v7-favorite]')){
+  const fav=v7El('button',{class:'tool-button',type:'button','data-v7-favorite':'1',text:'☆ Favori'});
+  toolbar.insertBefore(fav,toolbar.querySelector('[data-action=new-folder]'));
+  fav.onclick=async()=>{const id=state.v6SelectedFiles?.at(-1)||state.selectedFile;if(!id)return notify('Favoris','Sélectionnez un fichier ou un dossier.');const item=state.items.find(x=>x.id===id);if(!item)return;await updateItem(id,{favorite:!item.favorite});notify('Favoris',item.favorite?'Retiré des favoris.':'Ajouté aux favoris.','success');};
+ }
+ const sidebar=target.querySelector('.finder-sidebar');
+ if(sidebar&&!sidebar.querySelector('[data-v7-favorites]')){
+  const head=v7El('div',{class:'finder-section',text:'Vos favoris'});head.dataset.v7Favorites='1';const favorites=(state.items||[]).filter(x=>!x.deleted&&x.favorite).slice(0,8);
+  const fragment=document.createDocumentFragment();fragment.append(head);
+  favorites.forEach(x=>{const b=v7El('button',{text:x.name});b.onclick=()=>openItem(x.id);fragment.append(b);});
+  const emplacements=[...sidebar.querySelectorAll('.finder-section')].find(x=>x.textContent.trim()==='Emplacements');sidebar.insertBefore(fragment,emplacements||null);
+ }
+ return result;
+};
+const v7OpenQuickLookBase=openQuickLook;
+document.addEventListener('keydown',e=>{
+ if(e.target.matches('input,textarea,select,[contenteditable="true"]'))return;
+ if(e.code==='Space'&&!e.repeat&&!e.metaKey&&!e.ctrlKey){const id=state.v6SelectedFiles?.at(-1)||state.selectedFile;const item=state.items.find(x=>x.id===id);if(item){e.preventDefault();v7OpenQuickLookBase(item);}}
+});
+
+function v7SafeCalculate(expression){
+ const tokens=expression.replace(/,/g,'.').match(/\d+(?:\.\d+)?|[()+\-*/%^]/g);if(!tokens||tokens.join('')!==expression.replace(/\s+/g,'').replace(/,/g,'.'))return null;
+ let i=0;
+ const atom=()=>{const t=tokens[i++];if(t==='('){const v=add();if(tokens[i++]!==')')throw Error();return v;}if(t==='+')return atom();if(t==='-')return -atom();if(!/^\d/.test(t||''))throw Error();return Number(t);};
+ const mul=()=>{let v=atom();while(['*','/','%','^'].includes(tokens[i])){const op=tokens[i++],n=atom();v=op==='*'?v*n:op==='/'?v/n:op==='%'?v%n:Math.pow(v,n);}return v;};
+ const add=()=>{let v=mul();while(tokens[i]==='+'||tokens[i]==='-'){const op=tokens[i++],n=mul();v=op==='+'?v+n:v-n;}return v;};
+ try{const value=add();return i===tokens.length&&Number.isFinite(value)?Number(value.toPrecision(10)):null;}catch{return null;}
+}
+function v7SpotlightExtras(query){
+ const q=query.trim(),out=[];if(!q)return out;
+ const calculation=v7SafeCalculate(q);
+ if(calculation!==null)out.push({group:'Calculatrice',label:`${q} = ${calculation}`,sub:'Calcul local',action:()=>navigator.clipboard?.writeText?.(String(calculation))});
+ const conv=q.match(/^(-?\d+(?:[.,]\d+)?)\s*(km|mi|m|cm|mm|kg|g|lb|lbs|°c|c|°f|f|l|ml)\s*(?:en|to|vers)\s*(km|mi|m|cm|mm|kg|g|lb|lbs|°c|c|°f|f|l|ml)$/i);
+ if(conv){const n=Number(conv[1].replace(',','.')),from=conv[2].toLowerCase(),to=conv[3].toLowerCase(),units={km:['length',1000],mi:['length',1609.344],m:['length',1],cm:['length',.01],mm:['length',.001],kg:['mass',1],g:['mass',.001],lb:['mass',.45359237],lbs:['mass',.45359237],l:['volume',1],ml:['volume',.001],c:['temp',null],'°c':['temp',null],f:['temp',null],'°f':['temp',null]};if(units[from]?.[0]===units[to]?.[0]){const v=units[from][0]==='temp'?(from.includes('c')?n*9/5+32:(n-32)*5/9):n*units[from][1]/units[to][1];out.push({group:'Conversions',label:`${n} ${from} = ${Number(v.toFixed(4))} ${to}`,sub:'Conversion d’unités',action:()=>navigator.clipboard?.writeText?.(String(Number(v.toFixed(4))))});}}
+ const def=q.match(/^(?:définition|definition|dictionnaire)\s+(.+)$/i);
+ if(def){const dictionary={'jacopo':'Nom du projet de bureau web personnel Jacopo OS.','liquide':'Qui possède un état fluide et prend la forme de son contenant.','réfraction':'Changement de direction d’une onde lors du passage entre deux milieux.','algorithme':'Suite finie d’instructions permettant de résoudre un problème.','synchronisation':'Mise en cohérence de plusieurs copies de données.','interface':'Ensemble des moyens permettant d’interagir avec un système.','navigateur':'Logiciel permettant de consulter des ressources sur le Web.','cloud':'Services de stockage ou de calcul accessibles par réseau.'};const word=def[1].toLowerCase();out.push({group:'Dictionnaire',label:`${def[1]} — ${dictionary[word]||'Définition locale indisponible.'}`,sub:'Dictionnaire local',action:()=>{}});}
+ const actions=[['Verrouiller Jacopo OS',()=>v7Lock()],['Ouvrir les Réglages',()=>openApp('settings')],['Ouvrir le Shop',()=>openApp('shop')],['Afficher les widgets',()=>v7RenderWidgets()]];
+ actions.filter(([name])=>name.toLowerCase().includes(q.toLowerCase())).forEach(([name,action])=>out.push({group:'Actions rapides',label:name,sub:'Action Jacopo OS',action}));
+ return out;
+}
+const v7SearchBase=searchGlobal;
+searchGlobal=function(q){
+ v7SearchBase(q);
+ const host=$('search-results');if(!host)return;
+ const baseButtons=[...host.querySelectorAll('button[data-result]')];
+ if(baseButtons.length){const heading=v7El('div',{class:'v7-result-heading',text:'Applications et fichiers'});host.insertBefore(heading,baseButtons[0]);}
+ const extras=v7SpotlightExtras(q);
+ if(extras.length){const wrap=v7El('div',{class:'v7-spotlight-group'});let last='';extras.forEach((item,i)=>{if(item.group!==last){wrap.append(v7El('div',{class:'v7-result-heading',text:item.group}));last=item.group;}const b=v7El('button',{type:'button',class:'v7-spotlight-extra',html:`<span>${escapeHtml(item.label)}</span><small>${escapeHtml(item.sub)}</small>`});b.onclick=()=>{item.action();$('search-panel').classList.add('hidden');};wrap.append(b);});host.append(wrap);}
+ state.v7SpotlightIndex=-1;
+};
+document.addEventListener('keydown',e=>{
+ if($('search-panel')?.classList.contains('hidden'))return;
+ const host=$('search-results'),buttons=[...host.querySelectorAll('button')];if(!buttons.length)return;
+ if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();if(state.v7SpotlightIndex<0)state.v7SpotlightIndex=e.key==='ArrowDown'?0:buttons.length-1;else state.v7SpotlightIndex=(state.v7SpotlightIndex+(e.key==='ArrowDown'?1:-1)+buttons.length)%buttons.length;buttons.forEach((b,i)=>b.classList.toggle('v7-selected',i===state.v7SpotlightIndex));}
+ if(e.key==='Enter'&&state.v7SpotlightIndex>=0){e.preventDefault();buttons[state.v7SpotlightIndex].click();}
+},true);
+
+function v7InstallShopUpdates(){
+ const base=v6RenderShop;
+ v6RenderShop=function(target,extra={}){
+  base(target,extra);
+  target.querySelectorAll('.v6-store-card').forEach(card=>{
+   const title=card.querySelector('h3')?.textContent?.trim(),entry=V6_CATALOG.find(x=>x.name===title);
+   if(!entry)return;
+   const ids=entry.bundle||[entry.id],installed=ids.every(v6IsInstalled);if(!installed)return;
+   const old=ids.some(id=>(state.v7InstalledVersions[id]||'6.0.0')!==(V7_APP_VERSIONS[id]||V7_VERSION));
+   const actions=card.querySelector('.v6-card-actions');if(!actions)return;
+   const badge=v7El('span',{class:`v7-version-badge ${old?'update':'current'}`,text:old?'MISE À JOUR':'À JOUR'});
+   card.querySelector('.v6-card-title')?.append(badge);
+   if(old){const b=v7El('button',{class:'primary-button',type:'button',text:'Mettre à jour'});b.onclick=async()=>{try{ids.forEach(id=>state.v7InstalledVersions[id]=V7_APP_VERSIONS[id]||V7_VERSION);const ref=state.fb.doc(state.db,'users',state.user.uid);await state.fb.setDoc(ref,{installedAppVersions:state.v7InstalledVersions},{merge:true});notify('Shop Jacopo',`${entry.name} est synchronisée avec la V7.`,'success');v6RenderShop(target,extra);}catch(e){notify('Mise à jour impossible',e.message,'error');}};actions.append(b);}
+  });
+  if(!target.querySelector('.v7-shop-extras')){
+   const extraPanel=v7El('section',{class:'v7-shop-extras'});
+   const history=(state.v7InstallHistory||state.prefs.v7InstallHistory||[]).slice(0,5);
+   const suggestions=V6_PACK_APPS.filter(id=>!v6IsInstalled(id));
+   extraPanel.innerHTML=`<div><b>À découvrir</b><div class="v7-shop-suggestions">${suggestions.map(id=>`<button type="button" data-v7-recommend="${id}">${escapeHtml(v6AppLabel(id))}</button>`).join('')||'<span>Votre Pack est complet.</span>'}</div></div><div><b>Historique</b><div class="v7-shop-history">${history.map(x=>`<span>${escapeHtml(x.action)} · ${escapeHtml(x.name)} <small>${new Date(x.at).toLocaleDateString('fr-FR')}</small></span>`).join('')||'<span>Aucune installation récente.</span>'}</div></div>`;
+   target.append(extraPanel);extraPanel.querySelectorAll('[data-v7-recommend]').forEach(b=>b.onclick=()=>v6ShopDetail(target,b.dataset.v7Recommend));
+  }
+ };
+}
+v7InstallShopUpdates();
+const v7InstallBase=v6Install;
+v6Install=async function(id){await v7InstallBase(id);const entry=V6_CATALOG.find(x=>x.id===id),ids=entry?.bundle||[id];ids.forEach(app=>state.v7InstalledVersions[app]=V7_APP_VERSIONS[app]||V7_VERSION);if(state.user&&state.fb){const ref=state.fb.doc(state.db,'users',state.user.uid);await state.fb.setDoc(ref,{installedAppVersions:state.v7InstalledVersions},{merge:true});}state.v7InstallHistory=state.v7InstallHistory||state.prefs.v7InstallHistory||[];state.v7InstallHistory.unshift({id,name:entry?.name||id,action:'Installation',at:Date.now()});state.v7InstallHistory=state.v7InstallHistory.slice(0,20);await v7SavePref({v7InstallHistory:state.v7InstallHistory});};
+const v7UninstallBase=v6Uninstall;
+v6Uninstall=async function(id){const before=state.installedApps.includes(id);await v7UninstallBase(id);if(before&&!state.installedApps.includes(id)){state.v7InstallHistory=state.v7InstallHistory||state.prefs.v7InstallHistory||[];state.v7InstallHistory.unshift({id,name:v6AppLabel(id),action:'Désinstallation',at:Date.now()});state.v7InstallHistory=state.v7InstallHistory.slice(0,20);await v7SavePref({v7InstallHistory:state.v7InstallHistory});}};
+const v7LoadUserDataBase=v6LoadUserData;
+v6LoadUserData=async function(){
+ await v7LoadUserDataBase();
+ try{
+  const ref=state.fb.doc(state.db,'users',state.user.uid),snap=await state.fb.getDoc(ref),data=snap.exists()?snap.data():{};
+  state.v7InstalledVersions=data.installedAppVersions||{};
+  state.unsubV7Versions?.();state.unsubV7Versions=state.fb.onSnapshot(ref,docSnap=>{const next=docSnap.exists()?docSnap.data().installedAppVersions||{}:{};state.v7InstalledVersions=next;const shop=state.windows.get('shop');if(shop&&shop.el.style.display!=='none')renderApp('shop');});
+ }catch(e){console.warn('Versions du Shop non chargées',e);state.v7InstalledVersions={};}
+};
+
+
+const v7EvalFormulaBase=v6EvalFormula;
+v6EvalFormula=function(input,grid,depth=0){
+ const src=String(input||'').trim(),match=/^=(NB|COUNT|NBVAL|COUNTA|PRODUIT|PRODUCT|ARRONDI|ROUND)\((.*)\)$/i.exec(src);
+ if(!match)return v7EvalFormulaBase(input,grid,depth);
+ const name=match[1].toUpperCase(),args=match[2].split(/[;,]/).map(x=>x.trim());
+ const values=[];
+ for(const arg of args){
+  if(arg.includes(':')){
+   const [a,b]=arg.split(':'),parse=ref=>{const m=/^([A-Z]+)(\d+)$/i.exec(ref);if(!m)return [0,0];let c=0;for(const x of m[1].toUpperCase())c=c*26+x.charCodeAt(0)-64;return [Number(m[2])-1,c-1];};
+   const [r1,c1]=parse(a),[r2,c2]=parse(b);
+   for(let r=Math.min(r1,r2);r<=Math.max(r1,r2);r++)for(let c=Math.min(c1,c2);c<=Math.max(c1,c2);c++)values.push(grid[r]?.[c]??'');
+  }else if(/^[A-Z]+\d+$/i.test(arg)){const m=/^([A-Z]+)(\d+)$/i.exec(arg);let c=0;for(const x of m[1].toUpperCase())c=c*26+x.charCodeAt(0)-64;values.push(grid[Number(m[2])-1]?.[c-1]??'');}
+  else values.push(Number(arg.replace(',','.'))||0);
+ }
+ const nums=values.map(Number).filter(Number.isFinite);
+ if(name==='NB'||name==='COUNT')return values.filter(v=>String(v).trim()!==''&&Number.isFinite(Number(v))).length;
+ if(name==='NBVAL'||name==='COUNTA')return values.filter(v=>String(v).trim()!=='').length;
+ if(name==='PRODUIT'||name==='PRODUCT')return nums.reduce((a,b)=>a*b,1);
+ if(name==='ARRONDI'||name==='ROUND'){const value=Number(values[0])||0,digits=Math.max(-8,Math.min(8,Number(values[1])||0)),factor=Math.pow(10,digits);return Math.round(value*factor)/factor;}
+ return '#FORMULE?';
+};
+async function v7EnhancePack(app,target){
+ const toolbar=target.querySelector('.v6-doc-toolbar');if(!toolbar)return;
+ if(app!=='jacopo-pdf'&&!toolbar.querySelector('[data-v7-template]')){
+  const b=v7El('button',{class:'tool-button',type:'button','data-v7-template':'1',text:'Modèles'});
+  toolbar.insertBefore(b,toolbar.querySelector('[data-save-state]'));
+  b.onclick=()=>{
+   if(app==='jacopo-text'){
+    const editor=target.querySelector('[data-editor]');if(!editor)return;
+    const templates=[['Compte rendu','<h1>Compte rendu</h1><p><b>Date :</b> </p><h2>Objectif</h2><p></p><h2>Points abordés</h2><ul><li></li></ul><h2>Décisions et actions</h2><p></p>'],['Cours','<h1>Titre du cours</h1><h2>Introduction</h2><p></p><h2>Notions essentielles</h2><ul><li></li></ul><h2>À retenir</h2><p></p>'],['Lettre','<p>Ville, le date</p><p>Objet : </p><p>Madame, Monsieur,</p><p></p><p>Je vous prie d’agréer, Madame, Monsieur, mes salutations distinguées.</p>']];
+    const choice=prompt('Choisissez un modèle :'+String.fromCharCode(10)+'1. Compte rendu'+String.fromCharCode(10)+'2. Cours'+String.fromCharCode(10)+'3. Lettre','1');const selected=templates[Number(choice)-1];if(selected){editor.innerHTML=selected[1];editor.dispatchEvent(new Event('input',{bubbles:true}));}
+   }else if(app==='jacopo-sheet'){
+    const grid=target.querySelector('[data-sheet-grid]');if(!grid)return;
+    const choice=prompt('Modèle de tableau :'+String.fromCharCode(10)+'1. Budget mensuel'+String.fromCharCode(10)+'2. Suivi de projet','1');
+    const data=Number(choice)===2?[['Tâche','Responsable','Statut','Échéance'],['Préparation','','À faire',''],['Réalisation','','En cours',''],['Validation','','À faire','']]:[['Poste','Prévu','Réel','Écart'],['Logement',800,800,'=B2-C2'],['Transport',100,0,'=B3-C3'],['Alimentation',250,0,'=B4-C4'],['Total','=SOMME(B2:B4)','=SOMME(C2:C4)','=B5-C5']];
+    const inputs=[...grid.querySelectorAll('input[data-r][data-c]')];inputs.forEach(inp=>{const r=Number(inp.dataset.r),c=Number(inp.dataset.c);inp.value=data[r]?.[c]??'';inp.dispatchEvent(new Event('change',{bubbles:true}));});
+   }else if(app==='jacopo-slides'){
+    const title=target.querySelector('[data-slide-title]'),body=target.querySelector('[data-slide-body]');if(title&&body){title.value='Présentation du projet';body.value=['Contexte','Objectifs','Étapes clés','Conclusion'].join(String.fromCharCode(10));title.dispatchEvent(new Event('input',{bubbles:true}));body.dispatchEvent(new Event('input',{bubbles:true}));}
+   }
+  };
+ }
+ if(app==='jacopo-sheet'){
+  const chartButton=target.querySelector('[data-sheet-chart]');
+  if(chartButton)chartButton.onclick=()=>{
+   const table=target.querySelector('[data-sheet-grid]'),rows=[...table.querySelectorAll('tbody tr')].map(tr=>[...tr.querySelectorAll('input')].map(i=>i.value));
+   const labels=rows.slice(1).map(r=>r[0]).filter(Boolean),values=rows.slice(1).filter(r=>r[0]).map(r=>Number(r[1])||0);
+   if(!labels.length)return notify('Graphique','Ajoutez des libellés en colonne A et des nombres en colonne B.');
+   const panel=v7El('div',{class:'v7-chart-overlay'});panel.innerHTML='<div class="v7-chart-card"><header><b>Graphique du tableau</b><button type="button" aria-label="Fermer">×</button></header><label>Type <select id="v7-chart-type"><option value="bar">Histogramme</option><option value="line">Courbe</option></select></label><canvas width="720" height="320"></canvas></div>';document.body.append(panel);panel.querySelector('header button').onclick=()=>panel.remove();
+   const draw=()=>{const canvas=panel.querySelector('canvas'),ctx=canvas.getContext('2d'),type=panel.querySelector('select').value,w=canvas.width,h=canvas.height,max=Math.max(1,...values);ctx.clearRect(0,0,w,h);ctx.strokeStyle='#8794a8';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(48,20);ctx.lineTo(48,h-42);ctx.lineTo(w-16,h-42);ctx.stroke();const step=(w-85)/Math.max(1,values.length);ctx.fillStyle='#477dc5';ctx.strokeStyle='#477dc5';ctx.lineWidth=3;ctx.beginPath();values.forEach((v,i)=>{const x=55+i*step+step/2,y=h-42-v/max*(h-90);if(type==='bar')ctx.fillRect(x-step*.24,y,step*.48,h-42-y);else if(i===0)ctx.moveTo(x,y);else ctx.lineTo(x,y);ctx.fillStyle='#52627a';ctx.font='12px system-ui';ctx.fillText(String(labels[i]).slice(0,12),x-step*.3,h-18);});if(type==='line'){ctx.stroke();values.forEach((v,i)=>{const x=55+i*step+step/2,y=h-42-v/max*(h-90);ctx.beginPath();ctx.arc(x,y,4,0,Math.PI*2);ctx.fillStyle='#477dc5';ctx.fill();});}};panel.querySelector('select').onchange=draw;draw();
+  };
+ }
+ const recent=(state.items||[]).filter(x=>!x.deleted&&/\.(docx|txt|md|xlsx|csv|pptx|pdf)$/i.test(x.name)).sort((a,b)=>dateValue(b.updatedAt||b.createdAt)-dateValue(a.updatedAt||a.createdAt)).slice(0,4);
+ if(!target.querySelector('.v7-pack-recent')){const panel=v7El('div',{class:'v7-pack-recent'});panel.innerHTML=`<b>Documents récents</b>${recent.length?recent.map(x=>`<button data-v7-recent="${x.id}">${escapeHtml(x.name)}</button>`).join(''):'<span>Aucun document récent</span>'}`;target.append(panel);panel.querySelectorAll('[data-v7-recent]').forEach(b=>b.onclick=()=>openItem(b.dataset.v7Recent));}
+ const stateLabel=target.querySelector('[data-save-state]');if(stateLabel){stateLabel.setAttribute('aria-live','polite');stateLabel.title='État de sauvegarde du document';}
+}
+const v7PackRenderBase=v6RenderPackApp;
+v6RenderPackApp=async function(app,target,extra={}){await v7PackRenderBase(app,target,extra);await v7EnhancePack(app,target);};
+
+function v7EnhanceShopPackCard(){
+ // The Pack remains the first and featured listing. No fake store ratings or download counts.
+ const card=document.querySelector('.v6-store-card.featured');if(card&&!card.querySelector('.v7-pack-note')){const note=v7El('small',{class:'v7-pack-note',text:'Pack complet · 4 applications · inclus dans Jacopo OS'});card.append(note);}
+}
+const v7RenderAppBase=renderApp;
+renderApp=function(app,extra={}){
+ const target=$('content-'+app);
+ try{
+  const result=v7RenderAppBase(app,extra);
+  if(result&&typeof result.then==='function')return result.catch(err=>{if(target)target.innerHTML=`<div class="v6-app-error"><h2>Cette application a rencontré un problème</h2><p>${escapeHtml(err.message||'Erreur inattendue')}</p><button class="primary-button" data-v7-retry>Réessayer</button></div>`;target?.querySelector('[data-v7-retry]')?.addEventListener('click',()=>renderApp(app,extra));});
+  if(app==='shop')setTimeout(v7EnhanceShopPackCard,0);
+  return result;
+ }catch(err){
+  console.error('Erreur application',app,err);
+  if(target)target.innerHTML=`<div class="v6-app-error"><h2>Cette application a rencontré un problème</h2><p>${escapeHtml(err.message||'Erreur inattendue')}</p><button class="primary-button" data-v7-retry>Réessayer</button></div>`;
+  target?.querySelector('[data-v7-retry]')?.addEventListener('click',()=>renderApp(app,extra));
+ }
+};
+window.addEventListener('unhandledrejection',e=>{
+ const win=[...state.windows.values()].find(w=>w.el.classList.contains('is-active'));if(!win)return;
+ const target=win.el.querySelector('.window-content');if(!target)return;
+ console.error('Erreur asynchrone application',e.reason);
+ if(!target.querySelector('.v7-error-toast')){const b=v7El('div',{class:'v7-error-toast',text:'Une opération a échoué. Vos autres fenêtres restent disponibles.'});target.prepend(b);setTimeout(()=>b.remove(),6000);}
+});
+
+const v7CleanupBase=cleanupListeners;
+cleanupListeners=function(){
+ state.unsubV7Versions?.();state.unsubV7Versions=null;
+ const result=v7CleanupBase();
+ state.prefs={};state.installedApps=[];state.v7InstalledVersions={};state.v7InstallHistory=[];state.v7FinderTabs=[{name:'Mon espace',parentId:null,query:'',sort:'name',view:'grid'}];state.v7FinderTabIndex=0;state.v7LastFinderTabs='';clearTimeout(state.v7FinderSaveTimer);state.v7WidgetLayout={};state.v7SessionWindows=[];state.v7SessionRestoreDone=false;state.v7Locked=false;state.v6StageGroups=[];state.v6DesktopIndex=0;state.v6DesktopCount=2;
+ $('v7-lock-screen')?.classList.add('hidden');$('desktop-shell')?.classList.remove('v7-is-locked');$('v7-widget-layer')?.remove();
+ return result;
+};
+const v7SavePrefsBase=savePrefs;
+savePrefs=async function(patch){const result=await v7SavePrefsBase(patch);if(Object.prototype.hasOwnProperty.call(patch,'v7WidgetsEnabled')||Object.prototype.hasOwnProperty.call(patch,'widgetsEnabled'))$('v7-widget-layer')?.classList.toggle('hidden',patch.v7WidgetsEnabled===false||patch.widgetsEnabled===false);return result;};
+const v7RefreshOpenWindowsBase=refreshOpenWindows;
+refreshOpenWindows=function(){const result=v7RefreshOpenWindowsBase();if($('v7-widget-layer'))v7RenderWidgets();return result;};
+function v7RestoreSessionAfterData(){
+ if(state.prefs.v7WidgetsEnabled===undefined)state.prefs.v7WidgetsEnabled=state.prefs.widgetsEnabled!==false;
+ if(state.prefs.v7RestoreWindows===undefined)state.prefs.v7RestoreWindows=true;
+ if(state.prefs.v7LockWidgets===undefined)state.prefs.v7LockWidgets=true;
+ if(state.prefs.v7FinderTabs?.length){state.v7FinderTabs=state.prefs.v7FinderTabs;state.v7FinderTabIndex=0;}
+ state.v7WidgetLayout=state.prefs.v7WidgetLayout||{};
+ state.v7InstallHistory=state.prefs.v7InstallHistory||[];
+ v7RenderWidgets();
+ v7RestoreWindowSession();
+ if(state.prefs.v7LockOnStart===true)setTimeout(v7Lock,250);
+}
+const v7InitializeWorkspaceBase=initializeWorkspace;
+initializeWorkspace=async function(){await v7InitializeWorkspaceBase();if(!state.user)return;try{applyPrefs();}catch(e){console.warn('Préférences V7',e);}v7InstallChrome();v7RestoreSessionAfterData();};
+function v7SetupShortcuts(){
+ document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.shiftKey&&e.key.toLowerCase()==='w'){e.preventDefault();e.stopImmediatePropagation();const layer=$('v7-widget-layer');if(layer&&!layer.classList.contains('hidden'))layer.classList.add('hidden');else v7RenderWidgets();}},true);
+ document.addEventListener('keydown',e=>{
+  const mod=e.ctrlKey||e.metaKey,command=mod&&e.altKey;
+  if(e.target.matches('input,textarea,select,[contenteditable="true"]')&&!command&&e.key!=='Escape')return;
+  if(e.key==='Escape'){document.querySelectorAll('.v6-feature-panel').forEach(x=>x.remove());document.querySelector('.v7-chart-overlay')?.remove();$('v7-tile-preview')?.classList.add('hidden');}
+  if(mod&&e.altKey&&e.key.toLowerCase()==='l'){e.preventDefault();v7Lock();}
+  if(mod&&e.altKey&&e.key==='ArrowLeft'){e.preventDefault();v7TileActive('left');}
+  if(mod&&e.altKey&&e.key==='ArrowRight'){e.preventDefault();v7TileActive('right');}
+  if(mod&&e.altKey&&e.key==='ArrowUp'){e.preventDefault();v7TileActive('top');}
+  if(mod&&e.altKey&&e.key==='ArrowDown'){e.preventDefault();v7TileActive('bottom');}
+ },true);
+}
+function v7InstallDesktopContext(){
+ const desktop=$('desktop');if(!desktop||desktop.dataset.v7Context)return;desktop.dataset.v7Context='1';
+ showDesktopContext=function(e){
+  if(e.target?.closest?.('.os-window,.v7-widget'))return;
+  showContext(e.clientX,e.clientY,[['Nouveau dossier',async()=>{const name=prompt('Nom du dossier :');if(name?.trim())await addItem({type:'folder',name:name.trim(),parentId:null});}],['Nouveau document',()=>{if(v6IsInstalled('jacopo-text'))openApp('jacopo-text');else{openApp('shop',{detail:'jacopo-text'});notify('Pack Jacopo OS','Installez Jacopo Texte pour créer un document DOCX.');}}],['Widgets du bureau',()=>v7RenderWidgets()],['Piles intelligentes',()=>v6ShowDesktopStacks()],['Finder',()=>openApp('explorer')],['Spotlight',()=>openSearch()],['Changer le fond d’écran',()=>window.ggWallpaper?.open?.(null,{x:e.clientX,y:e.clientY})],['Verrouiller',()=>v7Lock()],['Actualiser les icônes',()=>renderDesktopIcons()]]);
+ };
+}
+v7InstallChrome();v7InstallDesktopContext();v7SetupShortcuts();v7InstallPWA();
+setInterval(()=>{if(!$('v7-lock-screen')?.classList.contains('hidden'))v7UpdateLockClock();const clock=$('v7-widget-layer')?.querySelector('.v7-widget-clock');if(clock)clock.textContent=new Date().toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'});},1000);
