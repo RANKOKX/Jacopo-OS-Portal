@@ -1,81 +1,93 @@
-# Checklist V11 — auto-contrôle et validation de publication
+# Jacopo OS Portal V12 — auto-contrôle et validation de publication
 
-## Statut
+## Statut et méthode
 
-Les contrôles indiqués comme réalisés sont ceux exécutés localement sur l'archive V11. Les tests marqués « à faire » nécessitent un navigateur interactif, les comptes de Gabriel, Firebase/Drive réel ou le domaine HTTPS publié. Ils ne sont pas déclarés réussis par simple inspection du code.
+Cette checklist distingue les vérifications réellement exécutées sur l'archive V12 des essais nécessitant un vrai navigateur, les identifiants Google de Gabriel ou le domaine HTTPS publié. Un contrôle statique ne prouve pas qu'un parcours graphique ou une opération cloud fonctionne en production.
 
-## Contrôles automatisés avant publication
+## Contrôles automatisés exécutés sur V12
 
-- [x] Archive V10 extraite et structure conservée : 57 fichiers d’origine présents, 1 feuille CSS V11 ajoutée ; les fichiers de configuration et règles sont préservés.
-- [x] Cache `jacopo-os-v11-shell` et références `v=11.0` dans les ressources versionnées du site.
-- [x] `index.html` charge la feuille `assets/v11-golden-gate.css` après les styles V10.
-- [x] Service Worker inclut la nouvelle feuille CSS et les ressources PWA locales.
-- [x] Palette de connexion V11 indépendante du thème du bureau (texte explicitement clair sur carte bleu nuit).
-- [x] Classes de contraste renforcé, transparence réduite, mouvement réduit et échelle texte appliquées depuis les préférences.
-- [x] Tableur raccordé au rendu V10 : recherche qui conserve le focus, volets figés, mise en forme conditionnelle (cellules vides ignorées) et validation nombre/date ISO/liste ajoutées sans remplacer le stockage des classeurs.
-- [x] Présentation : transitions locales de diapositive (dont option sans animation), notes et projet Jacopo conservés.
-- [x] Texte : styles, tableau, image locale limitée à 8 Mo, séparateur de page.
-- [x] PDF : recherche V10, miniatures en rendu différé et fusion locale multi-PDF via pdf-lib.
-- [x] Studio Photo et Dessin : calques raster, visibilité/opacité et exports aplatis ; l'undo du Dessin est indexé par calque.
-- [x] Vidéo : raccourcis lecture/suppression et export SRT explicité comme un sous-titre unique de cinq secondes.
-- [x] Calculatrice : fonctions scientifiques et saisie clavier ajoutées.
-- [x] README, politique de confidentialité, avis de licences et audit HIG mis à jour en V11.
+- [x] Archive V11 fournie extraite ; 58 fichiers source conservés et 2 fichiers locaux V12 ajoutés (CSS et helpers formats ; 60 fichiers livrés).
+- [x] `node --check` exécuté séparément sur les 7 fichiers JavaScript : `app.js`, `assets/gg-wallpaper.js`, `assets/gg-window-drag.js`, `assets/v12-document-formats.js`, `firebase-config.js`, `google-drive-config.js`, `service-worker.js` ; 7/7 réussis.
+- [x] Analyse de `app.js` : 312 déclarations de fonction nommées ; aucune déclaration de premier niveau dupliquée détectée.
+- [x] Références de cache `v=12.0` dans les imports, documents HTML, styles, manifeste et Service Worker ; aucune référence `v=11.0` ni ancien cache `jacopo-os-v11-shell` restant.
+- [x] `index.html` charge `assets/v12-golden-gate.css?v=12.0` après les styles précédents ; `privacy.html` charge aussi la feuille V12.
+- [x] Cache `jacopo-os-v12-shell` ; 53 entrées du shell vérifiées, toutes les ressources locales correspondantes existent, y compris le module formats importé statiquement.
+- [x] Manifeste PWA parsé comme JSON ; les 3 icônes référencées sont présentes.
+- [x] Les 5 feuilles CSS ont été analysées par tinycss2 ; aucune erreur de parsing.
+- [x] `index.html` et `privacy.html` parsés ; 58 identifiants dans `index.html`, aucun doublon, aucune référence locale `script`, `link` ou `img` manquante.
+- [x] Aucun `\\n` accidentel dans les fichiers HTML/CSS ; les séquences `\n` présentes dans JavaScript sont des échappements intentionnels pour produire des retours de ligne dans les exports TXT/SRT/CSV/M3U.
+- [x] Présence du stockage XLSX Jacopo dans la feuille masquée `__JACOPO_META` et du code de lecture des métadonnées à l'ouverture.
+- [x] Présentation : export du projet Jacopo en version 2 avec transitions déclarées ; le chargeur accepte toujours les projets de version 1.
+- [x] Vidéo : éditeur multi-entrées, import SRT, validation des horaires, export SRT et sauvegarde des métadonnées dans `users/{uid}/settings/preferences` via `v12VideoCaptionProjects`.
+- [x] Exports additionnels raccordés au rendu des applications : Notes TXT, catalogue Photos CSV (métadonnées), playlist Musique M3U, favoris Navigateur HTML.
+- [x] 10 assertions Node exécutées sur `assets/v12-document-formats.js` : encodage/décodage métadonnées (y compris JSON corrompu et limite), formatage et parsing des timestamps SRT, import multi-lignes/CRLF/BOM, export chronologique et rejet des horaires invalides.
+- [x] `firebase-config.js`, `google-drive-config.js`, `firestore.rules` et `storage.rules` comparés octet par octet à l'archive V11 fournie : 4/4 identiques.
+- [x] Les 60 fichiers présents dans le dossier final ont été dénombrés après les ajouts V12.
 
 ## Vérifications manuelles prioritaires — P0 identité, connexion et données
 
-- [ ] Sur le domaine publié, tester l'écran de connexion en clair/sombre et avec un fond clair/sombre ; vérifier date, heure, titre, message, profil, bouton Google et lien Confidentialité.
-- [ ] Tester Firebase Auth Google et le retour au bureau après rafraîchissement.
-- [ ] Tester deux comptes Firebase distincts : données, widgets, favoris, préférences, notes et applications installées doivent rester isolés.
-- [ ] Avec un compte de test, vérifier le mot de passe V8/V9, le verrouillage, le bon/mauvais mot de passe, le changement, le retrait et la récupération Google si vérificateur corrompu.
-- [ ] Vérifier Firestore `users/{uid}`, Google Drive `drive.file`, dossier « Jacopo OS Portal » et ouverture des anciens fichiers.
+- [ ] Déployer sur HTTPS ; tester Firebase Auth Google, retour au bureau après rafraîchissement et reconnexion.
+- [ ] Utiliser deux comptes Firebase distincts ; vérifier l'isolation des préférences, widgets, favoris, notes, sous-titres, applications installées et fichiers.
+- [ ] Vérifier Firestore `users/{uid}`, l'emplacement `settings/preferences`, Google Drive `drive.file`, le dossier « Jacopo OS Portal » et l'ouverture des anciens fichiers.
+- [ ] Confirmer que les mots de passe locaux créés en V8/V9/V10/V11 restent reconnus, que le déverrouillage fonctionne et que la récupération Google reste disponible.
 
-## Vérifications manuelles — P1 applications
+## Vérifications manuelles — P1 Jacopo Tableur
 
-### Jacopo Tableur
-- [ ] Importer XLSX multi-feuilles et CSV ; comparer les valeurs, dates et formules avec un tableur de référence.
-- [ ] Rechercher dans la feuille, passer au résultat suivant, essayer `Ctrl/⌘ + F`.
-- [ ] Geler/libérer la première colonne et vérifier le défilement horizontal/vertical.
-- [ ] Appliquer les règles `>=`, `<=`, `contient` et contrôler le surlignage.
-- [ ] Ajouter des validations nombre/date/liste et vérifier qu'une valeur invalide est refusée.
-- [ ] Exporter XLSX/CSV ; contrôler l'ouverture dans Excel/LibreOffice et confirmer que les règles conditionnelles/validation V11 sont temporaires à la session.
-- [ ] Tester les graphiques, tri, filtre, annuler/rétablir et sauvegarde Drive.
+- [ ] Importer un XLSX multi-feuilles contenant des formats existants ; vérifier les valeurs, dates, formules et noms de feuilles.
+- [ ] Appliquer des validations nombre, date ISO et liste ; entrer des valeurs valides et invalides.
+- [ ] Créer une règle conditionnelle `>=`, `<=` et `contient` sur différentes feuilles.
+- [ ] Exporter en XLSX, fermer/réouvrir le classeur dans Jacopo et vérifier que les règles sont restaurées depuis `__JACOPO_META`.
+- [ ] Vérifier dans Excel/LibreOffice que la feuille `__JACOPO_META` est masquée, puis que les données métier et feuilles normales restent intactes.
+- [ ] Vérifier CSV : seules les données de la feuille active sont exportables en CSV ; les règles Jacopo ne sont pas un standard CSV et ne s'y conservent pas.
+- [ ] Tester formules, tri, filtres, graphiques, gel de colonne, recherche, annuler/rétablir et sauvegarde Drive.
 
-### Jacopo Présentation
-- [ ] Choisir une transition différente pour chaque diapositive et vérifier le fondu/glissement/zoom dans le diaporama web.
-- [ ] Afficher/masquer les notes, naviguer au clavier et quitter avec Échap.
-- [ ] Exporter/réouvrir un projet `.jdeck.json` et vérifier thèmes, images, notes, transitions.
-- [ ] Exporter PPTX et ouvrir dans PowerPoint/LibreOffice ; vérifier que le PPTX est un export, pas un format d'édition importable.
+## Vérifications manuelles — P1 Jacopo Présentation
 
-### Jacopo Texte et PDF
-- [ ] Insérer H1/H2, liste, tableau, image locale inférieure à 8 Mo et saut de page ; sauvegarder puis exporter.
-- [ ] Ouvrir un PDF multipage, tester recherche, miniatures, sélection de pages, zoom et annotations.
-- [ ] Fusionner deux PDF puis ouvrir le fichier résultant ; tester une entrée invalide et un fichier de plus de 60 Mo.
+- [ ] Ouvrir un ancien `.jdeck.json` V1 ; contrôler titres, images, thèmes, notes et transitions.
+- [ ] Créer une nouvelle présentation ; choisir une transition différente par diapositive ; exporter et réouvrir le projet V2.
+- [ ] Sauvegarder dans Drive puis réouvrir depuis Finder ; vérifier les transitions après rechargement de page.
+- [ ] Exporter le PPTX et l'ouvrir dans PowerPoint/LibreOffice. Les transitions du projet web Jacopo ne sont pas exportées comme animations PPTX.
+- [ ] Vérifier l'impression PDF et la navigation clavier en diaporama.
 
-### Studio Photo et Jacopo Dessin
-- [ ] Charger une image, ajouter/masquer plusieurs calques, modifier leur opacité, peindre, utiliser les réglages, tourner/miroir, annuler/rétablir.
-- [ ] Exporter PNG/JPG et vérifier que l'image composite est correcte ; sauvegarder dans Drive.
-- [ ] Dans Dessin, changer de calque et utiliser undo/redo : l'historique ne doit pas s'appliquer à un autre calque.
+## Vérifications manuelles — P1 Jacopo Vidéo
 
-### Jacopo Vidéo et autres apps
-- [ ] Importer vidéo/audio/image, sélectionner, diviser, déplacer, régler vitesse/filtre/volume, lire/pause, supprimer et tester export selon les codecs.
-- [ ] Exporter le SRT et vérifier le seul sous-titre de 5 secondes ; ajuster sa durée dans un outil externe si nécessaire.
-- [ ] Traducteur : tester MyMemory et les erreurs réseau ; ne pas soumettre de données confidentielles.
-- [ ] Finder, Navigateur, Notes, Photos, Musique, Calendrier, Rappels, Météo, Horloge, Calculatrice, Portefeuille, Shop, Réglages et Corbeille : tester chaque action visible et ses exports/sauvegardes.
+- [ ] Importer un SRT de plusieurs entrées ; contrôler le nombre d'éléments et les horaires.
+- [ ] Ajouter, modifier, sélectionner et supprimer plusieurs sous-titres ; vérifier les contrôles de durée et le maximum de 100 entrées par projet.
+- [ ] Lire et déplacer la tête de lecture ; vérifier l'affichage du sous-titre actif dans l'aperçu.
+- [ ] Exporter en SRT ; réouvrir le fichier dans VLC ou un éditeur SRT et vérifier l'encodage/temps.
+- [ ] Avec un fichier Drive, vérifier la synchronisation Firestore par ID Drive ; avec un fichier local, vérifier la clé basée sur nom/taille/date de modification.
+- [ ] Vérifier que les sous-titres ne sont pas présentés comme incrustés dans la vidéo : le fichier SRT est un export séparé.
+- [ ] Tester les codecs MediaRecorder du navigateur cible ; l'export MP4 n'est pas garanti.
+
+## Vérifications manuelles — P1 autres applications
+
+- [ ] Jacopo Texte : styles, tableaux, images, saut de page, export DOCX/HTML/TXT et réouverture.
+- [ ] Jacopo PDF : recherche, miniatures, annotations, impression, fusion de plusieurs documents et taille limite.
+- [ ] Studio Photo et Jacopo Dessin : calques, opacité, visibilité, historique, import, export aplati et sauvegarde Drive.
+- [ ] Traducteur : MyMemory, gestion d'erreur réseau et avertissement de confidentialité ; ne pas soumettre de données sensibles.
+- [ ] Finder et Navigateur : onglets, recherche, favoris, historique, liens intégrés et ouverture externe des sites qui bloquent les iframes.
+- [ ] Notes : exporter TXT et vérifier accents/retours de ligne.
+- [ ] Photos : exporter le catalogue CSV et confirmer qu'il s'agit de métadonnées, pas des images binaires.
+- [ ] Musique : exporter M3U et vérifier que les fichiers médias sont présents à côté de la playlist.
+- [ ] Calendrier et Rappels : tester leurs exports ICS/CSV existants.
+- [ ] Météo, Horloge, Calculatrice, Portefeuille, Shop, Réglages, Corbeille : tester chaque commande visible et les états sans réseau/permission.
 
 ## Vérifications manuelles — P2 bureau, accessibilité et performance
 
-- [ ] Barre de menus, Dock, widgets et notifications en clair/sombre, fonds clairs/sombres et contraste renforcé.
-- [ ] Réduire la transparence et vérifier que les panneaux restent opaques et lisibles.
-- [ ] Réduire les animations et vérifier la désactivation/réduction des mouvements non essentiels.
-- [ ] Contrôler tous les boutons par clavier, Tab, Entrée/Espace, focus visible et libellés accessibles.
-- [ ] Comparer Chromium, Firefox et Safari : filtres, canvas, PDF.js, MediaRecorder, clipboard et PWA.
-- [ ] Mesurer les FPS et les longues tâches sur l'appareil réel ; 60 FPS est un objectif et non une certification de la présente archive.
-- [ ] Publier sous HTTPS, contrôler la console et le réseau, puis vérifier l'activation du cache `jacopo-os-v11-shell`.
+- [ ] Barre de menus, Dock, widgets, notifications, fenêtres et écrans connexion/verrouillage en thèmes clair/sombre et avec fonds contrastés.
+- [ ] Contraste renforcé et transparence réduite : vérifier que les commandes restent visibles et les contenus lisibles.
+- [ ] Réduction des animations : vérifier que les déplacements et transitions non essentiels sont réduits ou supprimés.
+- [ ] Navigation clavier complète, focus visible, libellés accessibles, Tab/Entrée/Espace et raccourcis.
+- [ ] Comparer Chromium, Firefox et Safari : filtres, Canvas, PDF.js, MediaRecorder, clipboard et PWA.
+- [ ] Mesurer les FPS, la consommation mémoire et les longues tâches sur le Mac cible ; 60 FPS est un objectif, pas une certification de cette archive.
+- [ ] Après publication, contrôler la console, les requêtes CDN, les erreurs réseau, le Service Worker et le cache `jacopo-os-v12-shell`.
 
 ## Limites de certification
 
-- Le test statique n'exécute pas la page comme un utilisateur connecté et ne certifie pas l'OAuth, les règles cloud, les quotas, les imports Drive ni l'isolation en production.
-- La compatibilité des exports dépend des lecteurs tiers et des API prises en charge par le navigateur.
-- Les règles V11 de format conditionnel et de validation du Tableur sont temporaires à l'éditeur ; elles ne sont pas intégrées à l'export XLSX.
-- Les calques Photo/Dessin sont raster et les exports sont aplatis.
-- Le navigateur intégré ne contourne pas CSP/X-Frame-Options ; le montage vidéo reste un éditeur web simplifié.
+- La vérification locale confirme la syntaxe, les références statiques, les ressources et la conservation des fichiers de configuration ; elle ne simule pas la connexion Google ou une session Firestore réelle.
+- La feuille `__JACOPO_META` est un format de persistance propre à Jacopo. Excel/LibreOffice peuvent conserver la feuille masquée, mais ne transforment pas automatiquement ces métadonnées en règles natives de validation/mise en forme conditionnelle.
+- Le CSV ne stocke pas de métadonnées de règles ni plusieurs feuilles.
+- Les transitions restent dans le projet `.jdeck.json` et le diaporama web ; elles ne sont pas des animations PPTX natives.
+- Les sous-titres vidéo sont synchronisés séparément dans les préférences et exportés en SRT ; ils ne sont pas incrustés dans les exports vidéo.
+- Les exports Photos CSV et Musique M3U décrivent les éléments ; ils ne contiennent pas les médias eux-mêmes.
+- Les performances, les codecs, les API matériel et le fonctionnement cloud dépendent du navigateur, du compte et du domaine de publication.
