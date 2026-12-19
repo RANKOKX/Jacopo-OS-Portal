@@ -1,6 +1,6 @@
-# Notices des bibliothèques et services tiers — Jacopo OS Portal V10
+# Notices des bibliothèques et services tiers — Jacopo OS Portal V11
 
-Les bibliothèques documentaires sont chargées à la demande ; elles ne bloquent pas le rendu initial du bureau. Aucun nouveau framework n'a été ajouté pour V10. Les améliorations du Tableur et de Présentation réutilisent les bibliothèques déjà présentes en V9. Les images et icônes Jacopo ajoutées sont des SVG originaux.
+Les bibliothèques documentaires sont chargées à la demande ; elles ne bloquent pas le rendu initial du bureau. Aucune nouvelle bibliothèque n'a été ajoutée pour V11. Les miniatures et la fusion PDF réutilisent PDF.js et pdf-lib déjà présents ; les autres améliorations sont implémentées avec les API natives du navigateur. Les améliorations du Tableur et de Présentation réutilisent les bibliothèques déjà présentes en V9. Les icônes SVG originales déjà ajoutées au projet en V10 sont conservées et réutilisées en V11 ; aucune nouvelle bibliothèque graphique ou image tierce n’est introduite.
 
 | Projet / service | Version utilisée | Licence / conditions | Source |
 |---|---:|---|---|

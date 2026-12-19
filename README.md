@@ -1,98 +1,124 @@
-# Jacopo OS Portal V10 — Golden Gate
+# Jacopo OS Portal V11 — Golden Gate
 
-**V10.0 · Bureau web personnel en français · GitHub Pages · Firebase Auth · Firestore · Google Drive**
+**V11.0 · Bureau web personnel en français · GitHub Pages · Firebase Auth · Firestore · Google Drive**
 
-La V10 part de l'archive V9 fournie et applique un audit d'interface « Golden Gate » surface par surface. L'ajout demandé par Gabriel renforce aussi les logiciels de création et de productivité, particulièrement Jacopo Tableur, Jacopo Présentation, Jacopo Texte et Jacopo PDF. La version reste un site statique : elle ne remplace pas macOS, Excel, PowerPoint, Chrome ou un logiciel vidéo natif.
+La V11 part de l'archive V10 fournie et donne la priorité au défaut de contraste constaté sur l'écran de connexion. Elle renforce ensuite les outils de productivité et de création : Tableur, Présentation, Texte, PDF, Studio Photo, Dessin, Vidéo et Calculatrice. Les autres applications héritent de la finition visuelle commune, sans prétendre transformer leurs fonctions existantes en logiciels natifs macOS.
+
+Jacopo OS Portal reste un site statique. Il ne remplace ni macOS, ni Excel, PowerPoint, Word, Acrobat, Photoshop, un éditeur vidéo natif ou Chrome.
 
 ## Préserver l'existant
 
-- `firebase-config.js`, `google-drive-config.js`, `firestore.rules` et `storage.rules` sont conservés sans modification par rapport à V9.
-- Les données existantes par compte Firebase `users/{uid}`, l'installation des applications, les préférences, les documents et les fichiers Drive restent dans leurs emplacements précédents.
-- Le Dock demeure en bas et n'a aucun réglage de position.
-- La politique de confidentialité, le Service Worker, le manifeste PWA, les fonds d'écran et leurs crédits sont conservés et mis à jour pour V10.
-- Aucun secret, paiement ou mode Firebase Blaze n'est ajouté.
-- Les projets de Présentation Jacopo sont de nouveaux fichiers `.jdeck.json` ; ils ne remplacent ni ne convertissent les PPTX existants.
+- `firebase-config.js`, `google-drive-config.js`, `firestore.rules` et `storage.rules` sont conservés sans modification par rapport à V10.
+- Les données existantes par compte Firebase `users/{uid}`, les applications installées, les préférences, les documents et les fichiers Drive conservent leurs emplacements et schémas antérieurs.
+- Le Dock demeure fixé en bas ; aucun réglage de position n'est ajouté.
+- `privacy.html`, le manifeste PWA, le Service Worker, les fonds d'écran et leurs crédits sont conservés et mis à jour pour V11.
+- Aucun secret, paiement, service Blaze ou nouvelle dépendance n'est ajouté.
+- Les bibliothèques externes existantes restent chargées à la demande ; l'échec d'un CDN ne doit pas empêcher le shell de démarrer.
 
-## Audit d'interface Golden Gate
+## Correction prioritaire : contraste de connexion
 
-La référence de conception est le jeu de principes macOS : verre réservé à la navigation et aux contrôles, contenu de travail opaque, barres d'outils unifiées, sidebars affleurantes, rayon de fenêtre cohérent, symboles de fenêtre centrés, états d'interaction explicites, commandes clavier, réduction du mouvement et de la transparence.
+Dans V10, la carte de connexion était volontairement bleu nuit, tandis que certaines couleurs de texte provenaient de variables globales liées au thème. En apparence claire, une couleur d'encre sombre pouvait donc se retrouver sur la carte sombre. L'heure et le titre perdaient fortement en lisibilité.
 
-| Surface | Audit / amélioration V10 | Limite honnête |
-|---|---|---|
-| Écran de connexion | Hiérarchie et panneau de connexion préservés ; cohérence de contraste et de focus. | Authentification via Firebase/Google, pas de compte local macOS. |
-| Verrouillage | Parcours V9 conservé ; hash PBKDF2 salé, animation d'erreur, récupération Google. | Verrou visuel local uniquement. |
-| Bureau | Icônes de bureau reliées aux SVG originaux ; fonds locaux conservés ; meilleure échelle système. | Pas de gestionnaire de fenêtres natif ni d'espaces système réels. |
-| Barre de menus | Contraste clair/sombre renforcé ; commandes contextuelles selon l'application ; menus depuis leur déclencheur et raccourcis affichés. | Les menus restent ceux du portail, pas la barre système. |
-| Dock | Position basse imposée ; icônes SVG, étiquettes, magnification rAF et gestion de dépôt V9 conservées. | Miniatures et dépôt dépendent des éléments connus du portail ; pas de lancement d'applications de l'ordinateur. |
-| Fenêtres | Rayon commun, feux 12 px inactifs/gris, symboles au survol, déplacement rAF, redimensionnement 8 directions et focus conservés. | Les limites d'espace sont celles de la page web. |
-| Finder | Contenu opaque, barre d'outils et sidebar unifiées ; navigation, tri, onglets/favoris/récents, étiquettes, recherche, Quick Look, corbeille et dépôt conservés. | Le Finder ne parcourt que les éléments du portail/Drive autorisés ; il ne remplace pas le Finder macOS. |
-| Spotlight | Résultats avec icônes d'applications locales ; recherche d'apps/fichiers, calcul et actions existants conservés. | Recherche et conversions ne sont pas un index système complet. |
-| Launchpad | Icônes SVG unifiées et états de contrôle homogènes. | Catalogue des applications connues par Jacopo OS. |
-| Mission Control | Fenêtres et bureaux virtuels du portail conservés ; finition de surface harmonisée. | Pas de vrais bureaux virtuels macOS. |
-| Centre de contrôle | Surfaces de commande vitrées, contenu lisible, contrôle de thème/son/Drive et options conservées. | Ne contrôle pas les réglages matériels de l'ordinateur. |
-| Notifications et widgets | Panneau et widgets V9, tailles/positions synchronisées, styles de contrôle harmonisés. | Widgets météo, batterie et données distantes soumis aux API/permissions disponibles. |
-| Réglages | Sidebar colorée, recherche, sections utiles et Jacopo OS en dernier ; accessibilité, moteur navigateur et verrou réels. | Certains paramètres décrivent une limite navigateur au lieu d'imiter un réglage matériel. |
-| Shop | Cartes uniformisées, SVG Jacopo utilisés, version du Pack portée à 10.0, installation/désinstallation par utilisateur conservée. | Le Shop synchronise l'état installé ; les logiciels sont inclus dans le déploiement statique. |
-| Pack — Tableau | Ruban, formule, classeur multi-feuilles, import XLSX/XLS/CSV/TSV, ajout de lignes/colonnes, format cellule, tri, filtre, annuler/rétablir, graphiques et export XLSX/CSV/impression. | Sous-ensemble de formules ; pas de macros/VBA, Power Query, pivot ou compatibilité de formules Excel exhaustive. Les formats numériques standard sont exportés dans XLSX ; remplissages et gras restent visuels dans la session et ne sont pas exportés. Grille visible limitée à 100 lignes et 26 colonnes par feuille, les autres données importées restent conservées à l'export. |
-| Pack — Présentation | Espace de travail rail/canevas/inspecteur, thèmes, dispositions, notes, image, ajout/duplication/suppression/réordonnancement, projet `.jdeck.json`, export PPTX, impression PDF et diaporama. | Import/édition de PPTX tiers non disponible ; animations/transitions avancées et objets libres ne sont pas encore présents. |
-| Pack — Texte | Barre d'outils existante, recherche/remplacement, sommaire, durée de lecture et exports HTML/Markdown/TXT, DOCX préservé. | Mise en page avancée, suivi des modifications et compatibilité DOCX parfaite non garantis. |
-| Pack — PDF | Navigation, zoom, annotations et export annoté conservés ; commandes d'impression de la page affichée et plein écran. | L'impression ajoutée est limitée à la page rendue ; pas d'OCR, édition structurelle ni formulaire PDF professionnel complet. |
-| Studio Photo | Surface et barre d'outils unifiées ; import, recadrage, rotation, filtres, texte, formes et export de la version précédente conservés. | Pas de traitement RAW, masques avancés ni édition non destructive multi-calques. |
-| Jacopo Dessin | Toile et outils existants harmonisés ; pinceau, gomme, formes, texte, undo/redo et export PNG. | Une seule toile ; calques indépendants et outils vectoriels avancés absents. |
-| Jacopo Vidéo | Timeline et panneau de prévisualisation habillés de manière cohérente ; import/montage/export natifs du navigateur conservés. | Pas d'encodeur natif, d'export garanti MP4, de mixage audio professionnel ni d'effets avancés. |
-| Traducteur | Panneaux et champs harmonisés ; API MyMemory et historique conservés. | Traduction distante ; le texte est transmis à MyMemory, sans détection automatique garantie. |
-| Navigateur | Barre unifiée, onglets, recherche par moteur, historique, favoris, retour/avance/rechargement et fallback pour iframe refusée. | Pas de moteur Chrome, extensions, profils, mots de passe ou contrôle des politiques iframe/CSP. |
-| Notes | Éditeur et sidebar unifiés ; export TXT et impression ajoutés ; sauvegarde existante conservée. | Pas de collaboration temps réel ni de mise en page riche complète. |
-| Photos | Sidebar/photothèque et vignettes harmonisées ; import Drive et visionneuse conservés. | Pas d'édition photo avancée dans Photos ; Studio Photo est l'éditeur. |
-| Musique | Lecteur et playlist harmonisés ; lecture, navigation, répétition/aléatoire et volume conservés. | Lecture des médias importés ; pas de service de streaming ou catalogue musical. |
-| Calendrier | Vue mois/semaine/jour et événements conservés ; export ICS ajouté. | Rappels locaux planifiés ne sont pas des notifications système garanties lorsque l'onglet est fermé. |
-| Rappels | Création, modification, échéance et état terminé conservés ; export CSV ajouté. | Pas de synchronisation avec Rappels Apple ni de notification système garantie en arrière-plan. |
-| Horloge | Horloges mondiales, chronomètre, minuteur et alarmes locales conservés ; surface harmonisée. | Alarmes actives seulement tant que l'onglet reste ouvert. |
-| Météo | Interface harmonisée ; service Open-Meteo conservé avec demande de géolocalisation au besoin. | Dépend du réseau, du service et de la permission de localisation. |
-| Calculatrice | Clavier et afficheur harmonisés ; calculs locaux conservés. | Pas de calcul symbolique ou de calculatrice graphique avancée. |
-| Portefeuille | Cartes/pass conservés ; export CSV ajouté (nom, type, organisme, quatre derniers chiffres, expiration). | Ne stocke ni numéro bancaire complet, ni CVV, ni PIN, ni paiement. |
-| Corbeille | Actions de suppression/restauration et style unifié conservés. | La suppression permanente dans Drive dépend des autorisations et actions existantes. |
+V11 donne à l'écran de connexion une palette dédiée, indépendante du thème du bureau : texte clair explicite, heure et date très contrastées, carte bleu nuit opaque, lien de confidentialité visible, focus clavier blanc et bouton Google clair avec texte sombre. Le verrouillage conserve également une palette dédiée. La barre de menus, les widgets et notifications utilisent une couleur adaptée au thème clair ou sombre au lieu d'hériter du fond d'écran.
 
-## Logos et photos
-
-Les fichiers images originaux générés auparavant dans la conversation ne sont pas présents comme fichiers joints récupérables dans les sources V9. Je ne les décris donc pas comme importés. Les 24 icônes SVG d'applications déjà présentes dans V9 sont conservées et utilisées par les vues d'applications. L'icône manquante du Pack `assets/icons/apps/jacopo-pack.svg` est recréée comme illustration vectorielle originale, cohérente avec les formes et couleurs Jacopo. Les cinq fonds d'écran JPEG et leurs miniatures sont de vrais fichiers locaux provenant de l'archive ; ils sont conservés et restent utilisés dans les Réglages et le choix de fond d'écran. Aucun logo Apple, Microsoft, Excel, PowerPoint ou CapCut n'est embarqué.
-
-## Outils de création — détails fonctionnels
+## Améliorations V11
 
 ### Jacopo Tableur
 
-L'éditeur V10 charge les classeurs via SheetJS au moment de l'ouverture/import. Il conserve les feuilles détectées, permet d'en ajouter, de les renommer par double-clic, de sélectionner des cellules, d'éditer la barre de formule, de coller des blocs TSV, de trier/filtrer, de formater les cellules prises en charge, de créer un graphique en barres ou courbe, d'annuler/rétablir et d'exporter XLSX/CSV ou d'imprimer la feuille active. L'enregistrement Drive écrit un classeur XLSX comportant toutes les feuilles.
+- Recherche dans les valeurs affichées de la grille de la feuille active, navigation entre résultats sans perdre le focus de saisie et raccourci `Ctrl/⌘ + F`.
+- Gel/dégel de la première colonne de données ; la ligne d'en-tête demeure déjà collante pendant le défilement.
+- Mise en forme conditionnelle simple par seuil `>=`, `<=` ou recherche de texte, appliquée à la feuille active.
+- Validation simple d'une cellule : nombre avec limites, date ISO ou liste de valeurs autorisées.
+- Classeur multi-feuilles, formules prises en charge, barre de formule, tri, filtre, graphiques, import XLSX/XLS/XLSM/CSV/TSV, export XLSX/CSV, impression et sauvegarde Drive conservés.
 
-Les formules Jacopo intégrées sont `SOMME`, `MOYENNE`, `MIN`, `MAX`, `NB`, `NBVAL`, `PRODUIT`, `ARRONDI`, `SI` et les références A1 prises en charge par le moteur existant. Les formats numériques reconnus lors de l’import sont conservés au rendu et à l’export XLSX. Les remplissages et le gras sont des aides de présentation locales à la session et ne sont pas préservés dans le fichier exporté. Les macros et les fonctions Excel avancées ne sont pas exécutées.
+**Limites Tableur :** la recherche et la grille ciblent la zone rendue (jusqu'à 100 lignes et 26 colonnes par vue). Les règles de mise en forme conditionnelle et de validation ajoutées en V11 sont temporaires à la session de l'éditeur et ne sont pas incluses dans le fichier XLSX. Les fonctions sont un sous-ensemble ; pas de macros VBA, Power Query, tableaux croisés dynamiques ni couverture complète des formules Excel. Les formats numériques pris en charge sont exportés, mais pas toutes les mises en forme avancées.
 
 ### Jacopo Présentation
 
-Le projet éditable natif est `.jdeck.json`. Il conserve diapositives, titres, contenus, notes, images (intégrées au JSON avec une limite de 7 Mo par fichier image), thèmes et dispositions. Le projet peut être téléchargé localement ou enregistré dans Drive. L'export PPTX utilise PptxGenJS, l'impression passe par la boîte de dialogue du navigateur et un diaporama plein écran est intégré. Les fichiers PPTX tiers ne sont pas encore importables en projet éditable.
+- Chaque diapositive peut choisir une transition locale : aucune, fondu, glissement ou zoom doux.
+- Le diaporama présente les diapositives avec navigation clavier et un panneau Notes activable.
+- Les notes, le thème, la disposition, les images et les transitions sont conservés dans le projet Jacopo `.jdeck.json`.
+- Export PPTX, impression/PDF, ajout, duplication, suppression et réordonnancement des diapositives conservés.
 
-### Jacopo Texte et PDF
+**Limites Présentation :** le panneau Notes est un volet sur le même écran, pas une console présentateur multi-écran. Les transitions sont jouées dans le diaporama web ; elles ne sont pas exportées comme animations PowerPoint. L'import et l'édition de PPTX tiers ne sont pas disponibles.
 
-Texte garde le flux DOCX préexistant et ajoute les exports HTML, Markdown et texte brut, recherche/remplacement et sommaire. PDF garde PDF.js/pdf-lib et les annotations déjà présentes ; « Imprimer la page » imprime l'image de la page actuellement rendue, pas automatiquement toutes les pages du document.
+### Jacopo Texte
 
-## Données, permissions et services tiers
+- Commandes de styles sémantiques : Titre 1, Titre 2, corps et liste.
+- Insertion de tableaux simples, d'images locales (8 Mo maximum par image) et de séparateurs de page.
+- Recherche/remplacement, sommaire, durée de lecture, statistiques, flux DOCX et exports HTML/Markdown/TXT de V10 conservés.
 
-- Firebase Auth Google : identité et session.
-- Firestore : données personnelles sous `users/{uid}` ; les documents d'application V5 conservent leurs sous-collections existantes.
-- Google Drive : scope `drive.file` et dossier « Jacopo OS Portal ».
-- SheetJS, Mammoth, docx, PptxGenJS, PDF.js, pdf-lib, html2canvas et SDK Firebase : chargement paresseux depuis les CDN/hosts indiqués dans `THIRD_PARTY_NOTICES.md`.
-- MyMemory reçoit le texte de traduction après action de l'utilisateur.
-- Open-Meteo reçoit la requête météo et, après autorisation, les coordonnées de géolocalisation.
+**Limites Texte :** le saut de page est un marqueur de mise en page imprimable ; il ne constitue pas un moteur de pagination Word exact. Le résultat DOCX dépend des fonctions de conversion déjà présentes. Le suivi des modifications et la compatibilité parfaite avec toute mise en page Office ne sont pas fournis.
 
-Aucune dépendance CDN n'est requise pour dessiner l'écran de base du bureau ; si une bibliothèque documentaire n'est pas chargée, l'OS démarre toujours, mais la fonction qui en dépend affiche une erreur et n'est pas disponible tant que le CDN ne répond pas.
+### Jacopo PDF
 
-## Publication GitHub Pages
+- Miniatures des pages dans une barre latérale ; leur rendu est différé à l'approche de la zone visible.
+- Recherche de texte, navigation, zoom, annotations et export annoté conservés.
+- Fusion locale de plusieurs PDF dans l'ordre de sélection, sans envoi au serveur ; limite de 60 Mo par fichier dans l'outil de fusion.
 
-1. Décompresser l'archive et publier tous les fichiers à la racine du dépôt Pages.
-2. Vérifier les domaines autorisés Firebase Authentication et le client ID Google Drive déjà configuré.
-3. Vérifier les règles Firestore/Storage sur le projet Firebase destiné à la publication avant de les déployer. Ne remplacez pas aveuglément des règles de production.
-4. Activer HTTPS et tester les connexions avec deux comptes distincts.
-5. Après publication, recharger le site et vérifier que le cache passe à `jacopo-os-v10-shell`.
-6. Vérifier les fonctionnalités nécessitant CDN, Drive, Firebase, géolocalisation ou codecs sur le navigateur cible.
+**Limites PDF :** les miniatures sont limitées aux 250 premières pages pour maîtriser les ressources. La navigation et la lecture restent possibles au-delà. Pas d'OCR, de réorganisation avancée, d'édition du texte PDF, de formulaires professionnels ni de signature cryptographique.
 
-## Tests prioritaires
+### Studio Photo
 
-Voir `assets/checklist.md` pour les contrôles statiques et le plan de test fonctionnel P0/P1/P2. La livraison vérifie les sources et les fichiers ; seule une session sur le site publié permet de certifier OAuth, Firestore, Drive, les restrictions iframe, les codecs média et l'expérience graphique réelle.
+- Calques raster simples, visibilité et opacité par calque.
+- Réglages de l'image de base : luminosité, contraste, saturation et flou ; rotation et miroir.
+- Pinceau, gomme, rectangle, texte, annuler/rétablir, export PNG/JPG et enregistrement Drive.
+
+**Limites Studio Photo :** l'export et la sauvegarde Drive aplatissent les calques en image composite. Il n'y a pas d'export PSD, de RAW, de masque avancé ou de correction colorimétrique professionnelle. Les images importées sont limitées à 35 Mo et redimensionnées jusqu'à 2 200 × 1 600 pixels maximum.
+
+### Jacopo Dessin
+
+- Toile multi-calque avec création/suppression, visibilité et opacité.
+- Pinceau, gomme, ligne, rectangle, ellipse, texte, historique par calque, export PNG et sauvegarde Drive.
+
+**Limites Dessin :** les calques sont raster et l'export PNG est aplati. Pas de calques vectoriels, courbes de Bézier, animation ou format de projet multicouche réouvrable.
+
+### Jacopo Vidéo
+
+- Timeline vidéo/image, audio et texte existante, import, déplacement, division, suppression, aperçu, vitesse, volume, filtres et export WebM/MP4 selon les codecs.
+- Raccourcis Espace pour lecture/pause et Suppr/Retour arrière pour supprimer le clip sélectionné.
+- Export d'un fichier SRT à partir du texte saisi, avec une durée initiale de cinq secondes.
+
+**Limites Vidéo :** le SRT V11 contient un seul sous-titre généré depuis le champ texte, avec une durée initiale fixe à ajuster dans un autre outil. Il n'existe pas encore de piste de sous-titres multi-segments synchronisée. La piste audio indépendante n'est pas mixée professionnellement dans l'export. Le MP4 dépend de `MediaRecorder` et des codecs du navigateur ; WebM est généralement plus disponible. Pas d'accélération matérielle garantie.
+
+### Calculatrice scientifique
+
+Ajout de `tan`, `ln`, `log`, carré, inverse, exponentielle, puissance de dix, factorielle, valeur absolue et constante `e`. `tan` interprète l'entrée en degrés ; les résultats non finis sont signalés par « Erreur ». Les raccourcis clavier de base restent disponibles.
+
+### Autres applications
+
+Finder, Navigateur, Notes, Photos, Musique, Calendrier, Rappels, Météo, Horloge, Portefeuille, Shop et Réglages bénéficient de la palette système V11, des contrôles homogènes, du focus visible et des adaptations de contraste. Les fonctions V10 préexistantes restent : navigateur intégré avec moteurs de recherche et repli pour sites refusant les iframes, Finder avec onglets et favoris, Notes avec export TXT/impression, Calendrier ICS, Rappels CSV, Portefeuille CSV limité aux champs non sensibles, widgets et synchronisation.
+
+La V11 ne prétend pas ajouter des capacités natives fictives à ces applications. Certaines fonctions dépendent des API du navigateur, du réseau, des permissions ou des services cloud.
+
+## Cohérence Golden Gate et accessibilité
+
+- Liquid Glass réservé aux commandes, menus, barres de navigation, Dock et panneaux système ; contenu de travail opaque.
+- Contraste clair/sombre explicite pour l'écran de connexion, le bureau, la barre de menus, les notifications et les widgets.
+- Les préférences de contraste élevé, de réduction de transparence et de réduction des animations sont respectées, ainsi que les préférences système disponibles.
+- Focus clavier visible et états hover/pressed/disabled plus cohérents.
+- Styles d'outils, sidebars, calques et contrôles harmonisés.
+
+Les animations privilégient `transform` et `opacity` lorsque possible, mais 60 FPS est un objectif et non une garantie mesurée sur chaque appareil.
+
+## Mise en ligne GitHub Pages
+
+1. Décompresser l'archive et publier le contenu de son dossier racine à la racine du dépôt GitHub Pages.
+2. Vérifier que les fichiers réels `firebase-config.js` et `google-drive-config.js` correspondent à votre projet Firebase et au Client ID Google Drive déjà configurés.
+3. Vérifier les domaines autorisés OAuth/Firebase, les règles Firestore/Storage déployées et le scope Google Drive `drive.file`.
+4. Publier sur HTTPS et effectuer les tests prioritaires de `assets/checklist.md`.
+5. Recharger le site après activation du Service Worker `jacopo-os-v11-shell`. Au besoin, supprimer les anciennes données du site dans le navigateur pour réinitialiser son cache local ; cela ne supprime pas les fichiers cloud.
+
+## Bibliothèques et licences
+
+Aucune nouvelle bibliothèque n'est ajoutée en V11. Le portail conserve les dépendances existantes chargées paresseusement : Firebase JS SDK 10.14.1, SheetJS 0.18.5, Mammoth 1.8.0, docx 8.5.0, PptxGenJS 3.12.0, pdfjs-dist 4.10.38, pdf-lib 1.17.1 et html2canvas 1.4.1, avec les licences détaillées dans `THIRD_PARTY_NOTICES.md`. Les services Google, MyMemory et Open-Meteo ont leurs propres conditions et politiques.
+
+## Fichiers importants
+
+- `index.html` : shell et références V11.
+- `app.js` : logique applicative et fonctions V11.
+- `styles.css`, `assets/v10-golden-gate.css`, `assets/v11-golden-gate.css` : styles historiques et finition visuelle.
+- `service-worker.js`, `manifest.webmanifest` : PWA et cache V11.
+- `privacy.html` : informations de confidentialité.
+- `hig-review.md` : audit Golden Gate et écarts.
+- `assets/checklist.md` : contrôles exécutés et tests à réaliser sur le site publié.
