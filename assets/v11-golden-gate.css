@@ -1,0 +1,162 @@
+/* Jacopo OS Portal V11 — contraste, cohérence Golden Gate et outils professionnels. */
+:root{
+  --v11-text-scale:1;
+  --v11-login-ink:#f7f9ff;
+  --v11-login-muted:#e0e8fa;
+  --v11-login-panel:rgba(13,23,42,.94);
+  --v11-bar-ink:#17243a;
+  --v11-bar-bg:rgba(250,252,255,.94);
+  --v11-control-line:rgba(25,42,66,.18);
+  --v11-content-ink:#192438;
+  --v11-content-bg:#fff;
+  --v11-panel-bg:#f1f4f8;
+  --v11-highlight:#dcecff;
+  --v11-highlight-ink:#17477d;
+}
+:root[data-appearance="dark"],body.dark-ui,:root.dark,.theme-dark{
+  --v11-bar-ink:#f4f7ff;
+  --v11-bar-bg:rgba(25,33,47,.96);
+  --v11-control-line:rgba(230,239,255,.2);
+  --v11-content-ink:#eef3fb;
+  --v11-content-bg:#171e29;
+  --v11-panel-bg:#232d3b;
+  --v11-highlight:rgba(91,151,226,.25);
+  --v11-highlight-ink:#f1f7ff;
+}
+html{font-size:calc(13px * var(--v11-text-scale,1));}
+body{color:var(--v10-ink,#182333);}
+/* L'écran de connexion est volontairement bleu nuit : son texte ne doit jamais hériter de l'encre du thème clair. */
+#login-screen.v11-login-contrast,
+#login-screen.v11-login-contrast .login-content{color:var(--v11-login-ink)!important;}
+#login-screen.v11-login-contrast .login-clock,
+#login-screen.v11-login-contrast .login-date,
+#login-screen.v11-login-contrast .login-card,
+#login-screen.v11-login-contrast .login-card h1,
+#login-screen.v11-login-contrast .login-card>p,
+#login-screen.v11-login-contrast .login-card .muted,
+#login-screen.v11-login-contrast .login-card .small,
+#login-screen.v11-login-contrast .login-profile,
+#login-screen.v11-login-contrast .login-profile span,
+#login-screen.v11-login-contrast .login-foot,
+#login-screen.v11-login-contrast .login-foot a{color:var(--v11-login-ink)!important;}
+#login-screen.v11-login-contrast .login-date,
+#login-screen.v11-login-contrast .login-card>p,
+#login-screen.v11-login-contrast .login-card .muted,
+#login-screen.v11-login-contrast .login-card .small,
+#login-screen.v11-login-contrast .login-foot{color:var(--v11-login-muted)!important;}
+#login-screen.v11-login-contrast .login-card{background:var(--v11-login-panel)!important;border:1px solid rgba(255,255,255,.3)!important;box-shadow:0 24px 72px rgba(0,0,0,.42),inset 0 1px rgba(255,255,255,.1)!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;}
+#login-screen.v11-login-contrast .login-clock{text-shadow:0 3px 22px rgba(0,0,0,.55)!important;font-variant-numeric:tabular-nums;}
+#login-screen.v11-login-contrast .login-card h1{font-weight:750;text-shadow:0 1px 5px rgba(0,0,0,.2);}
+#login-screen.v11-login-contrast .login-card .primary-button{background:#fff!important;color:#17233a!important;}
+#login-screen.v11-login-contrast a{color:#d7e8ff!important;text-decoration:underline;text-underline-offset:2px;}
+#login-screen.v11-login-contrast :focus-visible{outline:3px solid #fff!important;outline-offset:3px;}
+/* Écran verrouillé : même palette à contraste élevé, indépendante du thème du bureau. */
+.v7-lock-screen,.v7-lock-screen :is(h1,h2,p,span,label,button,input){color:#f7f9ff;}
+.v7-lock-screen input{background:#fff;color:#152239;border:1px solid #cbd6e8;}
+.v7-lock-screen button:focus-visible,.v7-lock-screen input:focus-visible{outline:3px solid #fff!important;outline-offset:3px;}
+/* Barre supérieure et contrôles système : couleurs dédiées par apparence, jamais héritées du fond d'écran. */
+#menubar{color:var(--v11-bar-ink)!important;background:var(--v11-bar-bg)!important;border-bottom:1px solid var(--v11-control-line)!important;box-shadow:0 2px 12px rgba(0,0,0,.15),inset 0 1px rgba(255,255,255,.55)!important;}
+#menubar :is(strong,span,button,.menu-item,.status-button,.account-chip,#menu-date,#menu-time,.sync-indicator){color:var(--v11-bar-ink)!important;}
+#menubar svg{stroke:currentColor!important;fill:none!important;}
+#menubar button{min-width:28px;min-height:27px;border-radius:7px;}
+#menubar button:hover,#menubar button[aria-expanded="true"]{background:var(--v10-accent-soft,rgba(52,120,212,.14))!important;}
+#menubar button:focus-visible{outline:2px solid var(--v10-accent,#3478d4)!important;outline-offset:2px;}
+#menubar .sync-indicator{font-weight:600;}
+#menubar .account-chip{overflow:hidden;}
+#dock{bottom:13px!important;top:auto!important;color:var(--v11-bar-ink);}
+#dock .dock-app,#dock .dock-system,#dock .dock-minimized button{color:var(--v11-bar-ink);}
+#dock .dock-app:focus-visible,#dock .dock-system:focus-visible{outline:2px solid var(--v10-accent)!important;outline-offset:3px;}
+/* Notifications et widgets : texte contrasté en permanence. */
+.notification-area .notification,.notification-card,.v9-widget,.v10-widget-gallery,.v10-widget-panel,.v9-widget-gallery{
+ color:var(--v10-ink,#182333);background:var(--v10-panel,#f8fafc);border:1px solid var(--v11-control-line);box-shadow:0 12px 30px rgba(0,0,0,.2);
+}
+:root[data-appearance="dark"] :is(.notification-area .notification,.notification-card,.v9-widget,.v10-widget-gallery,.v10-widget-panel,.v9-widget-gallery),
+body.dark-ui :is(.notification-area .notification,.notification-card,.v9-widget,.v10-widget-gallery,.v10-widget-panel,.v9-widget-gallery){color:#f3f6fb;background:#202936;border-color:rgba(255,255,255,.16);}
+.notification-area .notification :is(b,span,small,p),.notification-card :is(b,span,small,p){color:inherit!important;}
+.v9-widget :is(h1,h2,h3,b,strong,p,span,button),.v10-widget-panel :is(h1,h2,h3,b,strong,p,span,button){color:inherit;}
+/* Verre réservé aux couches de navigation. Les surfaces de travail restent opaques. */
+.os-window.v11-window{border-radius:16px!important;overflow:hidden;background:var(--v11-content-bg);color:var(--v11-content-ink);}
+.os-window.v11-window .window-content,.v11-app-surface{background:var(--v11-content-bg);color:var(--v11-content-ink);}
+.os-window.v11-window .window-titlebar,.os-window.v11-window .window-header{background:var(--v11-panel-bg);color:var(--v11-content-ink);border-color:var(--v11-control-line);}
+.v11-app-surface :is(.app-toolbar,.v6-doc-toolbar,.v6-formatbar,.v6-sheet-tools,.v8-editor-head,.v9-browser-toolbar,.music-toolbar,.v6-pdf-tools,.v11-toolstrip,.v11-sheet-probar){background:var(--v11-panel-bg);color:var(--v11-content-ink);border-bottom:1px solid var(--v11-control-line);}
+.v11-app-surface :is(button,input,textarea,select){font:inherit;}
+.v11-app-surface button{min-height:29px;transition:background .15s ease,transform .18s cubic-bezier(.2,.8,.2,1),box-shadow .16s ease;}
+.v11-app-surface button:active{transform:scale(.975);}
+.v11-app-surface :is(button,input,textarea,select,[tabindex]):focus-visible{outline:2px solid var(--v10-accent,#3478d4)!important;outline-offset:2px!important;}
+.v11-app-surface :is(input,textarea,select){background:var(--v11-content-bg);color:var(--v11-content-ink);border-color:var(--v11-control-line);}
+/* Tableur : outils de recherche et règles, volets figés et mise en évidence. */
+.v11-sheet-probar{display:flex;align-items:center;gap:7px;flex-wrap:wrap;padding:7px 10px;background:var(--v11-panel-bg);border-bottom:1px solid var(--v11-control-line);font-size:12px;}
+.v11-sheet-search-label{display:flex;align-items:center;gap:7px;min-width:180px;flex:1;}
+.v11-sheet-search-label input{min-width:100px;max-width:320px;width:100%;padding:6px 9px;border:1px solid var(--v11-control-line);border-radius:8px;}
+.v11-sheet-probar [data-v11-search-count]{font-size:11px;color:var(--v10-muted);font-variant-numeric:tabular-nums;min-width:75px;}
+.v10-sheet-grid input.v11-search-hit{background:#fff2b8!important;color:#382900!important;}
+.v10-sheet-grid input.v11-search-current{outline:2px solid #c78300!important;outline-offset:-2px;background:#ffe08a!important;}
+.v10-sheet-grid td.v11-condition-match{background:#dff3df!important;box-shadow:inset 0 0 0 1px #5a9c5a;}
+.v10-sheet-grid.v11-freeze-first-col tbody td:first-of-type{position:sticky;left:42px;z-index:1;box-shadow:2px 0 4px rgba(0,0,0,.1);}
+.v10-sheet-grid.v11-freeze-first-col thead th:nth-child(2){position:sticky;left:42px;z-index:4;}
+/* Présentation : transitions réellement jouées en mode diaporama. */
+.v10-present-overlay article.v11-slide-arrive{animation:v11-slide-fade .32s cubic-bezier(.2,.8,.2,1) both;}
+.v10-present-overlay article[data-transition="none"].v11-slide-arrive{animation:none;}
+.v10-present-overlay article[data-transition="slide"].v11-slide-arrive{animation-name:v11-slide-from-right;}
+.v10-present-overlay article[data-transition="zoom"].v11-slide-arrive{animation-name:v11-slide-zoom;}
+.v11-presenter-notes{position:absolute;right:24px;bottom:68px;max-width:min(360px,40vw);padding:14px 16px;border-radius:12px;background:#131d2d;color:#f8faff;box-shadow:0 12px 36px rgba(0,0,0,.35);white-space:pre-wrap;z-index:4;}
+.v11-presenter-notes[hidden]{display:none!important;}
+/* Texte : tableau inséré, séparation de page visible et fidèle à l'impression. */
+.v11-text-tools{display:flex;align-items:center;gap:5px;flex-wrap:wrap;padding:5px 8px;border-left:1px solid var(--v11-control-line);}
+.v11-document-table{width:100%;border-collapse:collapse;margin:12px 0;}
+.v11-document-table th,.v11-document-table td{border:1px solid #aeb8c7;padding:7px;min-width:55px;}
+.v11-document-table th{background:#e8eef6;color:#1b2b42;font-weight:700;}
+.v11-pagebreak{display:flex;align-items:center;gap:10px;margin:22px 0;border-top:2px dashed #7b8ca6;color:#64748b;font:11px system-ui;break-after:page;page-break-after:always;}
+.v11-pagebreak span{background:var(--v11-content-bg);padding:3px 8px;}
+/* Studio Photo et Dessin : éditeurs à calques, panneau latéral opaque. */
+.v11-layered-editor{min-height:100%;height:100%;display:flex;flex-direction:column;background:var(--v11-content-bg);color:var(--v11-content-ink);}
+.v11-layered-editor .v8-editor-head{display:flex;justify-content:space-between;align-items:center;gap:14px;padding:12px 15px;flex-wrap:wrap;}
+.v11-layered-editor .v8-editor-head h2{margin:2px 0 3px;font-size:17px;}
+.v11-layered-editor .v8-editor-head p{margin:0;color:var(--v10-muted);font-size:11px;}
+.v11-creative-layout{display:grid;grid-template-columns:205px minmax(0,1fr);flex:1;min-height:0;}
+.v11-layer-panel{background:var(--v11-panel-bg);border-right:1px solid var(--v11-control-line);padding:12px;overflow:auto;display:flex;flex-direction:column;gap:10px;}
+.v11-panel-head{display:flex;align-items:center;justify-content:space-between;font-size:12px;}
+.v11-panel-head button{width:29px;min-width:29px;padding:0;border-radius:8px;}
+.v11-layer-row{display:flex;align-items:center;gap:6px;padding:5px;border:1px solid transparent;border-radius:8px;}
+.v11-layer-row.active{background:var(--v11-highlight);border-color:var(--v10-accent);}
+.v11-layer-row>button{flex:1;min-width:0;text-align:left;background:transparent;border:0;color:var(--v11-content-ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.v11-layer-row>label{display:flex;align-items:center;}
+.v11-layer-panel>label{display:grid;gap:5px;font-size:11px;color:var(--v11-content-ink);}
+.v11-layer-panel input[type="range"]{width:100%;}
+.v11-canvas-main{min-width:0;min-height:0;display:flex;flex-direction:column;}
+.v11-toolstrip{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:8px 10px;border-bottom:1px solid var(--v11-control-line);}
+.v11-toolstrip label{display:flex;align-items:center;gap:5px;font-size:11px;color:var(--v11-content-ink);}
+.v11-toolstrip select{max-width:135px;padding:5px;border:1px solid var(--v11-control-line);border-radius:7px;}
+.v11-toolstrip input[type="color"]{width:31px;height:29px;padding:2px;}
+.v11-canvas-main .v8-canvas-stage,.v11-canvas-main .v8-draw-canvas-wrap{flex:1;min-height:230px;display:grid;place-items:center;overflow:auto;padding:16px;background:repeating-conic-gradient(#e9edf3 0% 25%,#f4f6f9 0% 50%) 50%/22px 22px;}
+.v11-canvas-main canvas{display:block;max-width:100%;max-height:100%;width:auto;height:auto;object-fit:contain;background:#fff;box-shadow:0 5px 24px rgba(0,0,0,.2);touch-action:none;}
+.v11-photo-app [data-v11-photo-canvas]{max-width:min(100%,1100px);max-height:100%;}
+.v11-draw-app [data-v11-draw-composite]{width:min(100%,1100px);height:auto;}
+.v11-layered-editor .v8-editor-foot{display:flex;align-items:center;gap:7px;flex-wrap:wrap;padding:8px 10px;background:var(--v11-panel-bg);border-top:1px solid var(--v11-control-line);}
+/* Calculatrice scientifique : grille adaptative et boutons homogènes. */
+.v11-calculator .v5-calc-grid{grid-template-columns:repeat(5,minmax(38px,1fr));gap:7px;}
+.v11-calculator .v5-calc-grid button{min-height:42px;border-radius:10px;font-variant-numeric:tabular-nums;}
+/* Accessibilité système : contraste, mouvements et transparence réduits. */
+:root.v11-high-contrast{--v11-control-line:rgba(20,35,55,.55);--v10-line:rgba(20,35,55,.38);}
+:root[data-appearance="dark"].v11-high-contrast{--v11-control-line:rgba(240,246,255,.58);--v10-line:rgba(240,246,255,.4);}
+:root.v11-high-contrast :is(button,input,select,textarea){border-color:var(--v11-control-line);}
+:root.v11-high-contrast :is(.muted,.hint,.v6-doc-foot,.v8-hint){color:inherit!important;}
+:root.v11-reduce-transparency :is(#menubar,.dock,.gg-glass,.control-panel,.search-panel,.menubar-menu,.context-menu,.notification-card,.v9-widget,.v10-widget-gallery,.v10-widget-panel){backdrop-filter:none!important;-webkit-backdrop-filter:none!important;background:var(--v10-panel)!important;}
+:root.v11-reduced-motion *,
+:root.v11-reduced-motion *::before,
+:root.v11-reduced-motion *::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important;}
+@keyframes v11-slide-fade{from{opacity:0;transform:scale(.985)}to{opacity:1;transform:none}}
+@keyframes v11-slide-from-right{from{opacity:0;transform:translateX(26px)}to{opacity:1;transform:none}}
+@keyframes v11-slide-zoom{from{opacity:0;transform:scale(.94)}to{opacity:1;transform:none}}
+@media(max-width:850px){.v11-creative-layout{grid-template-columns:160px minmax(0,1fr);}.v11-layer-panel{padding:8px;}.v11-sheet-probar{align-items:stretch;}.v11-sheet-search-label{flex-basis:100%;}}
+@media(max-width:620px){.v11-creative-layout{grid-template-columns:1fr;}.v11-layer-panel{max-height:180px;border-right:0;border-bottom:1px solid var(--v11-control-line);}.v11-layer-panel [data-v11-photo-layers],.v11-layer-panel [data-v11-layer-list]{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;}.v11-toolstrip{align-items:flex-start;}.v11-layered-editor .v8-editor-head{align-items:flex-start;}.v11-presenter-notes{max-width:85vw;right:8px;bottom:56px;}}
+@media print{.v11-pagebreak{break-after:page;page-break-after:always;border:0;height:0;margin:0}.v11-pagebreak span{display:none;}}
+/* PDF : miniatures navigables en chargement différé et zone de lecture dédiée. */
+.v11-pdf-layout{display:grid;grid-template-columns:118px minmax(0,1fr);height:calc(100% - 130px);min-height:320px;}
+.v11-pdf-thumbs{display:flex;flex-direction:column;gap:8px;overflow:auto;padding:9px;background:var(--v11-panel-bg);border-right:1px solid var(--v11-control-line);}
+.v11-pdf-thumb{display:flex;flex-direction:column;align-items:center;gap:4px;padding:5px;border:1px solid var(--v11-control-line);border-radius:8px;background:var(--v11-content-bg);color:var(--v11-content-ink);font-size:10px;}
+.v11-pdf-thumb.active{border:2px solid var(--v10-accent);background:var(--v11-highlight);color:var(--v11-highlight-ink);}
+.v11-pdf-thumb canvas{max-width:100%;height:auto;background:#fff;box-shadow:0 1px 5px rgba(0,0,0,.16);}
+.v11-pdf-layout .v6-pdf-view{min-width:0;min-height:0;overflow:auto;display:grid;place-items:start center;padding:18px;background:var(--v11-panel-bg);}
+.v11-pdf-layout .v6-pdf-view canvas{max-width:100%;height:auto;box-shadow:0 4px 18px rgba(0,0,0,.2);}
+@media(max-width:620px){.v11-pdf-layout{grid-template-columns:76px minmax(0,1fr);}.v11-pdf-thumbs{padding:5px;}}
