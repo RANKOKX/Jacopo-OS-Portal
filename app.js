@@ -1,5 +1,5 @@
-import { firebaseConfig, firebaseConfigured } from './firebase-config.js';
-import { GOOGLE_DRIVE_CLIENT_ID } from './google-drive-config.js';
+import { firebaseConfig, firebaseConfigured } from './firebase-config.js?v=3.1';
+import { GOOGLE_DRIVE_CLIENT_ID } from './google-drive-config.js?v=3.1';
 
 const $ = (id) => document.getElementById(id);
 const state = {
