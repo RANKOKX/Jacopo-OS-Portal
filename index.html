@@ -6,16 +6,16 @@
   <meta name="theme-color" content="#101629">
   <meta name="description" content="Jacopo OS Portal — votre bureau personnel synchronisé.">
   <title>Jacopo OS Portal</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=3.1">
-  <link rel="privacy-policy" href="privacy.html">\n  <script src="https://accounts.google.com/gsi/client" async defer></script>
+  <link rel="stylesheet" href="assets/golden-gate-tokens.css?v=4.0">
+  <link rel="stylesheet" href="styles.css?v=4.0">
+  <link rel="privacy-policy" href="privacy.html">
+  <script src="https://accounts.google.com/gsi/client" async defer></script>
 </head>
 <body>
   <div id="boot" class="boot-screen" aria-label="Démarrage de Jacopo OS">
-    <div class="boot-brand"><div class="brand-mark">J</div><div><strong>Jacopo OS</strong><span>PORTAL</span></div></div>
+    <div class="boot-brand"><div class="brand-mark"><img src="assets/icons/jacopo-mark.svg" alt=""></div><div><strong>Jacopo OS</strong><span>PORTAL</span></div></div>
     <div class="boot-track"><i id="boot-progress"></i></div><p id="boot-status">Préparation de votre espace…</p>
+    <button id="boot-retry" class="boot-retry hidden" type="button">Réessayer</button>
   </div>
 
   <main id="login-screen" class="login-screen hidden">
@@ -24,7 +24,7 @@
       <div class="login-clock" id="login-clock">--:--</div>
       <div class="login-date" id="login-date">Chargement…</div>
       <div class="login-card glass">
-        <div class="brand-mark large">J</div>
+        <div class="brand-mark large"><img src="assets/icons/jacopo-mark.svg" alt=""></div>
         <h1>Jacopo OS Portal</h1><p>Votre espace personnel, partout avec vous.</p>
         <div id="login-profile" class="login-profile hidden"><img id="login-avatar" alt=""><span id="login-name"></span></div>
         <button id="google-login" class="primary-button"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92a5.06 5.06 0 0 1-2.2 3.32v2.77h3.57c2.08-1.92 3.27-4.75 3.27-8.1Z"/><path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.65l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.15v2.84A11 11 0 0 0 12 23Z"/><path fill="#FBBC05" d="M5.84 14.11A6.6 6.6 0 0 1 5.5 12c0-.73.12-1.44.34-2.11V7.05H2.15A11 11 0 0 0 1 12c0 1.78.43 3.46 1.15 4.95l3.69-2.84Z"/><path fill="#EA4335" d="M12 5.36c1.62 0 3.06.56 4.21 1.64l3.16-3.16C17.45 2.09 14.97 1 12 1a11 11 0 0 0-9.85 6.05l3.69 2.84C6.71 7.29 9.14 5.36 12 5.36Z"/></svg>Continuer avec Google</button>
@@ -35,10 +35,26 @@
   </main>
 
   <div id="desktop-shell" class="desktop-shell hidden">
-    <header class="menubar">
-      <div class="menu-left"><button class="menu-logo" id="menu-home" aria-label="Menu Jacopo OS"><span class="mini-mark">J</span></button><strong id="active-app-name">Bureau</strong><button class="menu-item" data-menu="fichier">Fichier</button><button class="menu-item" data-menu="edition">Édition</button><button class="menu-item" data-menu="fenetre">Fenêtre</button></div>
-      <div class="menu-right"><span class="sync-indicator" id="sync-indicator"><i></i><span id="sync-label">Hors ligne</span></span><button class="status-button" id="search-open" aria-label="Rechercher">⌕</button><button class="status-button" id="control-open" aria-label="Centre de contrôle">☷</button><span id="battery-indicator" class="battery" title="Indicateur décoratif">▰</span><span id="menu-date"></span><span id="menu-time"></span><button id="account-menu" class="account-chip" aria-label="Compte"><img id="menu-avatar" alt=""></button></div>
+    <header class="menubar gg-glass" id="menubar">
+      <div class="menu-left">
+        <button class="menu-logo" id="menu-home" aria-label="Menu Jacopo OS"><span class="mini-mark">J</span></button>
+        <strong id="active-app-name">Bureau</strong>
+        <button class="menu-item" data-menu="fichier">Fichier</button>
+        <button class="menu-item" data-menu="edition">Édition</button>
+        <button class="menu-item" data-menu="format">Format</button>
+        <button class="menu-item" data-menu="presentation">Présentation</button>
+        <button class="menu-item" data-menu="fenetre">Fenêtre</button>
+        <button class="menu-item" data-menu="aide">Aide</button>
+      </div>
+      <div class="menu-right">
+        <span class="sync-indicator" id="sync-indicator"><i></i><span id="sync-label">Hors ligne</span></span>
+        <button class="status-button" id="search-open" aria-label="Spotlight" title="Spotlight (⌘ Espace)"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 5 5"/></svg></button>
+        <button class="status-button" id="control-open" aria-label="Centre de contrôle" title="Centre de contrôle"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 17h16"/><circle cx="9" cy="7" r="2.2"/><circle cx="15" cy="17" r="2.2"/></svg></button>
+        <span id="menu-date"></span><span id="menu-time"></span>
+        <button id="account-menu" class="account-chip" aria-label="Compte"><img id="menu-avatar" alt=""></button>
+      </div>
     </header>
+    <div id="menubar-menu" class="menubar-menu gg-glass hidden" role="menu"></div>
     <section id="desktop" class="desktop" aria-label="Bureau">
       <div id="desktop-icons" class="desktop-icons">
         <button class="desktop-icon" data-app="explorer"><span class="app-glyph folder-glyph">▰</span><span>Explorateur</span></button>
@@ -51,13 +67,34 @@
       <div id="window-layer" class="window-layer"></div>
       <div id="context-menu" class="context-menu hidden" role="menu"></div>
       <div id="search-panel" class="search-panel glass hidden"><div class="search-field"><span>⌕</span><input id="global-search" placeholder="Rechercher une application, un fichier, une note…" autocomplete="off"><kbd>Échap</kbd></div><div id="search-results" class="search-results"><p class="muted">Commencez à écrire pour rechercher.</p></div></div>
-      <aside id="control-panel" class="control-panel glass hidden"><div class="panel-heading"><div><b>Centre de contrôle</b><small>Personnalisez votre espace</small></div><button class="icon-button" data-close-panel="control-panel">×</button></div><div class="control-grid"><button id="theme-toggle" class="control-tile"><span>◐</span><b>Apparence</b><small id="theme-label">Sombre</small></button><button id="sound-toggle" class="control-tile"><span>♫</span><b>Sons</b><small id="sound-label">Activés</small></button></div><label class="control-label">Fond d’écran</label><div class="wallpaper-choices"><button data-wallpaper="aurora" aria-label="Aurore boréale"></button><button data-wallpaper="dusk" aria-label="Crépuscule"></button><button data-wallpaper="ocean" aria-label="Océan"></button><button data-wallpaper="graphite" aria-label="Graphite"></button></div><label class="control-label" for="dock-size">Taille du Dock</label><input id="dock-size" type="range" min="70" max="120" value="100"><p class="muted tiny" id="control-sync">État de synchronisation : en attente</p></aside>
+      <aside id="control-panel" class="control-panel glass hidden"><div class="panel-heading"><div><b>Centre de contrôle</b><small>Personnalisez votre espace</small></div><button class="icon-button" data-close-panel="control-panel">×</button></div><div class="control-grid"><button id="theme-toggle" class="control-tile"><span>◐</span><b>Apparence</b><small id="theme-label">Automatique</small></button><button id="sound-toggle" class="control-tile"><span>♫</span><b>Sons</b><small id="sound-label">Activés</small></button><button id="control-drive" class="control-tile"><span>◈</span><b>Google Drive</b><small>Connexion et quota</small></button></div><label class="control-label">Fond d’écran</label><div class="wallpaper-choices"><button data-wallpaper="golden-gate" aria-label="Golden Gate"></button><button data-wallpaper="yosemite" aria-label="Yosemite"></button><button data-wallpaper="big-sur" aria-label="Big Sur"></button><button data-wallpaper="aurora" aria-label="Aurore"></button></div><label class="control-label" for="dock-size">Taille du Dock</label><input id="dock-size" type="range" min="70" max="120" value="100"><label class="control-label" for="control-glass">Transparence Liquid Glass</label><input id="control-glass" type="range" min="0" max="100" value="48"><p class="muted tiny" id="control-sync">État de synchronisation : en attente</p></aside>
       <div id="notification-area" class="notification-area" aria-live="polite"></div>
-      <nav id="dock" class="dock" aria-label="Applications"><button class="dock-app" data-app="explorer" title="Explorateur"><span class="app-glyph folder-glyph">▰</span></button><button class="dock-app" data-app="notes" title="Bloc-notes"><span class="app-glyph note-glyph">▤</span></button><button class="dock-app" data-app="photos" title="Photos"><span class="app-glyph photo-glyph">▧</span></button><button class="dock-app" data-app="music" title="Musique"><span class="app-glyph music-glyph">♫</span></button><button class="dock-app" data-app="browser" title="Navigateur"><span class="app-glyph browser-glyph">◎</span></button><button class="dock-app" data-app="settings" title="Réglages"><span class="app-glyph settings-glyph">⚙</span></button><span class="dock-divider"></span><button class="dock-app trash-app" id="dock-trash" title="Corbeille"><span>♲</span></button></nav>
+      <section id="mission-control" class="system-overlay hidden" aria-label="Mission Control">
+        <div class="overlay-heading"><b>Mission Control</b><button data-overlay-close="mission-control" aria-label="Fermer">×</button></div>
+        <div id="mission-windows" class="mission-grid"></div>
+      </section>
+      <section id="launchpad" class="system-overlay launchpad-overlay hidden" aria-label="Launchpad">
+        <div class="overlay-heading"><b>Applications</b><input id="launchpad-search" placeholder="Rechercher" aria-label="Rechercher une application"><button data-overlay-close="launchpad" aria-label="Fermer">×</button></div>
+        <div id="launchpad-grid" class="launchpad-grid"></div>
+      </section>
+      <nav id="dock" class="dock gg-glass" aria-label="Applications">
+        <button class="dock-app" data-app="explorer" title="Explorateur"><span class="app-glyph folder-glyph"></span></button>
+        <button class="dock-app" data-app="notes" title="Bloc-notes"><span class="app-glyph note-glyph"></span></button>
+        <button class="dock-app" data-app="photos" title="Photos"><span class="app-glyph photo-glyph"></span></button>
+        <button class="dock-app" data-app="music" title="Musique"><span class="app-glyph music-glyph"></span></button>
+        <button class="dock-app" data-app="browser" title="Navigateur"><span class="app-glyph browser-glyph"></span></button>
+        <button class="dock-app" data-app="settings" title="Réglages"><span class="app-glyph settings-glyph"></span></button>
+        <button class="dock-system" id="mission-control-open" title="Mission Control" aria-label="Mission Control"><span class="system-glyph mission-glyph"></span></button>
+        <button class="dock-system" id="launchpad-open" title="Applications" aria-label="Applications"><span class="system-glyph launch-glyph"></span></button>
+        <span class="dock-divider"></span>
+        <button class="dock-app trash-app" id="dock-trash" title="Corbeille"><span class="system-glyph trash-glyph"></span></button>
+      </nav>
     </section>
   </div>
   <input id="file-picker" type="file" multiple hidden>
   <audio id="audio-player" preload="metadata"></audio>
-  <script type="module" src="app.js?v=3.1"></script>
+  <script src="assets/gg-wallpaper.js?v=4.0" defer></script>
+  <script src="assets/gg-window-drag.js?v=4.0" defer></script>
+  <script type="module" src="app.js?v=4.0"></script>
 </body>
 </html>

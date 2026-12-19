@@ -1,0 +1,73 @@
+# Revue HIG — Jacopo OS Portal V4
+
+Cette revue accompagne la V4. Elle distingue les règles appliquées dans le code des validations qui nécessitent un vrai navigateur, une session Firebase et des tests manuels.
+
+## Menu bar map
+
+| Menu | Commande | Raccourci | Action |
+|---|---|---:|---|
+| Jacopo OS | À propos de Jacopo OS | — | Ouvre Réglages |
+| Jacopo OS | Réglages… | ⌘, | Ouvre Réglages |
+| Jacopo OS | Verrouiller la session | ⌃⌘Q | Déconnexion Firebase |
+| Fichier | Nouvelle note | ⌘N | Ouvre Bloc-notes |
+| Fichier | Nouvelle fenêtre Explorateur | ⇧⌘N | Ouvre Explorateur |
+| Fichier | Importer des fichiers… | ⌘I | Sélecteur Drive |
+| Fichier | Fermer la fenêtre | ⌘W | Ferme la fenêtre active |
+| Édition | Rechercher… | ⌘F | Focus recherche de l'app active |
+| Édition | Tout sélectionner | ⌘A | Sélection du champ actif si applicable |
+| Format | Texte en gras | ⌘B | Commande d'édition du champ actif |
+| Format | Texte en italique | ⌘I | Commande d'édition du champ actif |
+| Présentation | Spotlight | ⌘ Espace | Ouvre la recherche globale |
+| Présentation | Mission Control | F3 | Affiche les fenêtres |
+| Présentation | Launchpad | F4 | Affiche la grille d'applications |
+| Présentation | Centre de contrôle | — | Ouvre les réglages rapides |
+| Fenêtre | Réduire | ⌘M | Réduit la fenêtre active |
+| Fenêtre | Agrandir / Restaurer | — | Bascule la fenêtre active |
+| Fenêtre | Tout afficher | — | Restaure les fenêtres ouvertes |
+| Fenêtre | Fermer toutes les fenêtres | — | Ferme les fenêtres ouvertes |
+| Aide | Aide Jacopo OS | — | Notification d'aide |
+| Aide | Confidentialité | — | Ouvre privacy.html |
+
+## Checklist Golden Gate
+
+| Point | État | Note |
+|---|---|---|
+| Un rayon de fenêtre commun | PASS | `--gg-window-radius: 12px` dans les tokens. |
+| Feux 12 px / espacement 8 px | PASS | Contrôles CSS ronds ; inactifs grisés via `.is-active`. |
+| Barre d'outils unifiée | FIX | Barre de titre unifiée et toolbar d'app ; certaines vues gardent une barre interne séparée. |
+| Titre utile de moins de 15 caractères | PASS | Titres de fenêtre courts via `WINDOW_TITLES`. |
+| Sidebar affleurante | FIX | Les sidebars internes sont compactes mais certaines gardent un padding. |
+| Verre uniquement sur les contrôles | PASS | Liquid Glass appliqué au chrome ; listes et cartes de contenu restent opaques. |
+| Scroll edge effect | FIX | Séparation par bordure/toolbar ; le scroll-edge natif complet n'est pas simulé partout. |
+| Une seule action accentuée par vue | FIX | Plusieurs vues héritées de V3.1 peuvent exposer plusieurs boutons d'action. |
+| Commandes de menu documentées | PASS | Menu bar map ci-dessus couvre les commandes globales V4. Les actions contextuelles restent aussi accessibles dans leurs vues. |
+| Corps 13 px / pile système | PASS | Tokens Golden Gate liés ; certains styles hérités de V3.1 utilisent encore des tailles secondaires spécifiques. |
+| Couleurs sémantiques | FIX | Tokens sémantiques en place, mais la feuille V3.1 conserve quelques valeurs fixes pour les surfaces/illustrations. |
+| Glyphes sidebar accent | FIX | Icônes système SVG originales ; certaines icônes fonctionnelles gardent une couleur de sens. |
+| Contraste 4,5:1 sur verre à 0 et 1 | FIX | Les états sont prévus ; aucun calcul automatisé de contraste sur toutes les combinaisons n'a été exécuté. |
+| Clair et sombre | PASS | Tokens clair/sombre et préférences Auto/Clair/Sombre. |
+| États hover / press / sélection / disabled / focus | PASS | États globaux ajoutés et états de sélection dans les vues. |
+| Parcours clavier complet | FIX | Raccourcis principaux, Escape, flèches existantes et Espace Quick Look ; toutes les commandes ne sont pas encore navigables au clavier. |
+| Contrôles Mac compacts | PASS | Commandes compactes autour de 24–32 px, selon le contrôle. |
+| Déplacement depuis la barre d'outils | PASS | `gg-window-drag.js` est chargé et appelé pour les fenêtres dynamiques. |
+| Réduction de transparence | PASS | `prefers-reduced-transparency` neutralise le flou. |
+| Contraste renforcé | PASS | `prefers-contrast: more` renforce les contours. |
+| Réduction des animations | PASS | Media query système et préférence utilisateur. |
+| Sélection grise fenêtre inactive | PASS | Fenêtres non actives désaturées et feux gris. |
+| Fenêtre étroite | FIX | Mise en page responsive ; toutes les sidebars ne se replient pas automatiquement dans chaque application. |
+
+## Valeurs [approx]
+
+Les valeurs géométriques du fichier de tokens sont des approximations de maquette et non des spécifications Apple : rayon 12 px, barre 48 px, capsule 32 px, contrôles 24 px, sidebar 218–220 px, marges 20 px. Dans une application native, les remplacer par les métriques et composants AppKit/SwiftUI correspondants. Les couleurs doivent être liées aux couleurs sémantiques système et non considérées comme des valeurs fixes Apple.
+
+## Contrôles exécutables effectués avant livraison
+
+- `node --check app.js` : syntaxe valide.
+- Vérification des imports versionnés `firebase-config.js?v=4.0` et `google-drive-config.js?v=4.0`.
+- Vérification des chemins CSS/JS versionnés dans `index.html`.
+- Vérification du Client ID Drive exporté et des règles Firestore par UID.
+- Vérification de l'absence de séquences littérales retours à la ligne échappés dans les fichiers du projet (les fins de ligne sont de vrais retours à la ligne).
+- Vérification de la présence des cinq fonds d'écran, cinq miniatures et crédits Unsplash.
+- Vérification ZIP après génération.
+
+Les tests de rendu visuel, OAuth, quotas, transferts Drive, synchronisation entre deux sessions et navigation au clavier complète doivent être faits sur le site publié. Ils ne peuvent pas être certifiés par une simple analyse statique du code.
