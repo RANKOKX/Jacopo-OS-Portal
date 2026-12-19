@@ -1,7 +1,8 @@
-import { firebaseConfig, firebaseConfigured } from './firebase-config.js?v=13.0';
-import { GOOGLE_DRIVE_CLIENT_ID } from './google-drive-config.js?v=13.0';
-import { JACOPO_META_SHEET, encodeJacopoSheetMetadata, decodeJacopoSheetMetadata, secondsToSrtTime, parseSrtDocument, buildSrtDocument } from './assets/v12-document-formats.js?v=13.0';
-import { encodeJacopoSheetMetadataV13, decodeJacopoSheetMetadataV13, normalizeJacopoWorkbookProjectV13, normalizeJacopoDeckProjectV13, normalizeJacopoCaptionProjectV13, evaluateJacopoFormulaV13, jacopoFormulaToExcelV13 } from './assets/v13-workspace.js?v=13.0';
+import { firebaseConfig, firebaseConfigured } from './firebase-config.js?v=14.0';
+import { GOOGLE_DRIVE_CLIENT_ID } from './google-drive-config.js?v=14.0';
+import { JACOPO_META_SHEET, encodeJacopoSheetMetadata, decodeJacopoSheetMetadata, secondsToSrtTime, parseSrtDocument, buildSrtDocument } from './assets/v12-document-formats.js?v=14.0';
+import { encodeJacopoSheetMetadataV13, decodeJacopoSheetMetadataV13, normalizeJacopoWorkbookProjectV13, normalizeJacopoDeckProjectV13, normalizeJacopoCaptionProjectV13, evaluateJacopoFormulaV13, jacopoFormulaToExcelV13 } from './assets/v13-workspace.js?v=14.0';
+import { encodeJacopoSheetMetadataV14, decodeJacopoSheetMetadataV14, normalizeJacopoWorkbookProjectV14, workbookProjectToLegacyV14, parseDelimitedTextV14, serializeDelimitedTextV14, detectDelimitedTextV14 } from './assets/v14-workspace.js?v=14.0';
 
 const $ = (id) => document.getElementById(id);
 const state = {
@@ -1619,7 +1620,7 @@ const v7SetStatus=(text,kind='info')=>{const el=document.querySelector('[data-v7
 
 function v7InstallPWA(){
  if('serviceWorker' in navigator && location.protocol!=='file:'){
-  navigator.serviceWorker.register(new URL('service-worker.js?v=13.0',document.baseURI)).then(reg=>{reg.update().catch(()=>{});}).catch(err=>console.warn('Service Worker non disponible',err));
+  navigator.serviceWorker.register(new URL('service-worker.js?v=14.0',document.baseURI)).then(reg=>{reg.update().catch(()=>{});}).catch(err=>console.warn('Service Worker non disponible',err));
  }
  const update=()=>{if(!navigator.onLine)v7SetStatus('Hors ligne · les fichiers déjà chargés restent visibles, les services cloud sont indisponibles.','warning');else v7SetStatus('');};
  window.addEventListener('online',update);window.addEventListener('offline',update);update();
@@ -2667,7 +2668,7 @@ async function v10RenderSheet(target,extra={}){
  target.innerHTML=`${v6DocumentHeader('Jacopo Tableur',`<input class="v6-inline-name" data-v10-book-name value="${escapeHtml(name)}" aria-label="Nom du classeur">${v6ToolButton('Nouveau','new')}${v6ToolButton('Ouvrir','open')}${v6ToolButton('Enregistrer','save')}<button class="tool-button" data-v10-xlsx>Exporter XLSX</button><button class="tool-button" data-v10-csv>CSV</button><button class="tool-button" data-v10-print>Imprimer</button>`)}
  <div class="v10-sheet-ribbon"><div class="v10-sheet-group"><b>Accueil</b><button type="button" data-v10-undo title="Annuler (⌘Z)">↶</button><button type="button" data-v10-redo title="Rétablir (⇧⌘Z)">↷</button><button type="button" data-v10-add-row>+ Ligne</button><button type="button" data-v10-add-col>+ Colonne</button></div><div class="v10-sheet-group"><label>Format<select data-v10-format><option value="general">Général</option><option value="number">Nombre</option><option value="currency">Devise (€)</option><option value="percent">Pourcentage</option><option value="date">Date</option></select></label><label>Fond<input type="color" data-v10-cell-color value="#e4efff" aria-label="Couleur de cellule"></label><button type="button" data-v10-bold><b>G</b></button><button type="button" data-v10-clear-format>Effacer format</button></div><div class="v10-sheet-group"><button type="button" data-v10-chart>Graphique</button><button type="button" data-v10-sort>Trier</button><input type="search" data-v10-filter placeholder="Filtrer les lignes…" aria-label="Filtrer les lignes"></div></div>
  <div class="v10-formula-row"><input data-v10-cell-name value="A1" aria-label="Adresse de cellule"><span>fx</span><input data-v10-formula aria-label="Contenu ou formule de la cellule" placeholder="Valeur ou formule, ex. =SOMME(B2:B8)"><span data-v10-result></span></div>
- <div class="v10-sheet-scroll"><table class="v10-sheet-grid" data-v10-grid aria-label="Grille du classeur"></table></div><div class="v10-sheet-tabs" data-v10-tabs></div><div class="v6-doc-foot">Formules prises en charge : SOMME, MOYENNE, MIN, MAX, NB, NBVAL, PRODUIT, ARRONDI, SI, NB.SI, SOMME.SI, MOYENNE.SI, CONCATENER, GAUCHE, DROITE, STXT, NBCAR, MAJUSCULE, MINUSCULE, RACINE, PUISSANCE, ET, OU, NON et références A1. Les macros ne sont pas exécutées.</div><input type="file" data-v10-sheet-file accept=".xlsx,.xls,.xlsm,.csv,.tsv" hidden>`;
+ <div class="v10-sheet-scroll"><table class="v10-sheet-grid" data-v10-grid aria-label="Grille du classeur"></table></div><div class="v10-sheet-tabs" data-v10-tabs></div><div class="v6-doc-foot">Formules prises en charge : SOMME, MOYENNE, MIN, MAX, NB, NBVAL, PRODUIT, ARRONDI, SI, NB.SI, SOMME.SI, MOYENNE.SI, CONCATENER, GAUCHE, DROITE, STXT, NBCAR, MAJUSCULE, MINUSCULE, RACINE, PUISSANCE, ET, OU, NON, NB.VIDE, MEDIANE, SIERREUR, ARRONDI.SUP, ARRONDI.INF, ENT, MOD, JOINDRE.TEXTE, SOMMEPROD, PI et références A1. Les macros ne sont pas exécutées.</div><input type="file" data-v10-sheet-file accept=".xlsx,.xls,.xlsm,.csv,.tsv" hidden>`;
  const status=target.querySelector('[data-save-state]'),gridHost=target.querySelector('[data-v10-grid]'),formula=target.querySelector('[data-v10-formula]'),cellName=target.querySelector('[data-v10-cell-name]'),result=target.querySelector('[data-v10-result]'),tabsHost=target.querySelector('[data-v10-tabs]');
  const current=()=>sheets[active];
  const ensureSize=(r,c)=>{const g=current().data;while(g.length<=r)g.push(Array(Math.max(16,c+1)).fill(''));for(const row of g)while(row.length<=c)row.push('');};
@@ -2704,10 +2705,10 @@ async function v10RenderSheet(target,extra={}){
    }));
    x.utils.book_append_sheet(wb,ws,(s.name||`Feuille ${i+1}`).slice(0,31));
   });
-  const meta=target.__v12SheetMeta||{},metaPayload={version:2,validations:meta.validations||{},conditions:meta.conditions||{},cellStyles:cellStyles||{},frozenColumns:meta.frozenColumns||0};
-  const json=encodeJacopoSheetMetadataV13(metaPayload);
-  if(Object.keys(metaPayload.validations).length||Object.keys(metaPayload.conditions).length||Object.keys(metaPayload.cellStyles).length||metaPayload.frozenColumns){
-   const metaWs=x.utils.aoa_to_sheet([['JACOPO_OS_PORTAL_V13'],[json]]);
+  const meta=target.__v12SheetMeta||{},metaPayload={version:3,validations:meta.validations||{},conditions:meta.conditions||{},cellStyles:cellStyles||{},frozenColumns:meta.frozenColumns||0,frozenRows:meta.frozenRows||0,frozenColumnsBySheet:meta.frozenColumnsBySheet||[],frozenRowsBySheet:meta.frozenRowsBySheet||[]};
+  const json=encodeJacopoSheetMetadataV14(metaPayload,sheets.length);
+  if(Object.keys(metaPayload.validations).length||Object.keys(metaPayload.conditions).length||Object.keys(metaPayload.cellStyles).length||metaPayload.frozenColumns||metaPayload.frozenRows||metaPayload.frozenColumnsBySheet.some(Boolean)||metaPayload.frozenRowsBySheet.some(Boolean)){
+   const metaWs=x.utils.aoa_to_sheet([['JACOPO_OS_PORTAL_V14'],[json]]);
    x.utils.book_append_sheet(wb,metaWs,JACOPO_META_SHEET);
    wb.Workbook=wb.Workbook||{};wb.Workbook.Sheets=Array.isArray(wb.Workbook.Sheets)?wb.Workbook.Sheets:[];
    const metaIndex=wb.SheetNames.indexOf(JACOPO_META_SHEET);
@@ -2720,13 +2721,20 @@ async function v10RenderSheet(target,extra={}){
  };
  async function save(silent=false){try{if(!driveReady())throw new Error('Connectez Google Drive pour enregistrer le classeur.');const {x,wb}=await buildWorkbook(),out=x.write(wb,{bookType:'xlsx',type:'array'}),blob=new Blob([out],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});savedDriveId=await v6DriveSave(v10SafeFileBase(name,'xlsx'),blob,blob.type,savedDriveId);status.textContent='Enregistré dans Google Drive';if(!silent)notify('Jacopo Tableur','Classeur enregistré avec ses feuilles.','success');return true;}catch(e){status.textContent='En attente d’enregistrement';if(!silent)notify('Jacopo Tableur',e.message,'error');return false;}}
  async function loadWorkbook(blob,fileName){
+  if(/\.(csv|tsv)$/i.test(fileName||'')){
+   const raw=await blob.text(),tab=/\.tsv$/i.test(fileName||''),delimiter=tab?'\t':detectDelimitedTextV14(raw,[',',';']);
+   const rows=parseDelimitedTextV14(raw,delimiter,{maxRows:10000,maxColumns:200});
+   sheets=[{name:String(fileName||'Import').replace(/\.(csv|tsv)$/i,'').slice(0,31)||'Feuille 1',data:rows.length?rows:[['']]}];
+   active=0;selected={r:0,c:0};cellStyles={};target.__v12SheetMeta=decodeJacopoSheetMetadataV14('',1);
+   if(fileName)name=fileName;target.querySelector('[data-v10-book-name]').value=name;draw();status.textContent=`${rows.length} ligne(s) importée(s) depuis ${tab?'TSV':'CSV'} · enregistrement requis`;return;
+  }
   const x=await v6LoadLib('xlsx'),wb=x.read(await blob.arrayBuffer(),{type:'array',cellFormula:true});
   const metaName=JACOPO_META_SHEET;
   const metaWs=wb.Sheets[metaName],metaRows=metaWs?x.utils.sheet_to_json(metaWs,{header:1,defval:'',raw:true}):[];
-  const meta=decodeJacopoSheetMetadataV13(metaRows?.[1]?.[0]||'');
+  const visibleNames=wb.SheetNames.filter(sheetName=>sheetName!==metaName);
+  const meta=decodeJacopoSheetMetadataV14(metaRows?.[1]?.[0]||'',Math.max(1,visibleNames.length));
   if(metaWs&&!metaRows?.[1]?.[0])console.warn('Métadonnées Jacopo vides : aucune règle restaurée.');
   target.__v12SheetMeta=meta;cellStyles={};
-  const visibleNames=wb.SheetNames.filter(sheetName=>sheetName!==metaName);
   sheets=visibleNames.map((sheetName,sheetIndex)=>{
    const ws=wb.Sheets[sheetName],data=x.utils.sheet_to_json(ws,{header:1,defval:'',raw:true}),rows=data.map(row=>[...row]);
    Object.keys(ws).forEach(address=>{
@@ -2747,7 +2755,7 @@ async function v10RenderSheet(target,extra={}){
  target.querySelector('[data-v10-sheet-file]').onchange=async e=>{const file=e.target.files?.[0];if(!file)return;try{await loadWorkbook(file,file.name);savedDriveId=null;}catch(err){notify('Import Tableur',err.message,'error');}};
  target.querySelector('[data-v6-action="save"]').onclick=()=>save();
  target.querySelector('[data-v10-xlsx]').onclick=async()=>{try{const {x,wb}=await buildWorkbook();v6Download(new Blob([x.write(wb,{bookType:'xlsx',type:'array'})],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}),v10SafeFileBase(name,'xlsx'));}catch(e){notify('Export XLSX',e.message,'error');}};
- target.querySelector('[data-v10-csv]').onclick=()=>v10DownloadText(current().data.map(row=>row.map(v=>`"${String(v??'').replace(/"/g,'""')}"`).join(';')).join('\r\n'),v10SafeFileBase(name,'csv'),'text/csv;charset=utf-8');
+ target.querySelector('[data-v10-csv]').onclick=()=>{const values=current().data.map(row=>row.map(value=>typeof value==='string'&&value.startsWith('=')?formulaValue(value):value));const csv=serializeDelimitedTextV14(values,';',{bom:true,safeForSpreadsheet:true});v6Download(new Blob([csv],{type:'text/csv;charset=utf-8'}),v10SafeFileBase(name,'csv'));notify('Export CSV','Export UTF-8 avec valeurs calculées et protection des cellules interprétables comme formules.','success');};
  target.querySelector('[data-v10-print]').onclick=()=>{const w=window.open('','_blank');if(!w)return notify('Impression','Autorisez les fenêtres pop-up pour imprimer.');const rows=current().data.map((row,r)=>`<tr>${row.map((v,c)=>`<td>${escapeHtml(displayValue(v,r,c))}</td>`).join('')}</tr>`).join('');w.document.write(`<html lang="fr"><meta charset="utf-8"><title>${escapeHtml(name)}</title><style>body{font:12px system-ui}table{border-collapse:collapse;width:100%}td{border:1px solid #999;padding:5px}</style><h1>${escapeHtml(current().name)}</h1><table>${rows}</table></html>`);w.document.close();w.print();};
  target.querySelector('[data-v10-undo]').onclick=()=>{if(!undo.length)return;redo.push({sheets:v10Clone(sheets),active,selected:{...selected},cellStyles:v10Clone(cellStyles)});const prev=undo.pop();sheets=prev.sheets;active=prev.active;selected=prev.selected;cellStyles=prev.cellStyles;draw();markDirty();};
  target.querySelector('[data-v10-redo]').onclick=()=>{if(!redo.length)return;undo.push({sheets:v10Clone(sheets),active,selected:{...selected},cellStyles:v10Clone(cellStyles)});const next=redo.pop();sheets=next.sheets;active=next.active;selected=next.selected;cellStyles=next.cellStyles;draw();markDirty();};
@@ -2764,8 +2772,8 @@ async function v10RenderSheet(target,extra={}){
  target.querySelector('[data-v10-chart]').onclick=()=>{const rows=current().data.slice(1).filter(r=>r[0]!==''&&Number.isFinite(Number(r[1])));if(!rows.length)return notify('Graphique','Ajoutez les libellés en colonne A et les valeurs numériques en colonne B.');const overlay=document.createElement('div');overlay.className='v10-chart-overlay';overlay.innerHTML='<section><header><b>Graphique du classeur</b><button type="button" aria-label="Fermer">×</button></header><label>Type <select><option value="bar">Histogramme</option><option value="line">Courbe</option></select></label><canvas width="860" height="420"></canvas><button type="button" data-v10-chart-download>Exporter PNG</button></section>';document.body.append(overlay);const canvas=overlay.querySelector('canvas'),ctx=canvas.getContext('2d');const paint=()=>{ctx.clearRect(0,0,canvas.width,canvas.height);const max=Math.max(1,rows.reduce((m,r)=>Math.max(m,Number(r[1])||0),0)),type=overlay.querySelector('select').value,step=760/rows.length;ctx.strokeStyle='#8c98a9';ctx.beginPath();ctx.moveTo(55,20);ctx.lineTo(55,360);ctx.lineTo(835,360);ctx.stroke();ctx.font='13px system-ui';rows.forEach((r,i)=>{const x=65+i*step+step/2,y=340-Number(r[1])/max*290;ctx.fillStyle='#477dc5';if(type==='bar')ctx.fillRect(x-step*.24,y,step*.48,340-y);else{if(i===0)ctx.beginPath(),ctx.moveTo(x,y);else ctx.lineTo(x,y);if(i===rows.length-1)ctx.stroke();ctx.beginPath();ctx.arc(x,y,4,0,Math.PI*2);ctx.fill();}ctx.fillStyle='#64748b';ctx.fillText(String(r[0]).slice(0,12),x-step*.3,386);});};overlay.querySelector('select').onchange=paint;paint();overlay.querySelector('header button').onclick=()=>overlay.remove();overlay.querySelector('[data-v10-chart-download]').onclick=()=>canvas.toBlob(blob=>{if(blob)v6Download(blob,'graphique.png');else notify('Graphique','Impossible de créer l’image PNG dans ce navigateur.','error');},'image/png');};
 
  target.__v13WorkbookApi={
-  getProject:()=>normalizeJacopoWorkbookProjectV13({format:'jacopo-workbook',version:1,name,sheets:v10Clone(sheets),activeSheet:active,metadata:{validations:target.__v12SheetMeta?.validations||{},conditions:target.__v12SheetMeta?.conditions||{},cellStyles:v10Clone(cellStyles),frozenColumns:target.__v12SheetMeta?.frozenColumns||0}}),
-  importProject:project=>{const clean=normalizeJacopoWorkbookProjectV13(project);if(!confirm('Remplacer le classeur actuellement ouvert par ce projet Jacopo ?'))return;sheets=clean.sheets.map(s=>({name:s.name,data:s.data}));active=clean.activeSheet;selected={r:0,c:0};cellStyles=v10Clone(clean.metadata.cellStyles||{});const meta=target.__v12SheetMeta||{validations:{},conditions:{}};meta.validations=meta.validations||{};meta.conditions=meta.conditions||{};Object.keys(meta.validations).forEach(key=>delete meta.validations[key]);Object.assign(meta.validations,clean.metadata.validations||{});Object.keys(meta.conditions).forEach(key=>delete meta.conditions[key]);Object.assign(meta.conditions,clean.metadata.conditions||{});meta.cellStyles=v10Clone(clean.metadata.cellStyles||{});meta.frozenColumns=clean.metadata.frozenColumns||0;target.__v12SheetMeta=meta;name=clean.name.endsWith('.xlsx')?clean.name:`${clean.name}.xlsx`;target.querySelector('[data-v10-book-name]').value=name;draw();const freezeOn=Number(meta.frozenColumns)===1;target.querySelector('[data-v10-grid]')?.classList.toggle('v11-freeze-first-col',freezeOn);const freezeButton=target.querySelector('[data-v11-freeze]');if(freezeButton){freezeButton.setAttribute('aria-pressed',String(freezeOn));freezeButton.textContent=freezeOn?'Libérer la colonne':'Geler la colonne';}target.querySelector('[data-v10-sheet-tab].active')?.click();markDirty();status.textContent='Projet Jacopo importé · enregistrement requis';},
+  getProject:()=>normalizeJacopoWorkbookProjectV14({format:'jacopo-workbook',version:2,name,sheets:v10Clone(sheets),activeSheet:active,metadata:{validations:target.__v12SheetMeta?.validations||{},conditions:target.__v12SheetMeta?.conditions||{},cellStyles:v10Clone(cellStyles),frozenColumns:target.__v12SheetMeta?.frozenColumns||0,frozenRows:target.__v12SheetMeta?.frozenRows||0,frozenColumnsBySheet:target.__v12SheetMeta?.frozenColumnsBySheet||[],frozenRowsBySheet:target.__v12SheetMeta?.frozenRowsBySheet||[]}}),
+  importProject:project=>{const clean=normalizeJacopoWorkbookProjectV14(project);if(!confirm('Remplacer le classeur actuellement ouvert par ce projet Jacopo ?'))return false;sheets=clean.sheets.map(s=>({name:s.name,data:s.data}));active=clean.activeSheet;selected={r:0,c:0};cellStyles=v10Clone(clean.metadata.cellStyles||{});const meta=target.__v12SheetMeta||{validations:{},conditions:{}};meta.validations=meta.validations||{};meta.conditions=meta.conditions||{};Object.keys(meta.validations).forEach(key=>delete meta.validations[key]);Object.assign(meta.validations,clean.metadata.validations||{});Object.keys(meta.conditions).forEach(key=>delete meta.conditions[key]);Object.assign(meta.conditions,clean.metadata.conditions||{});meta.cellStyles=v10Clone(clean.metadata.cellStyles||{});meta.frozenColumns=clean.metadata.frozenColumns||0;meta.frozenRows=clean.metadata.frozenRows||0;meta.frozenColumnsBySheet=clean.metadata.frozenColumnsBySheet||clean.sheetMetadata.map(x=>x.frozenColumns||0);meta.frozenRowsBySheet=clean.metadata.frozenRowsBySheet||clean.sheetMetadata.map(x=>x.frozenRows||0);target.__v12SheetMeta=meta;name=clean.name.endsWith('.xlsx')?clean.name:`${clean.name}.xlsx`;target.querySelector('[data-v10-book-name]').value=name;draw();const freezeOn=Number(meta.frozenColumnsBySheet?.[active]??(active===0?meta.frozenColumns:0))===1;const freezeRowOn=Number(meta.frozenRowsBySheet?.[active]??(active===0?meta.frozenRows:0))>0;target.querySelector('[data-v10-grid]')?.classList.toggle('v11-freeze-first-col',freezeOn);target.querySelector('[data-v10-grid]')?.classList.toggle('v14-freeze-header-row',freezeRowOn);const freezeButton=target.querySelector('[data-v11-freeze]');if(freezeButton){freezeButton.setAttribute('aria-pressed',String(freezeOn));freezeButton.textContent=freezeOn?'Libérer la colonne':'Geler la première colonne';}target.querySelector('[data-v10-sheet-tab].active')?.click();markDirty();status.textContent='Projet Jacopo V14 importé · enregistrement requis';return true;},
   setFrozenColumns:value=>{target.__v12SheetMeta=target.__v12SheetMeta||{validations:{},conditions:{}};target.__v12SheetMeta.frozenColumns=value?1:0;const table=target.querySelector('[data-v10-grid]');table?.classList.toggle('v11-freeze-first-col',!!value);const button=target.querySelector('[data-v11-freeze]');if(button){button.setAttribute('aria-pressed',String(!!value));button.textContent=value?'Libérer la colonne':'Geler la première colonne';}},
   getName:()=>name
  };
@@ -2808,6 +2816,7 @@ async function v10RenderSlides(target,extra={}){
  target.querySelector('[data-v10-slide-remove-image]').onclick=()=>{sync();slides[active].image=null;updateCanvas();dirty();};
  target.addEventListener('keydown',e=>{if(e.target.matches('input,textarea'))return;if(e.key==='ArrowDown'){select(Math.min(slides.length-1,active+1));}if(e.key==='ArrowUp'){select(Math.max(0,active-1));}});
  drawList();updateCanvas();
+ target.__v14DeckApi={exportNotes:()=>slides.map((slide,index)=>`DIAPOSITIVE ${index+1} — ${slide.title||'Sans titre'}\n\n${slide.notes||'Aucune note.'}`).join('\n\n'+'—'.repeat(28)+'\n\n'),getSlideCount:()=>slides.length};
 }
 
 /* Texte : fonctions éditoriales et exports supplémentaires sans toucher au format DOCX. */
@@ -3442,3 +3451,177 @@ applyPrefs=function(){const result=v13ApplyPrefsBase();try{v13ApplyPolish();}cat
 const v13InitBase=initializeWorkspace;
 initializeWorkspace=async function(){const result=await v13InitBase();try{v13ApplyPolish();}catch(error){console.warn('Initialisation V13 partielle',error);}return result;};
 setTimeout(()=>{try{v13ApplyPolish();}catch{}},260);
+
+
+/* ═════════════════════════════════ Jacopo OS Portal 14.0 ═════════════════════════════════ */
+const JACOPO_V14_VERSION='14.0';
+const V14_APP_METADATA={
+ 'jacopo-pack':{version:'14.0.0',description:'Pack Jacopo OS V14 : Tableur renforcé avec formules supplémentaires, métadonnées par feuille, projets V14 et export CSV protégé ; Présentation, Texte et PDF.'},
+ 'jacopo-text':{version:'14.0.0',description:'Rédaction avec styles, tableaux, images locales, marqueurs de page et exports DOCX, HTML, TXT et Markdown.'},
+ 'jacopo-sheet':{version:'14.0.0',description:'Classeur multi-feuilles avec formules étendues, règles et validations par feuille, volets, projets .jbook.json V2, XLSX et CSV UTF-8.'},
+ 'jacopo-slides':{version:'14.0.0',description:'Présentations avec thèmes, notes, transitions web, projets Jacopo V3 et export PPTX ; notes exportables séparément.'},
+ 'jacopo-pdf':{version:'14.0.0',description:'Lecture, recherche, miniatures, annotations et fusion locale PDF selon les capacités du navigateur.'},
+ 'studio-photo':{version:'14.0.0',description:'Retouche photo par calques raster, réglages et export PNG/JPG aplati.'},
+ 'jacopo-draw':{version:'14.0.0',description:'Toile de dessin multi-calque avec outils raster et export PNG aplati.'},
+ 'jacopo-video':{version:'14.0.0',description:'Montage web avec timeline et sous-titres multi-entrées synchronisés, import/export SRT séparé.'},
+ 'translator':{version:'14.0.0',description:'Traduction via MyMemory, historique synchronisé et export TXT.'},
+ 'explorer':{version:'14.0.0',description:'Finder Jacopo : onglets, favoris, récents, recherche, étiquettes, Quick Look, renommage, corbeille et export d’inventaire.'},
+ 'browser':{version:'14.0.0',description:'Navigateur intégré avec recherche unifiée, onglets, historique, favoris HTML, navigation et export de session.'},
+ 'notes':{version:'14.0.0',description:'Notes synchronisées avec export TXT/Markdown et impression.'},
+ 'photos':{version:'14.0.0',description:'Photothèque synchronisée avec aperçu, ouverture dans Studio Photo et inventaire exportable.'},
+ 'music':{version:'14.0.0',description:'Lecteur musical et gestion de files/playlist ; les médias restent des fichiers séparés.'},
+ 'calendar':{version:'14.0.0',description:'Calendrier Jacopo avec export d’événements ICS.'},
+ 'reminders':{version:'14.0.0',description:'Rappels synchronisés avec export CSV.'},
+ 'weather':{version:'14.0.0',description:'Météo basée sur Open-Meteo et les permissions de localisation disponibles.'},
+ 'clock':{version:'14.0.0',description:'Horloge, minuteur et chronomètre du navigateur.'},
+ 'calculator':{version:'14.0.0',description:'Calculatrice scientifique et fonctions mathématiques du navigateur.'},
+ 'wallet':{version:'14.0.0',description:'Portefeuille personnel local/cloud avec export CSV non sensible ; aucun paiement.'},
+ 'shop':{version:'14.0.0',description:'Catalogue Jacopo avec installation par utilisateur et export JSON.'},
+ 'settings':{version:'14.0.0',description:'Réglages Jacopo avec apparence, accessibilité, confidentialité et préférences.'},
+ 'trash':{version:'14.0.0',description:'Corbeille avec restauration et suppression selon les permissions des fichiers.'}
+};
+for(const [id,meta] of Object.entries(V14_APP_METADATA)){
+ const info=V6_APP_INFO[id];if(info)Object.assign(info,meta);
+ const entry=V6_CATALOG.find(x=>x.id===id);if(entry)Object.assign(entry,meta);
+ V7_APP_VERSIONS[id]='14.0.0';
+}
+for(const id of [...V6_PACK_APPS,...V8_NEW_APPS])V7_APP_VERSIONS[id]='14.0.0';
+
+/* Tableur V14 : métadonnées, volets et règles réellement persistants par feuille. */
+const v14SheetRenderBase=v6RenderSheet;
+v6RenderSheet=async function(target,extra={}){
+ await v14SheetRenderBase(target,extra);
+ const grid=target.querySelector('[data-v10-grid]');
+ const api=target.__v13WorkbookApi;
+ if(!grid||!api)return;
+ const meta=target.__v12SheetMeta||(target.__v12SheetMeta={validations:{},conditions:{}});
+ const sheetCount=()=>Math.max(1,target.querySelectorAll('[data-v10-sheet-tab]').length);
+ const activeSheetIndex=()=>Number(target.querySelector('[data-v10-sheet-tab].active')?.dataset.v10SheetTab)||0;
+ const ensureSheetArrays=()=>{
+  const count=sheetCount();
+  if(!Array.isArray(meta.frozenRowsBySheet))meta.frozenRowsBySheet=Array.from({length:count},(_,i)=>i===0?Number(meta.frozenRows)||0:0);
+  if(!Array.isArray(meta.frozenColumnsBySheet))meta.frozenColumnsBySheet=Array.from({length:count},(_,i)=>i===0?Number(meta.frozenColumns)||0:0);
+  while(meta.frozenRowsBySheet.length<count)meta.frozenRowsBySheet.push(0);
+  while(meta.frozenColumnsBySheet.length<count)meta.frozenColumnsBySheet.push(0);
+ };
+ ensureSheetArrays();
+ const rowButton=target.querySelector('[data-v14-freeze-row]');
+ const colButton=target.querySelector('[data-v11-freeze]');
+ const applyActiveMetadata=()=>{
+  ensureSheetArrays();
+  const index=activeSheetIndex(),freezeRows=Number(meta.frozenRowsBySheet[index])>0,freezeColumns=Number(meta.frozenColumnsBySheet[index])>0;
+  grid.classList.toggle('v14-freeze-header-row',freezeRows);
+  grid.classList.toggle('v11-freeze-first-col',freezeColumns);
+  if(rowButton){rowButton.textContent=freezeRows?'Libérer la ligne d’en-tête':'Geler la ligne d’en-tête';rowButton.setAttribute('aria-pressed',String(freezeRows));}
+  if(colButton){colButton.textContent=freezeColumns?'Libérer la colonne':'Geler la première colonne';colButton.setAttribute('aria-pressed',String(freezeColumns));}
+ };
+ const freezeBar=target.querySelector('.v11-sheet-probar');
+ if(freezeBar&&!freezeBar.querySelector('[data-v14-freeze-row]')){
+  const button=document.createElement('button');button.type='button';button.className='tool-button';button.dataset.v14FreezeRow='1';button.textContent='Geler la ligne d’en-tête';button.setAttribute('aria-pressed','false');
+  freezeBar.insertBefore(button,freezeBar.querySelector('[data-v11-conditional]')||null);
+  button.addEventListener('click',()=>{
+   ensureSheetArrays();const index=activeSheetIndex();meta.frozenRowsBySheet[index]=Number(meta.frozenRowsBySheet[index])>0?0:1;meta.frozenRows=meta.frozenRowsBySheet[0]||0;applyActiveMetadata();
+   const status=target.querySelector('[data-save-state]');if(status)status.textContent='Volet de titre modifié';
+   const save=target.querySelector('[data-v6-action="save"]');if(save){clearTimeout(target.__v14FreezeRowTimer);target.__v14FreezeRowTimer=setTimeout(()=>save.click(),450);}
+  });
+ }
+ if(!target.dataset.v14TabsBound){
+  target.dataset.v14TabsBound='1';
+  target.querySelector('[data-v10-tabs]')?.addEventListener('click',()=>requestAnimationFrame(applyActiveMetadata));
+ }
+ if(!target.dataset.v14SheetApi){
+  target.dataset.v14SheetApi='1';
+  const originalGet=api.getProject.bind(api),originalImport=api.importProject.bind(api);
+  api.getProject=()=>normalizeJacopoWorkbookProjectV14(originalGet());
+  api.setFrozenColumns=value=>{
+   ensureSheetArrays();const index=activeSheetIndex();meta.frozenColumnsBySheet[index]=value?1:0;meta.frozenColumns=meta.frozenColumnsBySheet[0]||0;applyActiveMetadata();
+  };
+  api.importProject=project=>{
+   const clean=normalizeJacopoWorkbookProjectV14(project);
+   const imported=originalImport(clean);
+   if(imported===false)return false;
+   meta.frozenRowsBySheet=clean.sheetMetadata.map(sheet=>sheet.frozenRows||0);
+   meta.frozenColumnsBySheet=clean.sheetMetadata.map(sheet=>sheet.frozenColumns||0);
+   meta.frozenRows=meta.frozenRowsBySheet[0]||0;meta.frozenColumns=meta.frozenColumnsBySheet[0]||0;
+   applyActiveMetadata();
+   return imported!==false;
+  };
+ }
+ applyActiveMetadata();
+};
+
+/* Présentation : les notes peuvent être exportées séparément sans toucher au projet. */
+function v14AddAction(host,label,attribute,title,callback){
+ if(!host||host.querySelector(`[${attribute}]`))return null;
+ const button=document.createElement('button');button.type='button';button.className='tool-button';button.setAttribute(attribute,'1');button.textContent=label;button.title=title||label;button.addEventListener('click',callback);host.append(button);return button;
+}
+function v14EnhanceApplication(app){
+ const target=$(`content-${app}`);if(!target)return;
+ if(app==='jacopo-slides'){
+  const toolbar=target.querySelector('.v6-doc-toolbar');
+  v14AddAction(toolbar,'Exporter notes','data-v14-notes-export','Exporter toutes les notes du présentateur en texte',()=>{
+   const text=target.__v14DeckApi?.exportNotes?.();
+   if(!text)return notify('Présentation','Aucune note de présentateur à exporter.');
+   v10DownloadText(text,v10SafeFileBase(target.querySelector('[data-v10-deck-name]')?.value||'presentation','notes.txt'));
+   notify('Présentation','Notes du présentateur exportées.','success');
+  });
+ }
+ if(app==='explorer'){
+  const toolbar=target.querySelector('.app-toolbar,.finder-toolbar');
+  v14AddAction(toolbar,'Exporter inventaire','data-v14-finder-export','Exporter les métadonnées des fichiers visibles dans Jacopo',()=>{
+   const rows=[['Nom','Type','Taille (octets)','Modifié','Étiquette','Dossier']];
+   state.items.filter(item=>!item.deleted).forEach(item=>rows.push([item.name||'',item.type||'',Number(item.size)||0,item.updatedAt?.toDate?.()?.toISOString?.()||item.updatedAt||'',item.tag||'',item.parentId||'']));
+   const csv=serializeDelimitedTextV14(rows,';',{bom:true,safeForSpreadsheet:true});
+   v6Download(new Blob([csv],{type:'text/csv;charset=utf-8'}),'inventaire-jacopo.csv');
+   notify('Finder','Inventaire exporté. Les contenus des fichiers ne sont pas inclus.','success');
+  });
+ }
+ if(app==='browser'){
+  const toolbar=target.querySelector('.v9-browser-toolbar');
+  v14AddAction(toolbar,'Exporter session','data-v14-browser-export','Exporter les onglets, adresses et historiques de navigation de cette session',()=>{
+   const tabs=(state.browserTabs||[]).map(tab=>({title:String(tab.title||'').slice(0,200),url:/^https?:\/\//i.test(String(tab.url||''))?tab.url:'',history:(tab.history||[]).filter(url=>/^https?:\/\//i.test(String(url))).slice(0,200),index:Number(tab.index)||0}));
+   v10DownloadText(JSON.stringify({format:'jacopo-browser-session',version:1,exportedAt:new Date().toISOString(),tabs},null,2),'session-navigateur-jacopo.json','application/json;charset=utf-8');
+   notify('Navigateur','Session de navigation exportée. Vérifiez le fichier avant de le partager : il contient vos adresses consultées.','success');
+  });
+ }
+ if(app==='notes'){
+  const toolbar=target.querySelector('.note-status')||target.querySelector('.app-toolbar');
+  v14AddAction(toolbar,'Imprimer','data-v14-note-print','Imprimer la note active',()=>{
+   const title=target.querySelector('#note-title')?.value||'Note';
+   const body=target.querySelector('#note-text')?.value||'';
+   const w=window.open('','_blank');if(!w)return notify('Notes','Autorisez les fenêtres pop-up pour imprimer.','error');
+   const doc=w.document;doc.open();doc.write(`<!doctype html><html lang="fr"><meta charset="utf-8"><title>${escapeHtml(title)}</title><style>body{font:14px/1.6 system-ui,sans-serif;max-width:760px;margin:40px auto;color:#172338}h1{font-size:24px}pre{white-space:pre-wrap;font:inherit}</style><h1>${escapeHtml(title)}</h1><pre>${escapeHtml(body)}</pre></html>`);doc.close();w.focus();w.print();
+  });
+ }
+}
+
+/* Surface Golden Gate V14 : commandes nettes, zones de travail opaques et focus visible. */
+function v14ApplyPolish(){
+ const root=document.documentElement;root.dataset.jacopoVersion='14.0';root.classList.add('v14-workspace');
+ document.querySelectorAll('.os-window').forEach(win=>{
+  win.classList.add('v14-window');
+  const content=win.querySelector('.window-content');if(!content)return;
+  content.classList.add('v14-professional-app');
+  content.querySelectorAll('.app-toolbar,.v6-doc-toolbar,.v9-browser-toolbar,.v10-sheet-ribbon,.v11-sheet-probar,.v12-caption-head,.v13-toolbar').forEach(toolbar=>toolbar.classList.add('v14-toolbar'));
+  content.querySelectorAll('button').forEach(button=>{
+   button.classList.add('v14-control');
+   if(!button.getAttribute('aria-label')&&!button.textContent.trim()&&button.title)button.setAttribute('aria-label',button.title);
+  });
+  content.querySelectorAll('input,textarea,select').forEach(input=>{
+   if(!input.getAttribute('aria-label')&&!input.labels?.length&&input.placeholder)input.setAttribute('aria-label',input.placeholder);
+  });
+ });
+ const dock=$('dock');if(dock){dock.style.setProperty('top','auto','important');dock.style.setProperty('bottom','13px','important');dock.setAttribute('data-position','bottom');}
+}
+const v14RenderAppBase=renderApp;
+renderApp=function(app,extra={}){
+ const result=v14RenderAppBase(app,extra);
+ const enhance=()=>{try{v14ApplyPolish();v14EnhanceApplication(app);}catch(error){console.warn('Finition V14 partielle',error);}};
+ if(result&&typeof result.then==='function')return result.then(value=>{requestAnimationFrame(enhance);setTimeout(enhance,180);return value;});
+ requestAnimationFrame(enhance);setTimeout(enhance,180);return result;
+};
+const v14ApplyPrefsBase=applyPrefs;
+applyPrefs=function(){const result=v14ApplyPrefsBase();try{v14ApplyPolish();}catch(error){console.warn('Apparence V14 partielle',error);}return result;};
+const v14InitializeBase=initializeWorkspace;
+initializeWorkspace=async function(){const result=await v14InitializeBase();try{v14ApplyPolish();}catch(error){console.warn('Initialisation V14 partielle',error);}return result;};
+setTimeout(()=>{try{v14ApplyPolish();}catch{}},300);

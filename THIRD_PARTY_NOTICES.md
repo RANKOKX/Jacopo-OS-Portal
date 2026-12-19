@@ -1,6 +1,6 @@
-# Notices des bibliothèques et services tiers — Jacopo OS Portal V13
+# Notices des bibliothèques et services tiers — Jacopo OS Portal V14
 
-Aucune nouvelle bibliothèque externe n'a été ajoutée en V13. Les fonctions V13 sont implémentées avec du JavaScript original, les API natives du navigateur et les dépendances déjà déclarées dans la V12. Le nouvel évaluateur de formules est un module original de Jacopo OS ; il n'utilise ni `eval`, ni `Function`, ni moteur de calcul tiers.
+Aucune nouvelle bibliothèque externe n'a été ajoutée en V14. Les fonctions V13/V14 sont implémentées avec du JavaScript original, les API natives du navigateur et les dépendances déjà déclarées dans la V12. Le nouvel évaluateur de formules est un module original de Jacopo OS ; il n'utilise ni `eval`, ni `Function`, ni moteur de calcul tiers.
 
 | Projet / service | Version utilisée | Licence / conditions | Source |
 |---|---:|---|---|
@@ -16,11 +16,12 @@ Aucune nouvelle bibliothèque externe n'a été ajoutée en V13. Les fonctions V
 | Open-Meteo | API HTTP distante | Conditions du fournisseur | https://open-meteo.com/en/terms |
 | Google Fonts (DM Sans, Manrope) | Chargement CSS distant | Polices sous SIL Open Font License | https://fonts.google.com/ |
 
-## Changements V13
-- `assets/v13-workspace.js` est du code original Jacopo OS, sans dépendance.
+## Changements V14
+- `assets/v13-workspace.js` et `assets/v14-workspace.js` sont du code original Jacopo OS, sans dépendance.
 - Les tests `tests/v13-workspace.test.mjs` utilisent le module de test natif Node.js.
 - La persistance XLSX et les conversions continuent d'utiliser SheetJS CE 0.18.5.
 - Les transitions et la normalisation des présentations utilisent les API natives et le JSON Jacopo.
+- Les métadonnées par feuille et le parseur CSV V14 n’ajoutent aucune dépendance tierce ; les tests utilisent `node:test`.
 - Le gestionnaire SRT utilise les helpers V12 existants et la normalisation V13.
 - Les exports Markdown sont générés avec DOMParser et les API de téléchargement natives.
 
