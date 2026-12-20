@@ -1,4 +1,4 @@
-const VERSION='jacopo-os-v39-shell';
+const VERSION='jacopo-os-v40-shell';
 const SHELL=[
  './',
  './index.html',
@@ -42,8 +42,10 @@ const SHELL=[
  './assets/v38-workspace.js?v=38.0',
  './assets/v39-golden-gate.css?v=39.0',
  './assets/v39-workspace.js?v=39.0',
- './app.js?v=39.0',
- './manifest.webmanifest?v=39.0',
+ './assets/v40-golden-gate.css?v=40.0',
+ './assets/v40-workspace.js?v=40.0',
+ './app.js?v=40.0',
+ './manifest.webmanifest?v=40.0',
  './styles.css?v=34.0',
  './assets/golden-gate-tokens.css?v=34.0',
  './assets/v10-golden-gate.css?v=34.0',

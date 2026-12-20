@@ -1,6 +1,14 @@
-# Notices des bibliothèques et services tiers — Jacopo OS Portal V39
+# Notices des bibliothèques et services tiers — Jacopo OS Portal V40
 
-## Changements V39
+## Changements V40
+
+- `assets/v40-workspace.js`, `assets/v40-golden-gate.css` et les tests V40 sont du code original Jacopo OS. Ils utilisent les API natives Web Crypto (PBKDF2), URL, Fetch, Pointer Events, MutationObserver et les modules intégrés `node:test` / `node:assert`.
+- Aucun nouveau paquet de production, CDN, moteur de calcul, service payant, identifiant OAuth, scope Google Drive ou bibliothèque tierce n’est ajouté en V40. Les bibliothèques documentaires historiques continuent leur chargement à la demande.
+- La recherche encyclopédique intégrée du Navigateur utilise l’API de recherche Wikipédia en français. Le texte de la requête est transmis à `fr.wikipedia.org` ; les résultats ouvrent les pages Wikipédia. Les recherches Google et DuckDuckGo sont ouvertes dans un nouvel onglet du navigateur par défaut, pas affichées dans une iframe. Référence : https://www.mediawiki.org/wiki/API:Search
+- Les fichiers SVG d’application sont des ressources Jacopo OS déjà présentes ou créées pour le projet ; aucune marque Apple, Microsoft, Google, Excel, PowerPoint ou CapCut n’est utilisée comme icône d’application.
+
+
+## Changements V39 — héritage conservé
 
 - `assets/v39-workspace.js`, `assets/v39-golden-gate.css` et les tests V39 sont du code original Jacopo OS ; ils utilisent les API natives JavaScript/CSS, `node:test` et `node:assert`.
 - V39 n’ajoute aucune bibliothèque, police, dépendance de production, paquet, CDN, icône distante ou service tiers.

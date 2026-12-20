@@ -2,15 +2,15 @@
 <html lang="fr">
 <head>
   <meta charset="utf-8">
-  <link rel="manifest" href="manifest.webmanifest?v=39.0">
+  <link rel="manifest" href="manifest.webmanifest?v=40.0">
   <link rel="icon" type="image/svg+xml" href="assets/icons/jacopo-mark.svg">
 <link rel="apple-touch-icon" href="assets/icons/jacopo-pwa-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#101a30">
 <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#101629">
-  <meta name="description" content="Jacopo OS Portal V39 — bureau personnel Golden Gate avec applications renforcées, exports fiables et aide intégrée.">
-  <title>Jacopo OS Portal — V39 Golden Gate</title>
+  <meta name="description" content="Jacopo OS Portal V40 — bureau personnel Golden Gate, déverrouillage corrigé, corbeille synchronisée, logos SVG et navigateur amélioré.">
+  <title>Jacopo OS Portal — V40 Golden Gate</title>
   <link rel="stylesheet" href="assets/golden-gate-tokens.css?v=39.0">
   <link rel="stylesheet" href="styles.css?v=39.0">
   <link rel="stylesheet" href="assets/v10-golden-gate.css?v=39.0">
@@ -43,6 +43,7 @@
   <link rel="stylesheet" href="assets/v37-golden-gate.css?v=39.0">
   <link rel="stylesheet" href="assets/v38-golden-gate.css?v=39.0">
   <link rel="stylesheet" href="assets/v39-golden-gate.css?v=39.0">
+  <link rel="stylesheet" href="assets/v40-golden-gate.css?v=40.0">
   <link rel="privacy-policy" href="privacy.html">
   <script src="https://accounts.google.com/gsi/client" async defer></script>
 </head>
@@ -70,7 +71,7 @@
         <div class="brand-mark large"><img src="assets/icons/jacopo-mark.svg" alt=""></div>
         <h1>Jacopo OS Portal</h1><p>Votre espace personnel, partout avec vous.</p>
         <div id="login-profile" class="login-profile hidden"><img id="login-avatar" alt=""><span id="login-name"></span></div>
-        <button id="google-login" class="primary-button"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92a5.06 5.06 0 0 1-2.2 3.32v2.77h3.57c2.08-1.92 3.27-4.75 3.27-8.1Z"/><path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.65l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.15v2.84A11 11 0 0 0 12 23Z"/><path fill="#FBBC05" d="M5.84 14.11A6.6 6.6 0 0 1 5.5 12c0-.73.12-1.44.34-2.11V7.05H2.15A11 11 0 0 0 1 12c0 1.78.43 3.46 1.15 4.95l3.69-2.84Z"/><path fill="#EA4335" d="M12 5.36c1.62 0 3.06.56 4.21 1.64l3.16-3.16C17.45 2.09 14.97 1 12 1a11 11 0 0 0-9.85 6.05l3.69 2.84C6.71 7.29 9.14 5.36 12 5.36Z"/></svg>Continuer avec Google</button>
+        <button id="google-login" class="primary-button"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M4.5 20c.7-3.5 3.2-5.5 7.5-5.5s6.8 2 7.5 5.5"/></svg>Continuer avec Google</button>
         <p id="login-message" class="muted small">Connectez-vous avec votre compte Google. Chacun retrouve son propre bureau et son propre Drive.</p>
       </div>
       <span class="login-foot">Un bureau privé, synchronisé et personnel. · <a href="privacy.html" target="_blank" rel="noopener">Confidentialité</a></span>
@@ -101,12 +102,12 @@
     <div id="menubar-menu" class="menubar-menu gg-glass hidden" role="menu"></div>
     <section id="desktop" class="desktop" aria-label="Bureau">
       <div id="desktop-icons" class="desktop-icons">
-        <button class="desktop-icon" data-app="explorer"><span class="app-glyph folder-glyph">▰</span><span>Explorateur</span></button>
-        <button class="desktop-icon" data-app="notes"><span class="app-glyph note-glyph">▤</span><span>Bloc-notes</span></button>
-        <button class="desktop-icon" data-app="photos"><span class="app-glyph photo-glyph">▧</span><span>Photos</span></button>
-        <button class="desktop-icon" data-app="music"><span class="app-glyph music-glyph">♫</span><span>Musique</span></button>
-        <button class="desktop-icon" data-app="browser"><span class="app-glyph browser-glyph">◎</span><span>Navigateur</span></button>
-        <button class="desktop-icon" data-app="settings"><span class="app-glyph settings-glyph">⚙</span><span>Réglages</span></button>
+        <button class="desktop-icon" data-kind="app" data-id="explorer" data-app="explorer" aria-label="Explorateur"><span class="app-glyph folder-glyph"><img class="jacopo-app-logo" src="assets/icons/apps/explorer.svg" alt="Explorateur" loading="lazy" decoding="async"></span><span>Explorateur</span></button>
+        <button class="desktop-icon" data-kind="app" data-id="notes" data-app="notes" aria-label="Bloc-notes"><span class="app-glyph note-glyph"><img class="jacopo-app-logo" src="assets/icons/apps/notes.svg" alt="Bloc-notes" loading="lazy" decoding="async"></span><span>Bloc-notes</span></button>
+        <button class="desktop-icon" data-kind="app" data-id="photos" data-app="photos" aria-label="Photos"><span class="app-glyph photo-glyph"><img class="jacopo-app-logo" src="assets/icons/apps/photos.svg" alt="Photos" loading="lazy" decoding="async"></span><span>Photos</span></button>
+        <button class="desktop-icon" data-kind="app" data-id="music" data-app="music" aria-label="Musique"><span class="app-glyph music-glyph"><img class="jacopo-app-logo" src="assets/icons/apps/music.svg" alt="Musique" loading="lazy" decoding="async"></span><span>Musique</span></button>
+        <button class="desktop-icon" data-kind="app" data-id="browser" data-app="browser" aria-label="Navigateur"><span class="app-glyph browser-glyph"><img class="jacopo-app-logo" src="assets/icons/apps/browser.svg" alt="Navigateur" loading="lazy" decoding="async"></span><span>Navigateur</span></button>
+        <button class="desktop-icon" data-kind="app" data-id="settings" data-app="settings" aria-label="Réglages"><span class="app-glyph settings-glyph"><img class="jacopo-app-logo" src="assets/icons/apps/settings.svg" alt="Réglages" loading="lazy" decoding="async"></span><span>Réglages</span></button>
       </div>
       <div id="window-layer" class="window-layer"></div>
       <div id="context-menu" class="context-menu hidden" role="menu"></div>
@@ -122,17 +123,17 @@
         <div id="launchpad-grid" class="launchpad-grid"></div>
       </section>
       <nav id="dock" class="dock gg-glass" aria-label="Applications">
-        <button class="dock-app" data-app="explorer" title="Explorateur"><span class="app-glyph folder-glyph"></span></button>
-        <button class="dock-app" data-app="notes" title="Bloc-notes"><span class="app-glyph note-glyph"></span></button>
-        <button class="dock-app" data-app="photos" title="Photos"><span class="app-glyph photo-glyph"></span></button>
-        <button class="dock-app" data-app="music" title="Musique"><span class="app-glyph music-glyph"></span></button>
-        <button class="dock-app" data-app="browser" title="Navigateur"><span class="app-glyph browser-glyph"></span></button>
-        <button class="dock-app" data-app="settings" title="Réglages"><span class="app-glyph settings-glyph"></span></button>
+        <button class="dock-app" data-app="explorer" title="Explorateur"><span class="app-glyph folder-glyph"><img class="jacopo-app-logo" src="assets/icons/apps/explorer.svg" alt="Explorateur" loading="lazy" decoding="async"></span></button>
+        <button class="dock-app" data-app="notes" title="Bloc-notes"><span class="app-glyph note-glyph"><img class="jacopo-app-logo" src="assets/icons/apps/notes.svg" alt="Bloc-notes" loading="lazy" decoding="async"></span></button>
+        <button class="dock-app" data-app="photos" title="Photos"><span class="app-glyph photo-glyph"><img class="jacopo-app-logo" src="assets/icons/apps/photos.svg" alt="Photos" loading="lazy" decoding="async"></span></button>
+        <button class="dock-app" data-app="music" title="Musique"><span class="app-glyph music-glyph"><img class="jacopo-app-logo" src="assets/icons/apps/music.svg" alt="Musique" loading="lazy" decoding="async"></span></button>
+        <button class="dock-app" data-app="browser" title="Navigateur"><span class="app-glyph browser-glyph"><img class="jacopo-app-logo" src="assets/icons/apps/browser.svg" alt="Navigateur" loading="lazy" decoding="async"></span></button>
+        <button class="dock-app" data-app="settings" title="Réglages"><span class="app-glyph settings-glyph"><img class="jacopo-app-logo" src="assets/icons/apps/settings.svg" alt="Réglages" loading="lazy" decoding="async"></span></button>
         <button class="dock-system" id="mission-control-open" title="Mission Control" aria-label="Mission Control"><span class="system-glyph mission-glyph"></span></button>
         <button class="dock-system" id="launchpad-open" title="Applications" aria-label="Applications"><span class="system-glyph launch-glyph"></span></button>
         <span class="dock-divider"></span>
         <div id="dock-minimized" class="dock-minimized" aria-label="Fenêtres réduites"></div>
-        <button class="dock-app trash-app" id="dock-trash" title="Corbeille"><span class="system-glyph trash-glyph"></span></button>
+        <button class="dock-app trash-app" id="dock-trash" title="Corbeille"><span class="system-glyph trash-glyph"><img class="jacopo-system-logo" src="assets/icons/apps/trash.svg" alt="Corbeille" loading="lazy" decoding="async"></span></button>
       </nav>
     </section>
   </div>
@@ -141,6 +142,6 @@
   <audio id="audio-player" preload="metadata"></audio>
   <script src="assets/gg-wallpaper.js?v=39.0" defer></script>
   <script src="assets/gg-window-drag.js?v=39.0" defer></script>
-  <script type="module" src="app.js?v=39.0"></script>
+  <script type="module" src="app.js?v=40.0"></script>
 </body>
 </html>

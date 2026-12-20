@@ -1,7 +1,7 @@
 {
-  "name": "Jacopo OS Portal V39",
-  "short_name": "Jacopo OS",
-  "description": "Jacopo OS Portal V39 — bureau personnel Golden Gate avec aide contextuelle, exports fiables et applications de productivité.",
+  "name": "Jacopo OS Portal V40",
+  "short_name": "Jacopo OS V40",
+  "description": "Bureau personnel Jacopo OS Golden Gate V40.",
   "lang": "fr-FR",
   "start_url": "./",
   "scope": "./",
