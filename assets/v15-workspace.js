@@ -3,13 +3,13 @@ import {
   normalizeJacopoWorkbookProjectV14,
   encodeJacopoSheetMetadataV14,
   decodeJacopoSheetMetadataV14
-} from './v14-workspace.js?v=26.0';
+} from './v14-workspace.js?v=27.0';
 import {
   normalizeJacopoDeckProjectV13,
   normalizeJacopoCaptionProjectV13,
   evaluateJacopoFormulaV13,
   jacopoFormulaToExcelV13
-} from './v13-workspace.js?v=26.0';
+} from './v13-workspace.js?v=27.0';
 
 const MAX_WORKBOOK_BYTES = 8 * 1024 * 1024;
 const MAX_METADATA_BYTES = 60000;
