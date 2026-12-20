@@ -1,0 +1,25 @@
+/* Jacopo OS Portal V28 — recherche moderne du Tableur. */
+.v28-lookup-category{
+ color:var(--gg-success,var(--gg-accent,#0a84ff));
+ font-weight:750;
+ letter-spacing:.01em;
+}
+.v28-workspace .v20-formula-row:focus-within{
+ outline:2px solid var(--gg-accent,#0a84ff);
+ outline-offset:2px;
+}
+.v28-workspace .v20-formula-meta code{
+ color:var(--gg-text,#172033);
+ background:var(--gg-surface-secondary,#f3f5f8);
+}
+.v28-workspace .v20-formula-row{
+ background:var(--gg-surface,#fff);
+ color:var(--gg-text,#172033);
+}
+@media (forced-colors:active){
+ .v28-lookup-category{color:CanvasText;}
+ .v28-workspace .v20-formula-row:focus-within{outline:2px solid Highlight;}
+}
+@media (prefers-reduced-motion:reduce){
+ .v28-workspace .v20-formula-row{scroll-behavior:auto;transition:none;}
+}
