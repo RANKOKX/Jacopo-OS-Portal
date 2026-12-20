@@ -1,0 +1,29 @@
+/* Jacopo OS Portal V37 — dialogue de tri multi-niveau, contenu opaque et états accessibles. */
+.v37-sort-backdrop{position:fixed;inset:0;z-index:10070;display:grid;place-items:center;padding:18px;background:rgba(8,14,28,.52);backdrop-filter:blur(9px)}
+.v37-sort-dialog{width:min(760px,100%);max-height:min(90vh,820px);overflow:auto;padding:22px;border:1px solid var(--gg-separator,rgba(0,0,0,.16));border-radius:20px;background:var(--gg-content-bg,#fff);color:var(--gg-label,#172033);box-shadow:0 24px 80px rgba(0,0,0,.32)}
+.v37-sort-dialog header{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:8px}
+.v37-sort-dialog h2{margin:0;font-size:19px;font-weight:750}
+.v37-sort-dialog p{color:var(--gg-label-2,#596579);font-size:12px;line-height:1.55}
+.v37-sort-levels{display:grid;gap:10px;margin:17px 0 10px}
+.v37-sort-level{display:grid;grid-template-columns:minmax(170px,1.5fr) minmax(120px,1fr) minmax(120px,1fr) auto;align-items:end;gap:10px;padding:12px;border:1px solid var(--gg-separator,rgba(0,0,0,.13));border-radius:13px;background:var(--gg-content-bg,#fff)}
+.v37-sort-level label{display:grid;gap:6px;color:var(--gg-label-2,#596579);font-size:11px;font-weight:700}
+.v37-sort-level select{width:100%;min-height:39px;padding:8px 10px;border:1px solid var(--gg-separator,rgba(0,0,0,.18));border-radius:9px;background:var(--gg-control-bg,#f4f6fa);color:var(--gg-label,#172033);font:600 12px/1.2 system-ui,sans-serif}
+.v37-sort-dialog button{min-height:36px;padding:7px 12px;border:1px solid var(--gg-separator,rgba(0,0,0,.18));border-radius:9px;background:var(--gg-control-bg,#f4f6fa);color:var(--gg-label,#172033);font:650 12px/1.2 system-ui,sans-serif;cursor:pointer}
+.v37-sort-dialog button:disabled{opacity:.48;cursor:not-allowed}
+.v37-sort-dialog button.primary{border-color:var(--gg-accent,#0a84ff);background:var(--gg-accent,#0a84ff);color:#fff}
+.v37-sort-dialog button:focus-visible,.v37-sort-dialog select:focus-visible,.v37-sort-dialog input:focus-visible{outline:2px solid var(--gg-focus-ring,#0a84ff);outline-offset:2px}
+.v37-sort-close{width:32px;min-width:32px;height:32px;padding:0!important;border-radius:50%!important;font-size:19px!important}
+.v37-remove-level{white-space:nowrap;min-height:39px!important}
+.v37-sort-level-actions{display:flex;justify-content:flex-start;margin:0 0 14px}
+.v37-sort-dialog .v37-add-level{border-style:dashed;color:var(--gg-accent,#0a84ff)}
+.v37-sort-header-check{display:flex;align-items:center;gap:9px;margin:12px 0;color:var(--gg-label-2,#596579);font-size:12px;font-weight:650}
+.v37-sort-header-check input{accent-color:var(--gg-accent,#0a84ff)}
+.v37-sort-preview{min-height:42px;padding:11px 12px;border:1px solid var(--gg-separator,rgba(0,0,0,.12));border-radius:10px;background:var(--gg-content-bg,#fff);color:var(--gg-label-2,#596579);font-size:11px;line-height:1.5}
+.v37-sort-actions{display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap;margin-top:17px}
+html.dark-ui .v37-sort-dialog{border-color:#46536d;background:#1c2638;color:#f1f5ff}
+html.dark-ui .v37-sort-level,html.dark-ui .v37-sort-preview{border-color:#46536d;background:#202d42;color:#dce5f5}
+html.dark-ui .v37-sort-dialog select,html.dark-ui .v37-sort-dialog button:not(.primary){border-color:#52617a;background:#27344a;color:#f1f5ff}
+html.dark-ui .v37-sort-dialog p,html.dark-ui .v37-sort-dialog label,html.dark-ui .v37-sort-header-check{color:#c0cada}
+@media(max-width:680px){.v37-sort-backdrop{padding:9px}.v37-sort-dialog{padding:15px;border-radius:15px}.v37-sort-level{grid-template-columns:1fr 1fr;gap:9px}.v37-sort-level label:first-child{grid-column:1/-1}.v37-remove-level{grid-column:1/-1}.v37-sort-actions button{flex:1}}
+@media(forced-colors:active){.v37-sort-dialog,.v37-sort-level,.v37-sort-preview{border:1px solid CanvasText;background:Canvas;color:CanvasText}.v37-sort-dialog select,.v37-sort-dialog button{border:1px solid ButtonText;background:ButtonFace;color:ButtonText}.v37-sort-dialog button.primary{background:Highlight;color:HighlightText}}
+@media(prefers-reduced-motion:reduce){.v37-sort-backdrop{backdrop-filter:none}.v37-sort-dialog *{transition:none!important;animation:none!important}}
