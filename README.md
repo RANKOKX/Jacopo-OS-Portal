@@ -1,12 +1,114 @@
-# Jacopo OS Portal — V23 Golden Gate
+# Jacopo OS Portal — V24 Golden Gate
 
-**Version livrée :** 23.0.0  
+**Version livrée :** 24.0.0  
 **Langue :** français  
 **Hébergement visé :** GitHub Pages (site statique HTTPS)  
 **Dépôt :** `RANKOKX/Jacopo-OS-Portal`  
 **URL :** <https://rankokx.github.io/Jacopo-OS-Portal/>
 
 Jacopo OS Portal est un bureau web personnel inspiré de macOS. Il fonctionne dans un navigateur et reste soumis à ses API, permissions, quotas, codecs et limites de sécurité ; il ne remplace pas macOS.
+
+
+## Nouveautés V24
+
+La V24 ajoute une couche de productivité commune aux applications déjà présentes, sans remplacer leurs données, leurs moteurs historiques ni leurs formats.
+
+### Centre de commandes contextuel
+
+- Ouvrez-le avec **⌘ K** sur Mac ou **Ctrl K** sur Windows/Linux, ou avec le nouveau bouton de commande dans la barre de titre de chaque fenêtre.
+- Il indexe les commandes réellement présentes dans l’application ouverte : boutons actifs, actions d’export, outils de création, navigation et commandes de fenêtre. Une commande déclenche le bouton existant ; aucune fonction fictive n’est annoncée.
+- Recherche multi-termes tolérante aux accents, navigation au clavier avec les flèches et validation avec Entrée. Échap ferme la palette.
+- La fiche « À propos » de chaque application résume ses capacités et ses limites vérifiées.
+
+### Raccourcis et actions transversales
+
+| Raccourci | Action |
+|---|---|
+| `⌘/Ctrl K` | Ouvrir le centre de commandes |
+| `⌘/Ctrl S` | Enregistrer, si l’application expose un vrai bouton d’enregistrement |
+| `⇧⌘/Ctrl E` | Lancer l’export disponible |
+| `⌘/Ctrl Z` | Annuler, si un outil le propose |
+| `⇧⌘/Ctrl Z` ou `Ctrl Y` | Rétablir, si un outil le propose |
+| `⌘/Ctrl P` | Imprimer ou générer l’aperçu PDF si disponible |
+| `F5` ou `⇧⌘/Ctrl Entrée` | Présenter, uniquement si l’application propose ce mode |
+| `Espace` dans Musique | Lecture / pause, hors champ de saisie |
+
+Les raccourcis d’action ne sont interceptés que lorsqu’un contrôle correspondant existe dans la fenêtre active. Les commandes d’enregistrement, export, annulation et présentation restent donc dépendantes des possibilités de l’application.
+
+### Notes et Photos
+
+- **Notes** : trois actions locales ajoutées à l’éditeur ouvert — export Markdown `.md`, export texte `.txt` et copie dans le presse-papiers. La synchronisation du contenu demeure celle de la V23 via l’espace utilisateur ; les exports locaux ne changent pas les originaux.
+- **Photos** : diaporama plein écran des images déjà chargées dans la photothèque, avec précédent/suivant, lecture automatique, compteur et fermeture par Échap. Les sources photo restent celles de l’espace Drive courant.
+- Les autres logiciels conservent leurs actions natives, désormais accessibles depuis le centre de commandes : Tableur, Présentation, Texte, PDF, Studio Photo, Dessin, Vidéo, Traducteur, Finder, Navigateur, Musique, Calendrier, Rappels, Météo, Horloge, Calculatrice, Portefeuille, Shop et Réglages.
+
+### Panorama des 21 applications
+
+Cette table décrit les fonctions présentes dans la base V23 conservée et les ajouts V24 explicitement identifiés. Elle ne prétend pas ajouter des fonctions métier qui ne figurent pas dans le code livré.
+
+| Application | Fonctions disponibles et sorties réelles | Limite principale |
+|---|---|---|
+| Tableur | Classeur multi-feuilles, formules Jacopo, tri, filtres, styles, validations, règles conditionnelles, graphiques et exports XLSX/CSV. | Sous-ensemble de fonctions et références Excel ; pas de parité complète. |
+| Présentation | Diapositives, notes, visuels, transitions, mode présentation et exports PPTX/PDF. | Certaines mises en page et animations PowerPoint avancées ne sont pas reproduites. |
+| Texte | Éditeur de documents formatés, avec exports bureautiques DOCX/PDF selon les bibliothèques chargées. | La fidélité de mise en page DOCX dépend des fonctions prises en charge. |
+| PDF | Lecture PDF, annotations et export d’une copie PDF. | Pas de signatures certifiées ni de prise en charge complète des formulaires avancés. |
+| Studio Photo | Retouche raster, ajustements, texte, formes, historique, export PNG/JPEG. | Pas de flux RAW ou d’édition non destructive complète. |
+| Dessin | Toile raster, pinceau, gomme, formes, texte, annulation et export PNG. | Pas de calques vectoriels ni de format natif vectoriel. |
+| Vidéo | Timeline web, pistes, médias, réglages, sous-titres et export selon les codecs du navigateur. | Formats, codecs et performances dépendent de l’appareil et du navigateur. |
+| Traducteur | Traduction en ligne via MyMemory. | Le texte est transmis à un service externe ; éviter les contenus sensibles. |
+| Finder | Import, dossiers, recherche, tri, favoris et accès au Drive personnel. | Opérations soumises aux permissions du navigateur et de Drive. |
+| Navigateur | Onglets, historique et favoris dans une vue intégrée. | Certains sites interdisent l’intégration et doivent s’ouvrir à l’extérieur. |
+| Notes | Notes synchronisées dans l’espace utilisateur ; export Markdown/TXT et copie locale ajoutés en V24. | Les exports sont des copies locales ; la synchronisation cloud dépend de Firebase. |
+| Photos | Photothèque de l’utilisateur, aperçu et diaporama V24 des images déjà chargées. | Le diaporama ne récupère pas des images non chargées dans la session. |
+| Musique | Lecture de fichiers audio importés, file de lecture, aléatoire, répétition et volume. | Formats pris en charge selon le navigateur ; aucun service de streaming inclus. |
+| Calendrier | Calendrier personnel et export des événements au format ICS. | Pas de synchronisation automatique avec des calendriers tiers annoncée. |
+| Rappels | Listes de tâches personnelles, suivi d’état et export CSV. | Pas de notification système garantie quand le site est fermé. |
+| Météo | Données et prévisions par un service public externe. | Dépend du réseau, du service et de la localisation fournie. |
+| Horloge | Heure locale, chronomètre et minuteur dans le navigateur. | Les minuteurs dépendent du fonctionnement de l’onglet et de l’appareil. |
+| Calculatrice | Calculatrice et fonctions mathématiques exécutées localement. | Pas un environnement de calcul symbolique complet. |
+| Portefeuille | Cartes et passes informatifs personnels. | Aucun paiement, compte bancaire ou portefeuille financier sécurisé. |
+| Shop | Catalogue, installation et désinstallation d’applications par utilisateur. | Aucun achat ou contenu payant. |
+| Réglages | Préférences, apparence, accessibilité, confidentialité et état de synchronisation. | Les options cloud nécessitent les services réels correctement configurés. |
+
+
+### Interface, accessibilité et cache
+
+- Les nouveaux panneaux et fiches utilisent des surfaces opaques en clair et en sombre ; les effets translucides restent limités aux contrôles et au voile de dialogue.
+- États de focus visibles, libellés accessibles, commandes utilisables au clavier, adaptation mobile et styles de repli pour le mode de contraste forcé.
+- Version applicative `24.0.0`, ressources actives `v=24.0` et cache PWA `jacopo-os-v24-shell`.
+- Aucun nouveau CDN, paquet externe, droit OAuth, API cloud, paiement ou dépendance supplémentaire. Le module V24 est séparé du module de démarrage principal : son indisponibilité ne bloque pas le chargement du noyau V23.
+
+### Portée et limites honnêtes
+
+La V24 améliore l’accès aux commandes sur les 21 applications et ajoute les fonctions transversales décrites ci-dessus. Elle **ne transforme pas** ces outils en clones complets d’Excel, PowerPoint, Word, Acrobat, Photoshop ou Premiere. Les limites des moteurs de formule, de la fidélité des formats, des codecs vidéo, des fonctions PDF avancées et des services externes restent celles des versions antérieures et sont précisées dans les fiches d’application. Le centre de commandes ne montre que les contrôles réellement présents dans la vue courante ; une commande non rendue ou désactivée n’est pas proposée.
+
+Aucun nettoyage de stockage, optimisation cloud, scan antivirus ou réparation système fictifs n’est ajouté. Les données cloud, comptes, règles et fichiers ne sont pas supprimés ni migrés.
+
+## Fichiers V24 ajoutés et modifiés
+
+**Ajoutés :**
+```text
+V24_CHECKLIST.md
+V24_FILE_MANIFEST.txt
+assets/v24-golden-gate.css
+assets/v24-workspace.js
+tests/v24-workspace.test.mjs
+```
+
+**Modifiés :** `README.md`, `app.js`, `assets/v23-workspace.js`, `hig-review.md`, `index.html`, `manifest.webmanifest` et `service-worker.js`.
+
+**Conservés sans modification :** `firebase-config.js`, `google-drive-config.js`, `firestore.rules`, `storage.rules`, `privacy.html`, les fonds et crédits, les icônes existantes, les modules historiques, les applications, le Shop, le Pack, les widgets et les données de compte. Les configurations Firebase et Google Drive ne sont pas remplacées ; le code continue d’utiliser le scope OAuth `drive.file` et les chemins Firestore sous `users/{uid}`. Le Dock reste verrouillé en bas de l’écran.
+
+Le manifeste `V24_FILE_MANIFEST.txt` donne le chemin, la taille et le SHA-256 de chaque fichier livré, sauf son propre hash pour éviter une référence circulaire. `V24_CHECKLIST.md` décrit les contrôles réalisés et les essais manuels restant à faire.
+
+## Publication GitHub Pages V24
+
+1. Décompresser l’archive à la racine du dépôt `RANKOKX/Jacopo-OS-Portal`, sans créer de sous-dossier supplémentaire.
+2. Conserver vos fichiers `firebase-config.js` et `google-drive-config.js` actuels, ainsi que les règles Firestore/Storage.
+3. Vérifier les domaines autorisés Firebase Authentication et les paramètres OAuth Google ; publier en HTTPS.
+4. Activer GitHub Pages sur la branche et le dossier configurés.
+5. Publier, puis recharger le site. Le Service Worker V24 utilise `jacopo-os-v24-shell` et les ressources actives sont demandées avec `v=24.0`.
+
+---
 
 ## Nouveautés V23
 

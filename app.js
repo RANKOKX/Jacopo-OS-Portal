@@ -1,15 +1,15 @@
-import { firebaseConfig, firebaseConfigured } from './firebase-config.js?v=23.0';
-import { GOOGLE_DRIVE_CLIENT_ID } from './google-drive-config.js?v=23.0';
-import { JACOPO_META_SHEET, encodeJacopoSheetMetadata, decodeJacopoSheetMetadata, secondsToSrtTime, parseSrtDocument, buildSrtDocument } from './assets/v12-document-formats.js?v=23.0';
-import { encodeJacopoSheetMetadataV13, decodeJacopoSheetMetadataV13, normalizeJacopoWorkbookProjectV13, evaluateJacopoFormulaV13, jacopoFormulaToExcelV13 } from './assets/v13-workspace.js?v=23.0';
-import { encodeJacopoSheetMetadataV14, decodeJacopoSheetMetadataV14, normalizeJacopoWorkbookProjectV14, workbookProjectToLegacyV14, parseDelimitedTextV14, serializeDelimitedTextV14, detectDelimitedTextV14 } from './assets/v14-workspace.js?v=23.0';
-import { encodeJacopoSheetMetadataV15, decodeJacopoSheetMetadataV15, normalizeJacopoWorkbookProjectV15, normalizeJacopoDeckProjectV15, normalizeJacopoCaptionProjectV15, sanitizeConditionalRulesV15, evaluateConditionalRuleV15, evaluateJacopoFormulaV15, jacopoFormulaToExcelV15 } from './assets/v15-workspace.js?v=23.0';
-import { normalizeWorkspaceRecentsV16, recordWorkspaceRecentV16, searchWorkspaceItemsV16, parseCellAddressV16, translateFormulaReferencesV16 } from './assets/v16-workspace.js?v=23.0';
-import { JACOPO_V17_VERSION, V17_APPLICATIONS, normalizeWorkspaceCommandsV17, searchWorkspaceCommandsV17, formatWorkspaceDiagnosticsV17 } from './assets/v17-workspace.js?v=23.0';
-import { JACOPO_V18_VERSION, V18_SHEET_MAX_ROWS, V18_SHEET_MAX_COLUMNS, searchWorkspaceCommandsV18, getSheetViewportV18, getSheetPageForCellV18, sheetColumnLabelV18 } from './assets/v18-workspace.js?v=23.0';
-import { JACOPO_V19_VERSION, evaluateJacopoFormulaV19, resolveWorkspaceShortcutV19, workspaceShortcutCatalogV19, jacopoFormulaToExcelV19 } from './assets/v19-workspace.js?v=23.0';
-import { JACOPO_V20_VERSION, evaluateJacopoFormulaV20, jacopoFormulaToExcelV20 } from './assets/v20-workspace.js?v=23.0';
-import { JACOPO_V23_VERSION, JACOPO_V23_FORMULA_GUIDE, evaluateJacopoFormulaV23, jacopoFormulaToExcelV23 } from './assets/v23-workspace.js?v=23.0';
+import { firebaseConfig, firebaseConfigured } from './firebase-config.js?v=24.0';
+import { GOOGLE_DRIVE_CLIENT_ID } from './google-drive-config.js?v=24.0';
+import { JACOPO_META_SHEET, encodeJacopoSheetMetadata, decodeJacopoSheetMetadata, secondsToSrtTime, parseSrtDocument, buildSrtDocument } from './assets/v12-document-formats.js?v=24.0';
+import { encodeJacopoSheetMetadataV13, decodeJacopoSheetMetadataV13, normalizeJacopoWorkbookProjectV13, evaluateJacopoFormulaV13, jacopoFormulaToExcelV13 } from './assets/v13-workspace.js?v=24.0';
+import { encodeJacopoSheetMetadataV14, decodeJacopoSheetMetadataV14, normalizeJacopoWorkbookProjectV14, workbookProjectToLegacyV14, parseDelimitedTextV14, serializeDelimitedTextV14, detectDelimitedTextV14 } from './assets/v14-workspace.js?v=24.0';
+import { encodeJacopoSheetMetadataV15, decodeJacopoSheetMetadataV15, normalizeJacopoWorkbookProjectV15, normalizeJacopoDeckProjectV15, normalizeJacopoCaptionProjectV15, sanitizeConditionalRulesV15, evaluateConditionalRuleV15, evaluateJacopoFormulaV15, jacopoFormulaToExcelV15 } from './assets/v15-workspace.js?v=24.0';
+import { normalizeWorkspaceRecentsV16, recordWorkspaceRecentV16, searchWorkspaceItemsV16, parseCellAddressV16, translateFormulaReferencesV16 } from './assets/v16-workspace.js?v=24.0';
+import { JACOPO_V17_VERSION, V17_APPLICATIONS, normalizeWorkspaceCommandsV17, searchWorkspaceCommandsV17, formatWorkspaceDiagnosticsV17 } from './assets/v17-workspace.js?v=24.0';
+import { JACOPO_V18_VERSION, V18_SHEET_MAX_ROWS, V18_SHEET_MAX_COLUMNS, searchWorkspaceCommandsV18, getSheetViewportV18, getSheetPageForCellV18, sheetColumnLabelV18 } from './assets/v18-workspace.js?v=24.0';
+import { JACOPO_V19_VERSION, evaluateJacopoFormulaV19, resolveWorkspaceShortcutV19, workspaceShortcutCatalogV19, jacopoFormulaToExcelV19 } from './assets/v19-workspace.js?v=24.0';
+import { JACOPO_V20_VERSION, evaluateJacopoFormulaV20, jacopoFormulaToExcelV20 } from './assets/v20-workspace.js?v=24.0';
+import { JACOPO_V23_VERSION, JACOPO_V23_FORMULA_GUIDE, evaluateJacopoFormulaV23, jacopoFormulaToExcelV23 } from './assets/v23-workspace.js?v=24.0';
 
 const $ = (id) => document.getElementById(id);
 const state = {
@@ -1627,7 +1627,7 @@ const v7SetStatus=(text,kind='info')=>{const el=document.querySelector('[data-v7
 
 function v7InstallPWA(){
  if('serviceWorker' in navigator && location.protocol!=='file:'){
-  navigator.serviceWorker.register(new URL('service-worker.js?v=23.0',document.baseURI)).then(reg=>{reg.update().catch(()=>{});}).catch(err=>console.warn('Service Worker non disponible',err));
+  navigator.serviceWorker.register(new URL('service-worker.js?v=24.0',document.baseURI)).then(reg=>{reg.update().catch(()=>{});}).catch(err=>console.warn('Service Worker non disponible',err));
  }
  const update=()=>{if(!navigator.onLine)v7SetStatus('Hors ligne · les fichiers déjà chargés restent visibles, les services cloud sont indisponibles.','warning');else v7SetStatus('');};
  window.addEventListener('online',update);window.addEventListener('offline',update);update();
@@ -4469,3 +4469,31 @@ const v22InitializeWorkspaceV23Base=initializeWorkspace;
 initializeWorkspace=async function(){const result=await v22InitializeWorkspaceV23Base();try{v23ApplyWorkspace();}catch(error){console.warn('Initialisation V23 partielle',error);}return result;};
 setTimeout(()=>{try{v23ApplyWorkspace();}catch(error){console.warn('Initialisation visuelle V23 partielle',error);}},1500);
 
+
+/* ═════════════════════════════════ Jacopo OS Portal 24.0 ═════════════════════════════════
+   Centre de commandes, raccourcis cohérents et outils Notes / Photos transversaux.
+*/
+function v24ApplyWorkspace(){
+ const root=document.documentElement;
+ root.dataset.jacopoVersion='24.0.0';
+ root.classList.add('v24-workspace');
+ for(const entry of V17_APPLICATIONS){
+  V7_APP_VERSIONS[entry.id]='24.0.0';
+  const info=V6_APP_INFO[entry.id],catalog=V6_CATALOG.find(item=>item.id===entry.id);
+  if(info)info.version='24.0.0';
+  if(catalog)catalog.version='24.0.0';
+ }
+ const packInfo=V6_CATALOG.find(item=>item.id==='jacopo-pack');
+ if(packInfo){packInfo.version='24.0.0';packInfo.description='Pack Jacopo OS V24 : applications de productivité et de création installables par utilisateur.';}
+ V7_APP_VERSIONS['jacopo-pack']='24.0.0';
+ const sheetInfo=V6_APP_INFO['jacopo-sheet'],sheetCatalog=V6_CATALOG.find(item=>item.id==='jacopo-sheet');
+ if(sheetInfo)sheetInfo.description='Tableur multi-feuilles avec statistiques, corrélations, régressions linéaires, prévisions et exports XLSX/CSV.';
+ if(sheetCatalog)sheetCatalog.description='Tableur multi-feuilles avec formules avancées, guide de formules et exports XLSX/CSV.';
+ const dock=$('dock');
+ if(dock){dock.style.setProperty('top','auto','important');dock.style.setProperty('bottom','13px','important');dock.dataset.position='bottom';}
+}
+const v23ApplyWorkspaceV24Base=v23ApplyWorkspace;
+v23ApplyWorkspace=function(){const result=v23ApplyWorkspaceV24Base();try{v24ApplyWorkspace();}catch(error){console.warn('Finition V24 partielle',error);}return result;};
+const v23InitializeWorkspaceV24Base=initializeWorkspace;
+initializeWorkspace=async function(){const result=await v23InitializeWorkspaceV24Base();try{v24ApplyWorkspace();}catch(error){console.warn('Initialisation V24 partielle',error);}return result;};
+setTimeout(()=>{try{v24ApplyWorkspace();}catch(error){console.warn('Initialisation visuelle V24 partielle',error);}},1700);

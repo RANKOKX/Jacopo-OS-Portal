@@ -1,7 +1,7 @@
-# Audit Golden Gate — Jacopo OS Portal V23
+# Audit Golden Gate — Jacopo OS Portal V24
 
-**Base comparée :** archive V22 fournie (`jacopo-os-portal-v22-current(1).zip`).  
-**Version livrée :** V23.0.0.  
+**Base comparée :** archive V23 fournie (`jacopo-os-portal-v23-current.zip`).  
+**Version livrée :** V24.0.0.  
 **Direction visuelle demandée :** macOS 27 Golden Gate / Liquid Glass. Cet audit compare des principes d'interface et de lisibilité ; il ne prétend pas reproduire le code, les composants ou les API Apple.
 
 ## Revue V23
@@ -184,3 +184,14 @@ Les résultats effectivement obtenus sont consignés dans `assets/checklist.md`.
 - La feuille V23 respecte les modes clair/sombre et `forced-colors`. Aucun nouveau filtre de flou, animation obligatoire, CDN ou dépendance graphique n’est ajouté.
 - Les ressources passent à `v=23.0` et au cache `jacopo-os-v23-shell`. Le shell inclut également les URL à paramètres historiques dont les imports ES transitifs ont encore besoin hors ligne. Le Dock reste fixé en bas.
 - Portée : ajout au moteur du Tableur uniquement ; les autres applications ne sont pas réécrites par cette version.
+
+
+## Revue V24 — commandes transversales et contraste
+
+- Le centre de commandes est une surcouche d’interface et ne remplace pas les commandes métier : il ne référence que les boutons actifs rendus dans la fenêtre courante.
+- La palette, les fiches d’aide et les commandes ajoutées à Notes reposent sur des surfaces opaques ; le verre est conservé dans les contrôles/voiles, pas sous les zones de document.
+- La hiérarchie comprend un titre, une recherche, une liste d’actions, une indication de raccourcis et un bouton de fermeture explicite.
+- Les actions sont disponibles au clavier : recherche, flèches, Entrée et Échap. Les déclencheurs sont nommés pour les technologies d’assistance.
+- Des règles clair/sombre et `forced-colors` sont ajoutées pour les nouveaux composants. Les fenêtres historiques gardent leurs propres règles ; une validation visuelle humaine reste nécessaire sur chaque application, résolution et thème.
+- Le diaporama Photos utilise une scène opaque sombre, adaptée aux images et non à une surface de travail translucide. Les commandes de navigation restent visibles et nommées.
+- Le Dock existant n’est ni déplacé ni rendu configurable en position ; sa règle de position basse est conservée.
