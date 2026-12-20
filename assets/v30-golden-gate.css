@@ -1,0 +1,29 @@
+/* Jacopo OS Portal V30 — dates et jours ouvrés du Tableur. */
+.v30-date-category{
+ color:var(--gg-accent,#0a84ff);
+ font-weight:760;
+ letter-spacing:.012em;
+}
+.v30-workspace .v20-formula-row:focus-within{
+ outline:2px solid var(--gg-accent,#0a84ff);
+ outline-offset:2px;
+}
+.v30-workspace .v20-formula-row{
+ background:var(--gg-surface,#fff);
+ color:var(--gg-text,#172033);
+}
+.v30-workspace .v20-formula-meta code{
+ color:var(--gg-text,#172033);
+ background:var(--gg-surface-secondary,#f3f5f8);
+}
+.v30-workspace .v20-formula-row[data-category="Dates et jours ouvrés"]{
+ border-inline-start:3px solid var(--gg-accent,#0a84ff);
+}
+@media (forced-colors:active){
+ .v30-date-category{color:CanvasText;}
+ .v30-workspace .v20-formula-row:focus-within{outline:2px solid Highlight;}
+ .v30-workspace .v20-formula-row[data-category="Dates et jours ouvrés"]{border-inline-start-color:Highlight;}
+}
+@media (prefers-reduced-motion:reduce){
+ .v30-workspace .v20-formula-row{scroll-behavior:auto;transition:none;}
+}
