@@ -1,0 +1,27 @@
+/* Jacopo OS Portal V22 — repères visuels des statistiques avancées. */
+.v20-formula-meta small.v22-statistics-category {
+  justify-self: start;
+  width: fit-content;
+  padding: 3px 7px;
+  border: 1px solid #a9c5e7;
+  border-radius: 999px;
+  color: #174b82;
+  background: #e8f2ff;
+  font-weight: 720;
+}
+.v22-workspace .v20-formula-note {
+  line-height: 1.55;
+}
+body.dark-ui .v20-formula-meta small.v22-statistics-category,
+:root[data-appearance="dark"] .v20-formula-meta small.v22-statistics-category {
+  border-color: #42658e;
+  color: #d3e8ff;
+  background: #183453;
+}
+@media (forced-colors: active) {
+  .v20-formula-meta small.v22-statistics-category {
+    border: 1px solid ButtonText;
+    color: CanvasText;
+    background: Canvas;
+  }
+}
