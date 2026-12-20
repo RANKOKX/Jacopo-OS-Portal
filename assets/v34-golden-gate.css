@@ -1,0 +1,43 @@
+/* Jacopo OS Portal V34 — repères de structure et catégories de formules. */
+.v34-workspace .v34-document-structure{
+ display:inline-flex;align-items:center;gap:8px;flex-wrap:wrap;min-height:28px;
+ padding:5px 10px;border:1px solid var(--gg-separator,rgba(0,0,0,.14));border-radius:8px;
+ background:var(--gg-content-bg,#fff);color:var(--gg-label-2,#4b5563);
+ font-size:11px;font-variant-numeric:tabular-nums;
+}
+.v34-workspace .v34-shortcut-hint{
+ display:inline-flex;align-items:center;gap:5px;margin-inline-start:auto;
+ padding:5px 9px;border:1px solid var(--gg-separator,rgba(0,0,0,.14));border-radius:999px;
+ background:var(--gg-control-bg,rgba(245,247,252,.96));color:var(--gg-label-2,#4b5563);
+ font-size:10px;font-weight:600;white-space:nowrap;
+}
+.v34-workspace .v20-formula-row[data-category="Texte avancé"]{
+ border-inline-start:3px solid var(--gg-teal,#30b0c7);
+}
+.v34-workspace .v20-formula-row[data-category="Texte avancé"]:focus-within{
+ outline:2px solid var(--gg-focus-ring,#0a84ff);outline-offset:2px;
+}
+.v34-workspace .v34-text-category{color:var(--gg-label,#172033);font-weight:700;}
+.v34-workspace .v6-rich-editor,
+.v34-workspace .v10-slide-canvas,
+.v34-workspace .v10-sheet-grid,
+.v34-workspace .v10-sheet-scroll{
+ background:var(--gg-content-bg,#fff);color:var(--gg-label,#172033);
+}
+.v34-workspace .v34-shortcut-hint:focus-visible,
+.v34-workspace .v34-document-structure:focus-visible{outline:2px solid var(--gg-focus-ring,#0a84ff);outline-offset:2px;}
+html.v34-workspace body.dark-ui .v34-document-structure,
+html.v34-workspace body.dark-ui .v34-shortcut-hint{
+ background:#20283a;color:#eef2ff;border-color:#46536d;
+}
+html.v34-workspace body.dark-ui .v34-text-category{color:#f4f6fb;}
+@media (max-width:760px){
+ .v34-workspace .v34-document-structure{grid-column:1/-1;justify-content:flex-start;}
+ .v34-workspace .v34-shortcut-hint{display:none;}
+}
+@media (forced-colors:active){
+ .v34-workspace .v34-document-structure,.v34-workspace .v34-shortcut-hint{border:1px solid CanvasText;color:CanvasText;background:Canvas;}
+ .v34-workspace .v20-formula-row[data-category="Texte avancé"]{border-inline-start-color:Highlight;}
+ .v34-workspace .v20-formula-row[data-category="Texte avancé"]:focus-within{outline:2px solid Highlight;}
+}
+@media (prefers-reduced-motion:reduce){.v34-workspace *{scroll-behavior:auto;transition-duration:0s!important;animation-duration:0s!important;}}
