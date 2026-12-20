@@ -150,3 +150,13 @@ Les résultats effectivement obtenus sont consignés dans `assets/checklist.md`.
 - Les états clair/sombre et `forced-colors` sont pris en compte ; aucun nouvel effet n'est appliqué aux cellules ou aux contenus de travail.
 - La V21 actualise les ressources en `v=21.0`, le diagnostic et le cache `jacopo-os-v21-shell`. Le Dock reste fixé en bas.
 - Portée : ajout au moteur du Tableur uniquement ; les autres applications ne sont pas réécrites par cette version.
+
+
+## Revue V22 — statistiques avancées du Tableur
+
+- Le moteur V22 ajoute neuf fonctions : `ECARTYPE.P`, `ECARTYPE.STANDARD`, `VAR.P`, `VAR.S`, `QUARTILE.INCLURE`, `CENTILE.INCLURE`, `MODE.SIMPLE`, `MOYENNE.GEOMETRIQUE` et `MOYENNE.HARMONIQUE`. Les équivalents Excel sont convertis lors des exports XLSX.
+- Les fonctions lisent des plages rectangulaires limitées à 250 000 cellules, ignorent les textes/vides/booléens des plages et propagent les erreurs. Les fonctions géométrique et harmonique rejettent les valeurs non positives ; les variantes d'échantillon exigent au moins deux nombres.
+- Le guide existant est étendu au lieu d'être remplacé. La catégorie Statistiques dispose d'un repère visuel ; les cellules de travail restent opaques et les contrôles conservent le matériau Golden Gate.
+- Les fonctions peuvent être imbriquées dans les expressions et dans des cellules référencées. Les calculs restent dans un parseur borné ; aucun `eval`, `new Function` ou moteur distant n'est introduit.
+- La V22 actualise les ressources en `v=22.0`, le manifeste PWA et le cache `jacopo-os-v22-shell`. Le Dock reste fixé en bas.
+- Portée : ajout au moteur du Tableur uniquement ; les autres applications ne sont pas réécrites par cette version.

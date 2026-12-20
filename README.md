@@ -1,89 +1,102 @@
-# Jacopo OS Portal — V21 Golden Gate
+# Jacopo OS Portal — V22 Golden Gate
 
-**Version livrée :** 21.0.0  
+**Version livrée :** 22.0.0  
 **Langue :** français  
 **Hébergement visé :** GitHub Pages (site statique HTTPS)  
 **Dépôt :** `RANKOKX/Jacopo-OS-Portal`  
 **URL :** <https://rankokx.github.io/Jacopo-OS-Portal/>
 
-Jacopo OS Portal est un bureau web personnel inspiré de macOS. Il ne remplace pas macOS : il fonctionne dans un navigateur et reste soumis à ses API, permissions, quotas, codecs et limites de sécurité.
+Jacopo OS Portal est un bureau web personnel inspiré de macOS. Il fonctionne dans un navigateur et reste soumis à ses API, permissions, quotas, codecs et limites de sécurité ; il ne remplace pas macOS.
 
-## Nouveautés V21
+## Nouveautés V22
 
-La V21 étend le moteur sécurisé du Tableur avec sept fonctions financières, la lecture de plages de flux, la résolution numérique de TAUX/TRI et l'intégration des équivalents Excel dans tous les parcours XLSX existants. Le guide de formules inclut maintenant ces fonctions. Aucun moteur d'application historique n'est supprimé.
+La V22 étend le moteur sécurisé du Tableur avec neuf fonctions statistiques avancées, un guide de formules enrichi et la conversion des noms français vers les fonctions Excel à l'export XLSX. Les fonctions acceptent des plages rectangulaires bornées, peuvent être imbriquées dans des expressions et calculent les cellules contenant elles-mêmes une formule V22. Les applications historiques et les données de l'utilisateur sont conservées.
 
-### Tableur : fonctions financières
+### Tableur : neuf fonctions statistiques
 
-| Fonction française | Équivalent Excel | Syntaxe | Rôle |
+| Fonction Jacopo | Équivalent Excel | Syntaxe | Rôle |
 |---|---|---|---|
-| `VPM` | `PMT` | `=VPM(taux;npm;va;[vc];[type])` | Paiement périodique constant |
-| `VA` | `PV` | `=VA(taux;npm;vpm;[vc];[type])` | Valeur actuelle |
-| `VC` | `FV` | `=VC(taux;npm;vpm;[va];[type])` | Valeur future |
-| `NPM` | `NPER` | `=NPM(taux;vpm;va;[vc];[type])` | Nombre de périodes |
-| `TAUX` | `RATE` | `=TAUX(npm;vpm;va;[vc];[type];[estimation])` | Taux par période, résolu numériquement |
-| `VAN` | `NPV` | `=VAN(taux;flux1;[flux2];...)` | Valeur actualisée nette |
-| `TRI` | `IRR` | `=TRI(plage_flux;[estimation])` | Taux de rendement interne |
+| `ECARTYPE.P` | `STDEV.P` | `=ECARTYPE.P(plage)` | Écart-type d'une population |
+| `ECARTYPE.STANDARD` | `STDEV.S` | `=ECARTYPE.STANDARD(plage)` | Écart-type d'un échantillon |
+| `VAR.P` | `VAR.P` | `=VAR.P(plage)` | Variance d'une population |
+| `VAR.S` | `VAR.S` | `=VAR.S(plage)` | Variance d'un échantillon |
+| `QUARTILE.INCLURE` | `QUARTILE.INC` | `=QUARTILE.INCLURE(plage;quart)` | Quartile inclusif (0 à 4) |
+| `CENTILE.INCLURE` | `PERCENTILE.INC` | `=CENTILE.INCLURE(plage;k)` | Centile inclusif (0 à 1) |
+| `MODE.SIMPLE` | `MODE.SNGL` | `=MODE.SIMPLE(plage)` | Valeur numérique la plus fréquente |
+| `MOYENNE.GEOMETRIQUE` | `GEOMEAN` | `=MOYENNE.GEOMETRIQUE(plage)` | Moyenne géométrique |
+| `MOYENNE.HARMONIQUE` | `HARMEAN` | `=MOYENNE.HARMONIQUE(plage)` | Moyenne harmonique |
 
 Exemples :
 ```excel
-=VPM(0.05/12;36;10000)
-=VA(0.05/12;36;-300)
-=VC(0.05/12;36;-300;10000)
-=NPM(0.08/12;-100;5000)
-=TAUX(36;-300;10000)
-=VAN(0.1;100;200;300)
-=TRI(A1:A4;0.1)
+=ECARTYPE.P(A1:A5)
+=ECARTYPE.STANDARD(A1:A5)
+=VAR.P(A1:A5)
+=VAR.S(A1:A5)
+=QUARTILE.INCLURE(A1:A5;3)
+=CENTILE.INCLURE(A1:A5;0.4)
+=MODE.SIMPLE(A1:A5)
+=MOYENNE.GEOMETRIQUE(A1:A5)
+=MOYENNE.HARMONIQUE(A1:A5)
 ```
 
-- Les taux sont exprimés **par période** : pour un taux annuel payé mensuellement, diviser le taux annuel par 12 et convertir la durée en mois.
-- `type` accepte `0` (paiement en fin de période, par défaut) ou `1` (début de période).
-- `VAN` actualise le premier flux fourni à la fin de la première période, comme Excel. Pour un investissement initial à la date zéro, l'ajouter séparément, par exemple `=A1+VAN(0.1;B1:B5)`.
-- `TRI` attend une plage rectangulaire contiguë d'au moins deux cellules avec au moins un flux positif et un négatif. `VAN` accepte des valeurs individuelles ou des plages.
-- Les plages sont limitées à 250 000 cellules ; les fonctions VAN/TRI sont limitées à 10 000 flux par calcul.
-- `TAUX` et `TRI` utilisent une résolution numérique bornée (taux compris entre -0,999 et 1 000). Une série de flux peut avoir plusieurs solutions ; l'estimation fournie influence la solution retenue. Un calcul sans solution renvoie `#NOMBRE!`.
-- Les fonctions financières peuvent être imbriquées dans d'autres fonctions, dans une expression arithmétique et dans des cellules référencées directement. Les plages peuvent inclure des cellules contenant des formules.
-- Le moteur n'est pas une reproduction complète d'Excel : plages non contiguës, références externes/inter-feuilles, macros, fonctions financières exotiques et grammaire complète des formules ne sont pas pris en charge.
+- `ECARTYPE.P` et `VAR.P` utilisent tous les nombres comme population ; les variantes `.STANDARD`/`.S` divisent la somme des carrés par `n−1` et exigent au moins deux nombres.
+- `QUARTILE.INCLURE` accepte un entier 0 à 4 ; `CENTILE.INCLURE` accepte `k` entre 0 et 1. Les deux utilisent l'interpolation inclusive `(n−1)×k`.
+- `MODE.SIMPLE` renvoie le premier mode rencontré lorsqu'il existe une égalité de fréquence ; sans répétition numérique, le résultat est `#N/A`.
+- Les fonctions géométrique et harmonique exigent des valeurs numériques strictement positives.
+- Les textes, cellules vides et booléens rencontrés dans une plage sont ignorés ; les erreurs de cellules sont propagées.
+- Une formule peut agréger plusieurs plages ou arguments numériques, jusqu'à 255 arguments. Chaque plage rectangulaire est limitée à 250 000 cellules et aux limites du classeur (10 000 lignes × 200 colonnes).
+- Le moteur est un sous-ensemble Jacopo compatible avec les fonctions Excel citées, pas un moteur Excel complet. Les références non contiguës, noms de plages, références inter-feuilles et matrices dynamiques ne sont pas ajoutés.
 
-### Guide de formules V21
+### Guide de formules et exports
 
-Le bouton **Guide formules** dans le ruban du Tableur conserve le catalogue V20 et ajoute les fonctions financières. La recherche, la syntaxe, les équivalents Excel et l'insertion des exemples restent locaux. Le guide indique que les taux sont par période et précise le calendrier des flux VAN/TRI.
+Le bouton **Guide formules** conserve le catalogue V13–V21 et ajoute les neuf fonctions Statistiques avec syntaxe, description, équivalent Excel et exemple insérable. Les nouveaux alias sont convertis pendant la construction XLSX : `ECARTYPE.P` → `STDEV.P`, `ECARTYPE.STANDARD` → `STDEV.S`, `QUARTILE.INCLURE` → `QUARTILE.INC`, `CENTILE.INCLURE` → `PERCENTILE.INC`, `MODE.SIMPLE` → `MODE.SNGL`, `MOYENNE.GEOMETRIQUE` → `GEOMEAN` et `MOYENNE.HARMONIQUE` → `HARMEAN`. `VAR.P` et `VAR.S` conservent leurs noms Excel. Les textes littéraux entre guillemets ne sont pas modifiés.
 
 ### Interface, accessibilité et cache
 
-- Une catégorie Finance est mise en évidence dans le guide ; le document du Tableur reste opaque et les contrôles conservent le style Golden Gate.
-- Version applicative `21.0.0`, ressources actives `v=21.0` et cache PWA `jacopo-os-v21-shell`.
-- Les fonctions de calcul utilisent JavaScript natif ; aucun paquet, CDN, police, service cloud, droit OAuth ou service payant supplémentaire n'est ajouté.
+- La catégorie Statistiques dispose d'un repère visuel dans le guide ; les cellules et les surfaces de travail restent opaques, tandis que les contrôles conservent le style Golden Gate.
+- Version applicative `22.0.0`, ressources actives `v=22.0` et cache PWA `jacopo-os-v22-shell`.
+- Aucun paquet, CDN, police, service cloud, droit OAuth, API externe ou service payant supplémentaire n'est ajouté. Les calculs V22 utilisent JavaScript natif.
 - Les 21 applications, le Dock fixe en bas, Firebase Auth, Firestore `users/{uid}`, Google Drive `drive.file`, le Pack, le Shop, les widgets, les fonds/crédits et la politique de confidentialité sont conservés.
 
 ### Portée exacte
 
-La V21 apporte un ajout réel au moteur du Tableur. Les autres applications héritent de leurs capacités V20 et antérieures ; cette version ne réécrit pas les moteurs de Présentation, Texte, PDF, Photo, Dessin, Vidéo ou des autres logiciels.
+La V22 ajoute des fonctions au moteur du Tableur et au guide de formules. Les autres applications héritent de leurs capacités V21 et antérieures ; cette version ne réécrit pas les moteurs de Présentation, Texte, PDF, Photo, Dessin, Vidéo ou des autres logiciels.
 
-## Fichiers V21 ajoutés et modifiés
+## Fichiers V22 ajoutés et modifiés
 
 **Ajoutés :**
 ```text
-V21_CHECKLIST.md
-V21_FILE_MANIFEST.txt
-assets/v21-golden-gate.css
-assets/v21-workspace.js
-tests/v21-workspace.test.mjs
+V22_CHECKLIST.md
+V22_FILE_MANIFEST.txt
+assets/v22-golden-gate.css
+assets/v22-workspace.js
+tests/v22-workspace.test.mjs
 ```
 
-**Modifiés :** `README.md`, `THIRD_PARTY_NOTICES.md`, `app.js`, `hig-review.md`, `index.html`, `manifest.webmanifest`, `privacy.html` et `service-worker.js`. Les quatre fichiers Firebase/Drive et règles ne sont pas modifiés. Aucun fichier V20 n'est supprimé.
+**Modifiés :** `README.md`, `THIRD_PARTY_NOTICES.md`, `app.js`, `hig-review.md`, `index.html`, `manifest.webmanifest`, `privacy.html` et `service-worker.js`.
 
-La livraison complète contient **98 fichiers** : 85 fichiers V20 inchangés, 8 fichiers V20 modifiés et 5 nouveaux fichiers. Aucun fichier de la base V20 n'est supprimé.
+La livraison complète contient **103 fichiers** : 90 fichiers V21 inchangés, 8 fichiers V21 modifiés et 5 nouveaux fichiers. Aucun fichier V21 n'est supprimé.
 
-Le manifeste `V21_FILE_MANIFEST.txt` contient les chemins, tailles et SHA-256 de chacun des 97 autres fichiers ; son propre hash est volontairement omis pour éviter une référence circulaire. `V21_CHECKLIST.md` détaille les contrôles réellement effectués et les vérifications manuelles encore nécessaires.
+Le manifeste `V22_FILE_MANIFEST.txt` contient les chemins, tailles et SHA-256 de chacun des 102 autres fichiers ; son propre hash est volontairement omis pour éviter une référence circulaire. `V22_CHECKLIST.md` détaille les contrôles réellement effectués et les validations manuelles restantes.
 
 ### Contrôles automatisés de livraison
 
-- 136 tests Node réussis, aucun échec ; les 18 tests V21 portent sur les fonctions financières, les références/plages, les erreurs, les cycles et les exports.
-- `node --check` réussi sur les 25 fichiers JS/MJS ; parsing CSS réussi sur les 14 feuilles.
-- Les 58 identifiants de `index.html` sont uniques ; les références locales et imports sont présents.
-- Les 71 ressources du shell Service Worker ont répondu HTTP 200 sur un serveur statique local.
-- Les quatre fichiers Firebase/Drive et règles ont été comparés octet par octet à la base V20.
-- Le lancement Chromium headless n'a pas rendu de DOM avant le délai imposé dans l'environnement de build : aucun contrôle visuel interactif n'est revendiqué. Les tests OAuth/Firebase/Drive sont à faire sur le projet publié.
+- Tests Node : les suites historiques V13 à V21 et la suite V22 sont exécutées avec `node --test tests/*.test.mjs` ; aucun test n'est volontairement ignoré.
+- Chaque fichier JavaScript/MJS passe `node --check`.
+- Les feuilles CSS sont analysées avec tinycss2 ; le HTML, les identifiants, les références locales, les imports et les manifestes JSON sont contrôlés.
+- Les ressources déclarées dans le shell Service Worker sont testées sur un serveur statique local.
+- Les quatre fichiers Firebase/Drive et règles sont comparés octet par octet à la base V21.
+- Le lancement visuel interactif, OAuth/Firebase/Drive et les essais Excel/LibreOffice ne sont pas certifiés par ces tests locaux ; voir `V22_CHECKLIST.md`.
+
+## Publication GitHub Pages
+
+1. Décompresser le ZIP à la racine du dépôt `RANKOKX/Jacopo-OS-Portal`, sans créer de sous-dossier supplémentaire.
+2. Conserver les exemplaires existants `firebase-config.js` et `google-drive-config.js`, ainsi que les règles Firestore/Storage.
+3. Vérifier les domaines autorisés Firebase Authentication et les paramètres OAuth Google ; publier en HTTPS.
+4. Activer GitHub Pages sur la branche et le dossier configurés.
+5. Publier, puis recharger le site. Le Service Worker V22 utilise `jacopo-os-v22-shell` et les ressources actives sont demandées avec `v=22.0`.
+
+## Historique des nouveautés antérieures
 
 ## Nouveautés V20
 

@@ -77,3 +77,11 @@ Les bibliothèques héritées restent chargées à la demande par les parcours a
 - `assets/v21-golden-gate.css` est une feuille de style originale pour distinguer la catégorie Finance dans le guide du Tableur et conserver le contraste.
 - La V21 n'ajoute aucune bibliothèque, police, API distante, clé, permission OAuth, dépendance de calcul ou service payant. Les fonctions utilisent les API JavaScript natives.
 - Les modules historiques V13 à V20 et leurs licences restent inchangés. Les noms français V21 sont convertis en fonctions anglaises standard lors de la construction XLSX.
+
+
+## Changements V22
+
+- `assets/v22-workspace.js` et `tests/v22-workspace.test.mjs` sont du code original Jacopo OS. Ils ajoutent neuf fonctions statistiques (`ECARTYPE.P`, `ECARTYPE.STANDARD`, `VAR.P`, `VAR.S`, `QUARTILE.INCLURE`, `CENTILE.INCLURE`, `MODE.SIMPLE`, `MOYENNE.GEOMETRIQUE`, `MOYENNE.HARMONIQUE`), leur évaluation locale bornée et leur conversion vers les noms Excel correspondants.
+- `assets/v22-golden-gate.css` est une feuille de style originale pour la catégorie Statistiques du guide de formules, avec états clair/sombre et prise en compte de `forced-colors`.
+- La V22 n'ajoute aucune bibliothèque, police, API distante, clé, permission OAuth, dépendance de calcul ou service payant. Les calculs utilisent JavaScript natif et les tests utilisent `node:test` / `node:assert` intégrés à Node.js.
+- Les modules historiques V13 à V21 et leurs obligations de licence restent inchangés. Les nouveaux alias français sont convertis en fonctions anglaises lors de la construction XLSX.
