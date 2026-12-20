@@ -4,7 +4,7 @@ import { readFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 const read = relative => readFile(fileURLToPath(new URL(`../${relative}`, import.meta.url)), 'utf8');
 
-test('le moteur de texte V34 reste chargé et la version active est V39', async () => {
+test('le moteur de texte V34 reste chargé et la version active est V40', async () => {
   const app = await read('app.js');
   const html = await read('index.html');
   const manifest = JSON.parse(await read('manifest.webmanifest'));
@@ -12,8 +12,8 @@ test('le moteur de texte V34 reste chargé et la version active est V39', async 
   assert.match(app, /assets\/v34-workspace\.js\?v=34\.0/);
   assert.match(app, /JACOPO_V39_VERSION/);
   assert.match(app, /root\.dataset\.jacopoVersion=JACOPO_V39_VERSION/);
-  assert.match(html, /Jacopo OS Portal — V39 Golden Gate/);
-  assert.equal(manifest.name, 'Jacopo OS Portal V39');
+  assert.match(html, /Jacopo OS Portal — V40 Golden Gate/);
+  assert.equal(manifest.name, 'Jacopo OS Portal V40');
   assert.equal(manifest.lang, 'fr-FR');
 });
 
@@ -29,7 +29,7 @@ test('les modules V34 gardent leurs références historiques et les nouvelles re
 
 test('le Service Worker renouvelle son cache et garde les ressources héritées', async () => {
   const sw = await read('service-worker.js');
-  assert.match(sw, /const VERSION='jacopo-os-v39-shell'/);
+  assert.match(sw, /const VERSION='jacopo-os-v40-shell'/);
   assert.match(sw, /assets\/v34-workspace\.js\?v=34\.0/);
   assert.match(sw, /assets\/v37-golden-gate\.css\?v=39\.0/);
   const body = sw.match(/const SHELL=\[(.*?)\];/s)?.[1] || '';

@@ -10,17 +10,17 @@ const read = path => readFile(resolve(root, path), 'utf8');
 const digest = async path => createHash('sha256').update(await readFile(resolve(root, path))).digest('hex');
 const BACKSLASH_N = String.fromCharCode(92) + 'n';
 
-test('index, PWA manifest and Service Worker point to the V39 shell', async () => {
+test('index, PWA manifest and Service Worker point to the V40 shell', async () => {
   const [index, manifest, worker, app] = await Promise.all(['index.html','manifest.webmanifest','service-worker.js','app.js'].map(read));
-  assert.match(index, /Jacopo OS Portal — V39 Golden Gate/);
-  assert.match(index, /app\.js\?v=39\.0/);
+  assert.match(index, /Jacopo OS Portal — V40 Golden Gate/);
+  assert.match(index, /app\.js\?v=40\.0/);
   assert.match(index, /assets\/v39-golden-gate\.css\?v=39\.0/);
-  assert.match(index, /manifest\.webmanifest\?v=39\.0/);
-  assert.match(manifest, /Jacopo OS Portal V39/);
-  assert.match(worker, /jacopo-os-v39-shell/);
+  assert.match(index, /manifest\.webmanifest\?v=40\.0/);
+  assert.match(manifest, /Jacopo OS Portal V40/);
+  assert.match(worker, /jacopo-os-v40-shell/);
   assert.match(worker, /v39-golden-gate\.css\?v=39\.0/);
   assert.match(worker, /v39-workspace\.js\?v=39\.0/);
-  assert.match(worker, /app\.js\?v=39\.0/);
+  assert.match(worker, /app\.js\?v=40\.0/);
   assert.match(app, /assets\/v39-workspace\.js\?v=39\.0/);
 });
 
@@ -31,8 +31,10 @@ test('protected Firebase, Drive and security rules remain byte-identical to the 
   assert.equal(await digest('storage.rules'), '7b1631366b223793c28655dd7c30428af10c33dc92d77684fa902679f03937c8');
 });
 
-test('privacy page remains byte-identical to the V38 base', async () => {
-  assert.equal(await digest('privacy.html'), 'ee6431f58f3adf24b77acf4230471e55a22f171faeca93014633293b13f71353');
+test('privacy page is explicitly updated for V40', async () => {
+  const privacy = await read('privacy.html');
+  assert.match(privacy, /V40\.0/);
+  assert.match(privacy, /Google et ses pages de connexion/);
 });
 
 test('V39 integration preserves existing application modules, pack and the 21-app catalog', async () => {

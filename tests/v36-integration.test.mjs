@@ -7,15 +7,15 @@ import { fileURLToPath } from 'node:url';
 const read = relative => readFile(fileURLToPath(new URL(`../${relative}`, import.meta.url)), 'utf8');
 const sha256 = value => createHash('sha256').update(value).digest('hex');
 
-test('V36 reste le moteur historique et V39 est la version active du bureau', async () => {
+test('V36 reste le moteur historique et V40 est la version active du bureau', async () => {
   const app = await read('app.js');
   const html = await read('index.html');
   const manifest = JSON.parse(await read('manifest.webmanifest'));
   const module = await read('assets/v36-workspace.js');
   assert.match(app, /JACOPO_V36_VERSION/);
   assert.match(app, /root\.dataset\.jacopoVersion=JACOPO_V39_VERSION/);
-  assert.match(html, /Jacopo OS Portal — V39 Golden Gate/);
-  assert.equal(manifest.name, 'Jacopo OS Portal V39');
+  assert.match(html, /Jacopo OS Portal — V40 Golden Gate/);
+  assert.equal(manifest.name, 'Jacopo OS Portal V40');
   assert.equal(manifest.lang, 'fr-FR');
   assert.match(module, /jacopo-os-v36-shell/);
   const current = await read('assets/v37-workspace.js');
@@ -50,23 +50,23 @@ test('V36 n’utilise aucun service externe ni nouvelle bibliothèque', async ()
   assert.match(notices, /V38 n’ajoute aucune bibliothèque tierce/);
 });
 
-test('les ressources héritées restent versionnées et le shell actif utilise v=39.0', async () => {
+test('les ressources héritées restent versionnées et le shell actif utilise v=40.0', async () => {
   const html = await read('index.html');
   const privacy = await read('privacy.html');
   const app = await read('app.js');
   assert.match(html, /assets\/v36-golden-gate\.css\?v=39\.0/);
   assert.match(html, /assets\/v37-golden-gate\.css\?v=39\.0/);
-  assert.match(html, /app\.js\?v=39\.0/);
-  assert.match(html, /manifest\.webmanifest\?v=39\.0/);
+  assert.match(html, /app\.js\?v=40\.0/);
+  assert.match(html, /manifest\.webmanifest\?v=40\.0/);
   assert.match(privacy, /styles\.css\?v=38\.0/);
-  assert.match(app, /service-worker\.js\?v=39\.0/);
+  assert.match(app, /service-worker\.js\?v=40\.0/);
   assert.match(app, /v36-workspace\.js\?v=36\.0/);
   assert.match(app, /v37-workspace\.js\?v=37\.0/);
 });
 
 test('Service Worker V37 précache les ressources de la version et les modules hérités sans doublon', async () => {
   const sw = await read('service-worker.js');
-  assert.match(sw, /const VERSION='jacopo-os-v39-shell'/);
+  assert.match(sw, /const VERSION='jacopo-os-v40-shell'/);
   assert.match(sw, /assets\/v36-workspace\.js\?v=36\.0/);
   assert.match(sw, /assets\/v37-workspace\.js\?v=37\.0/);
   assert.match(sw, /assets\/v36-golden-gate\.css\?v=39\.0/);

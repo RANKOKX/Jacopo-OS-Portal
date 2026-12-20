@@ -15,7 +15,7 @@ const protectedHashes = {
   'storage.rules': '7b1631366b223793c28655dd7c30428af10c33dc92d77684fa902679f03937c8'
 };
 
-test('la version active V39 est cohérente entre application, HTML, manifeste et cache', async () => {
+test('la version active V40 est cohérente entre application, HTML, manifeste et cache', async () => {
   const [app, html, manifestText, sw, module] = await Promise.all([
     read('app.js'), read('index.html'), read('manifest.webmanifest'), read('service-worker.js'), read('assets/v38-workspace.js')
   ]);
@@ -23,10 +23,10 @@ test('la version active V39 est cohérente entre application, HTML, manifeste et
   assert.match(app, /JACOPO_V39_VERSION/);
   assert.match(app, /root\.dataset\.jacopoVersion=JACOPO_V39_VERSION/);
   assert.match(app, /root\.dataset\.jacopoCache=JACOPO_V39_CACHE/);
-  assert.match(html, /Jacopo OS Portal — V39 Golden Gate/);
-  assert.equal(manifest.name, 'Jacopo OS Portal V39');
+  assert.match(html, /Jacopo OS Portal — V40 Golden Gate/);
+  assert.equal(manifest.name, 'Jacopo OS Portal V40');
   assert.equal(manifest.lang, 'fr-FR');
-  assert.match(sw, /const VERSION='jacopo-os-v39-shell'/);
+  assert.match(sw, /const VERSION='jacopo-os-v40-shell'/);
   assert.match(module, /38\.0\.0/);
 });
 
@@ -109,7 +109,7 @@ test('le Service Worker précache les nouvelles ressources et les dépendances h
   assert.ok(paths.includes('./assets/v37-workspace.js?v=37.0'));
   assert.ok(paths.includes('./assets/v36-workspace.js?v=36.0'));
   assert.equal(paths.length, new Set(paths).size);
-  assert.match(sw, /const VERSION='jacopo-os-v39-shell'/);
+  assert.match(sw, /const VERSION='jacopo-os-v40-shell'/);
 });
 
 test('Firebase, Google Drive et les règles restent identiques à la base V37', async () => {
@@ -126,7 +126,7 @@ test('privacy, Dock fixe, fonds/crédits et documentation V38 restent présents'
   assert.match(privacy, /Service Worker V38/);
   assert.match(privacy, /Filtres du Tableur V38/);
   assert.match(privacy, /drive\.file/);
-  assert.match(readme, /filtres avancés non destructifs/i);
+  assert.match(readme, /Filtres avancés non destructifs/i);
   assert.match(notices, /V38 n’ajoute aucune bibliothèque tierce/);
 });
 
@@ -143,7 +143,7 @@ test('le manifeste historique V38 conserve ses 189 entrées et les empreintes de
   assert.equal(modified.length, 12);
   assert.equal(unchanged.length, 171);
   const updatedByV39 = new Set([
-    'README.md', 'THIRD_PARTY_NOTICES.md', 'app.js', 'index.html', 'manifest.webmanifest',
+    'README.md', 'THIRD_PARTY_NOTICES.md', 'app.js', 'index.html', 'manifest.webmanifest', 'privacy.html',
     'service-worker.js', 'tests/v33-integration.test.mjs', 'tests/v34-integration.test.mjs',
     'tests/v35-integration.test.mjs', 'tests/v36-integration.test.mjs', 'tests/v37-integration.test.mjs',
     'tests/v38-integration.test.mjs'
@@ -152,5 +152,6 @@ test('le manifeste historique V38 conserve ses 189 entrées et les empreintes de
     if (path === 'V38_FILE_MANIFEST.txt' || updatedByV39.has(path)) continue;
     assert.equal(sha256(await readBytes(path)), expected, `empreinte du manifeste V38 incorrecte : ${path}`);
   }
-  assert.equal(sha256(await readBytes('privacy.html')), 'ee6431f58f3adf24b77acf4230471e55a22f171faeca93014633293b13f71353', 'privacy.html doit rester strictement identique à V38');
+  assert.match(await read('privacy.html'), /Dernière mise à jour : 20 décembre 2026 — V40\.0/);
+  assert.match(await read('privacy.html'), /Google et ses pages de connexion/);
 });

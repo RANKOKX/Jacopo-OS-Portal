@@ -18,8 +18,8 @@ test('V37 renouvelle la version de cache et précache les modules V35/V36 à leu
   const html = await read('index.html');
   const sw = await read('service-worker.js');
   assert.match(html, /v37-golden-gate\.css\?v=39\.0/);
-  assert.match(html, /app\.js\?v=39\.0/);
-  assert.match(sw, /jacopo-os-v39-shell/);
+  assert.match(html, /app\.js\?v=40\.0/);
+  assert.match(sw, /jacopo-os-v40-shell/);
   assert.match(sw, /v35-workspace\.js\?v=35\.0/);
   assert.match(sw, /v36-workspace\.js\?v=36\.0/);
 });
