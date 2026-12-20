@@ -1,9 +1,96 @@
-# Jacopo OS Portal — V35.0
+# Jacopo OS Portal — V36.0
 
 Jacopo OS Portal est un bureau web personnel en français, publié comme site statique GitHub Pages. L’interface suit la direction Golden Gate / Liquid Glass : la translucidité est réservée aux contrôles et surfaces système ; les documents et contenus des applications demeurent opaques et lisibles.
 
+## Livraison V36 — version actuelle
 
-## Livraison V35 — version actuelle
+- Site : https://rankokx.github.io/Jacopo-OS-Portal/
+- Dépôt : `RANKOKX/Jacopo-OS-Portal`
+- Publication : GitHub Pages, site statique HTTPS, sans build
+- Version : `36.0.0`
+- Cache PWA : `jacopo-os-v36-shell`
+- Paramètre actif du shell : `v=36.0`
+- Base : archive publiée `jacopo-os-portal-v35-current.zip`
+
+La V36 conserve les applications, le Pack, le Shop, les widgets, les applications installées, les fonds d’écran et leurs crédits, le mot de passe local existant, les fenêtres, le Dock fixe en bas et les fonctions cloud/PWA de la V35. L’authentification Google/Firebase multi-utilisateur, les documents Firestore sous `users/{uid}` et le stockage des fichiers dans le Drive personnel avec le scope `drive.file` ne sont pas modifiés. Aucun service Firebase Blaze, paiement, scope OAuth élargi ou compte de service n’est ajouté.
+
+Les quatre fichiers sensibles `firebase-config.js`, `google-drive-config.js`, `firestore.rules` et `storage.rules` sont conservés octet par octet par rapport à l’archive V35 fournie. `privacy.html` est conservé et actualisé. Le Dock reste forcé en bas ; aucune commande V36 ne le repositionne.
+
+### Nouveautés V36 — Tableur : tri avancé
+
+Le bouton de tri historique est remplacé par **Tri avancé…**, qui ouvre un dialogue dédié :
+
+- Choix de la colonne à trier, avec son adresse (A, B, C…) et le nom de l’en-tête.
+- Ordre croissant ou décroissant.
+- Type automatique, texte, nombre ou date.
+- Option pour conserver la première ligne comme en-tête.
+- Les cellules vides restent à la fin, y compris en ordre décroissant.
+- Le tri est stable : les lignes ayant la même valeur gardent leur ordre relatif initial.
+- Les lignes sont déplacées en bloc ; les styles de cellule et les validations de données Jacopo sont remappés vers leurs nouvelles lignes.
+- Les formules sont réécrites lors du déplacement : les références relatives suivent la ligne et les références absolues restent fixes.
+
+Le mode numérique reconnaît les nombres, espaces de groupement français, virgules décimales, symboles usuels de devise et pourcentages. Le mode date reconnaît les dates ISO, les dates françaises `JJ/MM/AAAA` et les numéros de série date du classeur. En mode automatique, une colonne n’est classée numérique ou date que si toutes ses valeurs non vides sont reconnues comme telles ; sinon elle est triée comme du texte avec la collation française et l’ordre naturel des nombres dans les libellés (`Article 2` avant `Article 10`). Les valeurs non reconnues en mode numérique/date et les cellules vides sont conservées en bas de liste.
+
+Le tri agit sur les lignes utilisées de la feuille active (maximum 10 000 lignes et 200 colonnes). Il utilise l’historique Annuler/Rétablir du classeur et le mécanisme de sauvegarde existant. Le calcul du tri est local ; les modifications peuvent ensuite être synchronisées par les mécanismes de sauvegarde déjà configurés, comme les autres modifications du classeur.
+
+### Installation V36 sur GitHub Pages
+
+1. Décompresser le ZIP à la racine du dépôt `RANKOKX/Jacopo-OS-Portal`, sans créer de sous-dossier.
+2. Dans un dépôt déjà configuré, ne pas écraser `firebase-config.js`, `google-drive-config.js`, `firestore.rules` ni `storage.rules` : conserver les copies déjà présentes dans le dépôt. Les quatre fichiers sont identiques à ceux de l’archive V35 fournie, mais la configuration de production doit rester celle de ton dépôt.
+3. Garder `index.html` à la racine et publier via GitHub Pages en HTTPS. Aucun build npm, secret supplémentaire, plan Blaze ni nouveau scope n’est requis.
+4. Après le déploiement, recharger complètement le site. Le Service Worker V36 utilise `jacopo-os-v36-shell`. Les ressources principales utilisent `v=36.0`. Les modules hérités continuent d’utiliser leurs URLs versionnées V35, V34 et V33 ; elles sont précachées par le nouveau shell.
+5. Tester avec de vrais comptes séparés la connexion Google, l’isolation Firestore et la sauvegarde Drive. Le contrôle local ne valide pas les paramètres de production OAuth/Firebase.
+
+### Tests V36 et auto-contrôle
+
+Depuis la racine du projet, relancer :
+
+```sh
+node --test tests/*.test.mjs
+find . -type f \( -name '*.js' -o -name '*.mjs' \) -print0 | xargs -0 -n1 node --check
+```
+
+Les tests V36 couvrent l’analyse numérique française, les dates ISO/françaises et sérielles, l’inspection des zones utilisées, le tri texte/nombre/date, la détection automatique, l’ordre croissant/décroissant, la stabilité, les cellules vides et valeurs non reconnues, les références relatives/absolues, les limites de sécurité et le branchement UI/PWA. Les tests hérités V13–V35 restent exécutés.
+
+Dernier auto-contrôle local sur l’archive extraite : **536 tests Node réussis sur 536**, **59 fichiers JavaScript/MJS** acceptés par `node --check`, **29 feuilles CSS** sans erreur de parsing, **150 ressources précachées** servies en HTTP 200, zéro référence locale HTML manquante, zéro import ES module relatif manquant et zéro doublon dans la liste du Service Worker. L’archive finale a ensuite été testée, extraite dans un dossier vierge et retestée.
+
+### Portée réelle et limites connues
+
+Jacopo OS Portal reste une suite web personnelle et non une copie complète de macOS ou de Microsoft Office. Le Tableur reste un sous-ensemble des fonctionnalités Excel. Le tri V36 ne propose pas encore le tri multi-clés, les listes personnalisées, les tris partiels arbitraires par plage ou un mode de tri spécifique aux langues autres que le français. Les dates textuelles autres que les formats reconnus peuvent être triées comme du texte si le mode automatique est choisi ; en mode date explicite, les valeurs non reconnues sont placées après les dates valides. Les formules déplacées à l’intérieur de la zone triée voient leurs références relatives ajustées ; les formules situées hors de cette zone qui pointent vers des lignes triées ne sont pas automatiquement réécrites. Les formats complexes stockés hors des styles/validations par cellule ne sont pas transformés en nouvelles règles de tri.
+
+Le rendu interactif sous Safari/Chrome/Firefox, GPU et 60 FPS n’est pas certifié par les tests Node/HTTP. Aucun scénario OAuth/Firebase/Drive multi-comptes de production ni essai d’import/export par Microsoft Excel/LibreOffice n’est revendiqué comme exécuté.
+
+### Fichiers V36 ajoutés
+
+```text
+assets/v36-workspace.js
+assets/v36-golden-gate.css
+tests/v36-workspace.test.mjs
+tests/v36-integration.test.mjs
+V36_CHECKLIST.md
+V36_FILE_MANIFEST.txt
+```
+
+### Fichiers V36 modifiés
+
+```text
+README.md
+THIRD_PARTY_NOTICES.md
+app.js
+index.html
+manifest.webmanifest
+privacy.html
+service-worker.js
+tests/v33-integration.test.mjs
+tests/v34-integration.test.mjs
+tests/v35-integration.test.mjs
+```
+
+La checklist et le manifeste incluent le décompte final, la liste complète des fichiers, le statut de chaque fichier et les empreintes SHA-256.
+
+---
+
+## Historique — livraison V35
 
 - Site : https://rankokx.github.io/Jacopo-OS-Portal/
 - Dépôt : `RANKOKX/Jacopo-OS-Portal`

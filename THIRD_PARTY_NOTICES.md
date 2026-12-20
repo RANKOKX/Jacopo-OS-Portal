@@ -159,3 +159,9 @@ La V30 n’ajoute aucune bibliothèque tierce, police, API distante ou dépendan
 ## Jacopo OS Portal V35 — nouveaux fichiers et licences
 
 `assets/v35-workspace.js`, `assets/v35-golden-gate.css`, `tests/v35-workspace.test.mjs` et `tests/v35-integration.test.mjs` sont des ajouts originaux Jacopo OS. Les outils de plage utilisent les API JavaScript natives (`Blob`, `URL`, presse-papiers du navigateur et DOM) ainsi que l’API `fillRange` du classeur déjà présente. Aucun paquet, CDN, police, API distante, permission OAuth, scope Google Drive ou service payant supplémentaire n’est ajouté. Les tests s’appuient sur les modules intégrés `node:test`, `node:assert/strict` et `node:fs/promises`. Les bibliothèques et licences héritées restent inchangées.
+
+## Ajouts V36
+
+- `assets/v36-workspace.js`, `assets/v36-golden-gate.css` et `tests/v36-workspace.test.mjs` sont des créations originales de Jacopo OS. Le tri avancé utilise les fonctions JavaScript natives (`Array`, `Intl.Collator`, `Date`, `Number`) et le moteur de classeur existant.
+- La V36 n’ajoute aucune bibliothèque tierce, police, CDN, API distante, clé, permission OAuth, scope Google Drive ou service payant.
+- Les tests V36 utilisent uniquement `node:test`, `node:assert/strict` et les modules Node intégrés.
