@@ -1,0 +1,38 @@
+/* Jacopo OS Portal V25 — identité visuelle des fonctions à critères multiples. */
+.v25-workspace .v20-formula-meta small.v25-criteria-category {
+  justify-self: start;
+  width: fit-content;
+  padding: 3px 8px;
+  border: 1px solid #8fc7bd;
+  border-radius: 999px;
+  color: #155e52;
+  background: #e6f5f1;
+  font-weight: 720;
+}
+.v25-workspace .v20-formula-row:focus-within {
+  outline: 2px solid var(--accent, #0a84ff);
+  outline-offset: 2px;
+}
+.v25-workspace .v20-formula-note {
+  line-height: 1.65;
+}
+body.dark-ui .v20-formula-meta small.v25-criteria-category,
+:root.v25-workspace[data-appearance="dark"] .v20-formula-meta small.v25-criteria-category {
+  border-color: #397f73;
+  color: #c9f2e8;
+  background: #173a35;
+}
+@media (forced-colors: active) {
+  .v25-workspace .v20-formula-meta small.v25-criteria-category {
+    border: 1px solid ButtonText;
+    color: CanvasText;
+    background: Canvas;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .v25-workspace .v20-formula-row,
+  .v25-workspace .v20-formula-meta small.v25-criteria-category {
+    transition: none !important;
+    animation: none !important;
+  }
+}
