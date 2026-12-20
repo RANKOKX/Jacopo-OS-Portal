@@ -1,0 +1,38 @@
+/* Jacopo OS Portal V24 — repères visuels des fonctions de classement. */
+.v24-workspace .v20-formula-meta small.v24-ranking-category {
+  justify-self: start;
+  width: fit-content;
+  padding: 3px 7px;
+  border: 1px solid #c5b4df;
+  border-radius: 999px;
+  color: #49316f;
+  background: #f0e9fb;
+  font-weight: 720;
+}
+.v24-workspace .v20-formula-row:focus-within {
+  outline: 2px solid var(--accent, #0a84ff);
+  outline-offset: 2px;
+}
+.v24-workspace .v20-formula-note {
+  line-height: 1.6;
+}
+body.dark-ui .v20-formula-meta small.v24-ranking-category,
+:root.v24-workspace[data-appearance="dark"] .v20-formula-meta small.v24-ranking-category {
+  border-color: #725a99;
+  color: #e4d7fb;
+  background: #302544;
+}
+@media (forced-colors: active) {
+  .v24-workspace .v20-formula-meta small.v24-ranking-category {
+    border: 1px solid ButtonText;
+    color: CanvasText;
+    background: Canvas;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .v24-workspace .v20-formula-row,
+  .v24-workspace .v20-formula-meta small.v24-ranking-category {
+    transition: none !important;
+    animation: none !important;
+  }
+}
