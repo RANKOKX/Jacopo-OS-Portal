@@ -56,8 +56,8 @@ export function parseSrtDocument(source) {
   const raw = String(source ?? '').replace(/^\uFEFF/, '').replace(/\r/g, '').trim();
   if (!raw) return [];
   const entries = [];
-  for (const block of raw.split(/\n\s*\n/)) {
-    const lines = block.split('\n');
+  for (const block of raw.split(/\u000A\s*\u000A/)) {
+    const lines = block.split('\u000A');
     const timeLine = lines.find(line => line.includes('-->'));
     if (!timeLine) continue;
     const match = timeLine.match(/(\d{2,}:\d{2}:\d{2}[,.]\d{3})\s+-->\s+(\d{2,}:\d{2}:\d{2}[,.]\d{3})/);
@@ -65,7 +65,7 @@ export function parseSrtDocument(source) {
     const start = srtTimeToSeconds(match[1]);
     const end = srtTimeToSeconds(match[2]);
     const timeIndex = lines.indexOf(timeLine);
-    const text = lines.slice(timeIndex + 1).join('\n').trim();
+    const text = lines.slice(timeIndex + 1).join('\u000A').trim();
     if (start === null || end === null || end <= start || !text) continue;
     entries.push({ start, end, text: text.slice(0, 500) });
     if (entries.length >= 100) break;
@@ -86,7 +86,7 @@ export function buildSrtDocument(entries) {
       if (!Number.isFinite(start) || !Number.isFinite(end) || start < 0 || end <= start || !text) {
         throw new Error(`Le sous-titre ${index + 1} contient des horaires ou un texte invalides.`);
       }
-      return `${index + 1}\n${secondsToSrtTime(start)} --> ${secondsToSrtTime(end)}\n${text.replace(/-->/g, '→').slice(0, 500)}`;
+      return `${index + 1}\u000A${secondsToSrtTime(start)} --> ${secondsToSrtTime(end)}\u000A${text.replace(/-->/g, '→').slice(0, 500)}`;
     })
-    .join('\n\n') + '\n';
+    .join('\u000A\u000A') + '\u000A';
 }

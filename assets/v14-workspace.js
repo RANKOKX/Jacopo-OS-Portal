@@ -169,7 +169,7 @@ export function decodeJacopoSheetMetadataV14(raw, sheetCount = 1) {
 
 export function detectDelimitedTextV14(input, candidates = [',', ';', '\t']) {
   const text = String(input ?? '').replace(/^\uFEFF/, '');
-  const choices = candidates.map(value => String(value).slice(0, 1)).filter(value => value && !['"', '\r', '\n'].includes(value));
+  const choices = candidates.map(value => String(value).slice(0, 1)).filter(value => value && !['"', '\r', '\u000A'].includes(value));
   const counts = new Map(choices.map(value => [value, 0]));
   let quoted = false;
   for (let index = 0; index < text.length; index++) {
@@ -177,7 +177,7 @@ export function detectDelimitedTextV14(input, candidates = [',', ';', '\t']) {
     if (char === '"') {
       if (quoted && text[index + 1] === '"') { index++; continue; }
       quoted = !quoted;
-    } else if (!quoted && (char === '\n' || char === '\r')) break;
+    } else if (!quoted && (char === '\u000A' || char === '\r')) break;
     else if (!quoted && counts.has(char)) counts.set(char, counts.get(char) + 1);
   }
   return choices.sort((a, b) => counts.get(b) - counts.get(a) || [ ';', ',', '\t' ].indexOf(a) - [ ';', ',', '\t' ].indexOf(b))[0] || ';';
@@ -187,7 +187,7 @@ export function parseDelimitedTextV14(input, delimiter = ';', options = {}) {
   const text = String(input ?? '').replace(/^\uFEFF/, '');
   if (new TextEncoder().encode(text).length > MAX_CSV_BYTES) throw new RangeError('Le fichier CSV dépasse 12 Mo.');
   const separator = String(delimiter || ';').slice(0, 1);
-  if (!separator || separator === '"' || separator === '\r' || separator === '\n') throw new TypeError('Séparateur CSV invalide.');
+  if (!separator || separator === '"' || separator === '\r' || separator === '\u000A') throw new TypeError('Séparateur CSV invalide.');
   const maxRows = Math.max(1, Math.min(10000, Number(options.maxRows) || 10000));
   const maxColumns = Math.max(1, Math.min(200, Number(options.maxColumns) || 200));
   const rows = [];
@@ -209,8 +209,8 @@ export function parseDelimitedTextV14(input, delimiter = ';', options = {}) {
     }
     if (quoteClosed) {
       if (char === separator) { pushField(); continue; }
-      if (char === '\n' || char === '\r') {
-        if (char === '\r' && text[index + 1] === '\n') index++;
+      if (char === '\u000A' || char === '\r') {
+        if (char === '\r' && text[index + 1] === '\u000A') index++;
         pushRow(); continue;
       }
       throw new SyntaxError('Le fichier CSV contient du texte après un champ entre guillemets.');
@@ -219,8 +219,8 @@ export function parseDelimitedTextV14(input, delimiter = ';', options = {}) {
       if (field.length !== 0) throw new SyntaxError('Guillemet inattendu dans un champ CSV non entre guillemets.');
       quoted = true;
     } else if (char === separator) pushField();
-    else if (char === '\n' || char === '\r') {
-      if (char === '\r' && text[index + 1] === '\n') index++;
+    else if (char === '\u000A' || char === '\r') {
+      if (char === '\r' && text[index + 1] === '\u000A') index++;
       pushRow();
     } else field += char;
   }
@@ -243,11 +243,11 @@ export function serializeDelimitedTextV14(rows, delimiter = ';', options = {}) {
     let text = value === null || value === undefined ? '' : String(value);
     if (options.safeForSpreadsheet) {
       const numericLiteral = /^-?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?$/.test(text);
-      if (/^[\t\r\n ]*[=+\-@]/.test(text) && !numericLiteral) text = `'${text}`;
+      if (/^[\t\r\u000A ]*[=+\-@]/.test(text) && !numericLiteral) text = `'${text}`;
     }
     return `"${text.replace(/"/g, '""')}"`;
   }).join(separator));
-  return `${options.bom ? '\uFEFF' : ''}${lines.join('\r\n')}`;
+  return `${options.bom ? '\uFEFF' : ''}${lines.join('\r\u000A')}`;
 }
 
 export function buildSheetMetadataV14FromLegacy(meta, sheetIndex, sheetCount) {
