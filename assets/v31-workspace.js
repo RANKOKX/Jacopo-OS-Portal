@@ -1,7 +1,7 @@
 import {
   JACOPO_V30_FORMULA_GUIDE,
   jacopoFormulaToExcelV30
-} from './v30-workspace.js?v=31.0';
+} from './v30-workspace.js?v=32.0';
 
 export const JACOPO_V31_VERSION = '31.0.0';
 export const JACOPO_V31_CACHE = 'jacopo-os-v31-shell';

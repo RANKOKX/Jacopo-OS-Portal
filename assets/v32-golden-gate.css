@@ -1,0 +1,27 @@
+/* Jacopo OS Portal V32 — logique avancée du Tableur. */
+.v32-logic-advanced-category{
+ color:var(--gg-accent,#0a84ff);
+ font-weight:800;
+ letter-spacing:.012em;
+}
+.v32-workspace .v20-formula-row[data-category="Logique avancée"]{
+ border-inline-start:3px solid var(--gg-accent,#0a84ff);
+ background:var(--gg-surface,#fff);
+ color:var(--gg-text,#172033);
+}
+.v32-workspace .v20-formula-row[data-category="Logique avancée"]:focus-within{
+ outline:2px solid var(--gg-accent,#0a84ff);
+ outline-offset:2px;
+}
+.v32-workspace .v20-formula-meta code{
+ color:var(--gg-text,#172033);
+ background:var(--gg-surface-secondary,#f3f5f8);
+}
+@media (forced-colors:active){
+ .v32-logic-advanced-category{color:CanvasText;}
+ .v32-workspace .v20-formula-row[data-category="Logique avancée"]{border-inline-start-color:Highlight;}
+ .v32-workspace .v20-formula-row[data-category="Logique avancée"]:focus-within{outline:2px solid Highlight;}
+}
+@media (prefers-reduced-motion:reduce){
+ .v32-workspace .v20-formula-row{scroll-behavior:auto;transition:none;}
+}
