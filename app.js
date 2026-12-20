@@ -1,21 +1,22 @@
-import { firebaseConfig, firebaseConfigured } from './firebase-config.js?v=33.0';
-import { GOOGLE_DRIVE_CLIENT_ID } from './google-drive-config.js?v=33.0';
-import { JACOPO_META_SHEET, encodeJacopoSheetMetadata, decodeJacopoSheetMetadata, secondsToSrtTime, parseSrtDocument, buildSrtDocument } from './assets/v12-document-formats.js?v=33.0';
-import { encodeJacopoSheetMetadataV13, decodeJacopoSheetMetadataV13, normalizeJacopoWorkbookProjectV13, evaluateJacopoFormulaV13, jacopoFormulaToExcelV13 } from './assets/v13-workspace.js?v=33.0';
-import { encodeJacopoSheetMetadataV14, decodeJacopoSheetMetadataV14, normalizeJacopoWorkbookProjectV14, workbookProjectToLegacyV14, parseDelimitedTextV14, serializeDelimitedTextV14, detectDelimitedTextV14 } from './assets/v14-workspace.js?v=33.0';
-import { encodeJacopoSheetMetadataV15, decodeJacopoSheetMetadataV15, normalizeJacopoWorkbookProjectV15, normalizeJacopoDeckProjectV15, normalizeJacopoCaptionProjectV15, sanitizeConditionalRulesV15, evaluateConditionalRuleV15, evaluateJacopoFormulaV15, jacopoFormulaToExcelV15 } from './assets/v15-workspace.js?v=33.0';
-import { normalizeWorkspaceRecentsV16, recordWorkspaceRecentV16, searchWorkspaceItemsV16, parseCellAddressV16, translateFormulaReferencesV16 } from './assets/v16-workspace.js?v=33.0';
-import { JACOPO_V17_VERSION, V17_APPLICATIONS, normalizeWorkspaceCommandsV17, searchWorkspaceCommandsV17, formatWorkspaceDiagnosticsV17 } from './assets/v17-workspace.js?v=33.0';
-import { JACOPO_V18_VERSION, V18_SHEET_MAX_ROWS, V18_SHEET_MAX_COLUMNS, searchWorkspaceCommandsV18, getSheetViewportV18, getSheetPageForCellV18, sheetColumnLabelV18 } from './assets/v18-workspace.js?v=33.0';
-import { JACOPO_V19_VERSION, evaluateJacopoFormulaV19, resolveWorkspaceShortcutV19, workspaceShortcutCatalogV19, jacopoFormulaToExcelV19 } from './assets/v19-workspace.js?v=33.0';
-import { JACOPO_V20_VERSION, evaluateJacopoFormulaV20, jacopoFormulaToExcelV20 } from './assets/v20-workspace.js?v=33.0';
-import { JACOPO_V27_VERSION, JACOPO_V27_FORMULA_GUIDE, evaluateJacopoFormulaV27, jacopoFormulaToExcelV27 } from './assets/v27-workspace.js?v=33.0';
-import { JACOPO_V28_VERSION } from './assets/v28-workspace.js?v=33.0';
-import { JACOPO_V29_VERSION } from './assets/v29-workspace.js?v=33.0';
-import { JACOPO_V30_VERSION, evaluateJacopoFormulaV30, formatJacopoDateSerialV30 } from './assets/v30-workspace.js?v=33.0';
-import { JACOPO_V31_VERSION, JACOPO_V31_FORMULA_GUIDE, evaluateJacopoFormulaV31, jacopoFormulaToExcelV31 } from './assets/v31-workspace.js?v=33.0';
-import { JACOPO_V32_VERSION } from './assets/v32-workspace.js?v=33.0';
-import { JACOPO_V33_VERSION, JACOPO_V33_FORMULA_GUIDE, evaluateJacopoFormulaV33, jacopoFormulaToExcelV33 } from './assets/v33-workspace.js?v=33.0';
+import { firebaseConfig, firebaseConfigured } from './firebase-config.js?v=34.0';
+import { GOOGLE_DRIVE_CLIENT_ID } from './google-drive-config.js?v=34.0';
+import { JACOPO_META_SHEET, encodeJacopoSheetMetadata, decodeJacopoSheetMetadata, secondsToSrtTime, parseSrtDocument, buildSrtDocument } from './assets/v12-document-formats.js?v=34.0';
+import { encodeJacopoSheetMetadataV13, decodeJacopoSheetMetadataV13, normalizeJacopoWorkbookProjectV13, evaluateJacopoFormulaV13, jacopoFormulaToExcelV13 } from './assets/v13-workspace.js?v=34.0';
+import { encodeJacopoSheetMetadataV14, decodeJacopoSheetMetadataV14, normalizeJacopoWorkbookProjectV14, workbookProjectToLegacyV14, parseDelimitedTextV14, serializeDelimitedTextV14, detectDelimitedTextV14 } from './assets/v14-workspace.js?v=34.0';
+import { encodeJacopoSheetMetadataV15, decodeJacopoSheetMetadataV15, normalizeJacopoWorkbookProjectV15, normalizeJacopoDeckProjectV15, normalizeJacopoCaptionProjectV15, sanitizeConditionalRulesV15, evaluateConditionalRuleV15, evaluateJacopoFormulaV15, jacopoFormulaToExcelV15 } from './assets/v15-workspace.js?v=34.0';
+import { normalizeWorkspaceRecentsV16, recordWorkspaceRecentV16, searchWorkspaceItemsV16, parseCellAddressV16, translateFormulaReferencesV16 } from './assets/v16-workspace.js?v=34.0';
+import { JACOPO_V17_VERSION, V17_APPLICATIONS, normalizeWorkspaceCommandsV17, searchWorkspaceCommandsV17, formatWorkspaceDiagnosticsV17 } from './assets/v17-workspace.js?v=34.0';
+import { JACOPO_V18_VERSION, V18_SHEET_MAX_ROWS, V18_SHEET_MAX_COLUMNS, searchWorkspaceCommandsV18, getSheetViewportV18, getSheetPageForCellV18, sheetColumnLabelV18 } from './assets/v18-workspace.js?v=34.0';
+import { JACOPO_V19_VERSION, evaluateJacopoFormulaV19, resolveWorkspaceShortcutV19, workspaceShortcutCatalogV19, jacopoFormulaToExcelV19 } from './assets/v19-workspace.js?v=34.0';
+import { JACOPO_V20_VERSION, evaluateJacopoFormulaV20, jacopoFormulaToExcelV20 } from './assets/v20-workspace.js?v=34.0';
+import { JACOPO_V27_VERSION, JACOPO_V27_FORMULA_GUIDE, evaluateJacopoFormulaV27, jacopoFormulaToExcelV27 } from './assets/v27-workspace.js?v=34.0';
+import { JACOPO_V28_VERSION } from './assets/v28-workspace.js?v=34.0';
+import { JACOPO_V29_VERSION } from './assets/v29-workspace.js?v=34.0';
+import { JACOPO_V30_VERSION, evaluateJacopoFormulaV30, formatJacopoDateSerialV30 } from './assets/v30-workspace.js?v=34.0';
+import { JACOPO_V31_VERSION, JACOPO_V31_FORMULA_GUIDE, evaluateJacopoFormulaV31, jacopoFormulaToExcelV31 } from './assets/v31-workspace.js?v=34.0';
+import { JACOPO_V32_VERSION } from './assets/v32-workspace.js?v=34.0';
+import { JACOPO_V33_VERSION, JACOPO_V33_FORMULA_GUIDE, evaluateJacopoFormulaV33, jacopoFormulaToExcelV33 } from './assets/v33-workspace.js?v=34.0';
+import { JACOPO_V34_VERSION, JACOPO_V34_FORMULA_GUIDE, evaluateJacopoFormulaV34, jacopoFormulaToExcelV34 } from './assets/v34-workspace.js?v=34.0';
 
 const $ = (id) => document.getElementById(id);
 const state = {
@@ -1096,16 +1097,16 @@ async function v6RenderSheet(target,extra={}){
  target.querySelector('[data-v6-action="new"]').onclick=()=>{grid=Array.from({length:20},()=>Array(10).fill(''));name='Sans titre.xlsx';nameInput.value=name;draw();};
  target.querySelector('[data-v6-action="open"]').onclick=()=>file.click();
  file.onchange=async e=>{const f=e.target.files?.[0];if(!f)return;name=f.name;nameInput.value=name;try{if(/\.csv$/i.test(f.name)){const text=await f.text();grid=text.split(/\r?\x0a/).map(line=>line.split(','));}else{const x=await v6LoadLib('xlsx'),wb=x.read(await f.arrayBuffer(),{type:'array'});grid=x.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{header:1,defval:''});}draw();}catch(err){notify('Ouverture tableur',err.message,'error');}};
- target.querySelector('[data-v6-action="save"]').onclick=async()=>{try{const x=await v6LoadLib('xlsx'),wb=x.utils.book_new(),ws=x.utils.aoa_to_sheet(grid);grid.forEach((row,r)=>row.forEach((v,c)=>{if(typeof v==='string'&&v.startsWith('=')){const addr=x.utils.encode_cell({r,c});ws[addr]={t:'n',f:jacopoFormulaToExcelV33(v)};}}));x.utils.book_append_sheet(wb,ws,'Feuille 1');const out=x.write(wb,{bookType:'xlsx',type:'array'});const blob=new Blob([out],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});savedDriveId=await v6DriveSave(name,blob,blob.type,savedDriveId);status.textContent='Enregistré dans Drive';notify('Jacopo Tableur','Classeur enregistré.','success');}catch(e){status.textContent='Non enregistré';notify('Jacopo Tableur',e.message,'error');}};
+ target.querySelector('[data-v6-action="save"]').onclick=async()=>{try{const x=await v6LoadLib('xlsx'),wb=x.utils.book_new(),ws=x.utils.aoa_to_sheet(grid);grid.forEach((row,r)=>row.forEach((v,c)=>{if(typeof v==='string'&&v.startsWith('=')){const addr=x.utils.encode_cell({r,c});ws[addr]={t:'n',f:jacopoFormulaToExcelV34(v)};}}));x.utils.book_append_sheet(wb,ws,'Feuille 1');const out=x.write(wb,{bookType:'xlsx',type:'array'});const blob=new Blob([out],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});savedDriveId=await v6DriveSave(name,blob,blob.type,savedDriveId);status.textContent='Enregistré dans Drive';notify('Jacopo Tableur','Classeur enregistré.','success');}catch(e){status.textContent='Non enregistré';notify('Jacopo Tableur',e.message,'error');}};
  target.querySelector('[data-sheet-copy-file]').onclick=()=>{const copyName=prompt('Nom de la copie',name.replace(/\.[^.]+$/,'')+' - copie.xlsx');if(copyName){name=copyName;nameInput.value=name;savedDriveId=null;target.querySelector('[data-v6-action="save"]').click();}};
- target.querySelector('[data-v6-action="xlsx"]').onclick=async()=>{try{const x=await v6LoadLib('xlsx'),wb=x.utils.book_new(),ws=x.utils.aoa_to_sheet(grid);grid.forEach((row,r)=>row.forEach((v,c)=>{if(typeof v==='string'&&v.startsWith('=')){const addr=x.utils.encode_cell({r,c});ws[addr]={t:'n',f:jacopoFormulaToExcelV33(v)};}}));x.utils.book_append_sheet(wb,ws,'Feuille 1');v6Download(new Blob([x.write(wb,{bookType:'xlsx',type:'array'})]),name.replace(/\.[^.]+$/,'')+'.xlsx');}catch(e){notify('Export XLSX',e.message,'error');}};
+ target.querySelector('[data-v6-action="xlsx"]').onclick=async()=>{try{const x=await v6LoadLib('xlsx'),wb=x.utils.book_new(),ws=x.utils.aoa_to_sheet(grid);grid.forEach((row,r)=>row.forEach((v,c)=>{if(typeof v==='string'&&v.startsWith('=')){const addr=x.utils.encode_cell({r,c});ws[addr]={t:'n',f:jacopoFormulaToExcelV34(v)};}}));x.utils.book_append_sheet(wb,ws,'Feuille 1');v6Download(new Blob([x.write(wb,{bookType:'xlsx',type:'array'})]),name.replace(/\.[^.]+$/,'')+'.xlsx');}catch(e){notify('Export XLSX',e.message,'error');}};
  target.querySelector('[data-v6-action="csv"]').onclick=()=>v6Download(new Blob([grid.map(r=>r.join(';')).join(String.fromCharCode(13,10))],{type:'text/csv;charset=utf-8'}),name.replace(/\.[^.]+$/,'')+'.csv');
  target.querySelector('[data-v6-action="print"]').onclick=()=>{const w=window.open('','_blank');if(!w)return;w.document.write(`<html><head><title>${escapeHtml(name)}</title><style>table{border-collapse:collapse}td,th{border:1px solid #888;padding:6px;min-width:80px}</style></head><body>${target.querySelector('[data-sheet-grid]').outerHTML}</body></html>`);w.document.close();w.print();};
  target.querySelector('[data-sheet-copy]').onclick=async()=>{try{await navigator.clipboard.writeText(grid.map(r=>r.join(String.fromCharCode(9))).join(String.fromCharCode(10)));notify('Tableur','Tableau copié. Collez-le dans Jacopo Texte.','success');}catch{notify('Tableur','Presse-papiers non autorisé par le navigateur.');}};
  target.querySelector('[data-sheet-format]').onchange=e=>{const [r,c]=selectedCell.split(':').map(Number),td=target.querySelector(`[data-cell="${selectedCell}"]`);if(!td)return;const format=e.target.value;td.dataset.format=format;const raw=grid[r]?.[c],val=Number(raw);const display=format==='currency'?new Intl.NumberFormat('fr-FR',{style:'currency',currency:'EUR'}).format(val):format==='percent'?new Intl.NumberFormat('fr-FR',{style:'percent'}).format(val):format==='number'?new Intl.NumberFormat('fr-FR').format(val):format==='date'&&!Number.isNaN(Date.parse(raw))?new Date(raw).toLocaleDateString('fr-FR'):String(raw??'');td.dataset.display=display;td.title=display;};
  target.querySelector('[data-sheet-color]').onchange=e=>{const td=target.querySelector(`[data-cell="${selectedCell}"]`);if(td){cellStyles[selectedCell]={style:`background:${e.target.value}`};td.style.background=e.target.value;}};
  target.querySelector('[data-sheet-border]').onclick=()=>{const td=target.querySelector(`[data-cell="${selectedCell}"]`);if(td){const bordered=!td.dataset.bordered;td.dataset.bordered=bordered?'1':'';td.style.outline=bordered?'2px solid var(--gg-accent)':'';cellStyles[selectedCell]={...(cellStyles[selectedCell]||{}),style:`${cellStyles[selectedCell]?.style||''};${bordered?'outline:2px solid var(--gg-accent)':''}`};}};
- const autosave=()=>{status.textContent='Modifications non enregistrées';clearTimeout(state.v6DocTimers.get('sheet'));state.v6DocTimers.set('sheet',setTimeout(async()=>{try{const x=await v6LoadLib('xlsx'),wb=x.utils.book_new(),ws=x.utils.aoa_to_sheet(grid);grid.forEach((row,r)=>row.forEach((v,c)=>{if(typeof v==='string'&&v.startsWith('=')){const addr=x.utils.encode_cell({r,c});ws[addr]={t:'n',f:jacopoFormulaToExcelV33(v)};}}));x.utils.book_append_sheet(wb,ws,'Feuille 1');const blob=new Blob([x.write(wb,{bookType:'xlsx',type:'array'})],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});savedDriveId=await v6DriveSave(name,blob,blob.type,savedDriveId);status.textContent='Enregistré automatiquement';}catch(e){status.textContent='En attente de connexion Drive';}},2200));};
+ const autosave=()=>{status.textContent='Modifications non enregistrées';clearTimeout(state.v6DocTimers.get('sheet'));state.v6DocTimers.set('sheet',setTimeout(async()=>{try{const x=await v6LoadLib('xlsx'),wb=x.utils.book_new(),ws=x.utils.aoa_to_sheet(grid);grid.forEach((row,r)=>row.forEach((v,c)=>{if(typeof v==='string'&&v.startsWith('=')){const addr=x.utils.encode_cell({r,c});ws[addr]={t:'n',f:jacopoFormulaToExcelV34(v)};}}));x.utils.book_append_sheet(wb,ws,'Feuille 1');const blob=new Blob([x.write(wb,{bookType:'xlsx',type:'array'})],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});savedDriveId=await v6DriveSave(name,blob,blob.type,savedDriveId);status.textContent='Enregistré automatiquement';}catch(e){status.textContent='En attente de connexion Drive';}},2200));};
  
  target.querySelector('[data-sheet-sort]').onclick=()=>{grid=grid.slice().sort((a,b)=>String(a[0]).localeCompare(String(b[0]),'fr'));draw();};
  target.querySelector('[data-sheet-filter]').oninput=e=>target.querySelectorAll('[data-sheet-grid] tbody tr').forEach(tr=>tr.hidden=!tr.textContent.toLowerCase().includes(e.target.value.toLowerCase()));
@@ -1633,7 +1634,7 @@ const v7SetStatus=(text,kind='info')=>{const el=document.querySelector('[data-v7
 
 function v7InstallPWA(){
  if('serviceWorker' in navigator && location.protocol!=='file:'){
-  navigator.serviceWorker.register(new URL('service-worker.js?v=33.0',document.baseURI)).then(reg=>{reg.update().catch(()=>{});}).catch(err=>console.warn('Service Worker non disponible',err));
+  navigator.serviceWorker.register(new URL('service-worker.js?v=34.0',document.baseURI)).then(reg=>{reg.update().catch(()=>{});}).catch(err=>console.warn('Service Worker non disponible',err));
  }
  const update=()=>{if(!navigator.onLine)v7SetStatus('Hors ligne · les fichiers déjà chargés restent visibles, les services cloud sont indisponibles.','warning');else v7SetStatus('');};
  window.addEventListener('online',update);window.addEventListener('offline',update);update();
@@ -2687,7 +2688,7 @@ async function v10RenderSheet(target,extra={}){
  const status=target.querySelector('[data-save-state]'),gridHost=target.querySelector('[data-v10-grid]'),formula=target.querySelector('[data-v10-formula]'),cellName=target.querySelector('[data-v10-cell-name]'),result=target.querySelector('[data-v10-result]'),tabsHost=target.querySelector('[data-v10-tabs]');
  const current=()=>sheets[active];
  const ensureSize=(r,c)=>{if(r<0||c<0||r>=V18_SHEET_MAX_ROWS||c>=V18_SHEET_MAX_COLUMNS)throw new RangeError('La feuille est limitée à 10 000 lignes et 200 colonnes.');const g=current().data;while(g.length<=r)g.push(Array(Math.max(16,c+1)).fill(''));for(const row of g)while(row.length<=c)row.push('');};
- const formulaValue=(v)=>typeof v==='string'&&v.startsWith('=')?evaluateJacopoFormulaV33(v,current().data):v;
+ const formulaValue=(v)=>typeof v==='string'&&v.startsWith('=')?evaluateJacopoFormulaV34(v,current().data):v;
  const displayValue=(v,r,c)=>{const value=formulaValue(v);if(value===null||value===undefined||value==='')return '';const format=cellStyles[`${active}:${r}:${c}`]?.format;const numeric=Number(value);if(Number.isFinite(numeric)){if(format==='currency')return new Intl.NumberFormat('fr-FR',{style:'currency',currency:'EUR'}).format(numeric);if(format==='percent')return new Intl.NumberFormat('fr-FR',{style:'percent',maximumFractionDigits:2}).format(numeric);if(format==='number')return new Intl.NumberFormat('fr-FR',{maximumFractionDigits:4}).format(numeric);if(format==='date'){if(!(value instanceof Date)&&Number.isFinite(numeric)&&numeric>=0&&numeric<=2958465){const formatted=formatJacopoDateSerialV30(numeric);if(formatted)return formatted;}const date=value instanceof Date?value:new Date(value);if(!Number.isNaN(date.getTime()))return new Intl.DateTimeFormat('fr-FR').format(date);}}return String(value);};
  const snapshot=()=>{undo.push({sheets:v10Clone(sheets),active,selected:{...selected},cellStyles:v10Clone(cellStyles)});if(undo.length>60)undo.shift();redo=[];};
  const markDirty=()=>{status.textContent='Modifications non enregistrées';clearTimeout(state.v10SheetTimer);state.v10SheetTimer=setTimeout(()=>save(true),2600);};
@@ -2726,7 +2727,7 @@ async function v10RenderSheet(target,extra={}){
    const ws=x.utils.aoa_to_sheet(s.data);
    s.data.forEach((row,r)=>row.forEach((v,c)=>{
     const addr=x.utils.encode_cell({r,c}),style=cellStyles[`${i}:${r}:${c}`];
-    if(typeof v==='string'&&v.startsWith('='))ws[addr]={...(ws[addr]||{}),t:'n',f:jacopoFormulaToExcelV33(v)};
+    if(typeof v==='string'&&v.startsWith('='))ws[addr]={...(ws[addr]||{}),t:'n',f:jacopoFormulaToExcelV34(v)};
     if(style?.format&&ws[addr]){const formats={number:'#,##0.####',currency:'[$€-fr-FR] #,##0.00',percent:'0.00%',date:'dd/mm/yyyy'};if(formats[style.format])ws[addr].z=formats[style.format];}
    }));
    x.utils.book_append_sheet(wb,ws,(s.name||`Feuille ${i+1}`).slice(0,31));
@@ -2838,22 +2839,22 @@ async function v10RenderSheet(target,extra={}){
   const backdrop=document.createElement('div');backdrop.className='v20-formula-backdrop';backdrop.id='v20-formula-guide';
   const dialog=document.createElement('section');dialog.className='v20-formula-dialog';dialog.setAttribute('role','dialog');dialog.setAttribute('aria-modal','true');dialog.setAttribute('aria-labelledby','v20-formula-title');
   const header=document.createElement('header');header.className='v20-formula-heading';
-  const heading=document.createElement('div');const title=document.createElement('strong');title.id='v20-formula-title';title.textContent='Guide des formules V33';const subtitle=document.createElement('small');subtitle.textContent='Calculs, statistiques, recherches, dates, heures, texte, contrôles et logique avancée · exemples prêts à insérer';heading.append(title,subtitle);
+  const heading=document.createElement('div');const title=document.createElement('strong');title.id='v20-formula-title';title.textContent='Guide des formules V34';const subtitle=document.createElement('small');subtitle.textContent='Calculs, statistiques, recherches, dates, heures, texte, contrôles et logique avancée · exemples prêts à insérer';heading.append(title,subtitle);
   const close=document.createElement('button');close.type='button';close.className='v20-formula-close';close.textContent='×';close.setAttribute('aria-label','Fermer le guide');
   header.append(heading,close);
   const search=document.createElement('input');search.type='search';search.className='v20-formula-search';search.placeholder='Rechercher une fonction…';search.setAttribute('aria-label','Rechercher une fonction');
   const list=document.createElement('div');list.className='v20-formula-list';list.setAttribute('role','list');
-  const note=document.createElement('p');note.className='v20-formula-note';note.textContent='Les arguments sont séparés par des points-virgules ; les décimales utilisent un point. Les taux financiers sont exprimés par période. VAN actualise les flux à partir de la première période ; TRI peut avoir plusieurs solutions. ECARTYPE.P et VAR.P décrivent une population, tandis que les variantes .STANDARD et .S utilisent un échantillon. QUARTILE.INCLURE et CENTILE.INCLURE utilisent l’interpolation inclusive ; les moyennes géométrique et harmonique exigent des valeurs strictement positives. Les fonctions de régression appairent les valeurs numériques correspondantes ; les lignes où l’une des deux valeurs est vide ou textuelle sont ignorées. CORREL et RSQ nécessitent une variation dans les deux séries ; PENTE nécessite une variation de x. NB.SI.ENS, SOMME.SI.ENS et MOYENNE.SI.ENS combinent plusieurs critères ; NB.SI, SOMME.SI et MOYENNE.SI appliquent un critère unique. Les critères texte prennent en charge les opérateurs et jokers * et ? (préfixe ~ pour les échapper). SOMMEPROD multiplie des plages de mêmes dimensions et traite les cellules non numériques comme zéro. MAX.SI.ENS et MIN.SI.ENS retournent les extrêmes des valeurs qui satisfont tous les critères ; les erreurs de la plage cible ne sont propagées que pour les lignes sélectionnées. NBVAL compte aussi les cellules contenant une formule renvoyant un texte vide ; NB.VIDE compte les cellules réellement vides et les formules renvoyant un texte vide. RECHERCHEX recherche dans une ligne ou une colonne ; les modes de correspondance -1, 0, 1 et 2 sont pris en charge, ainsi que la recherche inversée -1. Les modes de recherche binaires 2 et -2 ne sont pas pris en charge. TEXTEAVANT et TEXTEAPRES prennent en charge les occurrences positives ou négatives, le mode insensible à la casse et match_end ; JOINDRE.TEXTE peut ignorer les éléments vides ; CONCAT et JOINDRE.TEXTE aplatissent les plages dans l’ordre des lignes. Les textes résultants sont limités à 32 767 caractères. FIN.MOIS et MOIS.DECALER utilisent les dates sérielles du classeur ; NB.JOURS.OUVRES et JOUR.OUVRE excluent les samedis et dimanches, et acceptent une plage facultative de jours fériés. ESTNUM, ESTTEXTE, ESTVIDE, ESTERREUR, ESTNA et ESTLOGIQUE contrôlent le type ou l’état d’une valeur ; ESTPAIR et ESTIMPAIR vérifient la parité après troncature vers zéro. ESTVIDE exige une référence directe et ne considère pas une formule renvoyant une chaîne vide comme une cellule vide. V32 ajoute SI, SI.CONDITIONS, SI.MULTIPLE et CHOISIR avec évaluation paresseuse : seules les conditions nécessaires et la branche sélectionnée sont calculées. SI.NON.DISP remplace uniquement #N/A ; les autres erreurs restent visibles. OU.EXCLUSIF accepte des arguments logiques ou numériques scalaires et renvoie VRAI si leur nombre de résultats vrais est impair. SI.MULTIPLE compare les textes sans distinction de casse, tout en distinguant nombres et textes. SI.CONDITIONS renvoie #N/A si aucune condition ne correspond. V33 ajoute TEMPS, HEURE, MINUTE, SECONDE, JOURS, NO.SEMAINE.ISO, DATEVAL et TEMPSVAL ; les heures sont des fractions de journée, les dates acceptent les formes ISO et JJ/MM/AAAA, et les dates calculées utilisent le calendrier UTC du classeur. Les dates textuelles autres que ces formats ne sont pas interprétées automatiquement. Ces fonctions sont exécutées localement dans le navigateur.';
+  const note=document.createElement('p');note.className='v20-formula-note';note.textContent='Les arguments sont séparés par des points-virgules ; les décimales utilisent un point. Les taux financiers sont exprimés par période. VAN actualise les flux à partir de la première période ; TRI peut avoir plusieurs solutions. ECARTYPE.P et VAR.P décrivent une population, tandis que les variantes .STANDARD et .S utilisent un échantillon. QUARTILE.INCLURE et CENTILE.INCLURE utilisent l’interpolation inclusive ; les moyennes géométrique et harmonique exigent des valeurs strictement positives. Les fonctions de régression appairent les valeurs numériques correspondantes ; les lignes où l’une des deux valeurs est vide ou textuelle sont ignorées. CORREL et RSQ nécessitent une variation dans les deux séries ; PENTE nécessite une variation de x. NB.SI.ENS, SOMME.SI.ENS et MOYENNE.SI.ENS combinent plusieurs critères ; NB.SI, SOMME.SI et MOYENNE.SI appliquent un critère unique. Les critères texte prennent en charge les opérateurs et jokers * et ? (préfixe ~ pour les échapper). SOMMEPROD multiplie des plages de mêmes dimensions et traite les cellules non numériques comme zéro. MAX.SI.ENS et MIN.SI.ENS retournent les extrêmes des valeurs qui satisfont tous les critères ; les erreurs de la plage cible ne sont propagées que pour les lignes sélectionnées. NBVAL compte aussi les cellules contenant une formule renvoyant un texte vide ; NB.VIDE compte les cellules réellement vides et les formules renvoyant un texte vide. RECHERCHEX recherche dans une ligne ou une colonne ; les modes de correspondance -1, 0, 1 et 2 sont pris en charge, ainsi que la recherche inversée -1. Les modes de recherche binaires 2 et -2 ne sont pas pris en charge. TEXTEAVANT et TEXTEAPRES prennent en charge les occurrences positives ou négatives, le mode insensible à la casse et match_end ; JOINDRE.TEXTE peut ignorer les éléments vides ; CONCAT et JOINDRE.TEXTE aplatissent les plages dans l’ordre des lignes. Les textes résultants sont limités à 32 767 caractères. FIN.MOIS et MOIS.DECALER utilisent les dates sérielles du classeur ; NB.JOURS.OUVRES et JOUR.OUVRE excluent les samedis et dimanches, et acceptent une plage facultative de jours fériés. ESTNUM, ESTTEXTE, ESTVIDE, ESTERREUR, ESTNA et ESTLOGIQUE contrôlent le type ou l’état d’une valeur ; ESTPAIR et ESTIMPAIR vérifient la parité après troncature vers zéro. ESTVIDE exige une référence directe et ne considère pas une formule renvoyant une chaîne vide comme une cellule vide. V32 ajoute SI, SI.CONDITIONS, SI.MULTIPLE et CHOISIR avec évaluation paresseuse : seules les conditions nécessaires et la branche sélectionnée sont calculées. SI.NON.DISP remplace uniquement #N/A ; les autres erreurs restent visibles. OU.EXCLUSIF accepte des arguments logiques ou numériques scalaires et renvoie VRAI si leur nombre de résultats vrais est impair. SI.MULTIPLE compare les textes sans distinction de casse, tout en distinguant nombres et textes. SI.CONDITIONS renvoie #N/A si aucune condition ne correspond. V33 ajoute TEMPS, HEURE, MINUTE, SECONDE, JOURS, NO.SEMAINE.ISO, DATEVAL et TEMPSVAL ; V34 ajoute MAJUSCULE, MINUSCULE, SUPPRESPACE, NBCAR, GAUCHE, DROITE, STXT, CHERCHE, TROUVE et SUBSTITUE ; les heures sont des fractions de journée, les dates acceptent les formes ISO et JJ/MM/AAAA, et les dates calculées utilisent le calendrier UTC du classeur. Les dates textuelles autres que ces formats ne sont pas interprétées automatiquement. Ces fonctions sont exécutées localement dans le navigateur.';
   const render=()=>{
    const query=search.value.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLocaleLowerCase('fr-FR').trim();
-   const entries=JACOPO_V33_FORMULA_GUIDE.filter(item=>`${item.name} ${item.excel} ${item.category} ${item.description}`.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLocaleLowerCase('fr-FR').includes(query));
+   const entries=JACOPO_V34_FORMULA_GUIDE.filter(item=>`${item.name} ${item.excel} ${item.category} ${item.description}`.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLocaleLowerCase('fr-FR').includes(query));
    list.replaceChildren();
    if(!entries.length){const empty=document.createElement('p');empty.className='v20-formula-empty';empty.textContent='Aucune fonction correspondante.';list.append(empty);return;}
    entries.forEach(item=>{
     const row=document.createElement('article');row.className='v20-formula-row';row.dataset.category=item.category;row.setAttribute('role','listitem');
     const meta=document.createElement('div');meta.className='v20-formula-meta';
     const name=document.createElement('strong');name.textContent=item.name;
-    const category=document.createElement('small');category.textContent=`${item.category} · Excel : ${item.excel}`;if(item.category==='Finance')category.className='v21-finance-category';if(item.category==='Logique et contrôle')category.className='v31-logic-category';if(item.category==='Logique avancée')category.className='v32-logic-advanced-category';if(item.category==='Statistiques')category.className='v22-statistics-category';if(item.category==='Régression')category.className='v23-regression-category';if(item.category==='Classement')category.className='v24-ranking-category';if(item.category==='Critères multiples')category.className='v25-criteria-category';if(item.category==='Critères simples')category.className='v26-simple-criteria-category';if(item.category==='Calcul matriciel')category.className='v26-array-category';if(item.category==='Agrégats conditionnels')category.className='v27-conditional-aggregate-category';if(item.category==='Comptage')category.className='v27-count-category';if(item.category==='Recherche moderne')category.className='v28-lookup-category';if(item.category==='Texte moderne')category.className='v29-text-category';if(item.category==='Dates et jours ouvrés')category.className='v30-date-category';if(item.category==='Dates et heures')category.className='v33-date-time-category';
+    const category=document.createElement('small');category.textContent=`${item.category} · Excel : ${item.excel}`;if(item.category==='Finance')category.className='v21-finance-category';if(item.category==='Logique et contrôle')category.className='v31-logic-category';if(item.category==='Logique avancée')category.className='v32-logic-advanced-category';if(item.category==='Statistiques')category.className='v22-statistics-category';if(item.category==='Régression')category.className='v23-regression-category';if(item.category==='Classement')category.className='v24-ranking-category';if(item.category==='Critères multiples')category.className='v25-criteria-category';if(item.category==='Critères simples')category.className='v26-simple-criteria-category';if(item.category==='Calcul matriciel')category.className='v26-array-category';if(item.category==='Agrégats conditionnels')category.className='v27-conditional-aggregate-category';if(item.category==='Comptage')category.className='v27-count-category';if(item.category==='Recherche moderne')category.className='v28-lookup-category';if(item.category==='Texte moderne')category.className='v29-text-category';if(item.category==='Dates et jours ouvrés')category.className='v30-date-category';if(item.category==='Dates et heures')category.className='v33-date-time-category';if(item.category==='Texte')category.className='v34-text-category';if(item.category==='Texte avancé')category.className='v34-text-advanced-category';
     const description=document.createElement('p');description.textContent=item.description;
     const syntax=document.createElement('code');syntax.textContent=item.syntax;
     meta.append(name,category,description,syntax);
@@ -4804,4 +4805,167 @@ renderApp=function(app,extra={}){
 };
 const v33ApplyPrefsBase=applyPrefs;
 applyPrefs=function(){const result=v33ApplyPrefsBase();try{v33ApplyWorkspace();}catch(error){console.warn('Apparence V33 partielle',error);}return result;};
-setTimeout(()=>{try{v33ApplyWorkspace();}catch(error){console.warn('Initialisation visuelle V33 partielle',error);}},3600);
+setTimeout(()=>{try{v33ApplyWorkspace();if(typeof v34ApplyWorkspace==='function')v34ApplyWorkspace();}catch(error){console.warn('Initialisation visuelle V33/V34 partielle',error);}},3600);
+
+
+/* ═════════════════════════════════ Jacopo OS Portal 34.0 ═════════════════════════════════
+   Fonctions texte du Tableur, mesures éditoriales et raccourcis des outils.
+*/
+function v34UpdateDocumentStructure(target){
+ const editor=target.querySelector('[data-editor]');
+ const meta=target.querySelector('.v6-doc-meta');
+ if(!editor||!meta)return;
+ let output=meta.querySelector('[data-v34-doc-structure]');
+ if(!output){
+  output=document.createElement('output');
+  output.className='v34-document-structure';
+  output.dataset.v34DocStructure='1';
+  output.setAttribute('aria-live','polite');
+  output.setAttribute('aria-label','Structure du document');
+  meta.append(output);
+ }
+ const refresh=()=>{
+  const text=String(editor.innerText||'').trim();
+  const lines=String(editor.innerText||'').split(String.fromCharCode(10)).map(line=>line.trim()).filter(Boolean);
+  const paragraphs=editor.querySelectorAll('p').length||lines.length;
+  const headings=editor.querySelectorAll('h1,h2,h3,h4,h5,h6').length;
+  const sentences=(text.match(/[.!?…]+(?=\s|$)/gu)||[]).length;
+  output.textContent=`${paragraphs.toLocaleString('fr-FR')} paragraphes · ${sentences.toLocaleString('fr-FR')} fins de phrase · ${headings.toLocaleString('fr-FR')} titres`;
+ };
+ if(!editor.dataset.v34StructureBound){editor.dataset.v34StructureBound='1';editor.addEventListener('input',refresh);}
+ refresh();
+}
+function v34EnhanceSlides(target){
+ if(!target||target.dataset.v34SlideShortcutsBound)return;
+ const toolbar=target.querySelector('.v6-doc-toolbar');
+ if(!toolbar||!target.querySelector('[data-v10-slide-up]'))return;
+ target.dataset.v34SlideShortcutsBound='1';
+ const hint=document.createElement('span');
+ hint.className='v34-shortcut-hint';
+ hint.textContent='⌥⌘↑/↓ Réordonner · ⌥⌘N Ajouter';
+ hint.title='Raccourcis : Ctrl/⌘ + Alt + ↑/↓ pour déplacer une diapositive ; Ctrl/⌘ + Alt + N pour en ajouter une.';
+ hint.setAttribute('aria-label',hint.title);
+ toolbar.append(hint);
+ target.addEventListener('keydown',event=>{
+  const editable=event.target?.matches?.('input,textarea,select,[contenteditable="true"]');
+  if(editable||event.isComposing||event.repeat)return;
+  const mod=event.ctrlKey||event.metaKey;
+  if(!mod||!event.altKey||event.shiftKey)return;
+  let selector='';
+  if(event.key==='ArrowUp')selector='[data-v10-slide-up]';
+  else if(event.key==='ArrowDown')selector='[data-v10-slide-down]';
+  else if(event.key.toLowerCase()==='n')selector='[data-v10-slide-add]';
+  if(!selector)return;
+  const button=target.querySelector(selector);
+  if(button&&!button.disabled){event.preventDefault();button.click();}
+ });
+}
+function v34EnhancePdf(target){
+ if(!target||target.dataset.v34PdfShortcutsBound)return;
+ if(!target.querySelector('[data-pdf-canvas]'))return;
+ const viewer=target.querySelector('.v6-pdf-view');if(viewer){viewer.tabIndex=0;viewer.setAttribute('aria-label','Lecteur PDF. Raccourcis : Page précédente/suivante, zoom plus/moins et recherche.');}
+ target.dataset.v34PdfShortcutsBound='1';
+ target.addEventListener('keydown',event=>{
+  const editable=event.target?.matches?.('input,textarea,select,[contenteditable="true"]');
+  if(editable||event.isComposing)return;
+  const mod=event.ctrlKey||event.metaKey;
+  if(mod&&event.key.toLowerCase()==='f'){
+   const search=target.querySelector('[data-pdf-search]');
+   if(search){event.preventDefault();search.click();}
+   return;
+  }
+  const selector=event.key==='PageUp'||event.key==='ArrowLeft'?'[data-page="-1"]':event.key==='PageDown'||event.key==='ArrowRight'?'[data-page="1"]':
+   (event.key==='+'||event.key==='='||event.code==='NumpadAdd')?'[data-zoom="1"]':
+   (event.key==='-'||event.code==='NumpadSubtract')?'[data-zoom="-1"]':'';
+  if(selector){const button=target.querySelector(selector);if(button){event.preventDefault();button.click();}}
+ });
+}
+function v34EnhanceFinder(target){
+ if(!target||target.dataset.v34FinderShortcutsBound)return;
+ if(!target.querySelector('.finder-layout'))return;
+ const main=target.querySelector('.finder-main');if(main){main.tabIndex=0;main.setAttribute('aria-label','Explorateur de fichiers. Raccourcis : nouveau dossier et dossier parent.');}
+ target.dataset.v34FinderShortcutsBound='1';
+ target.addEventListener('keydown',event=>{
+  const editable=event.target?.matches?.('input,textarea,select,[contenteditable="true"]');
+  if(editable||event.isComposing)return;
+  const mod=event.ctrlKey||event.metaKey;
+  if(mod&&event.shiftKey&&!event.altKey&&event.key.toLowerCase()==='n'){
+   const button=target.querySelector('[data-action="new-folder"]');
+   if(button){event.preventDefault();button.click();}
+   return;
+  }
+  if(event.altKey&&event.key==='ArrowUp'){
+   const button=target.querySelector('[data-action="up"]');
+   if(button){event.preventDefault();button.click();}
+  }
+ });
+}
+function v34EnhanceNotes(target){
+ if(!target||target.dataset.v34NoteShortcutBound)return;
+ const exportButton=target.querySelector('[data-v13-note-markdown]');
+ if(!exportButton)return;
+ target.dataset.v34NoteShortcutBound='1';
+ target.addEventListener('keydown',event=>{
+  if(event.defaultPrevented||event.isComposing)return;
+  if((event.ctrlKey||event.metaKey)&&event.shiftKey&&!event.altKey&&event.key.toLowerCase()==='e'){
+   event.preventDefault();exportButton.click();
+  }
+ });
+}
+function v34EnhanceOpenApp(app){
+ const target=$(`content-${app}`);
+ if(!target)return;
+ if(app==='jacopo-text')v34UpdateDocumentStructure(target);
+ if(app==='jacopo-slides')v34EnhanceSlides(target);
+ if(app==='jacopo-pdf')v34EnhancePdf(target);
+ if(app==='explorer')v34EnhanceFinder(target);
+ if(app==='notes')v34EnhanceNotes(target);
+}
+function v34ApplyWorkspace(){
+ try{v33ApplyWorkspace();}catch(error){console.warn('Compatibilité V33 partielle',error);}
+ const root=document.documentElement;
+ root.dataset.jacopoVersion=JACOPO_V34_VERSION;
+ root.classList.add('v34-workspace');
+ for(const entry of V17_APPLICATIONS){
+  V7_APP_VERSIONS[entry.id]=JACOPO_V34_VERSION;
+  const info=V6_APP_INFO[entry.id],catalog=V6_CATALOG.find(item=>item.id===entry.id);
+  if(info)info.version=JACOPO_V34_VERSION;
+  if(catalog)catalog.version=JACOPO_V34_VERSION;
+ }
+ const packInfo=V6_CATALOG.find(item=>item.id==='jacopo-pack');
+ if(packInfo){packInfo.version=JACOPO_V34_VERSION;packInfo.description='Pack Jacopo OS V34 : suite personnelle de productivité et de création, avec fonctions texte avancées dans le Tableur.';}
+ V7_APP_VERSIONS['jacopo-pack']=JACOPO_V34_VERSION;
+ const sheetDescription='Tableur multi-feuilles avec formules logiques, dates et heures, traitement de texte, statistiques, recherches, critères, exports XLSX/CSV et projets Jacopo.';
+ const sheetInfo=V6_APP_INFO['jacopo-sheet'],sheetCatalog=V6_CATALOG.find(item=>item.id==='jacopo-sheet');
+ if(sheetInfo)sheetInfo.description=sheetDescription;
+ if(sheetCatalog)sheetCatalog.description=sheetDescription;
+ const textInfo=V6_APP_INFO['jacopo-text'],textCatalog=V6_CATALOG.find(item=>item.id==='jacopo-text');
+ if(textInfo)textInfo.description='Rédaction avec exports DOCX, HTML, TXT, Markdown et PDF par impression ; statistiques de lecture et structure en direct.';
+ if(textCatalog)textCatalog.description=textInfo?.description||textCatalog.description;
+ const dock=$('dock');
+ if(dock){dock.style.setProperty('top','auto','important');dock.style.setProperty('bottom','13px','important');dock.dataset.position='bottom';}
+}
+const initializeWorkspaceV34Base=initializeWorkspace;
+initializeWorkspace=async function(){
+ const result=await initializeWorkspaceV34Base();
+ try{v34ApplyWorkspace();}catch(error){console.warn('Initialisation V34 partielle',error);}
+ return result;
+};
+const renderAppV34Base=renderApp;
+renderApp=function(app,extra={}){
+ const result=renderAppV34Base(app,extra);
+ const enhance=()=>{try{v34ApplyWorkspace();v34EnhanceOpenApp(app);}catch(error){console.warn('Finition V34 partielle',error);}};
+ if(result&&typeof result.then==='function')return result.then(value=>{requestAnimationFrame(enhance);setTimeout(enhance,180);return value;});
+ requestAnimationFrame(enhance);setTimeout(enhance,180);return result;
+};
+const applyPrefsV34Base=applyPrefs;
+applyPrefs=function(){const result=applyPrefsV34Base();try{v34ApplyWorkspace();}catch(error){console.warn('Apparence V34 partielle',error);}return result;};
+const v6EvalFormulaV34Base=v6EvalFormula;
+v6EvalFormula=function(input,grid,depth=0){
+ const source=String(input??'').trim();
+ if(source.startsWith('=')){
+  try{return evaluateJacopoFormulaV34(source,grid);}catch(error){console.warn('Évaluation V34 indisponible, repli historique',error);}
+ }
+ return v6EvalFormulaV34Base(input,grid,depth);
+};
+setTimeout(()=>{try{v34ApplyWorkspace();}catch(error){console.warn('Initialisation visuelle V34 partielle',error);}},900);

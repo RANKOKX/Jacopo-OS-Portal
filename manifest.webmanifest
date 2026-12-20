@@ -1,7 +1,7 @@
 {
-  "name": "Jacopo OS Portal V33",
+  "name": "Jacopo OS Portal V34",
   "short_name": "Jacopo OS",
-  "description": "Jacopo OS Portal V33 — bureau personnel Golden Gate, applications de productivité et de création, et fonctions de dates et heures dans le tableur.",
+  "description": "Jacopo OS Portal V34 — bureau personnel Golden Gate, applications de productivité et de création, et fonctions texte avancées dans le tableur.",
   "lang": "fr-FR",
   "start_url": "./",
   "scope": "./",

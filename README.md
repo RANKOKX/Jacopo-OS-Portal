@@ -1,9 +1,124 @@
-# Jacopo OS Portal — V33.0
+# Jacopo OS Portal — V34.0
 
 Jacopo OS Portal est un bureau web personnel en français, publié comme site statique GitHub Pages. L’interface suit la direction Golden Gate / Liquid Glass : la translucidité est réservée aux contrôles et surfaces système ; les documents et contenus des applications demeurent opaques et lisibles.
 
 
-## Livraison V33
+## Livraison V34 — version actuelle
+
+- Site : https://rankokx.github.io/Jacopo-OS-Portal/
+- Dépôt : `RANKOKX/Jacopo-OS-Portal`
+- Publication : GitHub Pages, site statique HTTPS, sans build
+- Version : `34.0.0`
+- Cache PWA : `jacopo-os-v34-shell`
+- Paramètre actif : `v=34.0`
+- Base : archive publiée `jacopo-os-portal-v33-current.zip`
+
+La V34 reprend intégralement le bureau V33 et ses 21 applications, son Pack, le Shop, les widgets, les applications installées, les fonds d’écran et leurs crédits, le mot de passe local existant, les fenêtres, le Dock fixe en bas et les fonctions PWA. Les parcours cloud restent ceux de la V33 : Auth Google/Firebase multi-utilisateur, documents Firestore sous `users/{uid}` et fichiers dans le Drive personnel avec le scope `drive.file`. Aucun service Firebase Blaze, paiement, scope OAuth élargi ou compte de service n’est ajouté.
+
+Les quatre fichiers sensibles `firebase-config.js`, `google-drive-config.js`, `firestore.rules` et `storage.rules` sont conservés sans modification par rapport à la V33 fournie. `privacy.html` est gardé et actualisé. Le Dock est toujours forcé en bas par le code de l’espace de travail ; aucune option V34 ne le repositionne.
+
+### Nouveautés V34 — Tableur : fonctions de texte
+
+Le moteur local V34 ajoute dix fonctions au guide, au calcul des cellules, aux références de cellules et aux chemins XLSX utilisés dans le Tableur. Les alias français sont traduits pour Excel lors de l’export :
+
+| Fonction Jacopo | Fonction Excel | Comportement |
+|---|---|---|
+| `MAJUSCULE` | `UPPER` | Convertit le texte en majuscules selon la locale française. |
+| `MINUSCULE` | `LOWER` | Convertit le texte en minuscules selon la locale française. |
+| `SUPPRESPACE` | `TRIM` | Retire les espaces ASCII au début/à la fin et réduit les séquences d’espaces ASCII. |
+| `NBCAR` | `LEN` | Compte les unités de code UTF-16. |
+| `GAUCHE` | `LEFT` | Renvoie les premiers caractères, un par défaut. |
+| `DROITE` | `RIGHT` | Renvoie les derniers caractères, un par défaut. |
+| `STXT` | `MID` | Extrait une partie du texte avec une position de départ commençant à 1. |
+| `CHERCHE` | `SEARCH` | Recherche sans distinguer les majuscules et minuscules, position à partir de 1. |
+| `TROUVE` | `FIND` | Recherche en respectant la casse, position à partir de 1. |
+| `SUBSTITUE` | `SUBSTITUTE` | Remplace toutes les occurrences ou l’occurrence spécifiée. |
+
+Exemples :
+
+```excel
+=MAJUSCULE("école")
+=MINUSCULE("JACOPO OS")
+=SUPPRESPACE("  Jacopo   OS  ")
+=NBCAR("Jacopo")
+=GAUCHE("Jacopo OS";6)
+=DROITE("Jacopo OS";2)
+=STXT("Jacopo OS";8;2)
+=CHERCHE("os";"Jacopo OS")
+=TROUVE("OS";"Jacopo OS")
+=SUBSTITUE("A-B-A";"A";"X";2)
+```
+
+Les fonctions sont calculées dans le navigateur, sans requête réseau. Elles acceptent une valeur scalaire et des formules imbriquées ; les plages comme argument texte ne sont pas transformées en matrices. `CHERCHE` et `TROUVE` ne prennent pas en charge les jokers. `NBCAR` compte les unités UTF-16, comme la convention de fonction `LEN`, et non les graphèmes visuels. `SUPPRESPACE` normalise les espaces ASCII standards ; il ne normalise pas tous les espaces Unicode insécables. Les arguments de position et de longueur doivent être des entiers dans les limites documentées par le moteur.
+
+Le moteur V34 conserve les formules V33 (dates/heures), les branches logiques paresseuses, les références croisées de cellules, les limites anti-cycle et la conversion des noms français vers les fonctions Excel. Les chaînes de texte entre guillemets ne sont pas interprétées comme des noms de fonction. L’export XLSX repose sur la bibliothèque SheetJS déjà référencée dans le projet ; l’évaluation locale et l’export ne garantissent pas la prise en charge complète de toute formule Excel.
+
+### Finitions V34 — applications et raccourcis
+
+- **Texte** : en plus du compteur V33 (mots, caractères et estimation indicative du temps de lecture), le panneau de statut suit les paragraphes, fins de phrase et titres au fil de la saisie. Les exports DOCX, HTML, TXT, Markdown et l’impression PDF existants restent en place.
+- **Présentation** : `Ctrl/⌘ + Alt + ↑` et `Ctrl/⌘ + Alt + ↓` déplacent la diapositive active ; `Ctrl/⌘ + Alt + N` ajoute une diapositive. Les raccourcis V33 de duplication et d’ajout restent actifs.
+- **PDF** : `Page précédente` / `Page suivante` avec `PageUp`, `PageDown` ou les flèches gauche/droite ; zoom avec `+`/`−` ; `Ctrl/⌘ + F` active la recherche PDF existante. Les raccourcis ne capturent pas la saisie dans les champs éditables.
+- **Finder / Explorateur** : `Ctrl/⌘ + Maj + N` crée un dossier ; `Alt + ↑` remonte au dossier parent, en invoquant les boutons de l’interface déjà présents.
+- **Notes** : `Ctrl/⌘ + Maj + E` déclenche l’export Markdown existant.
+- **Golden Gate** : styles V34 pour les indicateurs éditoriaux et catégories de formules. Le contenu d’un document, du canevas et de la grille reste opaque ; les effets Liquid Glass restent limités aux contrôles. Les modes sombre, contrastes forcés et réduction des animations sont traités dans la feuille V34.
+- **Catalogue** : les 21 applications et le Pack affichent `34.0.0`. Les bibliothèques antérieures continuent à être chargées par les mécanismes paresseux existants ; aucune bibliothèque ou police distante nouvelle n’est introduite.
+
+### Installation V34 sur GitHub Pages
+
+1. Décompresser le ZIP à la racine du dépôt `RANKOKX/Jacopo-OS-Portal`, sans créer de sous-dossier.
+2. Dans un dépôt déjà configuré, ne pas écraser `firebase-config.js`, `google-drive-config.js`, `firestore.rules` ni `storage.rules` : conserver les copies déjà présentes dans le dépôt. Ces quatre fichiers sont identiques à ceux de l’archive V33 source, mais la configuration de production doit rester celle de ton dépôt.
+3. Garder `index.html` à la racine et publier via GitHub Pages en HTTPS. Aucun build npm, secret supplémentaire, plan Blaze ni nouveau scope n’est requis pour les changements V34.
+4. Après le déploiement, recharger complètement le site. Le Service Worker V34 utilise `jacopo-os-v34-shell`. Les scripts/styles de première couche utilisent `v=34.0`. Les modules hérités qui contiennent encore des imports internes `v=33.0` sont également précachés pour préserver l’ouverture hors ligne.
+5. Tester avec de vrais comptes séparés la connexion Google, l’isolation Firestore et la sauvegarde Drive. Le contrôle local ne valide pas les paramètres de production OAuth/Firebase.
+
+### Tests V34 et auto-contrôle
+
+Depuis la racine du projet, relancer :
+
+```sh
+node --test tests/*.test.mjs
+find . -type f \( -name '*.js' -o -name '*.mjs' \) -print0 | xargs -0 -n1 node --check
+```
+
+La checklist V34 joint les résultats des contrôles syntaxiques, CSS, imports ESM, ressources HTML, manifeste, Service Worker, cache HTTP local, noms de fonctions, fichiers protégés et intégrité SHA-256. La suite actuelle compte **504 tests réussis, aucun échec ni test ignoré** : 486 tests hérités et 18 nouveaux contrôles V34.
+
+### Portée réelle et limites connues
+
+Jacopo OS Portal reste une suite web personnelle et non une copie complète de macOS ou de Microsoft Office. Le moteur Tableur implémente un sous-ensemble explicite de la grammaire Excel : les formules matricielles dynamiques, macros VBA, add-ins, fonctions externes, noms de plage complexes, liaisons inter-classeurs et compatibilité parfaite avec tous les fichiers XLSX ne sont pas garanties. Les nouvelles fonctions de texte sont scalaires et n’acceptent pas les jokers dans `CHERCHE`/`TROUVE`.
+
+Présentation sait créer/exporter les présentations Jacopo/PPTX selon les fonctions existantes, mais l’import/édition universelle de tous les PowerPoint tiers n’est pas garanti. Le DOCX complexe peut perdre certaines mises en page lors de la conversion. L’export PDF repose sur les services d’impression/rendu déjà présents. Les apps qui consomment des services météo, traduction ou cloud ont besoin du réseau. La PWA met en cache le shell statique, pas les jetons Google, les fichiers Drive, les données Firestore ou les services distants.
+
+Les tests Node et le serveur HTTP local ne remplacent pas un test de rendu interactif sous Safari/Chrome/Firefox, une validation GPU ou 60 FPS, un scénario OAuth/Firebase/Drive multi-comptes de production, ni l’ouverture/calcul d’un classeur et d’une présentation dans Microsoft Office/LibreOffice. Aucun de ces tests externes n’est revendiqué comme effectué.
+
+### Fichiers V34 ajoutés
+
+```text
+assets/v34-workspace.js
+assets/v34-golden-gate.css
+tests/v34-workspace.test.mjs
+tests/v34-integration.test.mjs
+V34_CHECKLIST.md
+V34_FILE_MANIFEST.txt
+```
+
+### Fichiers V34 modifiés
+
+```text
+README.md
+THIRD_PARTY_NOTICES.md
+app.js
+index.html
+manifest.webmanifest
+privacy.html
+service-worker.js
+tests/v33-integration.test.mjs
+```
+
+La checklist et le manifeste incluent le décompte final, la liste complète des 165 fichiers, le statut de chaque fichier et les empreintes SHA-256.
+
+---
+
+### Historique — livraison V33
 
 - Site : https://rankokx.github.io/Jacopo-OS-Portal/
 - Dépôt : `RANKOKX/Jacopo-OS-Portal`
@@ -76,7 +191,7 @@ V33_FILE_MANIFEST.txt
 La liste des fichiers modifiés, le nombre exact de fichiers conservés, les empreintes SHA-256, les contrôles exécutés et les limites de validation sont répertoriés dans `V33_CHECKLIST.md` et `V33_FILE_MANIFEST.txt`.
 
 
-## Installation GitHub Pages — V33
+### Installation GitHub Pages V33 (historique)
 
 1. Décompresser le contenu de `Jacopo-OS-Portal-V33.zip` directement à la racine du dépôt `RANKOKX/Jacopo-OS-Portal`, sans créer de sous-dossier supplémentaire.
 2. Lors de la copie dans un dépôt déjà configuré, **ne pas écraser** les fichiers `firebase-config.js`, `google-drive-config.js`, `firestore.rules` et `storage.rules` de l’installation existante. Les copies fournies dans l’archive sont identiques à la base V32, mais les configurations privées du dépôt publié doivent rester celles de ce dépôt.
@@ -84,7 +199,7 @@ La liste des fichiers modifiés, le nombre exact de fichiers conservés, les emp
 4. Après publication, recharger complètement le site. Le Service Worker V33 utilise `jacopo-os-v33-shell` et les ressources actives portent `v=33.0`. En cas d’ancien affichage, fermer les onglets Jacopo OS puis recharger le site afin de laisser le nouveau cache remplacer l’ancien.
 5. Tester séparément la connexion Google, l’isolation des comptes et une sauvegarde dans le Drive personnel ; les vérifications locales de l’archive ne certifient pas les services de production.
 
-## Tests et contrôles V33
+### Tests et contrôles V33 (historique)
 
 La checklist `V33_CHECKLIST.md` documente les tests rejoués après extraction du ZIP final, les contrôles syntaxiques, CSS, imports, HTML, Service Worker, HTTP local et préservation des fichiers sensibles. La suite Node V33 complète est annoncée à **486 tests réussis, 0 échec, 0 ignoré** (469 hérités, 9 tests moteur V33 et 8 tests d’intégration). La liste et les empreintes des fichiers sont dans `V33_FILE_MANIFEST.txt`.
 

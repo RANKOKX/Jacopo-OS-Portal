@@ -149,3 +149,8 @@ La V30 n’ajoute aucune bibliothèque tierce, police, API distante ou dépendan
 ## Jacopo OS Portal V33 — nouveaux fichiers
 
 `assets/v33-workspace.js`, `assets/v33-golden-gate.css`, `tests/v33-workspace.test.mjs` et `tests/v33-integration.test.mjs` sont des ajouts originaux. Le moteur V33 utilise les API JavaScript natives (`Date`, arithmétique numérique et `Intl.Segmenter` avec solution de repli) et les modules Jacopo déjà présents ; les tests reposent sur `node:test`, `node:assert/strict` et `node:fs` intégrés à Node.js. La V33 n’ajoute aucune bibliothèque tierce, police, CDN, API distante, permission OAuth, scope Google Drive ou service payant. Les conversions XLSX s’appuient sur SheetJS Community Edition déjà référencé dans cette notice. Les licences et crédits historiques restent inchangés.
+
+
+## Jacopo OS Portal V34 — nouveaux fichiers et licences
+
+`assets/v34-workspace.js`, `assets/v34-golden-gate.css`, `tests/v34-workspace.test.mjs` et `tests/v34-integration.test.mjs` sont des ajouts originaux du projet. Les dix fonctions texte (`MAJUSCULE`, `MINUSCULE`, `SUPPRESPACE`, `NBCAR`, `GAUCHE`, `DROITE`, `STXT`, `CHERCHE`, `TROUVE`, `SUBSTITUE`) utilisent JavaScript natif et s'appuient sur le moteur de formules local Jacopo V33. La V34 n'ajoute aucune bibliothèque tierce, police, CDN, API distante, permission OAuth, scope Google Drive ou service payant. Les tests utilisent uniquement `node:test`, `node:assert/strict`, `node:fs/promises` et `node:url`, intégrés à Node.js. Les crédits et licences des dépendances antérieures restent inchangés.
