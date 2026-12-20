@@ -257,3 +257,10 @@ Cette revue décrit le code livré et ses styles. Elle ne prétend pas valider v
 - Aucun flou translucide n’est appliqué au contenu du Tableur ou aux exemples ; les contrôles conservent le langage Golden Gate.
 - Le Dock est laissé fixe en bas par le wrapper V30 ; aucun contrôle de position du Dock n’est ajouté.
 - Aucun asset externe, CDN, police ou icône supplémentaire n’est chargé.
+
+
+## Revue Golden Gate — V31
+
+La V31 ajoute une catégorie « Logique et contrôle » au Guide formules du Tableur. Le traitement visuel reprend les composants existants du Guide plutôt que d'introduire un nouveau système de composants : contenu de carte opaque, accent utilisé uniquement comme repère de catégorie, focus visible et adaptation aux modes clair/sombre. Les règles `forced-colors` remplacent l’accent par `Highlight` et les transitions sont neutralisées lorsque `prefers-reduced-motion` est actif. Aucun changement n’est apporté au Dock, qui reste ancré en bas, ni aux fenêtres et surfaces documentaires historiques.
+
+La transparence Liquid Glass reste réservée aux contrôles système. La grille, les cellules, les formules et les documents conservent des surfaces opaques pour garantir la lisibilité.

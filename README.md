@@ -1,118 +1,151 @@
-# Jacopo OS Portal — V30.0
+# Jacopo OS Portal — V31.0
 
-Jacopo OS Portal est un bureau web personnel en français, publié comme site statique GitHub Pages. L’interface suit la direction Golden Gate / Liquid Glass : la translucidité reste réservée aux contrôles et surfaces système ; les documents et contenus des applications demeurent opaques et lisibles.
+Jacopo OS Portal est un bureau web personnel en français, publié comme site statique GitHub Pages. L’interface suit la direction Golden Gate / Liquid Glass : la translucidité est réservée aux contrôles et surfaces système ; les documents et contenus des applications demeurent opaques et lisibles.
 
-## Livraison V30
+## Livraison V31
 
 - Site : https://rankokx.github.io/Jacopo-OS-Portal/
 - Dépôt : `RANKOKX/Jacopo-OS-Portal`
 - Publication : GitHub Pages, HTTPS
-- Version : `30.0.0`
-- Cache PWA : `jacopo-os-v30-shell`
-- Paramètre des ressources actives : `v=30.0`
+- Version : `31.0.0`
+- Cache PWA : `jacopo-os-v31-shell`
+- Paramètre actif des ressources : `v=31.0`
 
-La V30 conserve les 21 applications, le Dock fixe en bas, le Pack, les widgets, le Shop, les fonds d’écran et leurs crédits, l’authentification Firebase multi-utilisateur, les préférences et la synchronisation Google Drive personnelle. Les fichiers de configuration Firebase/Drive et les règles héritées de la V29 sont inchangés.
+La V31 conserve les 21 applications, le Dock fixe en bas, le Pack, les widgets, le Shop, les fonds d’écran et leurs crédits, l’authentification Firebase multi-utilisateur, les préférences et la synchronisation Google Drive personnelle. Les configurations Firebase/Drive et les règles héritées de la V30 sont inchangées.
 
-## Nouveautés fonctionnelles — dates et jours ouvrés
+## Nouveautés fonctionnelles — logique et contrôle de type
 
-Le Tableur ajoute quatre fonctions, intégrées à l’évaluation des formules, aux références de cellules, au Guide formules et à la conversion XLSX.
+Le Tableur ajoute huit fonctions intégrées au moteur de calcul, au calcul des cellules dépendantes, au Guide formules et à la conversion des formules pour les exports XLSX.
 
-### `FIN.MOIS` / `EOMONTH`
+### `ESTNUM` / `ISNUMBER`
 
-Syntaxe :
+Syntaxe : `=ESTNUM(valeur)`
 
-`=FIN.MOIS(date_début;mois)`
-
-Renvoie le dernier jour du mois obtenu après décalage. Le nombre de mois est tronqué vers zéro. Les décalages positifs et négatifs sont pris en charge.
+Renvoie VRAI si la valeur évaluée est un nombre fini. Les textes numériques, valeurs logiques, cellules vides et erreurs renvoient FAUX.
 
 Exemples :
 
 ```excel
-=FIN.MOIS(DATE(2025;1;15);1)
-=FIN.MOIS(DATE(2024;1;15);1)
-=FIN.MOIS(DATE(2025;3;31);-1)
+=ESTNUM(125)
+=ESTNUM(A2)
+=ESTNUM(SOMME(B2:B8))
 ```
 
-### `MOIS.DECALER` / `EDATE`
+### `ESTTEXTE` / `ISTEXT`
 
-Syntaxe :
+Syntaxe : `=ESTTEXTE(valeur)`
 
-`=MOIS.DECALER(date_début;mois)`
-
-Décale une date d’un nombre de mois. Le jour est conservé lorsque possible ; sinon il est ramené au dernier jour du mois cible.
+Renvoie VRAI si la valeur évaluée est un texte, y compris une chaîne vide produite par une formule. Les nombres, valeurs logiques, cellules vides et erreurs renvoient FAUX.
 
 Exemples :
 
 ```excel
-=MOIS.DECALER(DATE(2025;1;15);2)
-=MOIS.DECALER(DATE(2025;1;31);1)
-=MOIS.DECALER(DATE(2024;1;31);1)
+=ESTTEXTE("Jacopo")
+=ESTTEXTE(A2)
+=ESTTEXTE(CONCAT("Ref-";A2))
 ```
 
-### `NB.JOURS.OUVRES` / `NETWORKDAYS`
+### `ESTVIDE` / `ISBLANK`
 
-Syntaxe :
+Syntaxe : `=ESTVIDE(référence)`
 
-`=NB.JOURS.OUVRES(date_début;date_fin;[jours_fériés])`
-
-Compte les jours ouvrés entre les dates, bornes incluses. Les samedis et dimanches sont exclus. Un troisième argument facultatif peut contenir une cellule ou une plage de dates de jours fériés.
+Renvoie VRAI uniquement pour une référence directe à une cellule réellement vide. Une cellule contenant une formule qui renvoie `""` n’est pas considérée vide. Une valeur littérale, même composée d’espaces, n’est pas vide. La fonction est limitée à une seule référence de cellule ; les plages ne sont pas prises en charge.
 
 Exemples :
 
 ```excel
-=NB.JOURS.OUVRES(DATE(2025;1;1);DATE(2025;1;31))
-=NB.JOURS.OUVRES(DATE(2025;1;1);DATE(2025;1;31);F2:F4)
+=ESTVIDE(A2)
+=ESTVIDE($B$4)
 ```
 
-Lorsque la date de début est postérieure à la date de fin, le résultat est négatif.
+### `ESTERREUR` / `ISERROR`
 
-### `JOUR.OUVRE` / `WORKDAY`
+Syntaxe : `=ESTERREUR(valeur)`
 
-Syntaxe :
-
-`=JOUR.OUVRE(date_début;jours;[jours_fériés])`
-
-Renvoie la date obtenue après ou avant un nombre entier de jours ouvrés. Les samedis, dimanches et jours fériés fournis sont sautés.
+Renvoie VRAI si l’évaluation de l’argument produit une erreur de formule, y compris une erreur de référence, de division par zéro, de valeur, de nom, numérique ou de cycle.
 
 Exemples :
 
 ```excel
-=JOUR.OUVRE(DATE(2025;1;3);5)
-=JOUR.OUVRE(DATE(2025;1;3);5;F2:F4)
-=JOUR.OUVRE(DATE(2025;1;10);-5)
+=ESTERREUR(A2)
+=ESTERREUR(1/0)
+=ESTERREUR(RECHERCHEX("X";A2:A8;B2:B8))
 ```
 
-Le nombre de jours est tronqué vers zéro. Avec zéro jour, la date de départ est retournée telle quelle, même si elle tombe un week-end.
+### `ESTNA` / `ISNA`
 
-## Dates sérielles et règles de calcul
+Syntaxe : `=ESTNA(valeur)`
 
-Les dates sont représentées par des numéros de série compatibles avec le moteur historique Jacopo, basé sur l’époque du 30 décembre 1899 et des calculs UTC. Les fonctions de dates renvoient des numéros de série entiers ; la partie horaire éventuelle de la date d’entrée est ignorée.
+Renvoie VRAI uniquement lorsque l’argument produit l’erreur `#N/A`. Les autres erreurs renvoient FAUX.
 
-- Les arguments de date doivent être des numéros de série valides entre 0 et 2 958 465.
-- Les dates texte ISO ne sont pas analysées par ces fonctions ; utiliser `DATE(année;mois;jour)` ou une cellule date numérique.
-- `FIN.MOIS` et `MOIS.DECALER` tronquent les fractions du nombre de mois vers zéro.
-- `NB.JOURS.OUVRES` compte du lundi au vendredi, de façon inclusive. Les jours fériés sont fournis sous forme de dates sérielles dans une cellule ou une plage.
-- `JOUR.OUVRE` tronque le nombre de jours vers zéro. Le cas zéro ne déplace pas la date de départ.
-- Les week-ends sont fixes (samedi et dimanche). Les calendriers de week-end personnalisés, par exemple vendredi/samedi, ne sont pas pris en charge.
-- Les erreurs dans les arguments ou les cellules de jours fériés sont propagées ; les cellules textuelles non numériques dans la plage de jours fériés sont ignorées.
-- Les intervalles `NB.JOURS.OUVRES` et les parcours `JOUR.OUVRE` sont limités à 1 000 000 de jours afin de borner le temps de calcul.
+Exemples :
 
-Les nouvelles fonctions acceptent les références simples et absolues, les cellules contenant des formules, les formules imbriquées et les noms anglais équivalents. Les fonctions V13 à V29 restent disponibles. Les formules historiques peuvent lire les valeurs calculées par V30 et inversement.
+```excel
+=ESTNA(A2)
+=ESTNA(RECHERCHEX("X";A2:A8;B2:B8))
+```
+
+### `ESTLOGIQUE` / `ISLOGICAL`
+
+Syntaxe : `=ESTLOGIQUE(valeur)`
+
+Renvoie VRAI pour les valeurs booléennes VRAI/FAUX et FAUX pour le texte `"VRAI"` ou `"FAUX"`.
+
+Exemples :
+
+```excel
+=ESTLOGIQUE(VRAI)
+=ESTLOGIQUE(A2)
+```
+
+### `ESTPAIR` / `ISEVEN` et `ESTIMPAIR` / `ISODD`
+
+Syntaxes :
+
+- `=ESTPAIR(nombre)`
+- `=ESTIMPAIR(nombre)`
+
+Vérifient la parité de la partie entière de la valeur. Les décimales sont tronquées vers zéro ; le signe n’influence pas la parité. Les nombres négatifs et les chaînes numériques sont acceptés. Une valeur non numérique renvoie `#VALUE!` ; une erreur de calcul est propagée.
+
+Exemples :
+
+```excel
+=ESTPAIR(24)
+=ESTPAIR(-24.9)
+=ESTIMPAIR(17)
+=ESTIMPAIR(A2)
+```
+
+## Calculs, dépendances et erreurs
+
+Les nouvelles fonctions acceptent les références simples et absolues, les cellules contenant des formules V31 ou historiques, les appels imbriqués et les noms anglais. Le résolveur de dépendances évalue les cellules V31 avant les formules qui les utilisent, tout en détectant les références circulaires.
+
+Comportements importants :
+
+- `ESTNUM`, `ESTTEXTE` et `ESTLOGIQUE` renvoient FAUX lorsque l’argument produit une erreur.
+- `ESTERREUR` capture toute erreur de formule ; `ESTNA` ne capture que `#N/A`.
+- `ESTVIDE` exige une référence de cellule directe et inspecte le contenu réel de la cellule source.
+- `ESTPAIR` et `ESTIMPAIR` propagent les erreurs et renvoient `#VALUE!` pour les valeurs non numériques.
+- Les erreurs générées par une fonction V31 imbriquée restent visibles pour une fonction extérieure telle que `ESTERREUR`.
 
 ## Conversion XLSX
 
-Le convertisseur traduit les noms français en équivalents Excel :
+Le convertisseur traduit les fonctions françaises en noms Excel anglais :
 
 | Jacopo | Excel |
 |---|---|
-| `FIN.MOIS` | `EOMONTH` |
-| `MOIS.DECALER` | `EDATE` |
-| `NB.JOURS.OUVRES` | `NETWORKDAYS` |
-| `JOUR.OUVRE` | `WORKDAY` |
+| `ESTNUM` | `ISNUMBER` |
+| `ESTTEXTE` | `ISTEXT` |
+| `ESTVIDE` | `ISBLANK` |
+| `ESTERREUR` | `ISERROR` |
+| `ESTNA` | `ISNA` |
+| `ESTLOGIQUE` | `ISLOGICAL` |
+| `ESTPAIR` | `ISEVEN` |
+| `ESTIMPAIR` | `ISODD` |
 
-Les conversions antérieures restent actives. Les textes littéraux entre guillemets ne sont pas modifiés. Le convertisseur écrit les formules dans les parcours XLSX existants ; le recalcul réel doit être contrôlé dans Excel ou LibreOffice.
+Les traductions antérieures V13 à V30 restent actives. Les textes littéraux entre guillemets ne sont pas modifiés. Les formules sont écrites dans les parcours XLSX existants ; le recalcul réel doit être contrôlé dans Excel ou LibreOffice.
 
-Le Guide formules ajoute la catégorie « Dates et jours ouvrés », avec description, syntaxe, équivalent Excel et exemple insérable pour chacune des fonctions.
+Le Guide formules ajoute la catégorie « Logique et contrôle », avec description, syntaxe, équivalent Excel et exemple insérable pour chacune des huit fonctions.
 
 ## Limites du sous-ensemble de formules
 
@@ -120,42 +153,67 @@ Le moteur Jacopo n’est pas un remplacement complet d’Excel. Les limites comp
 
 - plages limitées à 250 000 cellules ;
 - profondeur maximale de formule de 64 niveaux ;
-- dates sérielles limitées à 0–2 958 465 ;
-- `NB.JOURS.OUVRES` et `JOUR.OUVRE` limités à 1 000 000 de jours parcourus ;
-- week-end fixe samedi/dimanche ; pas de paramètre de week-end personnalisé ;
-- dates texte ISO non prises en charge par les quatre nouvelles fonctions ;
-- références non contiguës, noms de plage, références inter-feuilles ou externes, macros, tableaux dynamiques et toute la grammaire Excel ne sont pas pris en charge ;
-- le calendrier sériel suit l’époque historique Jacopo/Excel 1899-12-30 et ne reproduit pas le jour bissextile fictif du système Excel 1900 ;
-- un recalcul dans Excel/LibreOffice doit être testé dans le logiciel correspondant.
+- feuilles limitées à 10 000 lignes × 200 colonnes ;
+- fonctions V31 à argument scalaire ; `ESTVIDE` accepte uniquement une référence de cellule directe ;
+- les références non contiguës, noms de plage, références inter-feuilles ou externes, macros, tableaux dynamiques et toute la grammaire Excel ne sont pas pris en charge ;
+- les modes de compatibilité sont le sous-ensemble décrit dans ce document ; le moteur n’est pas un interpréteur complet de toutes les subtilités de coercition Excel.
+
+Les fonctions V13 à V30 restent disponibles. Les formules historiques peuvent lire les valeurs calculées par V31 et inversement.
 
 ## Structure et conservation
 
-Les cinq fichiers ajoutés en V30 sont :
+Les cinq fichiers ajoutés en V31 sont :
 
 ```text
-V30_CHECKLIST.md
-V30_FILE_MANIFEST.txt
-assets/v30-golden-gate.css
-assets/v30-workspace.js
-tests/v30-workspace.test.mjs
+V31_CHECKLIST.md
+V31_FILE_MANIFEST.txt
+assets/v31-golden-gate.css
+assets/v31-workspace.js
+tests/v31-workspace.test.mjs
 ```
 
-Les fichiers modifiés sont listés dans `V30_CHECKLIST.md` et `V30_FILE_MANIFEST.txt`. Tous les fichiers V29 sont conservés ; aucun fichier n’est supprimé. Les quatre fichiers sensibles restent identiques octet par octet à la V29 :
+Les 21 fichiers modifiés sont :
+
+```text
+README.md
+THIRD_PARTY_NOTICES.md
+app.js
+assets/v14-workspace.js
+assets/v15-workspace.js
+assets/v16-workspace.js
+assets/v18-workspace.js
+assets/v21-workspace.js
+assets/v22-workspace.js
+assets/v23-workspace.js
+assets/v24-workspace.js
+assets/v25-workspace.js
+assets/v26-workspace.js
+assets/v27-workspace.js
+assets/v28-workspace.js
+assets/v29-workspace.js
+assets/v30-workspace.js
+hig-review.md
+index.html
+manifest.webmanifest
+service-worker.js
+```
+
+Les 14 modules de workspace listés ont uniquement leur paramètre d’import local actualisé vers `v=31.0`, afin d’aligner les URL de modules et de limiter les instances ES dupliquées. Les autres modifications raccordent le moteur V31, son guide, les styles, les métadonnées et le shell PWA. Tous les 143 fichiers de la V30 sont conservés ; aucun fichier n’est supprimé. Les quatre fichiers sensibles restent identiques octet par octet à la V30 :
 
 - `firebase-config.js`
 - `google-drive-config.js`
 - `firestore.rules`
 - `storage.rules`
 
-Aucun service payant, plan Firebase Blaze, scope Google Drive ou permission OAuth supplémentaire n’est ajouté. Le scope Drive demeure `drive.file`. Aucun nouveau paquet externe, CDN, police ou service distant n’est ajouté en V30.
+Aucun service payant, plan Firebase Blaze, scope Google Drive ou permission OAuth supplémentaire n’est ajouté. Le scope Drive demeure `drive.file`. Aucun nouveau paquet externe, CDN, police ou service distant n’est ajouté en V31.
 
 ## Installation GitHub Pages
 
 1. Décompresser le contenu de l’archive à la racine du dépôt, sans créer un sous-dossier supplémentaire.
-2. Conserver les fichiers Firebase/Google Drive et règles existants ; les fichiers sensibles de l’archive sont identiques à la V29 source.
+2. Conserver les fichiers Firebase/Google Drive et règles existants ; les fichiers sensibles de l’archive sont identiques à la V30 source.
 3. Vérifier les domaines autorisés dans Firebase Authentication et la configuration OAuth Google du projet.
 4. Publier sur GitHub Pages en HTTPS.
-5. Recharger le site. Le Service Worker V30 utilise `jacopo-os-v30-shell` et les ressources actives sont référencées en `v=30.0`.
+5. Recharger le site. Le Service Worker V31 utilise `jacopo-os-v31-shell` et les ressources actives sont référencées en `v=31.0`.
 
 Ne pas publier de secrets privés dans le dépôt. `firebase-config.js` contient la configuration cliente du projet Firebase ; les règles Firestore/Storage doivent rester restrictives et être vérifiées séparément.
 
@@ -168,10 +226,10 @@ find . -type f \( -name '*.js' -o -name '*.mjs' \) -print0 | while IFS= read -r 
 node --experimental-default-type=module --test tests/*.test.mjs
 ```
 
-La checklist `V30_CHECKLIST.md` donne les résultats exécutés après extraction du ZIP final. Les tests Node couvrent les nouvelles fonctions et les suites historiques. Les contrôles statiques incluent la syntaxe JavaScript, l’analyse CSS, les références locales, les imports, les ressources PWA, les fichiers sensibles, les empreintes SHA-256 et l’intégrité ZIP.
+La checklist `V31_CHECKLIST.md` donne les résultats exécutés après extraction du ZIP final. Les suites automatisées couvrent les nouvelles fonctions V31 et les fonctions héritées V13 à V30. Les contrôles statiques incluent la syntaxe JavaScript, l’analyse CSS, les références locales, les imports, les ressources PWA, les fichiers sensibles, les empreintes SHA-256 et l’intégrité ZIP.
 
 Les tests automatisés ne remplacent pas les essais visuels dans les navigateurs cibles, OAuth/Firebase/Drive en production, ni l’ouverture et le recalcul d’un véritable XLSX dans Excel ou LibreOffice. Les limites et tests restant à effectuer sont documentés dans la checklist.
 
 ## Licences et crédits
 
-Aucune nouvelle bibliothèque externe, police, API distante ou dépendance de calcul n’est ajoutée en V30. `assets/v30-workspace.js`, `assets/v30-golden-gate.css` et `tests/v30-workspace.test.mjs` sont du code original Jacopo OS ; ils utilisent les API ES natives, `Date` UTC, les modules locaux du projet et les outils Node intégrés. Consulter `THIRD_PARTY_NOTICES.md` et `assets/wallpapers/CREDITS.md` pour les licences et crédits historiques.
+Aucune nouvelle bibliothèque externe, police, API distante ou dépendance de calcul n’est ajoutée en V31. `assets/v31-workspace.js`, `assets/v31-golden-gate.css` et `tests/v31-workspace.test.mjs` sont du code original Jacopo OS ; ils utilisent les API ES natives et les modules locaux du projet. Consulter `THIRD_PARTY_NOTICES.md` et `assets/wallpapers/CREDITS.md` pour les licences et crédits historiques.

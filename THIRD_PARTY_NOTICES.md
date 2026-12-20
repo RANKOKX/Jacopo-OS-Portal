@@ -1,4 +1,4 @@
-# Notices des bibliothèques et services tiers — Jacopo OS Portal V28
+# Notices des bibliothèques et services tiers — Jacopo OS Portal V31
 
 La V23 n’ajoute aucune nouvelle bibliothèque, police, API distante, clé, service payant ou dépendance de calcul. Les fonctions V17–V19 (catalogue des applications, recherche globale, palette, diagnostic, fonctions de recherche du Tableur et raccourcis) sont du JavaScript/CSS original Jacopo OS. Les outils de calcul hérités des versions précédentes ne s'appuient ni sur `eval`, ni sur `Function`, ni sur un moteur de calcul tiers.
 
@@ -134,3 +134,8 @@ La V27 n’ajoute aucune bibliothèque tierce, police, CDN, API distante ou perm
 ## Jacopo OS Portal V30 — nouveaux fichiers
 
 La V30 n’ajoute aucune bibliothèque tierce, police, API distante ou dépendance de production. Les nouveaux fichiers `assets/v30-workspace.js`, `assets/v30-golden-gate.css` et `tests/v30-workspace.test.mjs` sont du code original du projet. Les calculs de dates utilisent les API JavaScript natives (`Date` et arithmétique numérique UTC). Les modules historiques V13–V29 restent les dépendances locales du moteur de formules. Les tests utilisent `node:test` et `node:assert` intégrés à Node.js.
+
+
+## V31 — nouveaux fichiers Jacopo OS
+
+`assets/v31-workspace.js`, `assets/v31-golden-gate.css` et `tests/v31-workspace.test.mjs` sont des ajouts originaux au projet Jacopo OS Portal. Ils n’introduisent aucune bibliothèque, police, ressource CDN, API distante ou dépendance d’exécution supplémentaire. Le moteur s’appuie sur les modules Jacopo déjà présents, les API JavaScript/ECMAScript natives et `node:test` pour les tests. Les licences et crédits des ressources historiques restent inchangés.

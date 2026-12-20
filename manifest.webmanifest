@@ -1,7 +1,7 @@
 {
-  "name": "Jacopo OS Portal",
+  "name": "Jacopo OS Portal V31",
   "short_name": "Jacopo OS",
-  "description": "Jacopo OS Portal V30 — bureau personnel, productivité et création avec fonctions de dates et jours ouvrés dans le tableur.",
+  "description": "Jacopo OS Portal V31 — bureau personnel, productivité et création avec fonctions logiques, contrôle de type et d’erreur dans le tableur.",
   "lang": "fr-FR",
   "start_url": "./",
   "scope": "./",
