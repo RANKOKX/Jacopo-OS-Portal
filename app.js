@@ -17,6 +17,7 @@ import { JACOPO_V31_VERSION, JACOPO_V31_FORMULA_GUIDE, evaluateJacopoFormulaV31,
 import { JACOPO_V32_VERSION } from './assets/v32-workspace.js?v=34.0';
 import { JACOPO_V33_VERSION, JACOPO_V33_FORMULA_GUIDE, evaluateJacopoFormulaV33, jacopoFormulaToExcelV33 } from './assets/v33-workspace.js?v=34.0';
 import { JACOPO_V34_VERSION, JACOPO_V34_FORMULA_GUIDE, evaluateJacopoFormulaV34, jacopoFormulaToExcelV34 } from './assets/v34-workspace.js?v=34.0';
+import { JACOPO_V35_VERSION, parseCellAddressV35, formatCellAddressV35, normalizeRangeV35, extractRangeMatrixV35, serializeTsvV35 } from './assets/v35-workspace.js?v=35.0';
 
 const $ = (id) => document.getElementById(id);
 const state = {
@@ -2868,6 +2869,7 @@ async function v10RenderSheet(target,extra={}){
   };
   const closeDialog=()=>{backdrop.remove();returnFocus?.focus?.();};
   close.addEventListener('click',closeDialog);backdrop.addEventListener('pointerdown',event=>{if(event.target===backdrop)closeDialog();});
+ dialog.addEventListener('keydown',event=>{if(event.key==='Escape'){event.preventDefault();closeDialog();return;}if(event.key==='Tab'){const controls=[close,end,...actions.querySelectorAll('button')].filter(el=>el.isConnected&&!el.disabled);if(event.shiftKey&&document.activeElement===controls[0]){event.preventDefault();controls.at(-1)?.focus();}else if(!event.shiftKey&&document.activeElement===controls.at(-1)){event.preventDefault();controls[0]?.focus();}}});
   backdrop.addEventListener('keydown',event=>{if(event.key==='Escape'){event.preventDefault();closeDialog();return;}if(event.key==='Tab'){const controls=[close,search,...list.querySelectorAll('button')].filter(el=>el.isConnected&&!el.disabled);if(event.shiftKey&&document.activeElement===controls[0]){event.preventDefault();controls.at(-1)?.focus();}else if(!event.shiftKey&&document.activeElement===controls.at(-1)){event.preventDefault();controls[0]?.focus();}}});
   search.addEventListener('input',render);dialog.append(header,search,list,note);backdrop.append(dialog);document.body.append(backdrop);render();search.focus();
  };
@@ -4969,3 +4971,134 @@ v6EvalFormula=function(input,grid,depth=0){
  return v6EvalFormulaV34Base(input,grid,depth);
 };
 setTimeout(()=>{try{v34ApplyWorkspace();}catch(error){console.warn('Initialisation visuelle V34 partielle',error);}},900);
+
+
+/* ═════════════════════════════════ Jacopo OS Portal 35.0 ═════════════════════════════════
+   Outils de plage du Tableur : remplissage relatif, copie et export TSV.
+*/
+function v35ClipboardText(text){
+ return new Promise(resolve=>{
+  const value=String(text??'');
+  if(navigator.clipboard?.writeText&&window.isSecureContext){navigator.clipboard.writeText(value).then(()=>resolve(true)).catch(()=>resolve(v35ClipboardFallback(value)));return;}
+  resolve(v35ClipboardFallback(value));
+ });
+}
+function v35ClipboardFallback(value){
+ const field=document.createElement('textarea');field.value=value;field.setAttribute('readonly','');field.setAttribute('aria-hidden','true');field.style.position='fixed';field.style.insetInlineStart='-9999px';field.style.opacity='0';document.body.append(field);field.select();let copied=false;try{copied=document.execCommand('copy');}catch{}field.remove();return copied;
+}
+function v35DownloadTsv(text,filename){
+ const blob=new Blob(['\uFEFF',text],{type:'text/tab-separated-values;charset=utf-8'}),url=URL.createObjectURL(blob),link=document.createElement('a');
+ link.href=url;link.download=filename;document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
+}
+function v35ActiveSheetData(api){
+ try{const project=api?.getProject?.(),index=Number(project?.activeSheet),sheet=project?.sheets?.[index];return sheet&&Array.isArray(sheet.data)?sheet.data:null;}catch{return null;}
+}
+function v35OpenRangeDialog(target){
+ const api=target?.__v13WorkbookApi;
+ if(!api)return notify('Tableur','Les outils de classeur ne sont pas encore prêts. Réessayez dans un instant.','error');
+ document.querySelector('.v35-range-backdrop')?.remove();
+ const returnFocus=document.activeElement;
+ const selected=api.getActiveSelection?.()||{r:0,c:0},startAddress=formatCellAddressV35(selected.r,selected.c);
+ if(!startAddress)return notify('Tableur','Impossible de lire la cellule active.','error');
+ const endDefault=formatCellAddressV35(Math.min(9999,selected.r+9),selected.c)||startAddress;
+ const backdrop=document.createElement('div');backdrop.className='v35-range-backdrop';backdrop.dataset.v35RangeDialog='1';
+ const dialog=document.createElement('section');dialog.className='v35-range-dialog';dialog.setAttribute('role','dialog');dialog.setAttribute('aria-modal','true');dialog.setAttribute('aria-labelledby','v35-range-title');
+ const header=document.createElement('header'),title=document.createElement('h2');title.id='v35-range-title';title.textContent='Outils de plage';
+ const close=document.createElement('button');close.type='button';close.className='v35-range-close';close.textContent='×';close.setAttribute('aria-label','Fermer');header.append(title,close);
+ const intro=document.createElement('p');intro.textContent='La cellule active sert de source. Choisissez une cellule finale pour recopier sa valeur ou sa formule, ou exporter une plage rectangulaire.';
+ const source=document.createElement('p');source.className='v35-range-preview';source.textContent=`Cellule source : ${startAddress}`;
+ const label=document.createElement('label');label.textContent='Cellule finale';const end=document.createElement('input');end.type='text';end.autocapitalize='characters';end.spellcheck=false;end.value=endDefault;end.setAttribute('aria-label','Cellule finale');end.placeholder='Ex. A10 ou C8';label.append(end);
+ const preview=document.createElement('div');preview.className='v35-range-preview';preview.setAttribute('aria-live','polite');
+ const actions=document.createElement('div');actions.className='v35-range-actions';
+ const makeButton=(text,primary,action)=>{const button=document.createElement('button');button.type='button';button.textContent=text;if(primary)button.classList.add('primary');button.addEventListener('click',action);actions.append(button);return button;};
+ const currentRange=()=>normalizeRangeV35(startAddress,end.value.trim());
+ const updatePreview=()=>{
+  const parsed=parseCellAddressV35(end.value.trim());
+  if(!parsed){preview.textContent='Saisissez une adresse valide (A1 à GR10000).';return;}
+  const range=currentRange();
+  if(range.error){preview.textContent=range.error;return;}
+  preview.textContent=`Plage ${startAddress}:${formatCellAddressV35(parsed.row,parsed.column)} · ${range.cells.toLocaleString('fr-FR')} cellules`;
+ };
+ const closeDialog=()=>{backdrop.remove();if(returnFocus?.isConnected)returnFocus.focus();};
+ close.addEventListener('click',closeDialog);backdrop.addEventListener('pointerdown',event=>{if(event.target===backdrop)closeDialog();});
+ dialog.addEventListener('keydown',event=>{if(event.key==='Escape'){event.preventDefault();closeDialog();return;}if(event.key==='Tab'){const controls=[close,end,...actions.querySelectorAll('button')].filter(el=>el.isConnected&&!el.disabled);if(event.shiftKey&&document.activeElement===controls[0]){event.preventDefault();controls.at(-1)?.focus();}else if(!event.shiftKey&&document.activeElement===controls.at(-1)){event.preventDefault();controls[0]?.focus();}}});
+ makeButton('Remplir vers le bas',false,()=>{
+  const endpoint=parseCellAddressV35(end.value.trim());
+  if(!endpoint||endpoint.column!==selected.c||endpoint.row<=selected.r)return notify('Remplissage','Pour remplir vers le bas, la cellule finale doit être plus basse dans la même colonne.','error');
+  try{const result=api.fillRange(end.value.trim(),'down');if(!result)return notify('Remplissage','La plage ne peut pas être remplie dans cette direction.','error');closeDialog();notify('Tableur',`${result.toLocaleString('fr-FR')} cellules remplies vers le bas.`,'success');}
+  catch(error){notify('Remplissage',error?.message||'Le remplissage a échoué.','error');}
+ });
+ makeButton('Remplir vers la droite',false,()=>{
+  const endpoint=parseCellAddressV35(end.value.trim());
+  if(!endpoint||endpoint.row!==selected.r||endpoint.column<=selected.c)return notify('Remplissage','Pour remplir vers la droite, la cellule finale doit être plus à droite sur la même ligne.','error');
+  try{const result=api.fillRange(end.value.trim(),'right');if(!result)return notify('Remplissage','La plage ne peut pas être remplie dans cette direction.','error');closeDialog();notify('Tableur',`${result.toLocaleString('fr-FR')} cellules remplies vers la droite.`,'success');}
+  catch(error){notify('Remplissage',error?.message||'Le remplissage a échoué.','error');}
+ });
+ makeButton('Copier la plage',true,async()=>{
+  const range=currentRange();if(range.error)return notify('Copie',range.error,'error');
+  const grid=v35ActiveSheetData(api),result=extractRangeMatrixV35(grid,startAddress,end.value.trim());if(result.error)return notify('Copie',result.error,'error');
+  const copied=await v35ClipboardText(serializeTsvV35(result.matrix));
+  if(copied){closeDialog();notify('Tableur',`${result.cells.toLocaleString('fr-FR')} cellules copiées au format TSV.`,'success');}
+  else notify('Presse-papiers','Le navigateur a refusé la copie. Autorisez le presse-papiers ou exportez la plage en TSV.','error');
+ });
+ makeButton('Exporter la plage TSV',false,()=>{
+  const range=currentRange();if(range.error)return notify('Export TSV',range.error,'error');
+  const grid=v35ActiveSheetData(api),result=extractRangeMatrixV35(grid,startAddress,end.value.trim());if(result.error)return notify('Export TSV',result.error,'error');
+  v35DownloadTsv(serializeTsvV35(result.matrix),`jacopo-plage-${startAddress}-${end.value.trim().toUpperCase()}.tsv`);closeDialog();notify('Export TSV','La plage a été téléchargée.','success');
+ });
+ dialog.append(header,intro,source,label,preview,actions);backdrop.append(dialog);document.body.append(backdrop);
+ end.addEventListener('input',updatePreview);end.addEventListener('keydown',event=>{if(event.key==='Escape'){event.preventDefault();closeDialog();}if(event.key==='Enter'){event.preventDefault();actions.querySelector('button.primary')?.click();}});
+ updatePreview();end.focus();end.select();
+}
+function v35ExportActiveSheet(target){
+ const api=target?.__v13WorkbookApi,grid=v35ActiveSheetData(api);if(!grid)return notify('Export TSV','Aucune feuille active disponible.','error');
+ let lastRow=-1,lastColumn=-1;
+ for(let row=0;row<grid.length;row++){
+  const values=Array.isArray(grid[row])?grid[row]:[];
+  for(let column=0;column<values.length;column++)if(values[column]!==''&&values[column]!==null&&values[column]!==undefined){lastRow=Math.max(lastRow,row);lastColumn=Math.max(lastColumn,column);}
+ }
+ if(lastRow<0||lastColumn<0)return notify('Export TSV','La feuille active est vide.','error');
+ const start='A1',end=formatCellAddressV35(lastRow,lastColumn),range=extractRangeMatrixV35(grid,start,end);
+ if(range.error)return notify('Export TSV',range.error,'error');
+ v35DownloadTsv(serializeTsvV35(range.matrix),'jacopo-feuille-active.tsv');notify('Export TSV',`${range.cells.toLocaleString('fr-FR')} cellules exportées.`,'success');
+}
+function v35EnhanceSheet(target){
+ if(!target||target.dataset.v35SheetEnhanced||!target.querySelector('[data-v10-grid]'))return;
+ const api=target.__v13WorkbookApi;if(!api)return;
+ const ribbon=target.querySelector('.v10-sheet-ribbon');if(!ribbon)return;
+ target.dataset.v35SheetEnhanced='1';
+ const tools=document.createElement('div');tools.className='v35-sheet-tools';tools.dataset.v35SheetTools='1';
+ const rangeButton=document.createElement('button');rangeButton.type='button';rangeButton.textContent='Outils de plage…';rangeButton.title='Remplir une plage, copier ou exporter une plage TSV';rangeButton.addEventListener('click',()=>v35OpenRangeDialog(target));
+ const exportButton=document.createElement('button');exportButton.type='button';exportButton.textContent='Exporter feuille TSV';exportButton.title='Télécharger les valeurs et formules de la feuille active au format TSV';exportButton.addEventListener('click',()=>v35ExportActiveSheet(target));
+ const selection=document.createElement('span');selection.className='v35-sheet-selection';selection.textContent='Cellule active : A1';selection.dataset.v35Selection='1';
+ tools.append(rangeButton,exportButton,selection);ribbon.after(tools);
+ const updateSelection=()=>{
+  const selected=api.getActiveSelection?.()||{r:0,c:0},address=formatCellAddressV35(selected.r,selected.c);
+  if(address)selection.textContent=`Cellule active : ${address} · formules relatives prises en charge`;
+ };
+ target.addEventListener('focusin',event=>{if(event.target.matches('[data-v10-r][data-v10-c]'))updateSelection();});
+ target.addEventListener('click',event=>{if(event.target.closest('[data-v10-sheet-tab]'))setTimeout(updateSelection,0);});
+ updateSelection();
+}
+function v35ApplyWorkspace(){
+ try{v34ApplyWorkspace();}catch(error){console.warn('Compatibilité V34 partielle',error);}
+ const root=document.documentElement;root.dataset.jacopoVersion=JACOPO_V35_VERSION;root.classList.add('v35-workspace');
+ for(const entry of V17_APPLICATIONS){V7_APP_VERSIONS[entry.id]=JACOPO_V35_VERSION;const info=V6_APP_INFO[entry.id],catalog=V6_CATALOG.find(item=>item.id===entry.id);if(info)info.version=JACOPO_V35_VERSION;if(catalog)catalog.version=JACOPO_V35_VERSION;}
+ const packInfo=V6_CATALOG.find(item=>item.id==='jacopo-pack');if(packInfo){packInfo.version=JACOPO_V35_VERSION;packInfo.description='Pack Jacopo OS V35 : suite personnelle de productivité et de création, avec outils de remplissage et d’échange TSV dans le Tableur.';}
+ V7_APP_VERSIONS['jacopo-pack']=JACOPO_V35_VERSION;
+ const sheetDescription='Tableur multi-feuilles avec formules avancées, remplissage relatif des plages, copie TSV, export de feuille et exports XLSX/CSV.';
+ const sheetInfo=V6_APP_INFO['jacopo-sheet'],sheetCatalog=V6_CATALOG.find(item=>item.id==='jacopo-sheet');if(sheetInfo)sheetInfo.description=sheetDescription;if(sheetCatalog)sheetCatalog.description=sheetDescription;
+ const dock=$('dock');if(dock){dock.style.setProperty('top','auto','important');dock.style.setProperty('bottom','13px','important');dock.dataset.position='bottom';}
+}
+const initializeWorkspaceV35Base=initializeWorkspace;
+initializeWorkspace=async function(){const result=await initializeWorkspaceV35Base();try{v35ApplyWorkspace();}catch(error){console.warn('Initialisation V35 partielle',error);}return result;};
+const renderAppV35Base=renderApp;
+renderApp=function(app,extra={}){
+ const result=renderAppV35Base(app,extra);
+ const enhance=()=>{try{v35ApplyWorkspace();if(app==='jacopo-sheet')v35EnhanceSheet($(`content-${app}`));}catch(error){console.warn('Finition V35 partielle',error);}};
+ if(result&&typeof result.then==='function')return result.then(value=>{requestAnimationFrame(enhance);setTimeout(enhance,220);return value;});
+ requestAnimationFrame(enhance);setTimeout(enhance,220);return result;
+};
+const applyPrefsV35Base=applyPrefs;
+applyPrefs=function(){const result=applyPrefsV35Base();try{v35ApplyWorkspace();}catch(error){console.warn('Apparence V35 partielle',error);}return result;};
+setTimeout(()=>{try{v35ApplyWorkspace();}catch(error){console.warn('Initialisation visuelle V35 partielle',error);}},1200);

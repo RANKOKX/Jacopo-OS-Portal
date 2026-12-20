@@ -154,3 +154,8 @@ La V30 n’ajoute aucune bibliothèque tierce, police, API distante ou dépendan
 ## Jacopo OS Portal V34 — nouveaux fichiers et licences
 
 `assets/v34-workspace.js`, `assets/v34-golden-gate.css`, `tests/v34-workspace.test.mjs` et `tests/v34-integration.test.mjs` sont des ajouts originaux du projet. Les dix fonctions texte (`MAJUSCULE`, `MINUSCULE`, `SUPPRESPACE`, `NBCAR`, `GAUCHE`, `DROITE`, `STXT`, `CHERCHE`, `TROUVE`, `SUBSTITUE`) utilisent JavaScript natif et s'appuient sur le moteur de formules local Jacopo V33. La V34 n'ajoute aucune bibliothèque tierce, police, CDN, API distante, permission OAuth, scope Google Drive ou service payant. Les tests utilisent uniquement `node:test`, `node:assert/strict`, `node:fs/promises` et `node:url`, intégrés à Node.js. Les crédits et licences des dépendances antérieures restent inchangés.
+
+
+## Jacopo OS Portal V35 — nouveaux fichiers et licences
+
+`assets/v35-workspace.js`, `assets/v35-golden-gate.css`, `tests/v35-workspace.test.mjs` et `tests/v35-integration.test.mjs` sont des ajouts originaux Jacopo OS. Les outils de plage utilisent les API JavaScript natives (`Blob`, `URL`, presse-papiers du navigateur et DOM) ainsi que l’API `fillRange` du classeur déjà présente. Aucun paquet, CDN, police, API distante, permission OAuth, scope Google Drive ou service payant supplémentaire n’est ajouté. Les tests s’appuient sur les modules intégrés `node:test`, `node:assert/strict` et `node:fs/promises`. Les bibliothèques et licences héritées restent inchangées.

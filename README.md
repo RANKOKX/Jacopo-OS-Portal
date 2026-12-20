@@ -1,21 +1,92 @@
-# Jacopo OS Portal — V34.0
+# Jacopo OS Portal — V35.0
 
 Jacopo OS Portal est un bureau web personnel en français, publié comme site statique GitHub Pages. L’interface suit la direction Golden Gate / Liquid Glass : la translucidité est réservée aux contrôles et surfaces système ; les documents et contenus des applications demeurent opaques et lisibles.
 
 
-## Livraison V34 — version actuelle
+## Livraison V35 — version actuelle
 
 - Site : https://rankokx.github.io/Jacopo-OS-Portal/
 - Dépôt : `RANKOKX/Jacopo-OS-Portal`
 - Publication : GitHub Pages, site statique HTTPS, sans build
-- Version : `34.0.0`
-- Cache PWA : `jacopo-os-v34-shell`
-- Paramètre actif : `v=34.0`
-- Base : archive publiée `jacopo-os-portal-v33-current.zip`
+- Version : `35.0.0`
+- Cache PWA : `jacopo-os-v35-shell`
+- Paramètre actif du shell : `v=35.0`
+- Base : archive publiée `jacopo-os-portal-v34-current.zip`
 
-La V34 reprend intégralement le bureau V33 et ses 21 applications, son Pack, le Shop, les widgets, les applications installées, les fonds d’écran et leurs crédits, le mot de passe local existant, les fenêtres, le Dock fixe en bas et les fonctions PWA. Les parcours cloud restent ceux de la V33 : Auth Google/Firebase multi-utilisateur, documents Firestore sous `users/{uid}` et fichiers dans le Drive personnel avec le scope `drive.file`. Aucun service Firebase Blaze, paiement, scope OAuth élargi ou compte de service n’est ajouté.
+La V35 reprend les 21 applications, le Pack, le Shop, les widgets, les applications installées, les fonds d’écran et leurs crédits, le mot de passe local existant, les fenêtres, le Dock fixe en bas et les fonctions cloud/PWA de la V34. L’authentification Google/Firebase multi-utilisateur, les documents Firestore sous `users/{uid}` et le stockage des fichiers dans le Drive personnel avec le scope `drive.file` ne sont pas modifiés. Aucun service Firebase Blaze, paiement, scope OAuth élargi ou compte de service n’est ajouté.
 
-Les quatre fichiers sensibles `firebase-config.js`, `google-drive-config.js`, `firestore.rules` et `storage.rules` sont conservés sans modification par rapport à la V33 fournie. `privacy.html` est gardé et actualisé. Le Dock est toujours forcé en bas par le code de l’espace de travail ; aucune option V34 ne le repositionne.
+Les quatre fichiers sensibles `firebase-config.js`, `google-drive-config.js`, `firestore.rules` et `storage.rules` sont conservés octet par octet par rapport à l’archive V34 fournie. `privacy.html` est conservé et actualisé. Le Dock reste forcé en bas ; aucune commande V35 ne le repositionne.
+
+### Nouveautés V35 — Tableur : outils de plage
+
+La barre d’outils du Tableur reçoit deux commandes supplémentaires :
+
+- **Outils de plage…** : la cellule actuellement active est la cellule source. L’utilisateur saisit une cellule finale (A1 à GR10000), puis peut remplir vers le bas ou vers la droite. Le classeur réutilise la fonction native de remplissage du projet, qui translate les références relatives des formules et préserve les références absolues (`$A$1`).
+- **Copier la plage** : copie les cellules de la cellule source à la cellule finale sous forme de texte TSV dans le presse-papiers, après une action explicite.
+- **Exporter la plage TSV** : télécharge uniquement la plage demandée.
+- **Exporter feuille TSV** : télécharge la zone utilisée de la feuille active, en conservant le contenu brut des cellules et les formules.
+
+Le panneau valide les adresses, limite les plages à 200 000 cellules, affiche une prévisualisation du nombre de cellules et fournit une solution de repli du presse-papiers pour les navigateurs qui ne donnent pas accès à `navigator.clipboard`. Les fonctions sont locales : aucune plage n’est envoyée à Firebase, Firestore, Google Drive ou à un service externe par ces commandes. Le remplissage utilise l’API du classeur déjà présente (`fillRange`) ; aucune formule ni règle d’export existante n’est remplacée.
+
+Exemple : sélectionnez B2, ouvrez « Outils de plage… », indiquez B10, puis « Remplir vers le bas ». Une formule `=A2*2` recopiée devient `=A3*2`, `=A4*2`, etc. Les références absolues restent fixes. Pour copier un bloc, indiquez une cellule finale située en bas à droite, par exemple D12.
+
+Le module `assets/v35-workspace.js` expose également les utilitaires testés d’adressage A1, de validation de plage, d’extraction matricielle et de sérialisation TSV. `assets/v35-golden-gate.css` applique les surfaces opaques et états de focus en clair, sombre, contraste forcé et mouvement réduit. Aucune nouvelle icône, aucun CDN, paquet ou service distant n’est introduit.
+
+### Installation V35 sur GitHub Pages
+
+1. Décompresser le ZIP à la racine du dépôt `RANKOKX/Jacopo-OS-Portal`, sans créer de sous-dossier.
+2. Dans un dépôt déjà configuré, ne pas écraser `firebase-config.js`, `google-drive-config.js`, `firestore.rules` ni `storage.rules` : conserver les copies déjà présentes dans le dépôt. Les quatre fichiers sont identiques à ceux de l’archive V34 fournie, mais la configuration de production doit rester celle de ton dépôt.
+3. Garder `index.html` à la racine et publier via GitHub Pages en HTTPS. Aucun build npm, secret supplémentaire, plan Blaze ni nouveau scope n’est requis.
+4. Après le déploiement, recharger complètement le site. Le Service Worker V35 utilise `jacopo-os-v35-shell`. Les ressources de première couche, y compris les styles de `privacy.html`, utilisent `v=35.0`. Les modules hérités continuent d’utiliser leurs URL locales `v=34.0` et `v=33.0` ; les deux générations sont précachées.
+5. Tester avec de vrais comptes séparés la connexion Google, l’isolation Firestore et la sauvegarde Drive. Le contrôle local ne valide pas les paramètres de production OAuth/Firebase.
+
+### Tests V35 et auto-contrôle
+
+Depuis la racine du projet, relancer :
+
+```sh
+node --test tests/*.test.mjs
+find . -type f \( -name '*.js' -o -name '*.mjs' \) -print0 | xargs -0 -n1 node --check
+```
+
+Les tests V35 vérifient les adresses A1, limites de lignes/colonnes, plages inclusives, bornes anti-volume, extraction matricielle, TSV, et les branchements HTML/JS/PWA. Les tests hérités V13–V34 restent exécutés.
+
+### Portée réelle et limites connues
+
+Jacopo OS Portal reste une suite web personnelle et non une copie complète de macOS ou de Microsoft Office. Le Tableur reste un sous-ensemble des fonctionnalités Excel. Les outils V35 remplissent une plage verticale ou horizontale depuis une cellule source active ; ils ne gèrent pas la poignée de recopie graphique, les séries intelligentes, les plages multi-sélection ni les fonctions Excel matricielles dynamiques. L’export TSV conserve les valeurs brutes/formules ; il ne transporte pas la mise en forme, les graphiques, les validations ni les métadonnées du classeur. Les cellules contenant tabulations/guillemets/retours de ligne utilisent un échappement TSV par guillemets ; la compatibilité d’import peut dépendre du tableur cible.
+
+Le rendu interactif sous Safari/Chrome/Firefox, GPU et 60 FPS n’est pas certifié par les tests Node/HTTP. Aucun scénario OAuth/Firebase/Drive multi-comptes de production ni ouverture du TSV par Microsoft Excel/LibreOffice n’est revendiqué comme exécuté.
+
+### Fichiers V35 ajoutés
+
+```text
+assets/v35-workspace.js
+assets/v35-golden-gate.css
+tests/v35-workspace.test.mjs
+tests/v35-integration.test.mjs
+V35_CHECKLIST.md
+V35_FILE_MANIFEST.txt
+```
+
+### Fichiers V35 modifiés
+
+```text
+README.md
+THIRD_PARTY_NOTICES.md
+app.js
+index.html
+manifest.webmanifest
+privacy.html
+service-worker.js
+tests/v33-integration.test.mjs
+tests/v34-integration.test.mjs
+```
+
+La checklist et le manifeste incluent le décompte final, la liste complète des fichiers, le statut de chaque fichier et les empreintes SHA-256.
+
+---
+
+## Historique — livraison V34
 
 ### Nouveautés V34 — Tableur : fonctions de texte
 
