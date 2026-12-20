@@ -1,0 +1,36 @@
+/* Jacopo OS Portal V38 — filtres du Tableur, surfaces opaques et focus visible. */
+.v38-filter-backdrop{position:fixed;inset:0;z-index:10080;display:grid;place-items:center;padding:18px;background:rgba(8,14,28,.54);backdrop-filter:blur(9px)}
+.v38-filter-dialog{width:min(980px,100%);max-height:min(92vh,900px);overflow:auto;padding:22px;border:1px solid var(--gg-separator,rgba(0,0,0,.16));border-radius:20px;background:var(--gg-content-bg,#fff);color:var(--gg-label,#172033);box-shadow:0 24px 80px rgba(0,0,0,.34)}
+.v38-filter-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:8px}
+.v38-filter-heading h2{margin:0;font-size:19px;font-weight:750}
+.v38-filter-dialog p{color:var(--gg-label-2,#596579);font-size:12px;line-height:1.55}
+.v38-filter-options{display:flex;align-items:center;gap:18px;flex-wrap:wrap;margin:15px 0}
+.v38-filter-options>label:first-child{display:grid;gap:6px;color:var(--gg-label-2,#596579);font-size:11px;font-weight:700}
+.v38-filter-options select,.v38-filter-rule select,.v38-filter-rule input{width:100%;min-height:38px;padding:8px 10px;border:1px solid var(--gg-separator,rgba(0,0,0,.18));border-radius:9px;background:var(--gg-control-bg,#f4f6fa);color:var(--gg-label,#172033);font:600 12px/1.2 system-ui,sans-serif}
+.v38-filter-options select{min-width:225px}
+.v38-filter-header-check{display:flex;align-items:center;gap:9px;color:var(--gg-label-2,#596579);font-size:12px;font-weight:650}
+.v38-filter-header-check input{accent-color:var(--gg-accent,#0a84ff)}
+.v38-filter-rules{display:grid;gap:10px;margin:12px 0}
+.v38-filter-rule{display:grid;grid-template-columns:minmax(115px,1.15fr) minmax(150px,1.35fr) minmax(115px,.9fr) minmax(130px,1fr) minmax(130px,1fr) auto;align-items:end;gap:9px;padding:12px;border:1px solid var(--gg-separator,rgba(0,0,0,.13));border-radius:13px;background:var(--gg-content-bg,#fff)}
+.v38-filter-rule label{display:grid;gap:6px;color:var(--gg-label-2,#596579);font-size:11px;font-weight:700}
+.v38-filter-rule label[hidden]{display:none}
+.v38-filter-dialog button{min-height:36px;padding:7px 12px;border:1px solid var(--gg-separator,rgba(0,0,0,.18));border-radius:9px;background:var(--gg-control-bg,#f4f6fa);color:var(--gg-label,#172033);font:650 12px/1.2 system-ui,sans-serif;cursor:pointer}
+.v38-filter-dialog button:disabled{opacity:.48;cursor:not-allowed}
+.v38-filter-dialog button.primary{border-color:var(--gg-accent,#0a84ff);background:var(--gg-accent,#0a84ff);color:#fff}
+.v38-filter-dialog button:focus-visible,.v38-filter-dialog select:focus-visible,.v38-filter-dialog input:focus-visible{outline:2px solid var(--gg-focus-ring,#0a84ff);outline-offset:2px}
+.v38-filter-close{width:32px;min-width:32px;height:32px;padding:0!important;border-radius:50%!important;font-size:19px!important}
+.v38-filter-remove{white-space:nowrap;min-height:38px!important}
+.v38-filter-add-row{display:flex;justify-content:flex-start;margin:0 0 12px}
+.v38-filter-dialog .v38-filter-add{border-style:dashed;color:var(--gg-accent,#0a84ff)}
+.v38-filter-preview{min-height:42px;padding:11px 12px;border:1px solid var(--gg-separator,rgba(0,0,0,.12));border-radius:10px;background:var(--gg-content-bg,#fff);color:var(--gg-label-2,#596579);font-size:11px;line-height:1.5}
+.v38-filter-note{margin:10px 0 0}
+.v38-filter-actions{display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap;margin-top:17px}
+.v38-filter-active{border-color:var(--gg-accent,#0a84ff)!important;color:var(--gg-accent,#0a84ff)!important}
+html.dark-ui .v38-filter-dialog{border-color:#46536d;background:#1c2638;color:#f1f5ff}
+html.dark-ui .v38-filter-rule,html.dark-ui .v38-filter-preview{border-color:#46536d;background:#202d42;color:#dce5f5}
+html.dark-ui .v38-filter-dialog select,html.dark-ui .v38-filter-dialog input,html.dark-ui .v38-filter-dialog button:not(.primary){border-color:#52617a;background:#27344a;color:#f1f5ff}
+html.dark-ui .v38-filter-dialog p,html.dark-ui .v38-filter-dialog label{color:#c0cada}
+@media(max-width:850px){.v38-filter-rule{grid-template-columns:1fr 1fr}.v38-filter-rule label:first-child{grid-column:1/-1}.v38-filter-remove{grid-column:1/-1}}
+@media(max-width:580px){.v38-filter-backdrop{padding:8px}.v38-filter-dialog{padding:14px;border-radius:15px}.v38-filter-options{align-items:stretch;display:grid}.v38-filter-options select{min-width:0}.v38-filter-rule{grid-template-columns:1fr}.v38-filter-rule label:first-child{grid-column:auto}.v38-filter-remove{grid-column:auto}.v38-filter-actions button{flex:1}}
+@media(forced-colors:active){.v38-filter-dialog,.v38-filter-rule,.v38-filter-preview{border:1px solid CanvasText;background:Canvas;color:CanvasText}.v38-filter-dialog select,.v38-filter-dialog input,.v38-filter-dialog button{border:1px solid ButtonText;background:ButtonFace;color:ButtonText}.v38-filter-dialog button.primary{background:Highlight;color:HighlightText}}
+@media(prefers-reduced-motion:reduce){.v38-filter-backdrop{backdrop-filter:none}.v38-filter-dialog *{transition:none!important;animation:none!important}}
