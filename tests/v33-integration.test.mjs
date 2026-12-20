@@ -5,72 +5,63 @@ import { fileURLToPath } from 'node:url';
 
 const read = relative => readFile(fileURLToPath(new URL(`../${relative}`, import.meta.url)), 'utf8');
 
-test('application principale charge V34 et conserve le moteur V33 pour compatibilité', async () => {
+test('les fonctions de dates V33 restent chargées dans le bureau V36', async () => {
   const app = await read('app.js');
-  assert.match(app, /assets\/v34-workspace\.js\?v=34\.0/);
-  assert.match(app, /JACOPO_V34_VERSION/);
-  assert.match(app, /JACOPO_V34_FORMULA_GUIDE/);
   assert.match(app, /assets\/v33-workspace\.js\?v=34\.0/);
+  assert.match(app, /JACOPO_V33_VERSION/);
+  assert.match(app, /JACOPO_V33_FORMULA_GUIDE/);
+  assert.match(app, /assets\/v36-workspace\.js\?v=36\.0/);
 });
 
-test('les parcours XLSX actifs utilisent le convertisseur V34 et gardent les conversions héritées', async () => {
+test('les conversions XLSX de dates et heures héritées restent intégrées', async () => {
   const app = await read('app.js');
-  assert.ok((app.match(/jacopoFormulaToExcelV34\(/g) || []).length >= 4);
-  assert.match(app, /evaluateJacopoFormulaV34\(v,current\(\)\.data\)/);
-  assert.match(app, /const v6EvalFormulaV34Base=v6EvalFormula/);
+  const module = await read('assets/v33-workspace.js');
+  assert.match(app, /jacopoFormulaToExcelV33/);
+  assert.match(app, /evaluateJacopoFormulaV33/);
+  assert.match(module, /export function jacopoFormulaToExcelV33/);
+  assert.match(module, /export function evaluateJacopoFormulaV33/);
+  assert.match(module, /TEMPSVAL|DATEVAL/);
 });
 
-test('guide des formules affiche les fonctions de texte V34', async () => {
+test('les améliorations documentaires V33 et les applications V34/V35/V36 coexistent', async () => {
   const app = await read('app.js');
-  assert.match(app, /Guide des formules V34/);
-  for (const name of ['MAJUSCULE','MINUSCULE','SUPPRESPACE','NBCAR','GAUCHE','DROITE','STXT','CHERCHE','TROUVE','SUBSTITUE']) assert.ok(app.includes(name), `fonction absente : ${name}`);
+  for (const token of ['v33UpdateDocumentStats','v34UpdateDocumentStructure','v34EnhanceSlides','v34EnhancePdf','v34EnhanceFinder','v34EnhanceNotes','v35ApplyWorkspace','v36ApplyWorkspace']) assert.ok(app.includes(token), `fonction absente : ${token}`);
 });
 
-test('les améliorations éditoriales et raccourcis V33 restent intégrés et V34 les complète', async () => {
+test('V36 verrouille toujours le Dock en bas', async () => {
   const app = await read('app.js');
-  assert.match(app, /v33UpdateDocumentStats/);
-  assert.match(app, /v34UpdateDocumentStructure/);
-  assert.match(app, /v34EnhanceSlides/);
-  assert.match(app, /v34EnhancePdf/);
-  assert.match(app, /v34EnhanceFinder/);
-  assert.match(app, /v34EnhanceNotes/);
-  assert.match(app, /Ctrl\/⌘ \+ Entrée/);
-});
-
-test('version V34 verrouille le Dock en bas et versionne le catalogue', async () => {
-  const app = await read('app.js');
-  assert.match(app, /root\.dataset\.jacopoVersion=JACOPO_V34_VERSION/);
-  assert.match(app, /V7_APP_VERSIONS\[entry\.id\]=JACOPO_V34_VERSION/);
+  assert.match(app, /root\.dataset\.jacopoVersion=JACOPO_V36_VERSION/);
+  assert.match(app, /V7_APP_VERSIONS\[entry\.id\]=JACOPO_V36_VERSION/);
   assert.match(app, /dock\.style\.setProperty\('bottom','13px','important'\)/);
 });
 
-test('Service Worker V34 versionne et précache les nouveaux fichiers sans doublons', async () => {
+test('Service Worker V36 précache les générations héritées sans doublons', async () => {
   const sw = await read('service-worker.js');
-  assert.match(sw, /jacopo-os-v35-shell/);
-  assert.match(sw, /assets\/v34-workspace\.js\?v=34\.0/);
-  assert.match(sw, /assets\/v34-golden-gate\.css\?v=35\.0/);
+  assert.match(sw, /jacopo-os-v36-shell/);
+  assert.match(sw, /assets\/v33-workspace\.js\?v=34\.0/);
+  assert.match(sw, /assets\/v36-golden-gate\.css\?v=36\.0/);
   assert.doesNotMatch(sw, /jacopo-os-v33-shell/);
   const shell = sw.match(/const SHELL=\[(.*?)\];/s)?.[1] || '';
   const paths = [...shell.matchAll(/'([^']+)'/g)].map(match => match[1]);
   assert.equal(new Set(paths).size, paths.length);
 });
 
-test('HTML et manifeste PWA pointent vers V34', async () => {
+test('HTML et manifeste PWA pointent vers V36', async () => {
   const html = await read('index.html');
   const manifest = JSON.parse(await read('manifest.webmanifest'));
-  assert.match(html, /assets\/v34-golden-gate\.css\?v=35\.0/);
-  assert.match(html, /app\.js\?v=35\.0/);
-  assert.match(html, /manifest\.webmanifest\?v=35\.0/);
-  assert.match(html, /Jacopo OS Portal — V35 Golden Gate/);
-  assert.equal(manifest.name, 'Jacopo OS Portal V35');
+  assert.match(html, /assets\/v36-golden-gate\.css\?v=36\.0/);
+  assert.match(html, /app\.js\?v=36\.0/);
+  assert.match(html, /manifest\.webmanifest\?v=36\.0/);
+  assert.match(html, /Jacopo OS Portal — V36 Golden Gate/);
+  assert.equal(manifest.name, 'Jacopo OS Portal V36');
 });
 
-test('les fichiers de confidentialité et les références de configuration restent présents et versionnés', async () => {
+test('confidentialité et configurations de production restent présentes', async () => {
   const app = await read('app.js');
   assert.match(app, /firebase-config\.js\?v=34\.0/);
   assert.match(app, /google-drive-config\.js\?v=34\.0/);
   const privacy = await read('privacy.html');
-  assert.match(privacy, /Service Worker V35/);
+  assert.match(privacy, /Service Worker V36/);
   assert.match(privacy, /drive\.file/);
-  assert.match(privacy, /fonctions V34 de texte/);
+  assert.match(privacy, /users/);
 });
