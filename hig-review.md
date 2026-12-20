@@ -246,3 +246,14 @@ La V29 ajoute la catégorie « Texte moderne » au Guide formules du Tableur pou
 | PWA | Cache shell `jacopo-os-v29-shell`, ressources actives `v=29.0`, module et feuille V29 pré-cachés. | Le cache porte sur le shell statique, pas sur les sessions Firebase, fichiers cloud ou API distantes. |
 
 Cette revue décrit le code livré et ses styles. Elle ne prétend pas valider visuellement Safari/Chrome/Firefox ni les opérations OAuth, Firebase, Firestore ou Drive sur le projet publié.
+
+
+## Revue V30 — Dates et jours ouvrés
+
+- La catégorie « Dates et jours ouvrés » utilise la couleur d’accent du thème et conserve le contraste des libellés.
+- Les lignes du Guide formules restent des surfaces opaques ; seule la catégorie et le focus utilisent l’accent.
+- Le focus clavier est visible et la règle `forced-colors` remplace l’accent par `Highlight`.
+- La règle `prefers-reduced-motion` supprime les transitions et le défilement animé concernés.
+- Aucun flou translucide n’est appliqué au contenu du Tableur ou aux exemples ; les contrôles conservent le langage Golden Gate.
+- Le Dock est laissé fixe en bas par le wrapper V30 ; aucun contrôle de position du Dock n’est ajouté.
+- Aucun asset externe, CDN, police ou icône supplémentaire n’est chargé.
