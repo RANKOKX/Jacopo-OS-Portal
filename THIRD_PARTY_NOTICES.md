@@ -122,3 +122,10 @@ La V27 n’ajoute aucune bibliothèque tierce, police, CDN, API distante ou perm
 - La fonction `RECHERCHEX` / `XLOOKUP`, ses modes de recherche, sa résolution des dépendances de cellules et sa conversion XLSX sont implémentés localement. Aucune bibliothèque de recherche ou de calcul externe n’est ajoutée.
 - `assets/v28-golden-gate.css` est une feuille de style originale et ne charge aucune ressource distante.
 - Aucun nouveau CDN, paquet, service cloud, scope Drive, permission OAuth, police ou service payant n’est introduit.
+
+
+## Changements V29
+
+- `assets/v29-workspace.js` et `tests/v29-workspace.test.mjs` sont du code original Jacopo OS. Ils ajoutent `TEXTEAVANT`/`TEXTBEFORE`, `TEXTEAPRES`/`TEXTAFTER`, `JOINDRE.TEXTE`/`TEXTJOIN` et `CONCAT`, avec traitement borné des plages, évaluation de formules imbriquées et conversion des noms pour XLSX.
+- `assets/v29-golden-gate.css` est une feuille de style originale limitée à la catégorie « Texte moderne » du Guide formules et aux états de focus/accessibilité.
+- La V29 n'ajoute aucune bibliothèque, police, API distante, permission OAuth, scope Google Drive, service payant ou dépendance de calcul. Le module réutilise le moteur V28 local et les API JavaScript natives ; les tests utilisent `node:test` et `node:assert/strict`.

@@ -1,7 +1,7 @@
 {
   "name": "Jacopo OS Portal",
   "short_name": "Jacopo OS",
-  "description": "Jacopo OS Portal V28 — bureau personnel, productivité et création avec RECHERCHEX et recherche avancée dans le tableur.",
+  "description": "Jacopo OS Portal V29 — bureau personnel, productivité et création avec des fonctions de texte modernes dans le tableur.",
   "lang": "fr-FR",
   "start_url": "./",
   "scope": "./",

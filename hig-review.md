@@ -229,3 +229,20 @@ La V26 ajoute deux repères de catégorie dans le Guide formules : « Critères 
 - Le shell utilise `jacopo-os-v28-shell` et les ressources actives `v=28.0`.
 - Aucun asset distant ni aucune bibliothèque supplémentaire n’est requis.
 - Cette revue porte sur le code et les styles. Elle ne constitue pas une certification visuelle dans Safari, Chrome ou Firefox.
+
+
+## Revue Golden Gate — V29
+
+La V29 ajoute la catégorie « Texte moderne » au Guide formules du Tableur pour `TEXTEAVANT`, `TEXTEAPRES`, `JOINDRE.TEXTE` et `CONCAT`. Les quatre fonctions sont évaluées localement par le module `assets/v29-workspace.js`, qui délègue les autres calculs au moteur V28. Le guide ajoute une catégorie textuelle, un style de focus visible et conserve les couleurs système en mode clair/sombre et `forced-colors`.
+
+| Surface | État du code V29 | Limite honnête |
+|---|---|---|
+| Guide formules | Quatre fonctions avec syntaxe, description, équivalent Excel et exemple insérable. | Le contenu du guide n'est pas une validation des résultats par Microsoft Excel. |
+| Moteur texte | `TEXTEAVANT`, `TEXTEAPRES`, `JOINDRE.TEXTE` et `CONCAT` prennent en charge les arguments documentés, les plages rectangulaires, cellules calculées, formules imbriquées et erreurs. | Sous-ensemble documenté : pas de plages non contiguës, matrices dynamiques ou grammaire Excel complète. |
+| Conversion XLSX | Les alias français sont convertis en `TEXTBEFORE`, `TEXTAFTER`, `TEXTJOIN` et `CONCAT`; les textes entre guillemets sont préservés. | L'ouverture et le recalcul doivent être vérifiés dans Excel ou LibreOffice. |
+| Contrôles | Catégorie avec contraste explicite, outline de focus et variante `forced-colors`. | Analyse des styles source ; aucune certification perceptuelle des contrastes sur tous les écrans. |
+| Contenu / Liquid Glass | Les styles V29 ciblent la catégorie et le focus du guide ; les cellules et documents conservent leurs surfaces opaques. | Une inspection visuelle réelle du bureau publié reste nécessaire. |
+| Dock et applications | La couche V29 actualise les versions du catalogue et force le Dock en bas. | La V29 n'est pas une réécriture des 21 moteurs applicatifs. |
+| PWA | Cache shell `jacopo-os-v29-shell`, ressources actives `v=29.0`, module et feuille V29 pré-cachés. | Le cache porte sur le shell statique, pas sur les sessions Firebase, fichiers cloud ou API distantes. |
+
+Cette revue décrit le code livré et ses styles. Elle ne prétend pas valider visuellement Safari/Chrome/Firefox ni les opérations OAuth, Firebase, Firestore ou Drive sur le projet publié.
