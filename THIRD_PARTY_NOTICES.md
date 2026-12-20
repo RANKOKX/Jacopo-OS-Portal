@@ -1,3 +1,7 @@
+# Bibliothèques tierces et crédits — V37
+
+V37 n’ajoute aucune bibliothèque tierce, aucun CDN, aucun service externe, aucun paquet ni aucune icône distante. Le tri multi-niveau est du JavaScript natif et réutilise les analyseurs V36, `Intl.Collator` du navigateur, le moteur de classeur, l’historique et la sauvegarde existants. Les bibliothèques et crédits historiques V12–V36 restent inchangés.
+
 # Notices des bibliothèques et services tiers — Jacopo OS Portal V32
 
 La V32 n’ajoute aucune nouvelle bibliothèque, police, API distante, clé, service payant ou dépendance de calcul. Les ajouts V32 (`assets/v32-workspace.js`, `assets/v32-golden-gate.css` et `tests/v32-workspace.test.mjs`) sont du code original Jacopo OS. Le moteur de logique avancée s’appuie sur les modules Jacopo locaux déjà présents et les API JavaScript natives ; il n’utilise ni `eval`, ni `Function`, ni moteur de calcul tiers. Les services distants déjà listés ci-dessous restent des intégrations historiques des versions précédentes.

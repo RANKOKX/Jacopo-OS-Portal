@@ -1,8 +1,85 @@
-# Jacopo OS Portal — V36.0
+# Jacopo OS Portal — V37.0
+
+Jacopo OS Portal est un bureau web personnel en français, publié comme site statique GitHub Pages. L’interface suit la direction Golden Gate / Liquid Glass : la translucidité reste réservée aux contrôles et surfaces système ; les documents et contenus des applications demeurent opaques et lisibles.
+
+## Livraison V37 — version actuelle
+
+- Site : https://rankokx.github.io/Jacopo-OS-Portal/
+- Dépôt : `RANKOKX/Jacopo-OS-Portal`
+- Publication : GitHub Pages, site statique HTTPS, sans build
+- Version : `37.0.0`
+- Cache PWA : `jacopo-os-v37-shell`
+- Paramètre actif du shell : `v=37.0`
+- Base : archive publiée `jacopo-os-portal-v36-current.zip`
+
+La V37 conserve les applications, le Pack, le Shop, les widgets, les applications installées, les fonds d’écran et leurs crédits, le mot de passe local existant, les fenêtres, le Dock fixe en bas et les fonctions cloud/PWA de la V36. L’authentification Google/Firebase multi-utilisateur, les documents Firestore sous `users/{uid}` et le stockage des fichiers dans le Drive personnel avec le scope `drive.file` ne sont pas modifiés. Aucun service Firebase Blaze, paiement, scope OAuth élargi ou compte de service n’est ajouté.
+
+Les quatre fichiers sensibles `firebase-config.js`, `google-drive-config.js`, `firestore.rules` et `storage.rules` sont conservés octet par octet par rapport à l’archive V36 fournie. `privacy.html` est conservé et actualisé. Le Dock reste forcé en bas ; aucune commande V37 ne le repositionne.
+
+### Nouveautés V37 — Tableur : tri hiérarchique
+
+Le dialogue de tri du Tableur accepte désormais jusqu’à **trois niveaux** :
+
+- **Trier par** : priorité principale.
+- **Puis par** : une ou deux priorités secondaires, ajoutables et supprimables dans le dialogue.
+- Pour chaque niveau, choix indépendant de la colonne, de l’ordre croissant/décroissant et du type automatique/texte/nombre/date.
+- Une colonne ne peut être utilisée qu’une fois dans les critères ; les choix déjà utilisés sont désactivés dans les autres listes.
+- La première ligne peut être conservée comme en-tête.
+- Les cellules vides restent en bas à chacun des niveaux, même en ordre décroissant ; les valeurs non reconnues en mode nombre/date sont placées après les valeurs reconnues.
+- Le tri est stable : les lignes égales sur tous les critères conservent leur ordre relatif initial.
+- Les lignes complètes sont déplacées ensemble. Le classeur réutilise son historique Annuler/Rétablir, les sauvegardes existantes, le déplacement des styles/validations et la translation des références relatives des formules déplacées.
+
+Exemple : trier d’abord par `Service` croissant, puis par `Date` décroissante, puis par `Montant` décroissant. Les types peuvent être différents pour chaque niveau ; l’auto-détection se fait colonne par colonne. Les formats de nombres et dates français héritent des analyseurs V36.
+
+Le calcul est local au navigateur. Les cellules ne sont pas envoyées à un nouveau service. Le tri est appliqué aux lignes utilisées de la feuille active (maximum 10 000 lignes et 200 colonnes). Les critères multiples sont limités à trois colonnes distinctes.
+
+### Installation V37 sur GitHub Pages
+
+1. Décompresser le ZIP à la racine du dépôt `RANKOKX/Jacopo-OS-Portal`, sans créer de sous-dossier.
+2. Dans un dépôt déjà configuré, ne pas écraser `firebase-config.js`, `google-drive-config.js`, `firestore.rules` ni `storage.rules` : conserver les copies déjà présentes dans le dépôt. Les quatre fichiers du ZIP ont été comparés à la base V36 fournie, mais la configuration de production doit rester celle de ton dépôt.
+3. Garder `index.html` à la racine et publier via GitHub Pages en HTTPS. Aucun build npm, secret supplémentaire, plan Blaze ni nouveau scope n’est requis.
+4. Après le déploiement, recharger complètement le site. Le Service Worker V37 utilise `jacopo-os-v37-shell`. Les ressources principales utilisent `v=37.0`. Les modules hérités gardent leurs URLs versionnées V35, V36 et plus anciennes ; elles restent précachées par le nouveau shell.
+5. Tester avec de vrais comptes séparés la connexion Google, l’isolation Firestore et la sauvegarde Drive. Le contrôle local ne valide pas les paramètres de production OAuth/Firebase.
+
+### Tests V37 et auto-contrôle
+
+Depuis la racine du projet, relancer :
+
+```sh
+node --test tests/*.test.mjs
+find . -type f \( -name '*.js' -o -name '*.mjs' \) -print0 | xargs -0 -n1 node --check
+```
+
+Les tests V37 couvrent le tri hiérarchique à deux et trois niveaux, les directions indépendantes, les types automatiques/texte/nombre/date, les nombres français, les dates, les vides, les valeurs non reconnues, la stabilité, l’en-tête, les formules calculées et la translation après déplacement, les limites et la compatibilité des anciennes options mono-colonne V36. Les tests hérités V13–V36 restent exécutés.
+
+### Portée réelle et limites connues
+
+Jacopo OS Portal reste une suite web personnelle et non une copie complète de macOS ou de Microsoft Office. Le Tableur reste un sous-ensemble des fonctionnalités Excel. Le tri V37 traite au maximum trois colonnes distinctes, sur les lignes utilisées de la feuille active ; il ne propose pas encore des règles de tri personnalisées, les plages de tri partielles, les tris par couleur, les listes de priorité personnalisées ou des critères calculés indépendants. Les formules déplacées dans la zone triée sont adaptées avec le mécanisme historique V36 ; les formules externes qui référencent directement les lignes réordonnées ne sont pas automatiquement réécrites. Les formats complexes stockés hors des styles/validations par cellule ne sont pas remappés comme de nouvelles règles de tri.
+
+Le rendu interactif sous Safari/Chrome/Firefox, GPU et 60 FPS n’est pas certifié par les tests Node/HTTP. Aucun scénario OAuth/Firebase/Drive multi-comptes de production ni essai d’ouverture par Microsoft Excel/LibreOffice n’est revendiqué comme exécuté.
+
+### Fichiers V37 ajoutés
+
+```text
+assets/v37-workspace.js
+assets/v37-golden-gate.css
+tests/v37-workspace.test.mjs
+tests/v37-integration.test.mjs
+V37_CHECKLIST.md
+V37_FILE_MANIFEST.txt
+```
+
+### Fichiers V37 modifiés
+
+La liste exacte est consignée dans `V37_CHECKLIST.md` et `V37_FILE_MANIFEST.txt` ; aucun fichier de configuration/règles Firebase ou Google Drive n’est modifié.
+
+---
+
+## Historique — V36.0
 
 Jacopo OS Portal est un bureau web personnel en français, publié comme site statique GitHub Pages. L’interface suit la direction Golden Gate / Liquid Glass : la translucidité est réservée aux contrôles et surfaces système ; les documents et contenus des applications demeurent opaques et lisibles.
 
-## Livraison V36 — version actuelle
+## Livraison historique V36
 
 - Site : https://rankokx.github.io/Jacopo-OS-Portal/
 - Dépôt : `RANKOKX/Jacopo-OS-Portal`

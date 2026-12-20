@@ -19,6 +19,7 @@ import { JACOPO_V33_VERSION, JACOPO_V33_FORMULA_GUIDE, evaluateJacopoFormulaV33,
 import { JACOPO_V34_VERSION, JACOPO_V34_FORMULA_GUIDE, evaluateJacopoFormulaV34, jacopoFormulaToExcelV34 } from './assets/v34-workspace.js?v=34.0';
 import { JACOPO_V35_VERSION, parseCellAddressV35, formatCellAddressV35, normalizeRangeV35, extractRangeMatrixV35, serializeTsvV35 } from './assets/v35-workspace.js?v=35.0';
 import { JACOPO_V36_VERSION, sortMatrixRowsV36, inspectSortRowsV36, remapSortedFormulaReferencesV36 } from './assets/v36-workspace.js?v=36.0';
+import { JACOPO_V37_VERSION, sortMatrixRowsV37 } from './assets/v37-workspace.js?v=37.0';
 
 const $ = (id) => document.getElementById(id);
 const state = {
@@ -1636,7 +1637,7 @@ const v7SetStatus=(text,kind='info')=>{const el=document.querySelector('[data-v7
 
 function v7InstallPWA(){
  if('serviceWorker' in navigator && location.protocol!=='file:'){
-  navigator.serviceWorker.register(new URL('service-worker.js?v=36.0',document.baseURI)).then(reg=>{reg.update().catch(()=>{});}).catch(err=>console.warn('Service Worker non disponible',err));
+  navigator.serviceWorker.register(new URL('service-worker.js?v=37.0',document.baseURI)).then(reg=>{reg.update().catch(()=>{});}).catch(err=>console.warn('Service Worker non disponible',err));
  }
  const update=()=>{if(!navigator.onLine)v7SetStatus('Hors ligne · les fichiers déjà chargés restent visibles, les services cloud sont indisponibles.','warning');else v7SetStatus('');};
  window.addEventListener('online',update);window.addEventListener('offline',update);update();
@@ -2835,6 +2836,40 @@ async function v10RenderSheet(target,extra={}){
   },
   sortRowsV36:(options={})=>{
    const sorted=sortMatrixRowsV36(current().data,options,(value,row,column)=>displayValue(value,row,column));
+   if(sorted.error)return sorted;
+   if(!sorted.changed)return {...sorted,updated:false};
+   snapshot();
+   const destinations=new Map(sorted.sourceRows.map((sourceRow,offset)=>[sourceRow,sorted.startRow+offset]));
+   const remapKeyedRows=source=>{
+    const output={...source};
+    const moves=[];
+    for(const [key,value] of Object.entries(source||{})){
+     const match=/^(\d+):(\d+):(\d+)$/.exec(key);
+     if(!match||Number(match[1])!==active)continue;
+     const destination=destinations.get(Number(match[2]));
+     if(destination===undefined)continue;
+     moves.push([key,`${active}:${destination}:${match[3]}`,value]);
+    }
+    moves.forEach(([from])=>delete output[from]);
+    moves.forEach(([,to,value])=>{output[to]=value;});
+    return output;
+   };
+   current().data=remapSortedFormulaReferencesV36(sorted.matrix,sorted.sourceRows,sorted.startRow,translateFormulaReferencesV16);
+   cellStyles=remapKeyedRows(cellStyles);
+   if(target.__v12SheetMeta){
+    const validations=target.__v12SheetMeta.validations||(target.__v12SheetMeta.validations={}),remappedValidations=remapKeyedRows(validations);
+    Object.keys(validations).forEach(key=>delete validations[key]);
+    Object.assign(validations,remappedValidations);
+    target.__v12SheetMeta.cellStyles=v10Clone(cellStyles);
+   }
+   if(destinations.has(selected.r))selected.r=destinations.get(selected.r);
+   rowPage=0;
+   draw();
+   markDirty();
+   return {...sorted,updated:true};
+  },
+  sortRowsV37:(options={})=>{
+   const sorted=sortMatrixRowsV37(current().data,options,(value,row,column)=>displayValue(value,row,column));
    if(sorted.error)return sorted;
    if(!sorted.changed)return {...sorted,updated:false};
    snapshot();
@@ -5253,3 +5288,145 @@ renderApp=function(app,extra={}){
 const applyPrefsV36Base=applyPrefs;
 applyPrefs=function(){const result=applyPrefsV36Base();try{v36ApplyWorkspace();}catch(error){console.warn('Apparence V36 partielle',error);}return result;};
 setTimeout(()=>{try{v36ApplyWorkspace();}catch(error){console.warn('Initialisation visuelle V36 partielle',error);}},1300);
+
+/* ═════════════════════════════════ Jacopo OS Portal 37.0 ═════════════════════════════════
+   Tri hiérarchique à trois niveaux, connecté au classeur et à son historique natif.
+*/
+function v37OpenMultiSortDialog(target){
+ const api=target?.__v13WorkbookApi;
+ if(!api?.sortRowsV37)return notify('Tri multi-niveau','Le moteur de tri n’est pas encore prêt. Réessayez dans un instant.','error');
+ document.querySelector('.v37-sort-backdrop')?.remove();
+ const project=api.getProject?.(),sheet=project?.sheets?.[Number(project?.activeSheet)||0],matrix=sheet?.data;
+ if(!Array.isArray(matrix))return notify('Tri multi-niveau','Aucune feuille active disponible.','error');
+ const returnFocus=document.activeElement,selected=api.getActiveSelection?.()||{r:0,c:0};
+ const backdrop=v36CreateElement('div',{className:'v37-sort-backdrop',dataset:{v37SortDialog:'1'}});
+ const dialog=v36CreateElement('section',{className:'v37-sort-dialog',role:'dialog','aria-modal':'true','aria-labelledby':'v37-sort-title'});
+ const heading=v36CreateElement('header');
+ const title=v36CreateElement('h2',{id:'v37-sort-title'},'Tri à plusieurs niveaux');
+ const close=v36CreateElement('button',{type:'button',className:'v37-sort-close','aria-label':'Fermer'},'×');
+ heading.append(title,close);
+ const intro=v36CreateElement('p',{},'Définissez une priorité principale, puis ajoutez jusqu’à deux critères secondaires. Les lignes complètes sont déplacées ensemble ; la ligne d’en-tête peut rester en place.');
+ const levelHost=v36CreateElement('div',{className:'v37-sort-levels'});
+ const levelActions=v36CreateElement('div',{className:'v37-sort-level-actions'});
+ const addLevel=v36CreateElement('button',{type:'button',className:'v37-add-level'},'+ Ajouter un niveau');
+ levelActions.append(addLevel);
+ const headerLabel=v36CreateElement('label',{className:'v37-sort-header-check'});
+ const hasHeader=v36CreateElement('input',{type:'checkbox',checked:true});
+ headerLabel.append(hasHeader,document.createTextNode('Conserver la première ligne comme en-tête'));
+ const preview=v36CreateElement('div',{className:'v37-sort-preview','aria-live':'polite'});
+ const note=v36CreateElement('p',{},'Les cellules vides restent à la fin à chaque niveau, même en ordre décroissant. Les égalités sur tous les critères conservent leur ordre initial. Les styles, validations et formules suivent les lignes déplacées.');
+ const actions=v36CreateElement('div',{className:'v37-sort-actions'});
+ const cancel=v36CreateElement('button',{type:'button'},'Annuler');
+ const apply=v36CreateElement('button',{type:'button',className:'primary'},'Trier les lignes');
+ actions.append(cancel,apply);
+ const countColumns=Math.min(200,Math.max(1,matrix.reduce((max,row)=>Math.max(max,Array.isArray(row)?row.length:0),0),Number(selected.c)+1));
+ const columnName=index=>{let number=index+1,label='';while(number){const remainder=(number-1)%26;label=String.fromCharCode(65+remainder)+label;number=Math.floor((number-1)/26);}return label;};
+ const modeOptions=[['auto','Automatique'],['text','Texte'],['number','Nombre'],['date','Date']];
+ const levels=[{columnIndex:Math.max(0,Math.min(countColumns-1,Number(selected.c)||0)),direction:'asc',mode:'auto'}];
+ let controls=[];
+ const makeSelect=(labelText,values,selectedValue,aria)=>{
+  const label=v36CreateElement('label',{},labelText),select=v36CreateElement('select',{'aria-label':aria});
+  values.forEach(([value,text])=>{const option=v36CreateElement('option',{value},text);if(String(value)===String(selectedValue))option.selected=true;select.append(option);});
+  label.append(select);return {label,select};
+ };
+ const renderLevels=()=>{
+  levelHost.replaceChildren();controls=[];
+  levels.forEach((level,index)=>{
+   const row=v36CreateElement('div',{className:'v37-sort-level','data-v37-level':index,role:'group','aria-label':`Critère de tri ${index+1}`});
+   const columnValues=Array.from({length:countColumns},(_,column)=>{
+    const headerValue=String(matrix[0]?.[column]??'').trim();
+    return [column,`${columnName(column)}${headerValue?` — ${headerValue.slice(0,55)}`:''}`];
+   });
+   const columnField=makeSelect(index===0?'Trier par':'Puis par',columnValues,level.columnIndex,`Colonne du niveau ${index+1}`);
+   const directionField=makeSelect('Ordre',[['asc','Croissant'],['desc','Décroissant']],level.direction,`Ordre du niveau ${index+1}`);
+   const modeField=makeSelect('Type',modeOptions,level.mode,`Type du niveau ${index+1}`);
+   row.append(columnField.label,directionField.label,modeField.label);
+   let remove=null;
+   if(index>0){remove=v36CreateElement('button',{type:'button',className:'v37-remove-level','aria-label':`Retirer le niveau ${index+1}`},'Retirer');row.append(remove);}
+   controls.push({row,column:columnField.select,direction:directionField.select,mode:modeField.select,remove});
+   [columnField.select,directionField.select,modeField.select].forEach(control=>control.addEventListener('change',()=>{levels[index]={columnIndex:Number(columnField.select.value),direction:directionField.select.value,mode:modeField.select.value};syncLevels();updatePreview();}));
+   remove?.addEventListener('click',()=>{levels.splice(index,1);renderLevels();updatePreview();});
+   levelHost.append(row);
+  });
+  syncLevels();
+ };
+ const syncLevels=()=>{
+  controls.forEach((control,index)=>{
+   const used=new Set(controls.filter((_,other)=>other!==index).map(other=>Number(other.column.value)));
+   [...control.column.options].forEach(option=>{option.disabled=used.has(Number(option.value));});
+  });
+  addLevel.disabled=levels.length>=3||levels.length>=countColumns;
+  addLevel.textContent=levels.length>=3?'Maximum de 3 niveaux atteint':'+ Ajouter un niveau';
+ };
+ const updatePreview=()=>{
+  const info=inspectSortRowsV36(matrix,hasHeader.checked);
+  const duplicate=new Set(levels.map(level=>level.columnIndex)).size!==levels.length;
+  if(info.error){preview.textContent=info.error;apply.disabled=true;return;}
+  if(duplicate){preview.textContent='Choisissez une colonne différente pour chaque niveau.';apply.disabled=true;return;}
+  const summary=levels.map((level,index)=>`${index===0?'par':'puis'} ${columnName(level.columnIndex)} ${level.direction==='asc'?'croissant':'décroissant'} (${modeOptions.find(option=>option[0]===level.mode)?.[1].toLowerCase()||'automatique'})`).join(' · ');
+  preview.textContent=`${hasHeader.checked?'La ligne 1 reste en place. ':'Aucune ligne d’en-tête. '}${info.count.toLocaleString('fr-FR')} ligne(s) · ${summary}.`;
+  apply.disabled=info.count<2;
+ };
+ const closeDialog=()=>{backdrop.remove();if(returnFocus?.isConnected)returnFocus.focus();};
+ close.addEventListener('click',closeDialog);cancel.addEventListener('click',closeDialog);
+ addLevel.addEventListener('click',()=>{
+  if(levels.length>=3)return;
+  const used=new Set(levels.map(level=>level.columnIndex));
+  const next=Array.from({length:countColumns},(_,index)=>index).find(index=>!used.has(index));
+  if(next===undefined)return;
+  levels.push({columnIndex:next,direction:'asc',mode:'auto'});renderLevels();updatePreview();controls.at(-1)?.column.focus();
+ });
+ hasHeader.addEventListener('change',updatePreview);
+ backdrop.addEventListener('pointerdown',event=>{if(event.target===backdrop)closeDialog();});
+ dialog.addEventListener('keydown',event=>{
+  if(event.key==='Escape'){event.preventDefault();closeDialog();return;}
+  if(event.key==='Tab'){
+   const focusable=[close,...controls.flatMap(control=>[control.column,control.direction,control.mode,control.remove]),addLevel,hasHeader,cancel,apply].filter(control=>control?.isConnected&&!control.disabled);
+   if(event.shiftKey&&document.activeElement===focusable[0]){event.preventDefault();focusable.at(-1)?.focus();}
+   else if(!event.shiftKey&&document.activeElement===focusable.at(-1)){event.preventDefault();focusable[0]?.focus();}
+  }
+ });
+ apply.addEventListener('click',()=>{
+  const specs=controls.map(control=>({columnIndex:Number(control.column.value),direction:control.direction.value,mode:control.mode.value}));
+  const result=api.sortRowsV37({levels:specs,hasHeader:hasHeader.checked});
+  if(!result||result.error)return notify('Tri multi-niveau',result?.error||'Le tri n’a pas pu être appliqué.','error');
+  if(!result.updated){closeDialog();return notify('Tri multi-niveau','La feuille ne contient pas assez de lignes à réordonner.','info');}
+  closeDialog();
+  notify('Tri multi-niveau',`${result.count.toLocaleString('fr-FR')} lignes triées avec ${result.levels.length} niveau(x).`,'success');
+ });
+ dialog.append(heading,intro,levelHost,levelActions,headerLabel,preview,note,actions);
+ backdrop.append(dialog);document.body.append(backdrop);renderLevels();updatePreview();controls[0]?.column.focus();
+}
+function v37EnhanceSheet(target){
+ if(!target||!target.querySelector('[data-v10-grid]'))return;
+ const api=target.__v13WorkbookApi,sortButton=target.querySelector('[data-v10-sort]');
+ if(!api?.sortRowsV37||!sortButton)return;
+ target.dataset.v37SheetEnhanced='1';
+ sortButton.textContent='Tri multi-niveau…';
+ sortButton.title='Trier par jusqu’à trois colonnes avec un ordre et un type propres à chaque critère';
+ sortButton.setAttribute('aria-haspopup','dialog');
+ sortButton.onclick=()=>v37OpenMultiSortDialog(target);
+}
+function v37ApplyWorkspace(){
+ try{v36ApplyWorkspace();}catch(error){console.warn('Compatibilité V36 partielle',error);}
+ const root=document.documentElement;root.dataset.jacopoVersion=JACOPO_V37_VERSION;root.classList.add('v37-workspace');
+ for(const entry of V17_APPLICATIONS){V7_APP_VERSIONS[entry.id]=JACOPO_V37_VERSION;const info=V6_APP_INFO[entry.id],catalog=V6_CATALOG.find(item=>item.id===entry.id);if(info)info.version=JACOPO_V37_VERSION;if(catalog)catalog.version=JACOPO_V37_VERSION;}
+ const packInfo=V6_CATALOG.find(item=>item.id==='jacopo-pack');if(packInfo){packInfo.version=JACOPO_V37_VERSION;packInfo.description='Pack Jacopo OS V37 : suite personnelle de productivité et de création, avec tri multi-niveau jusqu’à trois colonnes dans le Tableur.';}
+ V7_APP_VERSIONS['jacopo-pack']=JACOPO_V37_VERSION;
+ const sheetDescription='Tableur multi-feuilles avec formules avancées, outils de plage, exports XLSX/CSV/TSV, tri avancé stable et tri multi-niveau jusqu’à trois critères.';
+ const sheetInfo=V6_APP_INFO['jacopo-sheet'],sheetCatalog=V6_CATALOG.find(item=>item.id==='jacopo-sheet');if(sheetInfo)sheetInfo.description=sheetDescription;if(sheetCatalog)sheetCatalog.description=sheetDescription;
+ const dock=$('dock');if(dock){dock.style.setProperty('top','auto','important');dock.style.setProperty('bottom','13px','important');dock.dataset.position='bottom';}
+}
+const initializeWorkspaceV37Base=initializeWorkspace;
+initializeWorkspace=async function(){const result=await initializeWorkspaceV37Base();try{v37ApplyWorkspace();}catch(error){console.warn('Initialisation V37 partielle',error);}return result;};
+const renderAppV37Base=renderApp;
+renderApp=function(app,extra={}){
+ const result=renderAppV37Base(app,extra);
+ const enhance=()=>{try{v37ApplyWorkspace();if(app==='jacopo-sheet')v37EnhanceSheet($(`content-${app}`));}catch(error){console.warn('Finition V37 partielle',error);}};
+ if(result&&typeof result.then==='function')return result.then(value=>{requestAnimationFrame(enhance);setTimeout(enhance,220);return value;});
+ requestAnimationFrame(enhance);setTimeout(enhance,220);return result;
+};
+const applyPrefsV37Base=applyPrefs;
+applyPrefs=function(){const result=applyPrefsV37Base();try{v37ApplyWorkspace();}catch(error){console.warn('Apparence V37 partielle',error);}return result;};
+setTimeout(()=>{try{v37ApplyWorkspace();}catch(error){console.warn('Initialisation visuelle V37 partielle',error);}},1450);
+
