@@ -6,18 +6,18 @@ import { fileURLToPath } from 'node:url';
 const read = relative => readFile(fileURLToPath(new URL(`../${relative}`, import.meta.url)), 'utf8');
 const sha256 = value => createHash('sha256').update(value).digest('hex');
 
-test('V38 est la version active du bureau, du manifeste et du Service Worker', async () => {
+test('V39 est la version active du bureau, du manifeste et du Service Worker', async () => {
   const app = await read('app.js');
   const html = await read('index.html');
   const manifest = JSON.parse(await read('manifest.webmanifest'));
   const sw = await read('service-worker.js');
   const module = await read('assets/v37-workspace.js');
-  assert.match(app, /JACOPO_V38_VERSION/);
-  assert.match(app, /root\.dataset\.jacopoVersion=JACOPO_V38_VERSION/);
-  assert.match(html, /Jacopo OS Portal — V38 Golden Gate/);
-  assert.equal(manifest.name, 'Jacopo OS Portal V38');
+  assert.match(app, /JACOPO_V39_VERSION/);
+  assert.match(app, /root\.dataset\.jacopoVersion=JACOPO_V39_VERSION/);
+  assert.match(html, /Jacopo OS Portal — V39 Golden Gate/);
+  assert.equal(manifest.name, 'Jacopo OS Portal V39');
   assert.equal(manifest.lang, 'fr-FR');
-  assert.match(sw, /const VERSION='jacopo-os-v38-shell'/);
+  assert.match(sw, /const VERSION='jacopo-os-v39-shell'/);
   assert.match(module, /37\.0\.0/);
 });
 
@@ -49,21 +49,21 @@ test('les niveaux successifs conservent les cellules vides en bas et la stabilit
   assert.match(module, /Chaque niveau doit utiliser une colonne différente/);
 });
 
-test('les ressources visibles et scripts actifs utilisent le paramètre v=38.0', async () => {
+test('les ressources visibles et scripts actifs utilisent le paramètre v=39.0', async () => {
   const html = await read('index.html');
   const privacy = await read('privacy.html');
   const app = await read('app.js');
-  assert.match(html, /assets\/v37-golden-gate\.css\?v=38\.0/);
-  assert.match(html, /app\.js\?v=38\.0/);
-  assert.match(html, /manifest\.webmanifest\?v=38\.0/);
+  assert.match(html, /assets\/v37-golden-gate\.css\?v=39\.0/);
+  assert.match(html, /app\.js\?v=39\.0/);
+  assert.match(html, /manifest\.webmanifest\?v=39\.0/);
   assert.match(privacy, /assets\/v37-golden-gate\.css\?v=38\.0/);
-  assert.match(app, /service-worker\.js\?v=38\.0/);
+  assert.match(app, /service-worker\.js\?v=39\.0/);
   assert.match(app, /v37-workspace\.js\?v=37\.0/);
 });
 
-test('le shell V38 précache toutes les ressources nouvelles et ne contient aucun doublon', async () => {
+test('le shell V39 précache toutes les ressources nouvelles et ne contient aucun doublon', async () => {
   const sw = await read('service-worker.js');
-  assert.match(sw, /assets\/v37-golden-gate\.css\?v=38\.0/);
+  assert.match(sw, /assets\/v37-golden-gate\.css\?v=39\.0/);
   assert.match(sw, /assets\/v37-workspace\.js\?v=37\.0/);
   assert.match(sw, /assets\/v36-workspace\.js\?v=36\.0/);
   const shell = sw.match(/const SHELL=\[(.*?)\];/s)?.[1] || '';

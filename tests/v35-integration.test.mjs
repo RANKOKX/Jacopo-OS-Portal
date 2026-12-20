@@ -4,7 +4,7 @@ import { readFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 const read = relative => readFile(fileURLToPath(new URL(`../${relative}`, import.meta.url)), 'utf8');
 
-test('les outils de plage V35 restent chargés dans V38', async () => {
+test('les outils de plage V35 restent chargés dans V39', async () => {
   const app = await read('app.js');
   const module = await read('assets/v35-workspace.js');
   assert.match(app, /JACOPO_V35_VERSION/);
@@ -17,9 +17,9 @@ test('les outils de plage V35 restent chargés dans V38', async () => {
 test('V37 renouvelle la version de cache et précache les modules V35/V36 à leurs URLs historiques', async () => {
   const html = await read('index.html');
   const sw = await read('service-worker.js');
-  assert.match(html, /v37-golden-gate\.css\?v=38\.0/);
-  assert.match(html, /app\.js\?v=38\.0/);
-  assert.match(sw, /jacopo-os-v38-shell/);
+  assert.match(html, /v37-golden-gate\.css\?v=39\.0/);
+  assert.match(html, /app\.js\?v=39\.0/);
+  assert.match(sw, /jacopo-os-v39-shell/);
   assert.match(sw, /v35-workspace\.js\?v=35\.0/);
   assert.match(sw, /v36-workspace\.js\?v=36\.0/);
 });

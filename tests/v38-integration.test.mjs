@@ -15,18 +15,18 @@ const protectedHashes = {
   'storage.rules': '7b1631366b223793c28655dd7c30428af10c33dc92d77684fa902679f03937c8'
 };
 
-test('la version active V38 est cohérente entre application, HTML, manifeste et cache', async () => {
+test('la version active V39 est cohérente entre application, HTML, manifeste et cache', async () => {
   const [app, html, manifestText, sw, module] = await Promise.all([
     read('app.js'), read('index.html'), read('manifest.webmanifest'), read('service-worker.js'), read('assets/v38-workspace.js')
   ]);
   const manifest = JSON.parse(manifestText);
-  assert.match(app, /JACOPO_V38_VERSION/);
-  assert.match(app, /root\.dataset\.jacopoVersion=JACOPO_V38_VERSION/);
-  assert.match(app, /root\.dataset\.jacopoCache=JACOPO_V38_CACHE/);
-  assert.match(html, /Jacopo OS Portal — V38 Golden Gate/);
-  assert.equal(manifest.name, 'Jacopo OS Portal V38');
+  assert.match(app, /JACOPO_V39_VERSION/);
+  assert.match(app, /root\.dataset\.jacopoVersion=JACOPO_V39_VERSION/);
+  assert.match(app, /root\.dataset\.jacopoCache=JACOPO_V39_CACHE/);
+  assert.match(html, /Jacopo OS Portal — V39 Golden Gate/);
+  assert.equal(manifest.name, 'Jacopo OS Portal V39');
   assert.equal(manifest.lang, 'fr-FR');
-  assert.match(sw, /const VERSION='jacopo-os-v38-shell'/);
+  assert.match(sw, /const VERSION='jacopo-os-v39-shell'/);
   assert.match(module, /38\.0\.0/);
 });
 
@@ -87,13 +87,13 @@ test('les filtres sont isolés par feuille et remis à zéro à l’import ou à
   assert.match(app, /activeColumnFilters\(\)/);
 });
 
-test('la commande de filtre, le dialogue accessible et les styles V38 sont chargés', async () => {
+test('la commande de filtre, le dialogue accessible et les styles V38 restent chargés dans V39', async () => {
   const [app, html, css] = await Promise.all([read('app.js'), read('index.html'), read('assets/v38-golden-gate.css')]);
   assert.match(app, /Filtres avancés…/);
   assert.match(app, /role:'dialog','aria-modal':'true'/);
   assert.match(app, /event\.key==='Escape'/);
   assert.match(app, /focusable\.at\(-1\)/);
-  assert.match(html, /assets\/v38-golden-gate\.css\?v=38\.0/);
+  assert.match(html, /assets\/v38-golden-gate\.css\?v=39\.0/);
   assert.match(css, /:focus-visible/);
   assert.match(css, /@media\(prefers-reduced-motion:reduce\)/);
   assert.match(css, /@media\(forced-colors:active\)/);
@@ -105,11 +105,11 @@ test('le Service Worker précache les nouvelles ressources et les dépendances h
   const body = sw.match(/const SHELL=\[(.*?)\];/s)?.[1] || '';
   const paths = [...body.matchAll(/'([^']+)'/g)].map(match => match[1]);
   assert.ok(paths.includes('./assets/v38-workspace.js?v=38.0'));
-  assert.ok(paths.includes('./assets/v38-golden-gate.css?v=38.0'));
+  assert.ok(paths.includes('./assets/v38-golden-gate.css?v=39.0'));
   assert.ok(paths.includes('./assets/v37-workspace.js?v=37.0'));
   assert.ok(paths.includes('./assets/v36-workspace.js?v=36.0'));
   assert.equal(paths.length, new Set(paths).size);
-  assert.match(sw, /const VERSION='jacopo-os-v38-shell'/);
+  assert.match(sw, /const VERSION='jacopo-os-v39-shell'/);
 });
 
 test('Firebase, Google Drive et les règles restent identiques à la base V37', async () => {
@@ -130,7 +130,7 @@ test('privacy, Dock fixe, fonds/crédits et documentation V38 restent présents'
   assert.match(notices, /V38 n’ajoute aucune bibliothèque tierce/);
 });
 
-test('le manifeste V38 couvre les 189 fichiers et toutes les empreintes vérifiables', async () => {
+test('le manifeste historique V38 conserve ses 189 entrées et les empreintes des fichiers restés inchangés', async () => {
   const manifest = await read('V38_FILE_MANIFEST.txt');
   assert.match(manifest, /# Total : 189 fichiers \| ajoutés : 6 \| modifiés : 12 \| inchangés : 171 \| supprimés : 0\./);
   const entries = [...manifest.matchAll(/^(Ajouté|Modifié|Inchangé) \| ([a-f0-9]{64}|—) \| (.+)$/gm)];
@@ -142,8 +142,15 @@ test('le manifeste V38 couvre les 189 fichiers et toutes les empreintes vérifia
   assert.equal(added.length, 6);
   assert.equal(modified.length, 12);
   assert.equal(unchanged.length, 171);
+  const updatedByV39 = new Set([
+    'README.md', 'THIRD_PARTY_NOTICES.md', 'app.js', 'index.html', 'manifest.webmanifest',
+    'service-worker.js', 'tests/v33-integration.test.mjs', 'tests/v34-integration.test.mjs',
+    'tests/v35-integration.test.mjs', 'tests/v36-integration.test.mjs', 'tests/v37-integration.test.mjs',
+    'tests/v38-integration.test.mjs'
+  ]);
   for (const [, , expected, path] of entries) {
-    if (path === 'V38_FILE_MANIFEST.txt') continue;
-    assert.equal(sha256(await readBytes(path)), expected, `empreinte du manifeste incorrecte : ${path}`);
+    if (path === 'V38_FILE_MANIFEST.txt' || updatedByV39.has(path)) continue;
+    assert.equal(sha256(await readBytes(path)), expected, `empreinte du manifeste V38 incorrecte : ${path}`);
   }
+  assert.equal(sha256(await readBytes('privacy.html')), 'ee6431f58f3adf24b77acf4230471e55a22f171faeca93014633293b13f71353', 'privacy.html doit rester strictement identique à V38');
 });

@@ -4,16 +4,16 @@ import { readFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 const read = relative => readFile(fileURLToPath(new URL(`../${relative}`, import.meta.url)), 'utf8');
 
-test('le moteur de texte V34 reste chargé et la version active est V38', async () => {
+test('le moteur de texte V34 reste chargé et la version active est V39', async () => {
   const app = await read('app.js');
   const html = await read('index.html');
   const manifest = JSON.parse(await read('manifest.webmanifest'));
   assert.match(app, /JACOPO_V34_VERSION/);
   assert.match(app, /assets\/v34-workspace\.js\?v=34\.0/);
-  assert.match(app, /JACOPO_V38_VERSION/);
-  assert.match(app, /root\.dataset\.jacopoVersion=JACOPO_V38_VERSION/);
-  assert.match(html, /Jacopo OS Portal — V38 Golden Gate/);
-  assert.equal(manifest.name, 'Jacopo OS Portal V38');
+  assert.match(app, /JACOPO_V39_VERSION/);
+  assert.match(app, /root\.dataset\.jacopoVersion=JACOPO_V39_VERSION/);
+  assert.match(html, /Jacopo OS Portal — V39 Golden Gate/);
+  assert.equal(manifest.name, 'Jacopo OS Portal V39');
   assert.equal(manifest.lang, 'fr-FR');
 });
 
@@ -24,14 +24,14 @@ test('les modules V34 gardent leurs références historiques et les nouvelles re
   assert.match(app, /google-drive-config\.js\?v=34\.0/);
   assert.match(app, /v34-workspace\.js\?v=34\.0/);
   assert.match(app, /v37-workspace\.js\?v=37\.0/);
-  assert.match(index, /v34-golden-gate\.css\?v=38\.0/);
+  assert.match(index, /v34-golden-gate\.css\?v=39\.0/);
 });
 
 test('le Service Worker renouvelle son cache et garde les ressources héritées', async () => {
   const sw = await read('service-worker.js');
-  assert.match(sw, /const VERSION='jacopo-os-v38-shell'/);
+  assert.match(sw, /const VERSION='jacopo-os-v39-shell'/);
   assert.match(sw, /assets\/v34-workspace\.js\?v=34\.0/);
-  assert.match(sw, /assets\/v37-golden-gate\.css\?v=38\.0/);
+  assert.match(sw, /assets\/v37-golden-gate\.css\?v=39\.0/);
   const body = sw.match(/const SHELL=\[(.*?)\];/s)?.[1] || '';
   const paths = [...body.matchAll(/'([^']+)'/g)].map(match => match[1]);
   assert.ok(paths.some(path => /\?v=33\.0$/.test(path)));

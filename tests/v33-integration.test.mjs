@@ -29,30 +29,30 @@ test('les générations V34 à V37 coexistent sans supprimer les enrichissements
 
 test('V37 maintient le Dock verrouillé en bas', async () => {
   const app = await read('app.js');
-  assert.match(app, /root\.dataset\.jacopoVersion=JACOPO_V38_VERSION/);
-  assert.match(app, /V7_APP_VERSIONS\[entry\.id\]=JACOPO_V38_VERSION/);
+  assert.match(app, /root\.dataset\.jacopoVersion=JACOPO_V39_VERSION/);
+  assert.match(app, /V7_APP_VERSIONS\[entry\.id\]=JACOPO_V39_VERSION/);
   assert.match(app, /dock\.style\.setProperty\('bottom','13px','important'\)/);
 });
 
-test('Service Worker V38 précache les générations héritées sans doublons', async () => {
+test('Service Worker V39 précache les générations héritées sans doublons', async () => {
   const sw = await read('service-worker.js');
-  assert.match(sw, /jacopo-os-v38-shell/);
+  assert.match(sw, /jacopo-os-v39-shell/);
   assert.match(sw, /assets\/v33-workspace\.js\?v=34\.0/);
-  assert.match(sw, /assets\/v37-golden-gate\.css\?v=38\.0/);
+  assert.match(sw, /assets\/v37-golden-gate\.css\?v=39\.0/);
   assert.doesNotMatch(sw, /jacopo-os-v33-shell/);
   const shell = sw.match(/const SHELL=\[(.*?)\];/s)?.[1] || '';
   const paths = [...shell.matchAll(/'([^']+)'/g)].map(match => match[1]);
   assert.equal(new Set(paths).size, paths.length);
 });
 
-test('HTML et manifeste PWA pointent vers V37', async () => {
+test('HTML et manifeste PWA pointent vers V39', async () => {
   const html = await read('index.html');
   const manifest = JSON.parse(await read('manifest.webmanifest'));
-  assert.match(html, /assets\/v37-golden-gate\.css\?v=38\.0/);
-  assert.match(html, /app\.js\?v=38\.0/);
-  assert.match(html, /manifest\.webmanifest\?v=38\.0/);
-  assert.match(html, /Jacopo OS Portal — V38 Golden Gate/);
-  assert.equal(manifest.name, 'Jacopo OS Portal V38');
+  assert.match(html, /assets\/v37-golden-gate\.css\?v=39\.0/);
+  assert.match(html, /app\.js\?v=39\.0/);
+  assert.match(html, /manifest\.webmanifest\?v=39\.0/);
+  assert.match(html, /Jacopo OS Portal — V39 Golden Gate/);
+  assert.equal(manifest.name, 'Jacopo OS Portal V39');
 });
 
 test('confidentialité et configurations de production restent présentes', async () => {
