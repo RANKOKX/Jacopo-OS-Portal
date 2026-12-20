@@ -1,403 +1,175 @@
-# Jacopo OS Portal — V22 Golden Gate
+# Jacopo OS Portal — V23 Golden Gate
 
-**Version livrée :** 22.0.0  
-**Langue :** français  
-**Hébergement visé :** GitHub Pages (site statique HTTPS)  
+**Version livrée :** `23.0.0`  
+**Interface :** français  
+**Publication :** site statique GitHub Pages  
 **Dépôt :** `RANKOKX/Jacopo-OS-Portal`  
 **URL :** <https://rankokx.github.io/Jacopo-OS-Portal/>
 
-Jacopo OS Portal est un bureau web personnel inspiré de macOS. Il fonctionne dans un navigateur et reste soumis à ses API, permissions, quotas, codecs et limites de sécurité ; il ne remplace pas macOS.
+Jacopo OS Portal est un bureau web personnel inspiré de macOS. Il s'exécute dans le navigateur : ce n'est ni macOS, ni un système d'exploitation installé, ni un remplacement intégral de Microsoft 365 ou d'Adobe. Les applications utilisent les API du navigateur, les permissions accordées, les codecs présents et les services tiers indiqués dans ce document.
 
-## Nouveautés V22
+## Nouveautés V23
 
-La V22 étend le moteur sécurisé du Tableur avec neuf fonctions statistiques avancées, un guide de formules enrichi et la conversion des noms français vers les fonctions Excel à l'export XLSX. Les fonctions acceptent des plages rectangulaires bornées, peuvent être imbriquées dans des expressions et calculent les cellules contenant elles-mêmes une formule V22. Les applications historiques et les données de l'utilisateur sont conservées.
+La V23 enrichit les applications existantes sans réécrire les comptes, les données cloud, les formats historiques, les règles ni les bibliothèques. Elle ajoute une barre d'outils métiers à l'intérieur des fenêtres concernées, une couche Liquid Glass pour les contrôles uniquement, et un cache PWA versionné.
 
-### Tableur : neuf fonctions statistiques
+| Application | Nouvel outil V23 | Résultat concret |
+|---|---|---|
+| **Tableur** | Analyser une plage A1, importer CSV/TSV, recopier vers le bas ou la droite | Rapport TXT avec statistiques descriptives ; collage dans la feuille active ; remplissage avec translation relative des formules via le moteur existant |
+| **Présentation** | Exporter les notes du présentateur et la fiche de présentation | Fichiers TXT séparés du projet `.jdeck.json` et du PPTX |
+| **Texte** | Insérer une structure éditoriale ; statistiques du document | Insertion au curseur et rapport de mots, caractères, paragraphes, titres et temps de lecture |
+| **PDF** | Exporter la page actuellement rendue en PNG ; exporter les notes | Image PNG de la page affichée et fichier TXT des notes |
+| **Studio Photo** | Fiche image | Rapport TXT des dimensions, pixels, calques et réglages courants |
+| **Dessin** | Fiche de la toile | Rapport TXT des dimensions et calques ; l'export PNG aplati existant reste disponible |
+| **Vidéo** | Exporter la liste de montage | CSV des médias visibles dans les pistes vidéo/image et audio |
+| **Traducteur** | Exporter la traduction | TXT contenant le texte source, les langues choisies et le résultat reçu |
+| **Finder** | Exporter cette vue en CSV | CSV du dossier ou des résultats actuellement affichés, pas de tout le Drive |
+| **Notes** | Exporter en Markdown | Fichier `.md` de la note active |
+| **Navigateur** | Copier l'adresse | Copie de l'URL de l'onglet actif, avec solution de repli lisible si le presse-papiers est refusé |
+| **Calculatrice** | Exporter l'historique | CSV des calculs de la session visible |
 
-| Fonction Jacopo | Équivalent Excel | Syntaxe | Rôle |
-|---|---|---|---|
-| `ECARTYPE.P` | `STDEV.P` | `=ECARTYPE.P(plage)` | Écart-type d'une population |
-| `ECARTYPE.STANDARD` | `STDEV.S` | `=ECARTYPE.STANDARD(plage)` | Écart-type d'un échantillon |
-| `VAR.P` | `VAR.P` | `=VAR.P(plage)` | Variance d'une population |
-| `VAR.S` | `VAR.S` | `=VAR.S(plage)` | Variance d'un échantillon |
-| `QUARTILE.INCLURE` | `QUARTILE.INC` | `=QUARTILE.INCLURE(plage;quart)` | Quartile inclusif (0 à 4) |
-| `CENTILE.INCLURE` | `PERCENTILE.INC` | `=CENTILE.INCLURE(plage;k)` | Centile inclusif (0 à 1) |
-| `MODE.SIMPLE` | `MODE.SNGL` | `=MODE.SIMPLE(plage)` | Valeur numérique la plus fréquente |
-| `MOYENNE.GEOMETRIQUE` | `GEOMEAN` | `=MOYENNE.GEOMETRIQUE(plage)` | Moyenne géométrique |
-| `MOYENNE.HARMONIQUE` | `HARMEAN` | `=MOYENNE.HARMONIQUE(plage)` | Moyenne harmonique |
+### Tableur : périmètre des nouveaux outils
 
-Exemples :
-```excel
-=ECARTYPE.P(A1:A5)
-=ECARTYPE.STANDARD(A1:A5)
-=VAR.P(A1:A5)
-=VAR.S(A1:A5)
-=QUARTILE.INCLURE(A1:A5;3)
-=CENTILE.INCLURE(A1:A5;0.4)
-=MODE.SIMPLE(A1:A5)
-=MOYENNE.GEOMETRIQUE(A1:A5)
-=MOYENNE.HARMONIQUE(A1:A5)
-```
+- **Analyser plage** accepte une adresse unique ou un rectangle, par exemple `B2:D40`. Le rapport compte les cellules vides, remplies, les formules, les textes et les constantes numériques ; il calcule somme, moyenne, médiane, minimum, maximum et écart-type de population.
+- Les valeurs des cellules contenant une formule sont comptées séparément : l'outil d'analyse V23 **ne recalcule pas** ces formules et ne prétend pas extraire leur résultat affiché. Les statistiques numériques du rapport portent donc sur les constantes numériques uniquement.
+- **Importer CSV / TSV** lit les séparateurs virgule, point-virgule et tabulation, les champs entre guillemets, les guillemets doublés et les retours à la ligne dans un champ cité. Les guillemets incorrects sont rejetés. Le collage est borné à 10 000 lignes, 200 colonnes et 200 000 cellules ; la cellule de départ est choisie par l'utilisateur.
+- **Remplir vers le bas / droite** réutilise l'API du classeur, qui adapte les références relatives des formules et conserve les références absolues reconnues par le moteur existant.
+- Les exports CSV de la nouvelle couche protègent les cellules qui pourraient être interprétées comme des formules par un tableur lors de l'ouverture du fichier.
 
-- `ECARTYPE.P` et `VAR.P` utilisent tous les nombres comme population ; les variantes `.STANDARD`/`.S` divisent la somme des carrés par `n−1` et exigent au moins deux nombres.
-- `QUARTILE.INCLURE` accepte un entier 0 à 4 ; `CENTILE.INCLURE` accepte `k` entre 0 et 1. Les deux utilisent l'interpolation inclusive `(n−1)×k`.
-- `MODE.SIMPLE` renvoie le premier mode rencontré lorsqu'il existe une égalité de fréquence ; sans répétition numérique, le résultat est `#N/A`.
-- Les fonctions géométrique et harmonique exigent des valeurs numériques strictement positives.
-- Les textes, cellules vides et booléens rencontrés dans une plage sont ignorés ; les erreurs de cellules sont propagées.
-- Une formule peut agréger plusieurs plages ou arguments numériques, jusqu'à 255 arguments. Chaque plage rectangulaire est limitée à 250 000 cellules et aux limites du classeur (10 000 lignes × 200 colonnes).
-- Le moteur est un sous-ensemble Jacopo compatible avec les fonctions Excel citées, pas un moteur Excel complet. Les références non contiguës, noms de plages, références inter-feuilles et matrices dynamiques ne sont pas ajoutés.
+La V23 ne prétend pas transformer le moteur existant en moteur Excel complet. Le calcul des formules reste un sous-ensemble Jacopo sécurisé et documenté dans les guides historiques et les tests V13–V22.
 
-### Guide de formules et exports
+## Les 21 applications conservées
 
-Le bouton **Guide formules** conserve le catalogue V13–V21 et ajoute les neuf fonctions Statistiques avec syntaxe, description, équivalent Excel et exemple insérable. Les nouveaux alias sont convertis pendant la construction XLSX : `ECARTYPE.P` → `STDEV.P`, `ECARTYPE.STANDARD` → `STDEV.S`, `QUARTILE.INCLURE` → `QUARTILE.INC`, `CENTILE.INCLURE` → `PERCENTILE.INC`, `MODE.SIMPLE` → `MODE.SNGL`, `MOYENNE.GEOMETRIQUE` → `GEOMEAN` et `MOYENNE.HARMONIQUE` → `HARMEAN`. `VAR.P` et `VAR.S` conservent leurs noms Excel. Les textes littéraux entre guillemets ne sont pas modifiés.
+| Application | Fonctions disponibles dans la base V22, conservées en V23 |
+|---|---|
+| **Tableur** | Classeurs multi-feuilles, cellules et formules prises en charge, mise en forme, tri, filtre, graphiques simples, import/export XLSX et CSV, sauvegarde Drive, historique d'annulation/rétablissement et guide des formules |
+| **Présentation** | Diapositives modifiables, notes, thèmes, images, transitions de présentation, projet Jacopo `.jdeck.json`, export PPTX et impression PDF |
+| **Texte** | Éditeur riche, import DOCX/TXT/MD, mise en forme, recherche/remplacement, sommaire, exports DOCX/HTML/Markdown/TXT et impression PDF |
+| **PDF** | Ouverture et rendu PDF, navigation, zoom, recherche et annotations prévues par l'interface, export annoté et impression |
+| **Studio Photo** | Éditeur raster avec calques, visibilité et opacité, pinceau/gomme, réglages d'image, rotation, miroir, texte, export PNG/JPG et sauvegarde Drive |
+| **Dessin** | Toile Canvas multicouche, pinceau, gomme, formes, texte, annulation/rétablissement, export PNG et sauvegarde Drive |
+| **Vidéo** | Import de médias, pistes de timeline, sélection, déplacement, division, suppression, filtres, vitesse, texte, export SRT et export vidéo selon MediaRecorder/codecs |
+| **Traducteur** | Traduction en ligne MyMemory, langues source/cible, historique récent, copie, synthèse vocale et export V23 source/résultat |
+| **Finder** | Dossiers et fichiers du compte, import, création, déplacement, suppression, recherche, tri et vues grille/liste |
+| **Navigateur** | Onglets, historique, favoris et ouverture externe des sites qui interdisent l'intégration |
+| **Notes** | Notes liées au compte, édition, enregistrement et export texte/Markdown |
+| **Photos** | Bibliothèque de photos du compte et export du catalogue existant |
+| **Musique** | Lecture des médias audio, commandes de lecture, file d'attente et export de liste M3U |
+| **Calendrier** | Calendrier personnel et export au format ICS |
+| **Rappels** | Création et suivi de rappels, dates/priorités et export CSV |
+| **Météo** | Recherche de ville, météo courante et prévisions Open-Meteo ; géolocalisation uniquement après autorisation du navigateur |
+| **Horloge** | Horloges mondiales, chronomètre, minuteur et alarmes locales tant que l'onglet reste ouvert |
+| **Calculatrice** | Calculs usuels et scientifiques disponibles, historique de session et export CSV V23 |
+| **Portefeuille** | Vue et gestion des données de portefeuille prévues par l'application ; aucun paiement ou transfert bancaire réel n'est ajouté |
+| **Shop** | Catalogue des applications et gestion de leur état d'installation par compte ; aucun achat n'est facturé |
+| **Réglages** | Préférences d'apparence, compte, stockage, confidentialité, gestion des applications et mot de passe local existant |
 
-### Interface, accessibilité et cache
+Le bureau, le Dock, le Pack, les widgets, le Centre de contrôle, Launchpad, la Corbeille, les fonds d'écran et leurs crédits, les icônes applicatives originales ainsi que la PWA sont conservés. Les applications du Shop font partie du code statique du portail ; leur installation est une préférence utilisateur et ne télécharge pas de binaire séparé.
 
-- La catégorie Statistiques dispose d'un repère visuel dans le guide ; les cellules et les surfaces de travail restent opaques, tandis que les contrôles conservent le style Golden Gate.
-- Version applicative `22.0.0`, ressources actives `v=22.0` et cache PWA `jacopo-os-v22-shell`.
-- Aucun paquet, CDN, police, service cloud, droit OAuth, API externe ou service payant supplémentaire n'est ajouté. Les calculs V22 utilisent JavaScript natif.
-- Les 21 applications, le Dock fixe en bas, Firebase Auth, Firestore `users/{uid}`, Google Drive `drive.file`, le Pack, le Shop, les widgets, les fonds/crédits et la politique de confidentialité sont conservés.
+## Apparence Golden Gate / Liquid Glass
 
-### Portée exacte
+- Les **surfaces de documents et de travail restent opaques** : tableur, éditeur, toile, page PDF, panneaux de données et rapports utilisent les fonds de contenu du thème.
+- L'effet Liquid Glass est limité aux commandes, barres de contrôles, petites surfaces flottantes et éléments de navigation. La V23 ajoute ses boutons et barres d'outils avec transparence et flou maîtrisés ; elle ne rend pas les zones de travail translucides.
+- Les couleurs s'appuient sur les jetons Golden Gate existants pour conserver le contraste en mode clair et sombre. La V23 ajoute focus clavier visible, prise en compte de la réduction de transparence, réduction des animations et adaptation `forced-colors`.
+- Le **Dock reste ancré au centre du bas de l'écran**. Les classes de position latérale sont retirées et les anciennes déclarations ne peuvent plus le déplacer à gauche ou à droite.
 
-La V22 ajoute des fonctions au moteur du Tableur et au guide de formules. Les autres applications héritent de leurs capacités V21 et antérieures ; cette version ne réécrit pas les moteurs de Présentation, Texte, PDF, Photo, Dessin, Vidéo ou des autres logiciels.
+## Données, authentification et sécurité
 
-## Fichiers V22 ajoutés et modifiés
+- **Site statique** : l'hébergement visé est GitHub Pages en HTTPS. La V23 n'ajoute ni serveur applicatif, ni fonction cloud, ni service backend payant.
+- **Firebase Authentication** conserve la connexion Google. Les documents de données Firestore restent isolés sous `users/{uid}` selon l'identifiant de l'utilisateur connecté.
+- **Google Drive** reste le stockage personnel des fichiers. Le seul scope OAuth demandé par le code est `https://www.googleapis.com/auth/drive.file` ; aucun scope global de lecture/écriture Drive n'est ajouté. Le code vérifie que le compte Drive autorisé correspond au compte connecté lorsque l'adresse est disponible.
+- `firebase-config.js` et `google-drive-config.js` ont été conservés **octet pour octet** depuis l'archive V22. Ils sont présents dans le ZIP pour garder une archive complète, mais **ne remplace pas tes fichiers de configuration personnalisés du dépôt** : conserve ceux qui sont déjà publiés.
+- `firestore.rules`, `storage.rules` et `privacy.html` sont identiques octet pour octet à la V22 source. Les règles ne sont ni élargies ni remplacées. Vérifie également dans la console Firebase que les règles déployées à distance correspondent à celles du dépôt.
+- Aucun service **Firebase Blaze**, moyen de paiement, abonnement, Stripe, clé secrète ou nouveau droit OAuth n'est introduit.
+- Le mot de passe local existant et ses préférences sont conservés. Il constitue un verrouillage local d'interface, pas une authentification serveur, un coffre-fort ni une protection contre quelqu'un ayant accès au profil navigateur ou aux outils développeur.
+- Les nouveaux outils V23 travaillent dans la fenêtre ouverte. Ils ne transfèrent pas les données vers un service externe ; les seuls envois réseau existants restent ceux déjà décrits (authentification, Firestore, Drive, Traduction, Météo, polices et bibliothèques distantes).
 
-**Ajoutés :**
+## Cache, PWA et dépendances
+
+- Version applicative : `23.0` ; les références locales et importations de modules utilisent `v=23.0`.
+- Cache Service Worker : `jacopo-os-v23-shell`. Le shell ajoute les fichiers CSS et JavaScript V23 aux ressources mises en cache. Les anciennes clés `jacopo-os-*` sont supprimées lors de l'activation du nouveau cache, comme dans la version précédente.
+- Le manifeste PWA conserve son nom, son démarrage, son périmètre et ses icônes ; sa description est mise à jour pour V23.
+- Aucun nouveau CDN, paquet, moteur de calcul, police, service externe ou bibliothèque n'est ajouté. Le module V23 utilise JavaScript et les API natives du navigateur.
+- Les bibliothèques déjà présentes (SheetJS, Mammoth, docx, PptxGenJS, PDF.js, pdf-lib, html2canvas et SDK Firebase) restent chargées à la demande par les applications qui en ont besoin. Elles ne sont pas copiées dans cette archive ; leurs versions et licences historiques figurent dans `THIRD_PARTY_NOTICES.md`.
+- Les icônes V23 sont celles du projet : aucune nouvelle icône tierce ou marque déposée n'est ajoutée.
+
+## Limites fonctionnelles à connaître
+
+### Tableur et présentation
+
+- Le moteur de formules n'implémente qu'un sous-ensemble de fonctions ; ce n'est pas Excel. Les macros/VBA, Power Query, tableaux croisés dynamiques, noms de plages, références inter-feuilles, références non contiguës et matrices dynamiques ne sont pas garantis.
+- Les feuilles restent bornées à 10 000 lignes et 200 colonnes. Le format CSV reste mono-feuille et ne conserve pas les styles, validations, règles conditionnelles ou métadonnées Jacopo.
+- Le projet `.jbook.json` / les métadonnées Jacopo conservent les fonctions propres à Jacopo. L'export XLSX ne certifie pas le recalcul identique dans Excel, LibreOffice ou Numbers.
+- L'import de fichiers PPTX tiers entièrement éditables dans Jacopo n'est pas proposé. Le projet natif `.jdeck.json` est le format de modification ; le PPTX est un export de compatibilité.
+
+### Texte, PDF, Photo, Dessin et Vidéo
+
+- Jacopo Texte n'est pas une reproduction complète de Word. La fidélité de documents DOCX complexes, polices, tableaux, zones flottantes et pagination peut varier.
+- Jacopo PDF n'est pas Acrobat : OCR général, modification structurelle avancée, formulaires complexes et conformité PDF/A ne sont pas certifiés.
+- Studio Photo est un éditeur raster web ; l'export composite est aplati. Il ne remplace pas un flux RAW/PSD professionnel.
+- Dessin reste un éditeur Canvas raster, pas un outil vectoriel et pas un éditeur SVG complet.
+- L'export Vidéo dépend de `MediaRecorder`, `captureStream` et des codecs annoncés par le navigateur et l'appareil. La piste audio séparée de la timeline n'est pas mixée dans l'export de cette base ; le CSV V23 décrit les clips mais ne contient pas les médias.
+- Les outils V23 PDF/Fiche image/Fiche de toile produisent des rapports ou des exports des éléments actuellement affichés ; ils ne changent pas le fichier source original.
+
+### Services en ligne, stockage et système web
+
+- Traducteur et Météo requièrent un accès réseau et dépendent respectivement de MyMemory et Open-Meteo. Le texte soumis au Traducteur est transmis à MyMemory ; n'y collez pas de contenu confidentiel.
+- Google Drive, Firebase, Google Fonts et les bibliothèques chargées à la demande dépendent du réseau, des quotas, des domaines autorisés, des consentements OAuth et de la configuration du propriétaire.
+- Les sites qui interdisent l'intégration iframe ne peuvent pas être forcés dans le navigateur interne ; utilisez l'ouverture externe.
+- Les alarmes locales de l'Horloge fonctionnent tant que la page reste ouverte et active. Le mode hors ligne ne permet pas la synchronisation Drive/Firestore ni les API Météo/Traduction.
+- Le portail ne pilote pas les processus, fenêtres système, pilotes, applications natives, fichiers système ou périphériques de l'ordinateur. Aucune garantie de 60 FPS ou de compatibilité identique avec tous les navigateurs n'est donnée.
+
+## Fichiers V23 ajoutés et modifiés
+
+**Nouveaux fichiers :**
+
 ```text
-V22_CHECKLIST.md
-V22_FILE_MANIFEST.txt
-assets/v22-golden-gate.css
-assets/v22-workspace.js
-tests/v22-workspace.test.mjs
+V23_CHECKLIST.md
+V23_FILE_MANIFEST.txt
+assets/v23-golden-gate.css
+assets/v23-workspace.js
+tests/v23-workspace.test.mjs
 ```
 
-**Modifiés :** `README.md`, `THIRD_PARTY_NOTICES.md`, `app.js`, `hig-review.md`, `index.html`, `manifest.webmanifest`, `privacy.html` et `service-worker.js`.
+**Fichiers hérités modifiés :**
 
-La livraison complète contient **103 fichiers** : 90 fichiers V21 inchangés, 8 fichiers V21 modifiés et 5 nouveaux fichiers. Aucun fichier V21 n'est supprimé.
+```text
+README.md
+app.js
+assets/v12-document-formats.js
+assets/v14-workspace.js
+assets/v22-workspace.js
+index.html
+manifest.webmanifest
+service-worker.js
+tests/v14-workspace.test.mjs
+```
 
-Le manifeste `V22_FILE_MANIFEST.txt` contient les chemins, tailles et SHA-256 de chacun des 102 autres fichiers ; son propre hash est volontairement omis pour éviter une référence circulaire. `V22_CHECKLIST.md` détaille les contrôles réellement effectués et les validations manuelles restantes.
-
-### Contrôles automatisés de livraison
-
-- Tests Node : les suites historiques V13 à V21 et la suite V22 sont exécutées avec `node --test tests/*.test.mjs` ; aucun test n'est volontairement ignoré.
-- Chaque fichier JavaScript/MJS passe `node --check`.
-- Les feuilles CSS sont analysées avec tinycss2 ; le HTML, les identifiants, les références locales, les imports et les manifestes JSON sont contrôlés.
-- Les ressources déclarées dans le shell Service Worker sont testées sur un serveur statique local.
-- Les quatre fichiers Firebase/Drive et règles sont comparés octet par octet à la base V21.
-- Le lancement visuel interactif, OAuth/Firebase/Drive et les essais Excel/LibreOffice ne sont pas certifiés par ces tests locaux ; voir `V22_CHECKLIST.md`.
+La livraison contient **108 fichiers** : 94 fichiers V22 inchangés, 9 fichiers hérités modifiés et 5 fichiers V23 ajoutés. Aucun fichier de la base V22 n'est supprimé. Le manifeste `V23_FILE_MANIFEST.txt` contient la taille et le SHA-256 de chaque fichier livré, sauf son propre hash afin d'éviter une référence circulaire.
 
 ## Publication GitHub Pages
 
-1. Décompresser le ZIP à la racine du dépôt `RANKOKX/Jacopo-OS-Portal`, sans créer de sous-dossier supplémentaire.
-2. Conserver les exemplaires existants `firebase-config.js` et `google-drive-config.js`, ainsi que les règles Firestore/Storage.
-3. Vérifier les domaines autorisés Firebase Authentication et les paramètres OAuth Google ; publier en HTTPS.
-4. Activer GitHub Pages sur la branche et le dossier configurés.
-5. Publier, puis recharger le site. Le Service Worker V22 utilise `jacopo-os-v22-shell` et les ressources actives sont demandées avec `v=22.0`.
-
-## Historique des nouveautés antérieures
-
-## Nouveautés V20
-
-La V20 prolonge le moteur sécurisé du Tableur sans remplacer les formats ni les applications existants. Elle ajoute 23 fonctions, une aide contextuelle avec recherche et insertion d’exemples, et actualise la version/PWA.
-
-### Tableur : 23 fonctions supplémentaires
-
-| Catégorie | Fonctions françaises | Équivalent Excel |
-|---|---|---|
-| Texte | `NOMPROPRE`, `EXACT`, `REMPLACER`, `REPETER`, `EPURAGE`, `CAR`, `CODE` | `PROPER`, `EXACT`, `REPLACE`, `REPT`, `CLEAN`, `CHAR`, `CODE` |
-| Maths | `SIGNE`, `TRONQUE`, `FACT`, `COMBIN`, `PGCD`, `PPCM`, `LOG10` | `SIGN`, `TRUNC`, `FACT`, `COMBIN`, `GCD`, `LCM`, `LOG10` |
-| Trigonométrie | `DEGRES`, `RADIANS`, `SIN`, `COS`, `TAN`, `ASIN`, `ACOS`, `ATAN`, `ATAN2` | Fonctions Excel correspondantes |
-
-Exemples :
-```excel
-=NOMPROPRE("jacopo os portal")
-=REMPLACER("ABCD";2;2;"xy")
-=COMBIN(5;2)
-=PGCD(24;18)
-=PPCM(4;6;8)
-=DEGRES(ATAN2(1;1))
-=SIN(RADIANS(30))
-```
-
-- Les arguments du Tableur en français sont séparés par des points-virgules ; dans les constantes de formule, le séparateur décimal accepté est le point (ex. `12.987`).
-- Les fonctions trigonométriques utilisent des radians ; `DEGRES` et `RADIANS` assurent la conversion.
-- Les calculs sont bornés et les erreurs d’arguments renvoient des erreurs de formule, plutôt que d’exécuter du code.
-- Les formules V13 à V19 restent disponibles. Les alias V20 sont convertis en noms anglais lors de la construction XLSX.
-- La factorielle est limitée à 170 ; les textes produits sont limités à 32 767 caractères ; PGCD/PPCM utilisent des entiers sûrs ; TRONQUE est limité à ±12 décimales.
-- Les nouvelles fonctions peuvent être imbriquées entre elles et lire des cellules simples ou calculées. Les formules mixtes où une fonction V20 est imbriquée dans une expression legacy V13–V19 ne sont pas garanties.
-- Pas de macros, de matrice dynamique, de noms de plage ni de parité complète avec la grammaire Excel.
-
-### Guide de formules
-
-Le bouton **Guide formules** dans le ruban du Tableur affiche un dialogue accessible avec recherche, description, syntaxe et exemple. **Insérer** remplace le contenu de la cellule sélectionnée par l’exemple et marque le classeur comme modifié. Les exemples sont de vraies formules évaluées par le moteur V20.
-
-### Interface, accessibilité et cache
-
-- Le guide utilise une surface de travail opaque ; seul l’arrière-plan de fenêtre utilise un effet de verre discret.
-- Recherche des fonctions sans dépendance distante ; focus visible, retour au bouton appelant, fermeture par Échap, thème clair/sombre et prise en compte du contraste forcé.
-- Version applicative `20.0.0`, ressources actives `v=20.0` et cache PWA `jacopo-os-v20-shell`.
-- Aucun nouveau CDN, paquet externe, police, service cloud ou droit OAuth n’est ajouté.
-
-### Portée exacte
-
-La V20 apporte un vrai ajout au moteur du Tableur et un guide associé. Les 21 applications, le Pack, les widgets, le Dock fixe en bas, Firebase Auth, Firestore `users/{uid}`, le stockage Drive `drive.file`, les fonds et leurs crédits, les règles et la politique de confidentialité sont conservés. Les autres applications héritent de leurs capacités V19 et antérieures ; cette version ne réécrit pas les moteurs de Présentation, PDF, Photo, Dessin, Vidéo ou des autres logiciels.
-
-## Fichiers V20 ajoutés et modifiés
-
-**Ajoutés :**
-```text
-V20_CHECKLIST.md
-V20_FILE_MANIFEST.txt
-assets/v20-golden-gate.css
-assets/v20-workspace.js
-tests/v20-workspace.test.mjs
-```
-
-**Modifiés :** `README.md`, `THIRD_PARTY_NOTICES.md`, `app.js`, `hig-review.md`, `index.html`, `manifest.webmanifest`, `privacy.html` et `service-worker.js`. Les fichiers de configuration Firebase/Drive et les règles Firestore/Storage ne sont pas modifiés. Les autres fichiers de la V19 sont conservés.
-
-Le manifeste `V20_FILE_MANIFEST.txt` contient la liste exacte des fichiers, leurs tailles et les SHA-256. L’empreinte du manifeste est omise dans ce même fichier afin d’éviter une référence circulaire.
-
----
-
-## Historique des versions précédentes
-
-## Nouveautés V19
-
-La V19 ajoute deux améliorations fonctionnelles autonomes, en conservant les applications et leurs moteurs historiques.
-
-### Tableur : fonctions de recherche de type Excel
-
-- `RECHERCHEV` / `VLOOKUP` : recherche dans la première colonne d’une plage et renvoie la colonne indiquée.
-- `RECHERCHEH` / `HLOOKUP` : recherche dans la première ligne et renvoie la ligne indiquée.
-- `INDEX` : renvoie une cellule à partir de sa position dans une plage.
-- `EQUIV` / `MATCH` : renvoie la position relative d’une valeur, en recherche exacte (`0`) ou approximative (`1` ou `-1`).
-- Les appels imbriqués courants, notamment `INDEX(...;EQUIV(...;...;0))`, sont pris en charge. À l’export XLSX, les noms français sont convertis en `VLOOKUP`, `HLOOKUP`, `MATCH`, `TRUE` et `FALSE` comme attendu dans les fichiers Excel.
-- Les formules historiques continuent d’être évaluées par le moteur sécurisé V15. Aucun `eval`, `new Function` ou code arbitraire depuis une cellule n’est ajouté.
-- Les plages de recherche sont bornées à 250 000 cellules par appel ; les adresses restent limitées à 10 000 lignes et 200 colonnes. En mode approximatif, la colonne/ligne de recherche doit être triée selon l’ordre attendu par Excel.
-- `INDEX` renvoie une valeur scalaire ; les formes matricielles (ligne/colonne égale à zéro), `RECHERCHEX`, références inter-feuilles et plages nommées ne sont pas promises.
-
-### Raccourcis réels dans les applications
-
-Un bouton clavier apparaît dans la barre de menus. Il ouvre une aide contextuelle qui ne liste que les commandes réellement présentes dans la fenêtre active. Les raccourcis sont déclenchés en cliquant les contrôles historiques existants ; aucune action fictive n’est annoncée.
-
-| Action disponible dans la fenêtre | macOS | Windows / Linux |
-|---|---|---|
-| Enregistrer | `⌘ S` | `Ctrl S` |
-| Ouvrir | `⌘ O` | `Ctrl O` |
-| Nouveau | `⌘ N` | `Ctrl N` |
-| Imprimer / PDF | `⌘ P` | `Ctrl P` |
-| Annuler (si un bouton existe) | `⌘ Z` | `Ctrl Z` |
-| Rétablir (si un bouton existe) | `⇧ ⌘ Z` | `Ctrl Maj Z` ou `Ctrl Y` |
-| Palette globale | `⌘ ⇧ K` | `Ctrl Maj K` |
-
-Un raccourci d’application n’intercepte pas la combinaison si le bouton correspondant est absent, désactivé ou masqué. Dans les champs texte, les raccourcis natifs d’édition restent prioritaires pour annuler/rétablir.
-
-### Interface, accessibilité et cache
-
-- Aide clavier accessible depuis la barre de menus, avec focus initial, fermeture par Échap et retour du focus au bouton appelant.
-- Contrôles de l’aide en matériau Liquid Glass ; le contenu et les documents restent opaques.
-- Styles clair/sombre, focus visible, `forced-colors` et réduction des animations.
-- Version applicative `19.0.0`, ressources actives `v=19.0` et cache `jacopo-os-v19-shell`.
-- Aucune nouvelle bibliothèque externe, police, API, permission OAuth ou dépendance de calcul.
-
-### Portée exacte
-
-La V19 améliore réellement les calculs du Tableur pour les quatre fonctions de recherche et ajoute des raccourcis à plusieurs applications lorsque leurs commandes existent. Elle ne réécrit pas les 21 moteurs applicatifs ; les capacités historiques de Présentation, Texte, PDF, Photo, Dessin, Vidéo, Traducteur, Finder, Navigateur, Notes, Photos, Musique, Calendrier, Rappels, Météo, Horloge, Calculatrice, Portefeuille, Shop et Réglages sont conservées sans prétendre à une équivalence totale avec les logiciels natifs.
-
-## Nouveaux fichiers V19
-
-```text
-V19_CHECKLIST.md
-V19_FILE_MANIFEST.txt
-assets/v19-golden-gate.css
-assets/v19-workspace.js
-tests/v19-workspace.test.mjs
-```
-
-**Fichiers modifiés (12) :** `README.md`, `THIRD_PARTY_NOTICES.md`, `app.js`, `assets/v14-workspace.js`, `assets/v15-workspace.js`, `assets/v16-workspace.js`, `assets/v18-workspace.js`, `hig-review.md`, `index.html`, `manifest.webmanifest`, `privacy.html` et `service-worker.js`. Les modules historiques conservent leurs API ; leurs URL de modules sont ré-étiquetées `v=19.0` pour éviter de réutiliser des graphes de modules en cache. Aucun fichier de la V18 n'est supprimé.
-
-La livraison comprend **88 fichiers** : 83 fichiers de la V18, 12 fichiers modifiés et 5 créations (les modifications ne changent pas le nombre de fichiers). Le manifeste `V19_FILE_MANIFEST.txt` donne le chemin exact, la taille et l'empreinte SHA-256 de chaque ressource ; seule l'empreinte du manifeste lui-même est omise pour éviter une référence circulaire.
-
-## Nouveautés V18
-
-### Tableur : pagination réelle de la grille
-
-- La grille du Tableur affiche maintenant un viewport de **100 lignes × 26 colonnes** au maximum, avec navigation par pages séparées pour les lignes et les colonnes. Cela évite de créer les 2 millions de contrôles DOM d'une feuille de 10 000 × 200.
-- Limites par feuille : **10 000 lignes et 200 colonnes** (A à GR). Les imports CSV/TSV utilisent le parseur borné existant ; les imports XLSX dépassant ces limites sont refusés explicitement au lieu de laisser des données importées hors de la zone visible.
-- Les boutons de pagination indiquent la plage affichée, respectent les limites et sont utilisables au clavier. La navigation par cellule, le champ d'adresse (ex. `GR10000`) et les déplacements avec Entrée, Tab et flèches changent automatiquement de page lorsque nécessaire.
-- Le filtrage conserve une pagination de résultats ; le tri repart de la première page. Les opérations d'import, d'export XLSX/CSV, d'impression et d'enregistrement continuent de porter sur le classeur complet, pas seulement sur la page affichée.
-- Les pages sont limitées en taille pour préserver la fluidité. Les limites s'appliquent à chaque feuille ; les macros et la grammaire complète d'Excel ne sont pas prises en charge.
-
-### Palette globale : recherche plus tolérante et accessibilité
-
-- Le raccourci `Ctrl/Cmd + Maj + K` et le bouton de la barre des menus conservent leur rôle. La recherche V18 ignore accents et ponctuation, combine tous les termes, accepte une petite faute de frappe (une édition sur un mot d'au moins quatre caractères) et comprend les verbes génériques `ouvrir`, `lancer`, `application` et `logiciel` pour les applications.
-- Le classement favorise les titres et mots-clés exacts avant les préfixes, correspondances partielles et fautes proches. Les commandes désactivées sont exclues et les résultats restent bornés.
-- Le dialogue expose son état de combobox/liste de résultats, suit l'élément actif avec `aria-activedescendant`, conserve les commandes clavier et piège le focus entre le champ de recherche et le bouton Fermer. La palette locale des applications (`Ctrl/Cmd + Maj + P`) conserve ses commandes disponibles.
-- Le diagnostic local affiche maintenant la version V18, y compris après ouverture d'une application. Il demeure un rapport d'état local et ne réalise pas de transaction distante.
-
-### Finition, cache et portée réelle
-
-- Nouvelle feuille `assets/v18-golden-gate.css` pour les contrôles de pagination : surface de feuille opaque, contrôles sobres, focus visible, couleurs distinctes en clair/sombre, réduction des animations et prise en compte de `forced-colors`.
-- Le marqueur de version actif est `18.0.0`, les ressources versionnées utilisent `v=18.0` et le cache PWA est `jacopo-os-v18-shell`. Les scripts et bibliothèques nécessaires aux fonctions historiques restent chargés selon les parcours déjà existants ; aucune bibliothèque supplémentaire n'est ajoutée par V18.
-- Le Dock reste ancré en bas. Les quatre fichiers de configuration/règles et le contenu de la politique de confidentialité sont préservés ; la politique n'a reçu que ses libellés de version/cache V18.
-
-### Portée réelle de la V18
-
-La V18 apporte une vraie pagination à la grille du Tableur, une recherche globale plus tolérante et des corrections d'accessibilité/versionnage. Les 21 applications demandées restent présentes et leurs fonctions V17/V16/V15 antérieures sont conservées ; **elles n'ont pas toutes reçu un nouveau moteur métier en V18**. Cette livraison n'est pas une réécriture complète d'Excel, PowerPoint ou des logiciels natifs macOS.
-
-### Fichiers V18 ajoutés et modifiés
-
-**Ajoutés :** `V18_CHECKLIST.md`, `V18_FILE_MANIFEST.txt`, `assets/v18-golden-gate.css`, `assets/v18-workspace.js` et `tests/v18-workspace.test.mjs`.
-
-**Modifiés :** `README.md`, `THIRD_PARTY_NOTICES.md`, `hig-review.md`, `app.js`, `index.html`, `manifest.webmanifest`, `service-worker.js`, `privacy.html`, `assets/v14-workspace.js`, `assets/v15-workspace.js` et `assets/v16-workspace.js`. Les trois modules historiques sont actualisés pour les URL de ressources `v=18.0` ; V14 reçoit aussi un correctif de borne sur le dernier enregistrement CSV sans saut de ligne. La liste exhaustive du contenu et les empreintes des fichiers sont dans `V18_FILE_MANIFEST.txt`.
-
-## Fonctionnalités V17 conservées
-
-### Palette globale de commandes
-
-- Un bouton original dans la barre de menus ouvre une palette commune à l'ensemble du bureau. Raccourci : `Ctrl/Cmd + Maj + K`. La palette de commandes de la fenêtre active (`Ctrl/Cmd + Maj + P`) reste disponible et conserve son comportement V15.
-- Recherche des 21 applications demandées : Tableur, Présentation, Texte, PDF, Studio Photo, Dessin, Vidéo, Traducteur, Finder, Navigateur, Notes, Photos, Musique, Calendrier, Rappels, Météo, Horloge, Calculatrice, Portefeuille, Shop et Réglages.
-- Les synonymes usuels sont reconnus : Excel / classeur, PowerPoint / diaporama, Word / document, Finder / fichiers, Agenda / Calendrier, etc. La recherche ignore les accents, combine plusieurs termes, priorise les correspondances les plus fortes et reste bornée en nombre de résultats.
-- Les applications du Pack qui ne sont pas installées restent visibles comme « À installer ». Leur ouverture utilise le routage existant vers le Shop ; la palette ne contourne pas les contrôles d'installation personnels.
-- Lorsqu’une fenêtre applicative est active, la palette indexe aussi ses boutons et liens visibles (enregistrement, export, outils, navigation, etc.). La sélection déclenche le contrôle réel de cette fenêtre, sans inventer d'action absente de l'application.
-- Recherche jusqu'à 60 fichiers/notes connus dans l'espace courant (nom et métadonnées uniquement), avec priorité aux documents récents. Le contenu des fichiers n'est pas indexé ni copié dans la palette.
-- Actions globales : ouvrir Launchpad, basculer le thème clair/sombre, appeler les commandes de l'application active et ouvrir les diagnostics.
-- Navigation clavier par les flèches, validation avec Entrée, fermeture avec Échap, restitution du focus et libellés accessibles.
-
-### Diagnostic local
-
-- Le panneau indique la version, l'état réseau, la présence de configuration Firebase, la session, l'état de synchronisation Firestore, l'état Drive, le Service Worker, le nombre d'applications accessibles et le nombre de fichiers visibles dans l'espace courant.
-- Le rapport copiable est volontairement limité à ces états : il n'inclut ni adresse e-mail, ni UID, ni jeton OAuth, ni contenu de fichier, ni clé de configuration. Le panneau ne réalise pas de test réseau distant ou de transaction Firebase/Drive ; il affiche l'état disponible dans la session du navigateur.
-
-### Finition Golden Gate et cache
-
-- Nouvelle feuille `assets/v17-golden-gate.css` : palette, focus visible, contrastes clair/sombre, présentation opaque de la fenêtre et des résultats, surfaces translucides réservées aux contrôles de lancement, prise en compte de `prefers-reduced-motion`, des options de transparence réduite, du contraste renforcé et de `forced-colors`.
-- Version d'application `17.0.0`, ressources demandées avec `v=17.0` et cache PWA `jacopo-os-v17-shell`. Les anciens caches `jacopo-os-*` sont supprimés à l'activation du nouveau Service Worker selon la règle déjà utilisée.
-- Pas de nouvelle bibliothèque ou police externe. Aucun service Blaze, paiement, abonnement ou scope Google Drive plus large n'est ajouté. Le Dock est toujours ancré en bas.
-
-### Portée réelle de la V17
-
-La V17 ajoute une couche de recherche et de commandes transversale ; elle ne prétend pas réécrire en V17 les 21 moteurs d'applications. Les fonctionnalités de création, d'édition et d'export préexistantes V16 restent la base. Les versions et descriptions du catalogue sont actualisées, mais cela ne signifie pas que chaque application a reçu un nouveau moteur métier dans cette version.
-
-### Fichiers V17 ajoutés et modifiés
-
-**Ajoutés :** `V17_CHECKLIST.md`, `V17_FILE_MANIFEST.txt`, `assets/v17-golden-gate.css`, `assets/v17-workspace.js` et `tests/v17-workspace.test.mjs`.
-
-**Modifiés :** `README.md`, `THIRD_PARTY_NOTICES.md`, `app.js`, `index.html`, `manifest.webmanifest`, `service-worker.js`, `assets/v14-workspace.js`, `assets/v15-workspace.js`, `assets/v16-workspace.js` et `privacy.html`. Les requêtes des modules actifs et de la page de confidentialité sont alignées sur `v=17.0`.
-
-Aucun fichier V16 n'a été supprimé. Tous les autres fichiers d'origine sont conservés sans changement. `privacy.html` est conservée avec son contenu de politique et ses informations, et ses références de version/cache ont été actualisées en V17. Les fichiers `firebase-config.js`, `google-drive-config.js`, `firestore.rules` et `storage.rules` sont conservés octet par octet.
-
-## Fonctionnalités V16 héritées
-
-### Tableur : calculs, remplissage et collage
-
-- Nouvelles fonctions dans le parseur sécurisé partagé : `AUJOURDHUI`, `MAINTENANT`, `DATE`, `ANNEE`, `MOIS`, `JOUR`, `JOURSEM`, `VALEUR`, `ESTTEXTE`, `ESTLOGIQUE`, `ESTERREUR`, `LOG`, `LN`, `EXP`, `SOMME.CARRES`, `RANG` / `RANG.EQ` et `SI.MULTIPLE`.
-- `JOURSEM` prend en charge les types 1, 2 et 3 ; les autres types renvoient une erreur de fonction plutôt que de produire une valeur ambiguë.
-- Remplissage vers le bas ou vers la droite depuis la cellule sélectionnée. Les références A1 relatives sont décalées ; les références absolues avec `$` restent fixes. Un décalage hors limites produit `#REF!`.
-- Raccourcis `Ctrl/Cmd + D` (remplir vers le bas) et `Ctrl/Cmd + R` (remplir vers la droite) lorsque la grille du Tableur a le focus.
-- Collage multi-cellules depuis un texte tabulé (TSV), avec limites de plage contrôlées avant l'écriture. Les cellules sont collées comme valeurs/formules textuelles ; les styles du presse-papiers ne sont pas importés.
-- La conversion des nouvelles fonctions françaises vers les noms Excel correspondants est couverte par les tests. La compatibilité reste celle du sous-ensemble de formules Jacopo.
-
-### Documents récents et recherche
-
-- Les 12 derniers documents ouverts sont affichés dans Launchpad ; le panneau montre jusqu'à 8 entrées.
-- La recherche Launchpad filtre également ces documents récents, et Spotlight ajoute des résultats correspondants parmi les fichiers connus.
-- « Effacer l'historique » retire uniquement la liste des références récentes. Cela ne supprime ni notes ni fichiers.
-- Seules les métadonnées minimales (ID de l'élément, nom, type, application et date d'ouverture) sont enregistrées dans les préférences Firestore personnelles ; le contenu des fichiers n'est pas recopié dans cet historique.
-
-### Système et interface
-
-- Feuille `assets/v16-golden-gate.css` : focus clavier visible, états de contraste renforcé et forced-colors, prise en compte de la réduction des animations et traitements clair/sombre pour la nouvelle surface des récents.
-- Les surfaces de travail des logiciels restent opaques ; les matériaux translucides sont réservés aux contrôles et éléments de navigation.
-- Le Dock demeure fixé en bas et aucun réglage de position du Dock n'est ajouté.
-- Dans la version historique V16, le titre, la PWA et le cache avaient été avancés à `v=16.0` ; la V17 les fait évoluer vers `v=17.0` et `jacopo-os-v17-shell`.
-- Les applications existantes reçoivent les métadonnées de catalogue `17.0.0`. Cela ne signifie pas que chaque moteur applicatif a été réécrit en V17 : les améliorations spécifiques de cette version concernent la palette globale, les diagnostics et l’accès centralisé aux commandes réellement présentes dans les fenêtres. Les évolutions du Tableur et des documents récents décrites ci-dessous sont héritées de V16.
-
-## Applications conservées
-
-Le portail conserve les applications et le Pack existants : **Tableur, Présentation, Texte, PDF, Studio Photo, Dessin, Vidéo, Traducteur, Finder, Navigateur, Notes, Photos, Musique, Calendrier, Rappels, Météo, Horloge, Calculatrice, Portefeuille, Shop et Réglages**, ainsi que le Terminal, la Corbeille, les widgets, le Centre de contrôle, le bureau, Launchpad et la PWA.
-
-Les fonctions historiques sont conservées dans la mesure des parcours déjà implémentés par V15 et les versions antérieures : feuilles/classeurs multi-feuilles et exports, projets de diapositives et exports, documents texte, outils PDF disponibles, retouche photo raster, dessin, timeline vidéo, sous-titres SRT, traduction en ligne, recherche de fichiers, onglets/favoris du Navigateur, notes, calendrier, rappels, météo, outils d'horloge/calculatrice, portefeuille sans paiement, catalogue Shop et réglages. Les détails et limites figurent dans les interfaces et la politique de confidentialité.
-
-## Architecture, données et sécurité
-
-- Site statique : aucune API backend Jacopo n'est ajoutée par V17.
-- **Firebase Authentication** assure la connexion Google. Les données utilisateur sont stockées dans l'espace Firestore personnel `users/{uid}` ; les règles existantes restent celles du dépôt et doivent être conservées telles quelles.
-- **Google Drive** est le stockage personnel des fichiers. Le scope OAuth reste `https://www.googleapis.com/auth/drive.file` ; aucun accès global au Drive n'est demandé.
-- Les préférences, dont la liste V16 des récents et l'index V17 reconstruit localement, restent liées au compte de l'utilisateur connecté.
-- Aucun service Firebase Blaze, moyen de paiement, abonnement ou nouveau secret n'est introduit.
-- `firebase-config.js` et `google-drive-config.js` sont les fichiers de configuration propres au projet : conservez vos exemplaires existants. Ne les remplacez pas par des fichiers d'exemple.
-- `firestore.rules` et `storage.rules` sont conservés sans modification dans cette livraison. Vérifiez-les dans la console du projet avant publication ; une archive statique ne peut pas garantir la configuration du projet Firebase distant.
-- Le mot de passe local existant reste une barrière visuelle locale ; ce n'est pas une authentification serveur ou un coffre-fort.
-
-## Installation et publication GitHub Pages
-
-1. Décompresser le ZIP à la racine du dépôt `RANKOKX/Jacopo-OS-Portal`, sans créer de sous-dossier supplémentaire.
-2. Conserver les fichiers `firebase-config.js` et `google-drive-config.js` du projet, ainsi que les règles Firestore/Storage.
-3. Vérifier les domaines autorisés dans Firebase Authentication et les paramètres OAuth de Google ; l'URL de production doit être en HTTPS.
-4. Activer GitHub Pages sur la branche et le dossier configurés pour le dépôt.
-5. Publier, puis ouvrir le site en HTTPS. Le Service Worker V19 utilise `jacopo-os-v19-shell` et les ressources actives sont demandées avec `v=19.0`.
-6. Si un ancien écran reste visible, fermer les anciens onglets du site puis recharger. Ne supprimez pas les fichiers de configuration pour résoudre un problème de cache.
-
-## Formats et limites fonctionnelles
-
-### Tableur
-
-- La grille affiche 100 lignes et 26 colonnes par page ; les feuilles sont limitées à 10 000 lignes et 200 colonnes (A–GR). Les exports et sauvegardes portent sur toutes les données du classeur, même quand une seule page est visible.
-- Les imports CSV/TSV sont bornés par le parseur partagé (taille, nombre de lignes, colonnes et cellules). Un XLSX qui dépasse 10 000 lignes ou 200 colonnes sur une feuille est refusé avec un message ; il n'est pas importé partiellement.
-- L'évaluateur est un parseur Jacopo sécurisé, pas un moteur Excel complet. Il n'exécute pas de macros et n'utilise pas `eval` ou `new Function`.
-- Le remplissage V16 reconnaît les références A1 et les marqueurs absolus `$A$1`, `$A1`, `A$1`. Les références structurées Excel, noms de plages, références 3D, références inter-feuilles et toute la grammaire Excel ne sont pas garanties.
-- Les fonctions répertoriées plus haut sont celles ajoutées ou étendues en V16 ; d'autres fonctions présentes dans les versions précédentes sont conservées.
-- Les projets `.jbook.json` et métadonnées Jacopo restent le format natif de conservation. Les extensions de métadonnées Jacopo ne deviennent pas des règles natives dans Excel/LibreOffice.
-- Le CSV est mono-feuille ; styles, validations, règles conditionnelles, mise en forme et plusieurs feuilles ne sont pas conservés.
-- VBA, Power Query, tableaux croisés dynamiques et actualisation de données externes ne sont pas pris en charge.
-
-### Présentation, Texte et PDF
-
-- `.jdeck.json` est le format de projet Jacopo modifiable. L'export PPTX est destiné à la compatibilité des diapositives ; les transitions Jacopo ne sont pas garanties comme animations PowerPoint natives.
-- L'import de PPTX tiers en présentation Jacopo entièrement éditable n'est pas proposé.
-- Jacopo Texte propose des fonctions d'édition et d'export web ; ce n'est pas un remplacement complet de Microsoft Word.
-- Les fonctions PDF dépendent des bibliothèques chargées à la demande et du navigateur. L'édition avancée de structure, l'OCR général et la reproduction complète d'Acrobat ne sont pas promises.
-
-### Photo, Dessin et Vidéo
-
-- Studio Photo travaille sur des images raster et exporte un rendu aplati ; ce n'est pas un pipeline RAW/PSD professionnel.
-- Dessin reste un éditeur de dessin web ; les calques disponibles ne valent pas un système vectoriel complet.
-- L'export vidéo dépend de `MediaRecorder`, `captureStream` et des codecs pris en charge par le navigateur et l'appareil. Il n'est pas garanti sur chaque navigateur.
-- Les sous-titres SRT restent des fichiers séparés ; ils ne sont pas automatiquement incrustés dans la vidéo.
-
-### Services en ligne et navigateur
-
-- Traducteur (MyMemory), Météo (Open-Meteo), Firebase, Google Drive, Google Fonts et les bibliothèques CDN nécessitent une connexion réseau et dépendent de leurs fournisseurs.
-- Le texte envoyé au Traducteur est transmis au fournisseur externe ; ne lui soumettez pas d'informations confidentielles ou sensibles.
-- Les sites interdisant l'intégration en iframe ne peuvent pas être forcés dans le Navigateur interne : ouvrez-les dans un navigateur externe.
-- Les API de localisation, presse-papiers, capture, audio, vidéo et autres fonctions matérielles dépendent du navigateur, du HTTPS et des autorisations accordées.
-
-### Système web
-
-- Jacopo ne contrôle pas les processus, fenêtres système, pilotes, appareils, fichiers système ou applications natives de l'ordinateur.
-- Le verrouillage local ne protège pas les données chargées en mémoire et ne remplace pas le verrouillage de session du système.
-- Le mode hors ligne peut afficher le shell statique mis en cache ; il ne promet pas la synchronisation cloud hors ligne, l'accès Drive, les API météo/traduction ou le chargement des bibliothèques distantes.
-- Les performances varient avec l'appareil, le navigateur, les fichiers et les codecs. **60 FPS ne sont pas certifiés.**
-
-## Dépendances et licences
-
-Aucune nouvelle bibliothèque, police, API distante ou dépendance de calcul n'est ajoutée par V19. Les bibliothèques déjà utilisées par les applications existantes continuent d'être chargées à la demande depuis leurs sources déclarées. Le code V17/V18/V19, les fonctions de recherche de formules, les raccourcis et les tests sont du code original du projet et utilisent les API du navigateur et les modules natifs Node pour les tests. Voir [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md) et [`assets/wallpapers/CREDITS.md`](assets/wallpapers/CREDITS.md) pour les dépendances, licences et crédits déjà présents.
-
-## Tests et auto-contrôle
-
-Depuis la racine du projet, avec une version de Node.js qui prend en charge les modules ES et `node:test` :
+1. Décompresser `Jacopo-OS-Portal-V23.zip` à la racine du dépôt, sans créer de sous-dossier supplémentaire.
+2. Faire une sauvegarde ou un commit de la version publiée.
+3. **Ne pas remplacer** `firebase-config.js` ni `google-drive-config.js` dans le dépôt : conserve les exemplaires déjà configurés. Les versions incluses dans cette archive sont restées identiques à la base V22 fournie.
+4. Conserver les règles Firestore/Storage du dépôt. Vérifier les domaines autorisés Firebase Authentication et le client OAuth Google ; l'URL publique doit être servie en HTTPS.
+5. Publier sur GitHub Pages, puis ouvrir le portail et vérifier la connexion Google, l'ouverture de Drive et les données de deux comptes distincts.
+6. Pour tester la mise à jour PWA, fermer les anciens onglets du site puis recharger. Le nouveau Service Worker est `jacopo-os-v23-shell` et les ressources actives portent `v=23.0`.
+
+## Tests et auto-contrôle de la livraison
+
+Les contrôles réellement exécutés pour cette archive sont consignés dans `V23_CHECKLIST.md`. Ils comprennent :
 
 ```bash
-find . -type f \( -name '*.js' -o -name '*.mjs' \) -print0 | while IFS= read -r -d '' file; do node --check "$file" || exit 1; done
 node --test tests/*.test.mjs
-unzip -t ../Jacopo-OS-Portal-V19.zip
+# Chaque fichier .js : node --input-type=module --check < fichier.js
+# Chaque fichier .mjs : node --check fichier.mjs
+unzip -t Jacopo-OS-Portal-V23.zip
 ```
 
-La livraison V19 passe les contrôles de syntaxe `node --check` sur les 21 fichiers JavaScript/MJS et les 98 tests unitaires de toutes les suites V13 à V19. Les contrôles statiques du CSS, du HTML, des imports, du manifeste PWA, du Service Worker et de l'intégrité de l'archive sont consignés dans [`V19_CHECKLIST.md`](V19_CHECKLIST.md). Ces contrôles ne remplacent pas les tests OAuth, Firestore, Drive, lecteurs d'écran et navigateurs de production. [`V19_FILE_MANIFEST.txt`](V19_FILE_MANIFEST.txt) donne la liste exhaustive des fichiers embarqués.
+La V23 passe **163 tests Node** des suites V13 à V23, et la syntaxe des **29 fichiers JavaScript/MJS** est vérifiée. Les séquences d'échappement de saut de ligne ont été normalisées en échappements Unicode `\u000A` dans les sources JS/MJS, sans changer les caractères produits à l'exécution ; aucun `\n` littéral ne reste dans ces fichiers. Le contrôle CSS, HTML, imports locaux, manifeste JSON, ressources du Service Worker, empreintes des fichiers protégés et intégrité ZIP est détaillé dans `V23_CHECKLIST.md`.
 
-## Historique de compatibilité
+Ces tests ne simulent pas un véritable navigateur connecté aux projets Firebase/Google. Les parcours OAuth réels, l'isolation Firestore entre comptes, les droits et quotas Drive, l'installation PWA sur chaque système, l'affichage pixel-perfect, les lecteurs d'écran et l'ouverture/recalcul de fichiers Office/PDF tiers doivent encore être vérifiés manuellement en production.
 
-La V19 est construite sur l'archive V18 fournie. Les versions V16, V17 et V18 constituent les bases fonctionnelles héritées. Les modules V13 à V18, les formats historiques, les applications, les fonds/crédits, le Pack, les widgets, la PWA, la politique de confidentialité, le Dock fixe et les fonctionnalités existantes sont conservés sauf mention contraire explicite. Les fichiers de configuration Firebase/Drive et les règles Firestore/Storage sont inchangés octet par octet par rapport à la source V18 fournie.
+## Licences et crédits
+
+La V23 n'ajoute aucune bibliothèque tierce. Les dépendances historiques et leurs licences sont conservées dans `THIRD_PARTY_NOTICES.md`. Les fonds d'écran et leurs crédits sont conservés dans `assets/wallpapers/CREDITS.md`. Les icônes, styles, fonctionnalités et outils V23 nouveaux sont du code original du portail. Les bibliothèques distantes restent soumises à leurs licences et conditions de service ; voir les notices fournies avant toute redistribution.
