@@ -98,3 +98,9 @@ Les bibliothèques héritées restent chargées à la demande par les parcours a
 ## V24 — fonctions de classement
 
 La V24 n’ajoute aucune bibliothèque tierce. Les fonctions `GRANDE.VALEUR`, `PETITE.VALEUR`, `RANG.EQ`, `RANG.MOYEN` et `MOYENNE.REDUITE` utilisent le moteur JavaScript natif déjà présent dans Jacopo OS Portal. Aucun nouveau CDN, paquet, police, service externe ou code tiers n’est introduit.
+
+
+## Changements V25
+
+- `assets/v25-workspace.js`, `assets/v25-golden-gate.css` et `tests/v25-workspace.test.mjs` sont des créations originales du projet. Les trois fonctions `NB.SI.ENS`, `SOMME.SI.ENS` et `MOYENNE.SI.ENS` utilisent uniquement JavaScript natif ; aucun paquet, CDN, police, API distante, droit OAuth, service payant ou bibliothèque supplémentaire n'est ajouté.
+- Les tests s'appuient uniquement sur les modules intégrés `node:test` et `node:assert/strict`. Les dépendances historiques des versions précédentes et leurs licences restent inchangées.

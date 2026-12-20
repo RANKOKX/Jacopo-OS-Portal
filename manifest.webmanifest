@@ -1,7 +1,7 @@
 {
   "name": "Jacopo OS Portal",
   "short_name": "Jacopo OS",
-  "description": "Jacopo OS Portal V24 — bureau web personnel, tableur, classement et statistiques.",
+  "description": "Jacopo OS Portal V25 — bureau web personnel, tableur et calculs à critères multiples.",
   "lang": "fr-FR",
   "start_url": "./",
   "scope": "./",

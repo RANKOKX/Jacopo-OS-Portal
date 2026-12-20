@@ -1,15 +1,15 @@
-import { firebaseConfig, firebaseConfigured } from './firebase-config.js?v=24.0';
-import { GOOGLE_DRIVE_CLIENT_ID } from './google-drive-config.js?v=24.0';
-import { JACOPO_META_SHEET, encodeJacopoSheetMetadata, decodeJacopoSheetMetadata, secondsToSrtTime, parseSrtDocument, buildSrtDocument } from './assets/v12-document-formats.js?v=24.0';
-import { encodeJacopoSheetMetadataV13, decodeJacopoSheetMetadataV13, normalizeJacopoWorkbookProjectV13, evaluateJacopoFormulaV13, jacopoFormulaToExcelV13 } from './assets/v13-workspace.js?v=24.0';
-import { encodeJacopoSheetMetadataV14, decodeJacopoSheetMetadataV14, normalizeJacopoWorkbookProjectV14, workbookProjectToLegacyV14, parseDelimitedTextV14, serializeDelimitedTextV14, detectDelimitedTextV14 } from './assets/v14-workspace.js?v=24.0';
-import { encodeJacopoSheetMetadataV15, decodeJacopoSheetMetadataV15, normalizeJacopoWorkbookProjectV15, normalizeJacopoDeckProjectV15, normalizeJacopoCaptionProjectV15, sanitizeConditionalRulesV15, evaluateConditionalRuleV15, evaluateJacopoFormulaV15, jacopoFormulaToExcelV15 } from './assets/v15-workspace.js?v=24.0';
-import { normalizeWorkspaceRecentsV16, recordWorkspaceRecentV16, searchWorkspaceItemsV16, parseCellAddressV16, translateFormulaReferencesV16 } from './assets/v16-workspace.js?v=24.0';
-import { JACOPO_V17_VERSION, V17_APPLICATIONS, normalizeWorkspaceCommandsV17, searchWorkspaceCommandsV17, formatWorkspaceDiagnosticsV17 } from './assets/v17-workspace.js?v=24.0';
-import { JACOPO_V18_VERSION, V18_SHEET_MAX_ROWS, V18_SHEET_MAX_COLUMNS, searchWorkspaceCommandsV18, getSheetViewportV18, getSheetPageForCellV18, sheetColumnLabelV18 } from './assets/v18-workspace.js?v=24.0';
-import { JACOPO_V19_VERSION, evaluateJacopoFormulaV19, resolveWorkspaceShortcutV19, workspaceShortcutCatalogV19, jacopoFormulaToExcelV19 } from './assets/v19-workspace.js?v=24.0';
-import { JACOPO_V20_VERSION, evaluateJacopoFormulaV20, jacopoFormulaToExcelV20 } from './assets/v20-workspace.js?v=24.0';
-import { JACOPO_V24_VERSION, JACOPO_V24_FORMULA_GUIDE, evaluateJacopoFormulaV24, jacopoFormulaToExcelV24 } from './assets/v24-workspace.js?v=24.0';
+import { firebaseConfig, firebaseConfigured } from './firebase-config.js?v=25.0';
+import { GOOGLE_DRIVE_CLIENT_ID } from './google-drive-config.js?v=25.0';
+import { JACOPO_META_SHEET, encodeJacopoSheetMetadata, decodeJacopoSheetMetadata, secondsToSrtTime, parseSrtDocument, buildSrtDocument } from './assets/v12-document-formats.js?v=25.0';
+import { encodeJacopoSheetMetadataV13, decodeJacopoSheetMetadataV13, normalizeJacopoWorkbookProjectV13, evaluateJacopoFormulaV13, jacopoFormulaToExcelV13 } from './assets/v13-workspace.js?v=25.0';
+import { encodeJacopoSheetMetadataV14, decodeJacopoSheetMetadataV14, normalizeJacopoWorkbookProjectV14, workbookProjectToLegacyV14, parseDelimitedTextV14, serializeDelimitedTextV14, detectDelimitedTextV14 } from './assets/v14-workspace.js?v=25.0';
+import { encodeJacopoSheetMetadataV15, decodeJacopoSheetMetadataV15, normalizeJacopoWorkbookProjectV15, normalizeJacopoDeckProjectV15, normalizeJacopoCaptionProjectV15, sanitizeConditionalRulesV15, evaluateConditionalRuleV15, evaluateJacopoFormulaV15, jacopoFormulaToExcelV15 } from './assets/v15-workspace.js?v=25.0';
+import { normalizeWorkspaceRecentsV16, recordWorkspaceRecentV16, searchWorkspaceItemsV16, parseCellAddressV16, translateFormulaReferencesV16 } from './assets/v16-workspace.js?v=25.0';
+import { JACOPO_V17_VERSION, V17_APPLICATIONS, normalizeWorkspaceCommandsV17, searchWorkspaceCommandsV17, formatWorkspaceDiagnosticsV17 } from './assets/v17-workspace.js?v=25.0';
+import { JACOPO_V18_VERSION, V18_SHEET_MAX_ROWS, V18_SHEET_MAX_COLUMNS, searchWorkspaceCommandsV18, getSheetViewportV18, getSheetPageForCellV18, sheetColumnLabelV18 } from './assets/v18-workspace.js?v=25.0';
+import { JACOPO_V19_VERSION, evaluateJacopoFormulaV19, resolveWorkspaceShortcutV19, workspaceShortcutCatalogV19, jacopoFormulaToExcelV19 } from './assets/v19-workspace.js?v=25.0';
+import { JACOPO_V20_VERSION, evaluateJacopoFormulaV20, jacopoFormulaToExcelV20 } from './assets/v20-workspace.js?v=25.0';
+import { JACOPO_V25_VERSION, JACOPO_V25_FORMULA_GUIDE, evaluateJacopoFormulaV25, jacopoFormulaToExcelV25 } from './assets/v25-workspace.js?v=25.0';
 
 const $ = (id) => document.getElementById(id);
 const state = {
@@ -1090,16 +1090,16 @@ async function v6RenderSheet(target,extra={}){
  target.querySelector('[data-v6-action="new"]').onclick=()=>{grid=Array.from({length:20},()=>Array(10).fill(''));name='Sans titre.xlsx';nameInput.value=name;draw();};
  target.querySelector('[data-v6-action="open"]').onclick=()=>file.click();
  file.onchange=async e=>{const f=e.target.files?.[0];if(!f)return;name=f.name;nameInput.value=name;try{if(/\.csv$/i.test(f.name)){const text=await f.text();grid=text.split(/\r?\x0a/).map(line=>line.split(','));}else{const x=await v6LoadLib('xlsx'),wb=x.read(await f.arrayBuffer(),{type:'array'});grid=x.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{header:1,defval:''});}draw();}catch(err){notify('Ouverture tableur',err.message,'error');}};
- target.querySelector('[data-v6-action="save"]').onclick=async()=>{try{const x=await v6LoadLib('xlsx'),wb=x.utils.book_new(),ws=x.utils.aoa_to_sheet(grid);grid.forEach((row,r)=>row.forEach((v,c)=>{if(typeof v==='string'&&v.startsWith('=')){const addr=x.utils.encode_cell({r,c});ws[addr]={t:'n',f:jacopoFormulaToExcelV24(v,formula=>jacopoFormulaToExcelV20(formula,value=>jacopoFormulaToExcelV19(value,jacopoFormulaToExcelV15)))};}}));x.utils.book_append_sheet(wb,ws,'Feuille 1');const out=x.write(wb,{bookType:'xlsx',type:'array'});const blob=new Blob([out],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});savedDriveId=await v6DriveSave(name,blob,blob.type,savedDriveId);status.textContent='Enregistré dans Drive';notify('Jacopo Tableur','Classeur enregistré.','success');}catch(e){status.textContent='Non enregistré';notify('Jacopo Tableur',e.message,'error');}};
+ target.querySelector('[data-v6-action="save"]').onclick=async()=>{try{const x=await v6LoadLib('xlsx'),wb=x.utils.book_new(),ws=x.utils.aoa_to_sheet(grid);grid.forEach((row,r)=>row.forEach((v,c)=>{if(typeof v==='string'&&v.startsWith('=')){const addr=x.utils.encode_cell({r,c});ws[addr]={t:'n',f:jacopoFormulaToExcelV25(v,formula=>jacopoFormulaToExcelV20(formula,value=>jacopoFormulaToExcelV19(value,jacopoFormulaToExcelV15)))};}}));x.utils.book_append_sheet(wb,ws,'Feuille 1');const out=x.write(wb,{bookType:'xlsx',type:'array'});const blob=new Blob([out],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});savedDriveId=await v6DriveSave(name,blob,blob.type,savedDriveId);status.textContent='Enregistré dans Drive';notify('Jacopo Tableur','Classeur enregistré.','success');}catch(e){status.textContent='Non enregistré';notify('Jacopo Tableur',e.message,'error');}};
  target.querySelector('[data-sheet-copy-file]').onclick=()=>{const copyName=prompt('Nom de la copie',name.replace(/\.[^.]+$/,'')+' - copie.xlsx');if(copyName){name=copyName;nameInput.value=name;savedDriveId=null;target.querySelector('[data-v6-action="save"]').click();}};
- target.querySelector('[data-v6-action="xlsx"]').onclick=async()=>{try{const x=await v6LoadLib('xlsx'),wb=x.utils.book_new(),ws=x.utils.aoa_to_sheet(grid);grid.forEach((row,r)=>row.forEach((v,c)=>{if(typeof v==='string'&&v.startsWith('=')){const addr=x.utils.encode_cell({r,c});ws[addr]={t:'n',f:jacopoFormulaToExcelV24(v,formula=>jacopoFormulaToExcelV20(formula,value=>jacopoFormulaToExcelV19(value,jacopoFormulaToExcelV15)))};}}));x.utils.book_append_sheet(wb,ws,'Feuille 1');v6Download(new Blob([x.write(wb,{bookType:'xlsx',type:'array'})]),name.replace(/\.[^.]+$/,'')+'.xlsx');}catch(e){notify('Export XLSX',e.message,'error');}};
+ target.querySelector('[data-v6-action="xlsx"]').onclick=async()=>{try{const x=await v6LoadLib('xlsx'),wb=x.utils.book_new(),ws=x.utils.aoa_to_sheet(grid);grid.forEach((row,r)=>row.forEach((v,c)=>{if(typeof v==='string'&&v.startsWith('=')){const addr=x.utils.encode_cell({r,c});ws[addr]={t:'n',f:jacopoFormulaToExcelV25(v,formula=>jacopoFormulaToExcelV20(formula,value=>jacopoFormulaToExcelV19(value,jacopoFormulaToExcelV15)))};}}));x.utils.book_append_sheet(wb,ws,'Feuille 1');v6Download(new Blob([x.write(wb,{bookType:'xlsx',type:'array'})]),name.replace(/\.[^.]+$/,'')+'.xlsx');}catch(e){notify('Export XLSX',e.message,'error');}};
  target.querySelector('[data-v6-action="csv"]').onclick=()=>v6Download(new Blob([grid.map(r=>r.join(';')).join(String.fromCharCode(13,10))],{type:'text/csv;charset=utf-8'}),name.replace(/\.[^.]+$/,'')+'.csv');
  target.querySelector('[data-v6-action="print"]').onclick=()=>{const w=window.open('','_blank');if(!w)return;w.document.write(`<html><head><title>${escapeHtml(name)}</title><style>table{border-collapse:collapse}td,th{border:1px solid #888;padding:6px;min-width:80px}</style></head><body>${target.querySelector('[data-sheet-grid]').outerHTML}</body></html>`);w.document.close();w.print();};
  target.querySelector('[data-sheet-copy]').onclick=async()=>{try{await navigator.clipboard.writeText(grid.map(r=>r.join(String.fromCharCode(9))).join(String.fromCharCode(10)));notify('Tableur','Tableau copié. Collez-le dans Jacopo Texte.','success');}catch{notify('Tableur','Presse-papiers non autorisé par le navigateur.');}};
  target.querySelector('[data-sheet-format]').onchange=e=>{const [r,c]=selectedCell.split(':').map(Number),td=target.querySelector(`[data-cell="${selectedCell}"]`);if(!td)return;const format=e.target.value;td.dataset.format=format;const raw=grid[r]?.[c],val=Number(raw);const display=format==='currency'?new Intl.NumberFormat('fr-FR',{style:'currency',currency:'EUR'}).format(val):format==='percent'?new Intl.NumberFormat('fr-FR',{style:'percent'}).format(val):format==='number'?new Intl.NumberFormat('fr-FR').format(val):format==='date'&&!Number.isNaN(Date.parse(raw))?new Date(raw).toLocaleDateString('fr-FR'):String(raw??'');td.dataset.display=display;td.title=display;};
  target.querySelector('[data-sheet-color]').onchange=e=>{const td=target.querySelector(`[data-cell="${selectedCell}"]`);if(td){cellStyles[selectedCell]={style:`background:${e.target.value}`};td.style.background=e.target.value;}};
  target.querySelector('[data-sheet-border]').onclick=()=>{const td=target.querySelector(`[data-cell="${selectedCell}"]`);if(td){const bordered=!td.dataset.bordered;td.dataset.bordered=bordered?'1':'';td.style.outline=bordered?'2px solid var(--gg-accent)':'';cellStyles[selectedCell]={...(cellStyles[selectedCell]||{}),style:`${cellStyles[selectedCell]?.style||''};${bordered?'outline:2px solid var(--gg-accent)':''}`};}};
- const autosave=()=>{status.textContent='Modifications non enregistrées';clearTimeout(state.v6DocTimers.get('sheet'));state.v6DocTimers.set('sheet',setTimeout(async()=>{try{const x=await v6LoadLib('xlsx'),wb=x.utils.book_new(),ws=x.utils.aoa_to_sheet(grid);grid.forEach((row,r)=>row.forEach((v,c)=>{if(typeof v==='string'&&v.startsWith('=')){const addr=x.utils.encode_cell({r,c});ws[addr]={t:'n',f:jacopoFormulaToExcelV24(v,formula=>jacopoFormulaToExcelV20(formula,value=>jacopoFormulaToExcelV19(value,jacopoFormulaToExcelV15)))};}}));x.utils.book_append_sheet(wb,ws,'Feuille 1');const blob=new Blob([x.write(wb,{bookType:'xlsx',type:'array'})],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});savedDriveId=await v6DriveSave(name,blob,blob.type,savedDriveId);status.textContent='Enregistré automatiquement';}catch(e){status.textContent='En attente de connexion Drive';}},2200));};
+ const autosave=()=>{status.textContent='Modifications non enregistrées';clearTimeout(state.v6DocTimers.get('sheet'));state.v6DocTimers.set('sheet',setTimeout(async()=>{try{const x=await v6LoadLib('xlsx'),wb=x.utils.book_new(),ws=x.utils.aoa_to_sheet(grid);grid.forEach((row,r)=>row.forEach((v,c)=>{if(typeof v==='string'&&v.startsWith('=')){const addr=x.utils.encode_cell({r,c});ws[addr]={t:'n',f:jacopoFormulaToExcelV25(v,formula=>jacopoFormulaToExcelV20(formula,value=>jacopoFormulaToExcelV19(value,jacopoFormulaToExcelV15)))};}}));x.utils.book_append_sheet(wb,ws,'Feuille 1');const blob=new Blob([x.write(wb,{bookType:'xlsx',type:'array'})],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});savedDriveId=await v6DriveSave(name,blob,blob.type,savedDriveId);status.textContent='Enregistré automatiquement';}catch(e){status.textContent='En attente de connexion Drive';}},2200));};
  
  target.querySelector('[data-sheet-sort]').onclick=()=>{grid=grid.slice().sort((a,b)=>String(a[0]).localeCompare(String(b[0]),'fr'));draw();};
  target.querySelector('[data-sheet-filter]').oninput=e=>target.querySelectorAll('[data-sheet-grid] tbody tr').forEach(tr=>tr.hidden=!tr.textContent.toLowerCase().includes(e.target.value.toLowerCase()));
@@ -1627,7 +1627,7 @@ const v7SetStatus=(text,kind='info')=>{const el=document.querySelector('[data-v7
 
 function v7InstallPWA(){
  if('serviceWorker' in navigator && location.protocol!=='file:'){
-  navigator.serviceWorker.register(new URL('service-worker.js?v=24.0',document.baseURI)).then(reg=>{reg.update().catch(()=>{});}).catch(err=>console.warn('Service Worker non disponible',err));
+  navigator.serviceWorker.register(new URL('service-worker.js?v=25.0',document.baseURI)).then(reg=>{reg.update().catch(()=>{});}).catch(err=>console.warn('Service Worker non disponible',err));
  }
  const update=()=>{if(!navigator.onLine)v7SetStatus('Hors ligne · les fichiers déjà chargés restent visibles, les services cloud sont indisponibles.','warning');else v7SetStatus('');};
  window.addEventListener('online',update);window.addEventListener('offline',update);update();
@@ -2151,8 +2151,8 @@ function v8SettingsPanel(id){const p=state.prefs;
  if(id==='privacy')return `<div class="v8-status-row"><b>Isolation Firestore</b><span>users/{uid} · espace par compte</span></div><div class="v8-status-row"><b>Google Drive</b><span>Scope drive.file · fichiers créés ou ouverts avec l’application</span></div><p class="v8-hint">Le verrouillage local ne sécurise pas les données déjà téléchargées, ne remplace pas l’écran de verrouillage du système et ne protège pas contre une personne ayant accès aux outils développeur ou au profil du navigateur.</p><a href="privacy.html" target="_blank" rel="noopener">Lire la politique de confidentialité</a>`;
  if(id==='storage')return `<div class="v8-status-card"><b>Google Drive</b><p>${driveReady()?'Connecté':'Non connecté'} · ${state.driveQuota?.usage?formatBytes(Number(state.driveQuota.usage))+' utilisés':'Occupation inconnue'} / ${state.driveQuota?.limit?formatBytes(Number(state.driveQuota.limit)):'quota non communiqué'}</p></div><div class="v8-status-card"><b>Firestore</b><p>${(state.items||[]).length} éléments reçus dans la session. Le client ne dispose pas d’une mesure fiable de la taille facturée des données.</p></div>`;
  if(id==='backup')return `<button class="primary-button" id="v6-export">Exporter mes données JSON</button><button class="tool-button" id="v6-reset-prefs">Réinitialiser les préférences</button><button class="tool-button" id="v6-reset-apps">Désinstaller les applications du Shop</button><p class="v8-hint">Les fichiers du Drive ne sont pas supprimés. L’export concerne les éléments et préférences accessibles depuis cette session.</p>`;
- if(id==='updates')return `<div class="v8-status-card"><b>Jacopo OS Portal V24.0</b><p>Version 24.0 · publication statique GitHub Pages.</p></div><button class="primary-button" id="v8-reload">Recharger la version publiée</button><p class="v8-hint">Les applications du Shop sont incluses dans le code livré ; le Shop synchronise leur état d’installation, pas des binaires distincts.</p>`;
- if(id==='about')return `<div class="v8-about"><img src="assets/icons/jacopo-mark.svg" alt=""><h3>Jacopo OS Portal</h3><b>Version V24.0</b><p>Un bureau web personnel, multi-utilisateur, propulsé par Firebase et Google Drive.</p><a href="privacy.html" target="_blank" rel="noopener">Confidentialité</a></div>`;
+ if(id==='updates')return `<div class="v8-status-card"><b>Jacopo OS Portal V25.0</b><p>Version 25.0 · publication statique GitHub Pages.</p></div><button class="primary-button" id="v8-reload">Recharger la version publiée</button><p class="v8-hint">Les applications du Shop sont incluses dans le code livré ; le Shop synchronise leur état d’installation, pas des binaires distincts.</p>`;
+ if(id==='about')return `<div class="v8-about"><img src="assets/icons/jacopo-mark.svg" alt=""><h3>Jacopo OS Portal</h3><b>Version V25.0</b><p>Un bureau web personnel, multi-utilisateur, propulsé par Firebase et Google Drive.</p><a href="privacy.html" target="_blank" rel="noopener">Confidentialité</a></div>`;
  if(id==='jacopoos')return `<div class="v8-status-row"><b>Compte Firebase</b><span>${state.user?.email?escapeHtml(state.user.email):'Non connecté'}</span></div><div class="v8-status-row"><b>Firestore users/{uid}</b><span>${state.ownerReady?'Synchronisé':'Indisponible'}</span></div><div class="v8-status-row"><b>Google Drive personnel</b><span>${driveReady()?'Connecté':'Non connecté'}</span></div><button class="primary-button" id="v8-drive-connect">${driveReady()?'Actualiser Google Drive':'Connecter Google Drive'}</button><h3>Verrouillage de Jacopo OS</h3>${v8PasswordSettingsMarkup()}<h3>Applications installées</h3><div class="v8-installed-list">${state.installedApps.length?state.installedApps.map(app=>`<div><span class="v8-app-mini">${v6Icon(app)}</span><b>${escapeHtml(v6AppLabel(app))}</b><span>V${escapeHtml(V7_APP_VERSIONS[app]||'10.0.0')}</span><button type="button" data-v8-uninstall="${app}">Désinstaller</button></div>`).join(''):'<p class="v8-hint">Aucune application du Shop installée.</p>'}</div><h3>Données personnelles</h3><p>${(state.items||[]).filter(x=>!x.deleted).length} élément(s) synchronisé(s), ${state.installedApps.length} application(s) installée(s).</p><div class="v8-actions"><button class="tool-button" id="v6-export">Exporter mes données</button><button class="tool-button" id="v8-reset-local">Réinitialiser mes préférences Jacopo OS</button></div><p class="v8-hint">La réinitialisation ne supprime pas les fichiers du Drive ni le compte Google. Pour supprimer vos données cloud, utilisez votre compte et les procédures indiquées dans la politique de confidentialité.</p>`;
  return '';
 }
@@ -2677,11 +2677,11 @@ async function v10RenderSheet(target,extra={}){
  <div class="v10-sheet-ribbon"><div class="v10-sheet-group"><b>Accueil</b><button type="button" data-v10-undo title="Annuler (⌘Z)">↶</button><button type="button" data-v10-redo title="Rétablir (⇧⌘Z)">↷</button><button type="button" data-v10-add-row>+ Ligne</button><button type="button" data-v10-add-col>+ Colonne</button><button type="button" data-v20-formula-help aria-haspopup="dialog">Guide formules</button></div><div class="v10-sheet-group"><label>Format<select data-v10-format><option value="general">Général</option><option value="number">Nombre</option><option value="currency">Devise (€)</option><option value="percent">Pourcentage</option><option value="date">Date</option></select></label><label>Fond<input type="color" data-v10-cell-color value="#e4efff" aria-label="Couleur de cellule"></label><button type="button" data-v10-bold><b>G</b></button><button type="button" data-v10-clear-format>Effacer format</button></div><div class="v10-sheet-group"><button type="button" data-v10-chart>Graphique</button><button type="button" data-v10-sort>Trier</button><input type="search" data-v10-filter placeholder="Filtrer les lignes…" aria-label="Filtrer les lignes"></div></div>
  <div class="v10-formula-row"><input data-v10-cell-name value="A1" aria-label="Adresse de cellule"><span>fx</span><input data-v10-formula aria-label="Contenu ou formule de la cellule" placeholder="Valeur ou formule, ex. =SOMME(B2:B8)"><span data-v10-result></span></div>
  <nav class="v18-sheet-paging" data-v18-paging aria-label="Navigation dans la feuille"><div class="v18-page-group"><button type="button" data-v18-row-prev aria-label="Page de lignes précédente">← Lignes</button><span data-v18-row-status aria-live="polite">Lignes 1–100</span><button type="button" data-v18-row-next aria-label="Page de lignes suivante">Lignes →</button></div><div class="v18-page-group"><button type="button" data-v18-column-prev aria-label="Page de colonnes précédente">← Colonnes</button><span data-v18-column-status aria-live="polite">Colonnes A–Z</span><button type="button" data-v18-column-next aria-label="Page de colonnes suivante">Colonnes →</button></div></nav>
- <div class="v10-sheet-scroll"><table class="v10-sheet-grid" data-v10-grid aria-label="Grille du classeur"></table></div><div class="v10-sheet-tabs" data-v10-tabs></div><div class="v6-doc-foot">Formules prises en charge : SOMME, MOYENNE, MIN, MAX, NB, NBVAL, PRODUIT, ARRONDI, SI, NB.SI, SOMME.SI, MOYENNE.SI, CONCATENER, GAUCHE, DROITE, STXT, NBCAR, MAJUSCULE, MINUSCULE, RACINE, PUISSANCE, ET, OU, NON, NB.VIDE, MEDIANE, SIERREUR, ARRONDI.SUP, ARRONDI.INF, ENT, MOD, JOINDRE.TEXTE, SOMMEPROD, PI, RECHERCHEV, RECHERCHEH, INDEX, EQUIV, NOMPROPRE, EXACT, REMPLACER, REPETER, EPURAGE, CAR, CODE, SIGNE, TRONQUE, FACT, COMBIN, PGCD, PPCM, DEGRES, RADIANS, SIN, COS, TAN, ASIN, ACOS, ATAN, ATAN2 et LOG10. Les fonctions trigonométriques utilisent des radians. RECHERCHEV/RECHERCHEH et EQUIV prennent en charge la recherche exacte ou approximative ; les plages de recherche sont bornées à 250 000 cellules. Les macros ne sont pas exécutées.</div><input type="file" data-v10-sheet-file accept=".xlsx,.xls,.xlsm,.csv,.tsv" hidden>`;
+ <div class="v10-sheet-scroll"><table class="v10-sheet-grid" data-v10-grid aria-label="Grille du classeur"></table></div><div class="v10-sheet-tabs" data-v10-tabs></div><div class="v6-doc-foot">Formules prises en charge : SOMME, MOYENNE, MIN, MAX, NB, NBVAL, PRODUIT, ARRONDI, SI, NB.SI, SOMME.SI, MOYENNE.SI, CONCATENER, GAUCHE, DROITE, STXT, NBCAR, MAJUSCULE, MINUSCULE, RACINE, PUISSANCE, ET, OU, NON, NB.VIDE, MEDIANE, SIERREUR, ARRONDI.SUP, ARRONDI.INF, ENT, MOD, JOINDRE.TEXTE, SOMMEPROD, PI, RECHERCHEV, RECHERCHEH, INDEX, EQUIV, NOMPROPRE, EXACT, REMPLACER, REPETER, EPURAGE, CAR, CODE, SIGNE, TRONQUE, FACT, COMBIN, PGCD, PPCM, DEGRES, RADIANS, SIN, COS, TAN, ASIN, ACOS, ATAN, ATAN2 et LOG10. Fonctions avancées : VPM, VA, VC, NPM, TAUX, VAN, TRI, ECARTYPE.P, ECARTYPE.STANDARD, VAR.P, VAR.S, QUARTILE.INCLURE, CENTILE.INCLURE, MODE.SIMPLE, MOYENNE.GEOMETRIQUE, MOYENNE.HARMONIQUE, CORREL, PEARSON, PENTE, ORDONNEE.ORIGINE, RSQ, COVARIANCE.P, COVARIANCE.S, PREVISION.LINEAIRE, GRANDE.VALEUR, PETITE.VALEUR, RANG.EQ, RANG.MOYEN, MOYENNE.REDUITE, NB.SI.ENS, SOMME.SI.ENS et MOYENNE.SI.ENS. Les fonctions trigonométriques utilisent des radians. RECHERCHEV/RECHERCHEH et EQUIV prennent en charge la recherche exacte ou approximative ; les plages de recherche sont bornées à 250 000 cellules. Les macros ne sont pas exécutées.</div><input type="file" data-v10-sheet-file accept=".xlsx,.xls,.xlsm,.csv,.tsv" hidden>`;
  const status=target.querySelector('[data-save-state]'),gridHost=target.querySelector('[data-v10-grid]'),formula=target.querySelector('[data-v10-formula]'),cellName=target.querySelector('[data-v10-cell-name]'),result=target.querySelector('[data-v10-result]'),tabsHost=target.querySelector('[data-v10-tabs]');
  const current=()=>sheets[active];
  const ensureSize=(r,c)=>{if(r<0||c<0||r>=V18_SHEET_MAX_ROWS||c>=V18_SHEET_MAX_COLUMNS)throw new RangeError('La feuille est limitée à 10 000 lignes et 200 colonnes.');const g=current().data;while(g.length<=r)g.push(Array(Math.max(16,c+1)).fill(''));for(const row of g)while(row.length<=c)row.push('');};
- const formulaValue=(v)=>typeof v==='string'&&v.startsWith('=')?evaluateJacopoFormulaV24(v,current().data,evaluateJacopoFormulaV20,evaluateJacopoFormulaV19,evaluateJacopoFormulaV15):v;
+ const formulaValue=(v)=>typeof v==='string'&&v.startsWith('=')?evaluateJacopoFormulaV25(v,current().data,evaluateJacopoFormulaV20,evaluateJacopoFormulaV19,evaluateJacopoFormulaV15):v;
  const displayValue=(v,r,c)=>{const value=formulaValue(v);if(value===null||value===undefined||value==='')return '';const format=cellStyles[`${active}:${r}:${c}`]?.format;const numeric=Number(value);if(Number.isFinite(numeric)){if(format==='currency')return new Intl.NumberFormat('fr-FR',{style:'currency',currency:'EUR'}).format(numeric);if(format==='percent')return new Intl.NumberFormat('fr-FR',{style:'percent',maximumFractionDigits:2}).format(numeric);if(format==='number')return new Intl.NumberFormat('fr-FR',{maximumFractionDigits:4}).format(numeric);if(format==='date'){const date=value instanceof Date?value:new Date(value);if(!Number.isNaN(date.getTime()))return new Intl.DateTimeFormat('fr-FR').format(date);}}return String(value);};
  const snapshot=()=>{undo.push({sheets:v10Clone(sheets),active,selected:{...selected},cellStyles:v10Clone(cellStyles)});if(undo.length>60)undo.shift();redo=[];};
  const markDirty=()=>{status.textContent='Modifications non enregistrées';clearTimeout(state.v10SheetTimer);state.v10SheetTimer=setTimeout(()=>save(true),2600);};
@@ -2720,7 +2720,7 @@ async function v10RenderSheet(target,extra={}){
    const ws=x.utils.aoa_to_sheet(s.data);
    s.data.forEach((row,r)=>row.forEach((v,c)=>{
     const addr=x.utils.encode_cell({r,c}),style=cellStyles[`${i}:${r}:${c}`];
-    if(typeof v==='string'&&v.startsWith('='))ws[addr]={...(ws[addr]||{}),t:'n',f:jacopoFormulaToExcelV24(v,formula=>jacopoFormulaToExcelV20(formula,value=>jacopoFormulaToExcelV19(value,jacopoFormulaToExcelV15)))};
+    if(typeof v==='string'&&v.startsWith('='))ws[addr]={...(ws[addr]||{}),t:'n',f:jacopoFormulaToExcelV25(v,formula=>jacopoFormulaToExcelV20(formula,value=>jacopoFormulaToExcelV19(value,jacopoFormulaToExcelV15)))};
     if(style?.format&&ws[addr]){const formats={number:'#,##0.####',currency:'[$€-fr-FR] #,##0.00',percent:'0.00%',date:'dd/mm/yyyy'};if(formats[style.format])ws[addr].z=formats[style.format];}
    }));
    x.utils.book_append_sheet(wb,ws,(s.name||`Feuille ${i+1}`).slice(0,31));
@@ -2832,22 +2832,22 @@ async function v10RenderSheet(target,extra={}){
   const backdrop=document.createElement('div');backdrop.className='v20-formula-backdrop';backdrop.id='v20-formula-guide';
   const dialog=document.createElement('section');dialog.className='v20-formula-dialog';dialog.setAttribute('role','dialog');dialog.setAttribute('aria-modal','true');dialog.setAttribute('aria-labelledby','v20-formula-title');
   const header=document.createElement('header');header.className='v20-formula-heading';
-  const heading=document.createElement('div');const title=document.createElement('strong');title.id='v20-formula-title';title.textContent='Guide des formules V24';const subtitle=document.createElement('small');subtitle.textContent='Fonctions du Tableur, statistiques, finance, régression et classement · exemples prêts à insérer';heading.append(title,subtitle);
+  const heading=document.createElement('div');const title=document.createElement('strong');title.id='v20-formula-title';title.textContent='Guide des formules V25';const subtitle=document.createElement('small');subtitle.textContent='Fonctions du Tableur, statistiques, finance, régression, classement et critères multiples · exemples prêts à insérer';heading.append(title,subtitle);
   const close=document.createElement('button');close.type='button';close.className='v20-formula-close';close.textContent='×';close.setAttribute('aria-label','Fermer le guide');
   header.append(heading,close);
   const search=document.createElement('input');search.type='search';search.className='v20-formula-search';search.placeholder='Rechercher une fonction…';search.setAttribute('aria-label','Rechercher une fonction');
   const list=document.createElement('div');list.className='v20-formula-list';list.setAttribute('role','list');
-  const note=document.createElement('p');note.className='v20-formula-note';note.textContent='Les arguments sont séparés par des points-virgules ; les décimales utilisent un point. Les taux financiers sont exprimés par période. VAN actualise les flux à partir de la première période ; TRI peut avoir plusieurs solutions. ECARTYPE.P et VAR.P décrivent une population, tandis que les variantes .STANDARD et .S utilisent un échantillon. QUARTILE.INCLURE et CENTILE.INCLURE utilisent l’interpolation inclusive ; les moyennes géométrique et harmonique exigent des valeurs strictement positives. Les fonctions de régression appairent les valeurs numériques correspondantes ; les lignes où l’une des deux valeurs est vide ou textuelle sont ignorées. CORREL et RSQ nécessitent une variation dans les deux séries ; PENTE nécessite une variation de x.';
+  const note=document.createElement('p');note.className='v20-formula-note';note.textContent='Les arguments sont séparés par des points-virgules ; les décimales utilisent un point. Les taux financiers sont exprimés par période. VAN actualise les flux à partir de la première période ; TRI peut avoir plusieurs solutions. ECARTYPE.P et VAR.P décrivent une population, tandis que les variantes .STANDARD et .S utilisent un échantillon. QUARTILE.INCLURE et CENTILE.INCLURE utilisent l’interpolation inclusive ; les moyennes géométrique et harmonique exigent des valeurs strictement positives. Les fonctions de régression appairent les valeurs numériques correspondantes ; les lignes où l’une des deux valeurs est vide ou textuelle sont ignorées. CORREL et RSQ nécessitent une variation dans les deux séries ; PENTE nécessite une variation de x. NB.SI.ENS, SOMME.SI.ENS et MOYENNE.SI.ENS combinent plusieurs critères sur des plages rectangulaires de mêmes dimensions ; les critères texte prennent en charge les opérateurs et jokers * et ? (préfixe ~ pour les échapper). Les plages de ces fonctions sont limitées à 250 000 cellules.';
   const render=()=>{
    const query=search.value.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLocaleLowerCase('fr-FR').trim();
-   const entries=JACOPO_V24_FORMULA_GUIDE.filter(item=>`${item.name} ${item.excel} ${item.category} ${item.description}`.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLocaleLowerCase('fr-FR').includes(query));
+   const entries=JACOPO_V25_FORMULA_GUIDE.filter(item=>`${item.name} ${item.excel} ${item.category} ${item.description}`.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLocaleLowerCase('fr-FR').includes(query));
    list.replaceChildren();
    if(!entries.length){const empty=document.createElement('p');empty.className='v20-formula-empty';empty.textContent='Aucune fonction correspondante.';list.append(empty);return;}
    entries.forEach(item=>{
     const row=document.createElement('article');row.className='v20-formula-row';row.setAttribute('role','listitem');
     const meta=document.createElement('div');meta.className='v20-formula-meta';
     const name=document.createElement('strong');name.textContent=item.name;
-    const category=document.createElement('small');category.textContent=`${item.category} · Excel : ${item.excel}`;if(item.category==='Finance')category.className='v21-finance-category';if(item.category==='Statistiques')category.className='v22-statistics-category';if(item.category==='Régression')category.className='v23-regression-category';if(item.category==='Classement')category.className='v24-ranking-category';
+    const category=document.createElement('small');category.textContent=`${item.category} · Excel : ${item.excel}`;if(item.category==='Finance')category.className='v21-finance-category';if(item.category==='Statistiques')category.className='v22-statistics-category';if(item.category==='Régression')category.className='v23-regression-category';if(item.category==='Classement')category.className='v24-ranking-category';if(item.category==='Critères multiples')category.className='v25-criteria-category';
     const description=document.createElement('p');description.textContent=item.description;
     const syntax=document.createElement('code');syntax.textContent=item.syntax;
     meta.append(name,category,description,syntax);
@@ -4118,7 +4118,7 @@ function v17BuildDiagnostics(){
  const installed=V17_APPLICATIONS.filter(entry=>!V6_PACK_APPS.includes(entry.id)||v6IsInstalled(entry.id)).length;
  const serviceWorker=typeof navigator==='undefined'||!('serviceWorker'in navigator)?'Non disponible':navigator.serviceWorker.controller?'Contrôlé':'Pas de contrôleur actif';
  return {
-  version:JACOPO_V24_VERSION,
+  version:JACOPO_V25_VERSION,
   online:typeof navigator!=='undefined'&&navigator.onLine?'En ligne':'Hors ligne',
   firebase:firebaseConfigured?'Configuration présente':'Configuration absente',
   account:state.user?'Connectée':'Non connectée',
@@ -4369,7 +4369,7 @@ function v20ApplyWorkspace(){
   if(catalog)catalog.version=JACOPO_V20_VERSION;
  }
  const packInfo=V6_CATALOG.find(item=>item.id==='jacopo-pack');
- if(packInfo){packInfo.version=JACOPO_V20_VERSION;packInfo.description='Pack Jacopo OS V24 : applications de productivité et de création installables par utilisateur.';}
+ if(packInfo){packInfo.version=JACOPO_V20_VERSION;packInfo.description='Pack Jacopo OS V25 : applications de productivité et de création installables par utilisateur.';}
  V7_APP_VERSIONS['jacopo-pack']=JACOPO_V20_VERSION;
  const sheetInfo=V6_APP_INFO['jacopo-sheet'],sheetCatalog=V6_CATALOG.find(item=>item.id==='jacopo-sheet');
  if(sheetInfo)sheetInfo.description='Tableur multi-feuilles avec fonctions de recherche, texte, maths, trigonométrie, finance et exports XLSX/CSV.';
@@ -4389,17 +4389,17 @@ setTimeout(()=>{try{v20ApplyWorkspace();}catch(error){console.warn('Initialisati
 */
 function v21ApplyWorkspace(){
  const root=document.documentElement;
- root.dataset.jacopoVersion=JACOPO_V24_VERSION;
+ root.dataset.jacopoVersion=JACOPO_V25_VERSION;
  root.classList.add('v21-workspace');
  for(const entry of V17_APPLICATIONS){
-  V7_APP_VERSIONS[entry.id]=JACOPO_V24_VERSION;
+  V7_APP_VERSIONS[entry.id]=JACOPO_V25_VERSION;
   const info=V6_APP_INFO[entry.id],catalog=V6_CATALOG.find(item=>item.id===entry.id);
-  if(info)info.version=JACOPO_V24_VERSION;
-  if(catalog)catalog.version=JACOPO_V24_VERSION;
+  if(info)info.version=JACOPO_V25_VERSION;
+  if(catalog)catalog.version=JACOPO_V25_VERSION;
  }
  const packInfo=V6_CATALOG.find(item=>item.id==='jacopo-pack');
- if(packInfo){packInfo.version=JACOPO_V24_VERSION;packInfo.description='Pack Jacopo OS V24 : applications de productivité et de création installables par utilisateur.';}
- V7_APP_VERSIONS['jacopo-pack']=JACOPO_V24_VERSION;
+ if(packInfo){packInfo.version=JACOPO_V25_VERSION;packInfo.description='Pack Jacopo OS V25 : applications de productivité et de création installables par utilisateur.';}
+ V7_APP_VERSIONS['jacopo-pack']=JACOPO_V25_VERSION;
  const sheetInfo=V6_APP_INFO['jacopo-sheet'],sheetCatalog=V6_CATALOG.find(item=>item.id==='jacopo-sheet');
  if(sheetInfo)sheetInfo.description='Tableur multi-feuilles avec fonctions statistiques avancées, finance, recherche, texte, maths, trigonométrie et exports XLSX/CSV.';
  if(sheetCatalog)sheetCatalog.description='Tableur multi-feuilles avec fonctions statistiques avancées, finance, recherche, texte, maths, trigonométrie et exports XLSX/CSV.';
@@ -4418,17 +4418,17 @@ setTimeout(()=>{try{v21ApplyWorkspace();}catch(error){console.warn('Initialisati
 */
 function v22ApplyWorkspace(){
  const root=document.documentElement;
- root.dataset.jacopoVersion=JACOPO_V24_VERSION;
+ root.dataset.jacopoVersion=JACOPO_V25_VERSION;
  root.classList.add('v22-workspace');
  for(const entry of V17_APPLICATIONS){
-  V7_APP_VERSIONS[entry.id]=JACOPO_V24_VERSION;
+  V7_APP_VERSIONS[entry.id]=JACOPO_V25_VERSION;
   const info=V6_APP_INFO[entry.id],catalog=V6_CATALOG.find(item=>item.id===entry.id);
-  if(info)info.version=JACOPO_V24_VERSION;
-  if(catalog)catalog.version=JACOPO_V24_VERSION;
+  if(info)info.version=JACOPO_V25_VERSION;
+  if(catalog)catalog.version=JACOPO_V25_VERSION;
  }
  const packInfo=V6_CATALOG.find(item=>item.id==='jacopo-pack');
- if(packInfo){packInfo.version=JACOPO_V24_VERSION;packInfo.description='Pack Jacopo OS V24 : applications de productivité et de création installables par utilisateur.';}
- V7_APP_VERSIONS['jacopo-pack']=JACOPO_V24_VERSION;
+ if(packInfo){packInfo.version=JACOPO_V25_VERSION;packInfo.description='Pack Jacopo OS V25 : applications de productivité et de création installables par utilisateur.';}
+ V7_APP_VERSIONS['jacopo-pack']=JACOPO_V25_VERSION;
  const sheetInfo=V6_APP_INFO['jacopo-sheet'],sheetCatalog=V6_CATALOG.find(item=>item.id==='jacopo-sheet');
  if(sheetInfo)sheetInfo.description='Tableur multi-feuilles avec statistiques, corrélations, régressions, classement, sélection des valeurs et exports XLSX/CSV.';
  if(sheetCatalog)sheetCatalog.description='Tableur multi-feuilles avec statistiques, régression, classement, guide de formules et exports XLSX/CSV.';
@@ -4446,17 +4446,17 @@ setTimeout(()=>{try{v22ApplyWorkspace();}catch(error){console.warn('Initialisati
 */
 function v23ApplyWorkspace(){
  const root=document.documentElement;
- root.dataset.jacopoVersion=JACOPO_V24_VERSION;
+ root.dataset.jacopoVersion=JACOPO_V25_VERSION;
  root.classList.add('v23-workspace');
  for(const entry of V17_APPLICATIONS){
-  V7_APP_VERSIONS[entry.id]=JACOPO_V24_VERSION;
+  V7_APP_VERSIONS[entry.id]=JACOPO_V25_VERSION;
   const info=V6_APP_INFO[entry.id],catalog=V6_CATALOG.find(item=>item.id===entry.id);
-  if(info)info.version=JACOPO_V24_VERSION;
-  if(catalog)catalog.version=JACOPO_V24_VERSION;
+  if(info)info.version=JACOPO_V25_VERSION;
+  if(catalog)catalog.version=JACOPO_V25_VERSION;
  }
  const packInfo=V6_CATALOG.find(item=>item.id==='jacopo-pack');
- if(packInfo){packInfo.version=JACOPO_V24_VERSION;packInfo.description='Pack Jacopo OS V24 : applications de productivité et de création installables par utilisateur.';}
- V7_APP_VERSIONS['jacopo-pack']=JACOPO_V24_VERSION;
+ if(packInfo){packInfo.version=JACOPO_V25_VERSION;packInfo.description='Pack Jacopo OS V25 : applications de productivité et de création installables par utilisateur.';}
+ V7_APP_VERSIONS['jacopo-pack']=JACOPO_V25_VERSION;
  const sheetInfo=V6_APP_INFO['jacopo-sheet'],sheetCatalog=V6_CATALOG.find(item=>item.id==='jacopo-sheet');
  if(sheetInfo)sheetInfo.description='Tableur multi-feuilles avec statistiques, corrélations, régressions, classement, sélection des valeurs et exports XLSX/CSV.';
  if(sheetCatalog)sheetCatalog.description='Tableur multi-feuilles avec statistiques, régression, classement, guide de formules et exports XLSX/CSV.';
@@ -4471,29 +4471,29 @@ setTimeout(()=>{try{v23ApplyWorkspace();}catch(error){console.warn('Initialisati
 
 
 
-/* ═════════════════════════════════ Jacopo OS Portal 24.0 ═════════════════════════════════
+/* ═════════════════════════════════ Jacopo OS Portal 25.0 ═════════════════════════════════
    Classement, sélection des valeurs et moyenne réduite du Tableur.
 */
-function v24ApplyWorkspace(){
- document.documentElement.dataset.jacopoVersion=JACOPO_V24_VERSION;
- document.documentElement.classList.add('v24-workspace');
+function v25ApplyWorkspace(){
+ document.documentElement.dataset.jacopoVersion=JACOPO_V25_VERSION;
+ document.documentElement.classList.add('v24-workspace','v25-workspace');
  for(const entry of V17_APPLICATIONS){
-  V7_APP_VERSIONS[entry.id]=JACOPO_V24_VERSION;
+  V7_APP_VERSIONS[entry.id]=JACOPO_V25_VERSION;
   const info=V6_APP_INFO[entry.id],catalog=V6_CATALOG.find(item=>item.id===entry.id);
-  if(info)info.version=JACOPO_V24_VERSION;
-  if(catalog)catalog.version=JACOPO_V24_VERSION;
+  if(info)info.version=JACOPO_V25_VERSION;
+  if(catalog)catalog.version=JACOPO_V25_VERSION;
  }
  const packInfo=V6_CATALOG.find(item=>item.id==='jacopo-pack');
- if(packInfo){packInfo.version=JACOPO_V24_VERSION;packInfo.description='Pack Jacopo OS V24 : applications de productivité et de création installables par utilisateur.';}
- V7_APP_VERSIONS['jacopo-pack']=JACOPO_V24_VERSION;
+ if(packInfo){packInfo.version=JACOPO_V25_VERSION;packInfo.description='Pack Jacopo OS V25 : applications de productivité et de création installables par utilisateur.';}
+ V7_APP_VERSIONS['jacopo-pack']=JACOPO_V25_VERSION;
  const sheetInfo=V6_APP_INFO['jacopo-sheet'],sheetCatalog=V6_CATALOG.find(item=>item.id==='jacopo-sheet');
- if(sheetInfo)sheetInfo.description='Tableur multi-feuilles avec fonctions de classement, statistiques, corrélations, finance et exports XLSX/CSV.';
- if(sheetCatalog)sheetCatalog.description='Tableur multi-feuilles avec classement, guide de formules et exports XLSX/CSV.';
+ if(sheetInfo)sheetInfo.description='Tableur multi-feuilles avec critères multiples, classement, statistiques, corrélations, finance et exports XLSX/CSV.';
+ if(sheetCatalog)sheetCatalog.description='Tableur multi-feuilles avec critères multiples, guide de formules, classement et exports XLSX/CSV.';
  const dock=$('dock');
  if(dock){dock.style.setProperty('top','auto','important');dock.style.setProperty('bottom','13px','important');dock.dataset.position='bottom';}
 }
-const v23ApplyWorkspaceV24Base=v23ApplyWorkspace;
-v23ApplyWorkspace=function(){const result=v23ApplyWorkspaceV24Base();try{v24ApplyWorkspace();}catch(error){console.warn('Finition V24 partielle',error);}return result;};
-const v23InitializeWorkspaceV24Base=initializeWorkspace;
-initializeWorkspace=async function(){const result=await v23InitializeWorkspaceV24Base();try{v24ApplyWorkspace();}catch(error){console.warn('Initialisation V24 partielle',error);}return result;};
-setTimeout(()=>{try{v24ApplyWorkspace();}catch(error){console.warn('Initialisation visuelle V24 partielle',error);}},1700);
+const v23ApplyWorkspaceV25Base=v23ApplyWorkspace;
+v23ApplyWorkspace=function(){const result=v23ApplyWorkspaceV25Base();try{v25ApplyWorkspace();}catch(error){console.warn('Finition V25 partielle',error);}return result;};
+const v23InitializeWorkspaceV25Base=initializeWorkspace;
+initializeWorkspace=async function(){const result=await v23InitializeWorkspaceV25Base();try{v25ApplyWorkspace();}catch(error){console.warn('Initialisation V25 partielle',error);}return result;};
+setTimeout(()=>{try{v25ApplyWorkspace();}catch(error){console.warn('Initialisation visuelle V25 partielle',error);}},1700);

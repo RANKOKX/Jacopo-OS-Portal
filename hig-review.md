@@ -1,7 +1,7 @@
-# Audit Golden Gate — Jacopo OS Portal V24
+# Audit Golden Gate — Jacopo OS Portal V25
 
 **Base comparée :** archive V22 fournie (`jacopo-os-portal-v22-current(1).zip`).  
-**Version livrée :** V24.0.0.  
+**Version livrée :** V25.0.0.  
 **Direction visuelle demandée :** macOS 27 Golden Gate / Liquid Glass. Cet audit compare des principes d'interface et de lisibilité ; il ne prétend pas reproduire le code, les composants ou les API Apple.
 
 ## Revue V23 (version précédente)
@@ -194,3 +194,13 @@ Les résultats effectivement obtenus sont consignés dans `assets/checklist.md`.
 - Le cache shell est `jacopo-os-v24-shell`; les feuilles et modules actifs sont référencés avec `v=24.0`. Les versions historiques exactes requises par les imports transitifs sont aussi incluses dans le shell.
 - Le Dock demeure forcé en bas par le wrapper de compatibilité déjà présent.
 - Cette revue est une analyse de code/CSS. Elle ne constitue pas une certification visuelle dans Safari, Chrome ou Firefox.
+
+
+## Revue V25 — critères multiples du Tableur
+
+- Le Guide formules ajoute la catégorie « Critères multiples » pour `NB.SI.ENS`, `SOMME.SI.ENS` et `MOYENNE.SI.ENS`. Les trois fonctions utilisent un moteur local borné, sans dépendance distante.
+- Les critères prennent en charge les opérateurs de comparaison, les jokers `*` et `?`, l'échappement par `~` et les comparaisons textuelles insensibles à la casse.
+- Les plages de critères et de somme/moyenne doivent partager les mêmes dimensions. Les calculs sont limités à 250 000 cellules par plage et 2 000 000 de comparaisons par formule.
+- La catégorie V25 utilise des surfaces de contrôle discrètes, un focus accentué, des couleurs clair/sombre et la prise en compte de `forced-colors` et `prefers-reduced-motion`. Les surfaces de travail ne deviennent pas translucides.
+- Le shell utilise `jacopo-os-v25-shell`, les modules/styles actifs `v=25.0`, et les anciennes URL de modules transitifs sont conservées exactement selon leurs imports.
+- Aucun nouveau paquet, CDN, service cloud, permission, police ou service payant n'est introduit.

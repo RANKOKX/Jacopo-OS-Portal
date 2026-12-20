@@ -1,12 +1,97 @@
-# Jacopo OS Portal — V24 Golden Gate
+# Jacopo OS Portal — V25 Golden Gate
 
-**Version livrée :** 24.0.0  
+**Version livrée :** 25.0.0  
 **Langue :** français  
 **Hébergement :** GitHub Pages (site statique HTTPS)  
 **Dépôt :** `RANKOKX/Jacopo-OS-Portal`  
 **URL :** <https://rankokx.github.io/Jacopo-OS-Portal/>
 
 Jacopo OS Portal est un bureau web personnel inspiré de macOS. Il fonctionne dans un navigateur et reste soumis aux API, permissions, quotas, codecs et limites de sécurité de celui-ci ; il ne remplace pas macOS.
+
+## Nouveautés V25 — calculs à critères multiples
+
+La V25 ajoute trois fonctions de type Excel au moteur de calcul du Tableur. Elles permettent de compter, additionner ou moyenner des données selon plusieurs conditions appliquées simultanément à des plages de même forme.
+
+| Fonction Jacopo | Équivalent Excel | Syntaxe | Rôle |
+|---|---|---|---|
+| `NB.SI.ENS` | `COUNTIFS` | `=NB.SI.ENS(plage_critères1;critère1;…)` | Compte les lignes satisfaisant toutes les conditions. |
+| `SOMME.SI.ENS` | `SUMIFS` | `=SOMME.SI.ENS(plage_somme;plage_critères1;critère1;…)` | Additionne les valeurs des lignes satisfaisant toutes les conditions. |
+| `MOYENNE.SI.ENS` | `AVERAGEIFS` | `=MOYENNE.SI.ENS(plage_moyenne;plage_critères1;critère1;…)` | Calcule la moyenne des valeurs numériques correspondantes. |
+
+Exemples (données en A2:C8) :
+```excel
+=NB.SI.ENS(A2:A8;">=10";B2:B8;"Validé")
+=SOMME.SI.ENS(C2:C8;A2:A8;">=10";B2:B8;"Validé")
+=MOYENNE.SI.ENS(C2:C8;A2:A8;">=10";B2:B8;"Validé")
+```
+
+### Critères et comparaisons
+
+- Les critères acceptent les opérateurs `>=`, `<=`, `<>`, `=`, `>` et `<`. L'opérateur peut être omis pour une égalité.
+- Les jokers `*` (suite de caractères) et `?` (un caractère) sont pris en charge pour les critères texte ; le préfixe `~` permet d'échapper `*`, `?` et `~`.
+- Les comparaisons textuelles sont insensibles à la casse. Les chaînes numériques sont comparées numériquement lorsqu'une cellule numérique est confrontée à une chaîne numérique.
+- Un critère peut être donné comme texte, nombre, booléen ou référence de cellule renvoyant une valeur de critère. Les constructions par concaténation telles que `">="&A1` ne sont pas prises en charge ; place le critère complet dans une cellule puis référence cette cellule.
+- Les critères vides `""` et non vides `"<>"` sont pris en charge.
+- Chaque plage de critères doit avoir exactement les mêmes lignes et colonnes que les autres plages. Pour `SOMME.SI.ENS` et `MOYENNE.SI.ENS`, la plage de somme/moyenne doit aussi avoir les mêmes dimensions.
+- Les valeurs non numériques de la plage de somme ou de moyenne sont ignorées. `SOMME.SI.ENS` renvoie zéro si aucune valeur ne correspond ; `MOYENNE.SI.ENS` renvoie `#DIV/0!` si aucune valeur numérique ne correspond.
+- Les erreurs présentes dans les plages évaluées sont propagées.
+
+### Limites de calcul et sécurité
+
+- Une plage rectangulaire est limitée à **250 000 cellules** ; les dimensions du classeur restent plafonnées à 10 000 lignes × 200 colonnes.
+- Le coût d'évaluation est limité à **2 000 000 de comparaisons par formule** afin d'éviter les blocages sur de grandes plages et un grand nombre de critères.
+- Une formule accepte au maximum 255 arguments (jusqu'à 127 paires plage/critère pour `NB.SI.ENS`). Les critères texte sont limités à 512 caractères.
+- Les calculs sont locaux et utilisent JavaScript natif. Aucun `eval()` ou `new Function()` n'est employé.
+- À l'export XLSX, les noms français deviennent `COUNTIFS`, `SUMIFS` et `AVERAGEIFS`. Les textes littéraux entre guillemets ne sont pas modifiés.
+
+Les formules V13 à V24 et leurs exports sont conservés. Le Guide formules ajoute une catégorie **Critères multiples**, avec descriptions, syntaxe, équivalent Excel et exemples insérables.
+
+## Interface et système
+
+- Feuille `assets/v25-golden-gate.css` pour la catégorie Critères multiples, avec modes clair/sombre, focus visible, `forced-colors` et `prefers-reduced-motion`.
+- Contrôles dans le style Golden Gate ; surfaces de travail conservées opaques.
+- Version applicative `25.0.0`, ressources actives `v=25.0`, cache Service Worker `jacopo-os-v25-shell`.
+- Aucun paquet, CDN, service cloud, droit OAuth, API externe ou service payant supplémentaire n'est ajouté pour la V25.
+- Les 21 applications, le Dock fixe en bas, Firebase Auth, Firestore `users/{uid}`, Google Drive `drive.file`, le Pack, le Shop, les widgets, les fonds/crédits et la politique de confidentialité sont conservés.
+
+### Portée exacte
+
+La V25 améliore le moteur de calcul du Tableur et le Guide formules. Les autres applications héritent de leurs capacités V24 et antérieures ; cette version ne réécrit pas les moteurs de Présentation, Texte, PDF, Photo, Dessin, Vidéo ou des autres logiciels.
+
+## Fichiers V25 ajoutés et modifiés
+
+**Ajoutés :**
+```text
+V25_CHECKLIST.md
+V25_FILE_MANIFEST.txt
+assets/v25-golden-gate.css
+assets/v25-workspace.js
+tests/v25-workspace.test.mjs
+```
+
+**Modifiés :** `README.md`, `THIRD_PARTY_NOTICES.md`, `app.js`, `hig-review.md`, `index.html`, `manifest.webmanifest`, `privacy.html` et `service-worker.js`.
+
+La livraison complète contient **118 fichiers** : les 113 fichiers V24 sont tous conservés, 8 fichiers existants sont modifiés et 5 fichiers sont ajoutés. Aucun fichier V24 n'est supprimé. Les configurations Firebase/Google Drive et les règles Firestore/Storage ne sont pas modifiées.
+
+Le manifeste `V25_FILE_MANIFEST.txt` contient les chemins, tailles et SHA-256 des fichiers livrés, sauf son propre hash afin d'éviter une référence circulaire. `V25_CHECKLIST.md` détaille les contrôles réellement effectués et les validations manuelles restantes.
+
+## Contrôles automatisés de livraison
+
+- Tests Node : **224/224 réussis** (197 tests hérités V13 à V24 + 27 tests V25), aucun test ignoré ou annulé.
+- Les 33 fichiers JavaScript/MJS passent `node --check` ; les 18 feuilles CSS sont analysées sans erreur.
+- Les références locales HTML, imports ES, identifiants HTML, manifestes JSON et ressources Service Worker sont contrôlés après extraction du ZIP.
+- Les quatre fichiers Firebase/Drive et règles sont comparés octet par octet à la base V24.
+- Le démarrage graphique complet, OAuth/Firebase/Drive en production et les essais Excel/LibreOffice ne sont pas certifiés par ces tests locaux ; voir `V25_CHECKLIST.md`.
+
+## Publication GitHub Pages
+
+1. Décompresser le ZIP à la racine du dépôt `RANKOKX/Jacopo-OS-Portal`, sans créer de sous-dossier supplémentaire.
+2. Conserver les exemplaires existants `firebase-config.js` et `google-drive-config.js`, ainsi que les règles Firestore/Storage.
+3. Vérifier les domaines autorisés Firebase Authentication et les paramètres OAuth Google ; publier en HTTPS.
+4. Activer GitHub Pages sur la branche et le dossier configurés.
+5. Publier, puis recharger le site. Le Service Worker V25 utilise `jacopo-os-v25-shell` et les ressources actives sont demandées avec `v=25.0`.
+
+## Historique des versions antérieures
 
 ## Nouveautés V24
 
