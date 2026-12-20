@@ -1,6 +1,6 @@
-# Notices des bibliothèques et services tiers — Jacopo OS Portal V31
+# Notices des bibliothèques et services tiers — Jacopo OS Portal V32
 
-La V23 n’ajoute aucune nouvelle bibliothèque, police, API distante, clé, service payant ou dépendance de calcul. Les fonctions V17–V19 (catalogue des applications, recherche globale, palette, diagnostic, fonctions de recherche du Tableur et raccourcis) sont du JavaScript/CSS original Jacopo OS. Les outils de calcul hérités des versions précédentes ne s'appuient ni sur `eval`, ni sur `Function`, ni sur un moteur de calcul tiers.
+La V32 n’ajoute aucune nouvelle bibliothèque, police, API distante, clé, service payant ou dépendance de calcul. Les ajouts V32 (`assets/v32-workspace.js`, `assets/v32-golden-gate.css` et `tests/v32-workspace.test.mjs`) sont du code original Jacopo OS. Le moteur de logique avancée s’appuie sur les modules Jacopo locaux déjà présents et les API JavaScript natives ; il n’utilise ni `eval`, ni `Function`, ni moteur de calcul tiers. Les services distants déjà listés ci-dessous restent des intégrations historiques des versions précédentes.
 
 | Projet / service | Version utilisée | Licence / conditions | Source |
 |---|---:|---|---|
@@ -139,3 +139,8 @@ La V30 n’ajoute aucune bibliothèque tierce, police, API distante ou dépendan
 ## V31 — nouveaux fichiers Jacopo OS
 
 `assets/v31-workspace.js`, `assets/v31-golden-gate.css` et `tests/v31-workspace.test.mjs` sont des ajouts originaux au projet Jacopo OS Portal. Ils n’introduisent aucune bibliothèque, police, ressource CDN, API distante ou dépendance d’exécution supplémentaire. Le moteur s’appuie sur les modules Jacopo déjà présents, les API JavaScript/ECMAScript natives et `node:test` pour les tests. Les licences et crédits des ressources historiques restent inchangés.
+
+
+## Jacopo OS Portal V32 — nouveaux fichiers
+
+`assets/v32-workspace.js`, `assets/v32-golden-gate.css` et `tests/v32-workspace.test.mjs` sont des ajouts originaux au projet. Ils utilisent les API JavaScript/ECMAScript natives et les modules Jacopo déjà présents ; les tests s’appuient sur `node:test` et `node:assert/strict`. La V32 n’ajoute aucune bibliothèque tierce, police, CDN, API distante, permission OAuth, scope Google Drive ou service payant. Les conversions XLSX réutilisent SheetJS Community Edition déjà référencé dans cette notice. Les licences et crédits historiques restent inchangés.

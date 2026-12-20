@@ -1,8 +1,67 @@
-# Jacopo OS Portal — V31.0
+# Jacopo OS Portal — V32.0
 
 Jacopo OS Portal est un bureau web personnel en français, publié comme site statique GitHub Pages. L’interface suit la direction Golden Gate / Liquid Glass : la translucidité est réservée aux contrôles et surfaces système ; les documents et contenus des applications demeurent opaques et lisibles.
 
-## Livraison V31
+## Livraison V32
+
+- Site : https://rankokx.github.io/Jacopo-OS-Portal/
+- Dépôt : `RANKOKX/Jacopo-OS-Portal`
+- Publication : GitHub Pages, HTTPS
+- Version : `32.0.0`
+- Cache PWA : `jacopo-os-v32-shell`
+- Paramètre actif des ressources : `v=32.0`
+- Base de travail : archive V31 fournie (`jacopo-os-portal-v31-current.zip`)
+
+La V32 conserve les 21 applications, le Dock fixe en bas, le Pack, les widgets, le Shop, les fonds d’écran et leurs crédits, l’authentification Firebase multi-utilisateur, les préférences et la synchronisation Google Drive personnelle. `firebase-config.js`, `google-drive-config.js`, `firestore.rules` et `storage.rules` sont préservés octet par octet ; `privacy.html` est conservé et actualisé pour décrire le shell V32.
+
+## Nouveautés fonctionnelles V32 — logique avancée du Tableur
+
+Le moteur du Tableur ajoute quatre fonctions de choix/logique et une fonction logique exclusive. Il améliore aussi `SI` et `SI.MULTIPLE` pour n’évaluer que les branches nécessaires.
+
+| Fonction Jacopo | Équivalent Excel | Comportement |
+|---|---|---|
+| `SI.CONDITIONS` | `IFS` | Teste les conditions dans l’ordre et renvoie le premier résultat associé à un test vrai. |
+| `SI.MULTIPLE` | `SWITCH` | Compare une expression à des valeurs et renvoie le premier résultat correspondant, avec défaut facultatif. |
+| `CHOISIR` | `CHOOSE` | Sélectionne une valeur à partir d’un index commençant à 1. |
+| `SI.NON.DISP` | `IFNA` | Remplace uniquement `#N/A`, sans masquer les autres erreurs. |
+| `OU.EXCLUSIF` | `XOR` | Renvoie VRAI si un nombre impair de conditions est vrai. |
+
+### Exemples
+
+```excel
+=SI.CONDITIONS(A2>=16;"Très bien";A2>=10;"Admis";A2<10;"À revoir")
+=SI.MULTIPLE(A2;1;"Brouillon";2;"En cours";"Terminé")
+=CHOISIR(2;"Petit";"Moyen";"Grand")
+=SI.NON.DISP(RECHERCHEX(E2;A2:A20;B2:B20);"Introuvable")
+=OU.EXCLUSIF(A2>0;B2>0;C2>0)
+```
+
+### Évaluation paresseuse
+
+- `SI` évalue le test logique puis uniquement la branche sélectionnée. Si le test est FAUX et que la branche fausse est omise, le résultat est FAUX.
+- `SI.CONDITIONS` évalue les tests séquentiellement et s’arrête à la première condition vraie ; si aucune condition ne correspond, elle renvoie `#N/A`.
+- `SI.MULTIPLE` compare les cas dans l’ordre et n’évalue que le résultat choisi ou le défaut.
+- `CHOISIR` évalue uniquement l’argument correspondant à l’index sélectionné. L’index est tronqué vers zéro.
+- `SI.NON.DISP` n’évalue la valeur de secours qu’en présence de `#N/A` ; `#DIV/0!`, `#VALUE!` et les autres erreurs restent visibles.
+- `OU.EXCLUSIF` évalue ses arguments et renvoie VRAI lorsque leur nombre de résultats vrais est impair.
+
+Les fonctions utilisent les cellules simples, références absolues, formules imbriquées et valeurs calculées par les moteurs historiques. Les formules historiques peuvent également lire les cellules calculées par V32. Les cycles, erreurs, tailles de plages et profondeurs restent bornés.
+
+### Export XLSX
+
+Les noms français sont convertis sans toucher aux chaînes littérales entre guillemets : `SI.CONDITIONS` → `IFS`, `SI.MULTIPLE` → `SWITCH`, `CHOISIR` → `CHOOSE`, `SI.NON.DISP` → `IFNA` et `OU.EXCLUSIF` → `XOR`. `SI` est converti en `IF`. Les parcours XLSX existants (export, enregistrement et sauvegarde automatique) utilisent le convertisseur V32.
+
+### Limites du sous-ensemble
+
+- Les tests logiques acceptent les booléens, les nombres finis et les chaînes explicites `VRAI`/`FAUX`; les autres textes renvoient `#VALUE!`.
+- `SI.CONDITIONS` exige des paires test/résultat et renvoie `#N/A` sans correspondance.
+- `SI.MULTIPLE` effectue des correspondances exactes ; les textes sont comparés sans distinction de casse, mais un nombre et son équivalent textuel restent distincts.
+- `CHOISIR` accepte un index numérique tronqué vers zéro ; index hors limites ou non numérique : `#VALUE!`.
+- `OU.EXCLUSIF` accepte des arguments scalaires logiques ou numériques, pas des matrices.
+- Plages bornées à 250 000 cellules, profondeur des formules à 64 niveaux, 255 arguments maximum.
+- Les macros, matrices dynamiques, noms de plage, références inter-feuilles ou externes et toute la grammaire Excel ne sont pas pris en charge.
+
+## Livraison V31 — historique
 
 - Site : https://rankokx.github.io/Jacopo-OS-Portal/
 - Dépôt : `RANKOKX/Jacopo-OS-Portal`
@@ -233,3 +292,27 @@ Les tests automatisés ne remplacent pas les essais visuels dans les navigateurs
 ## Licences et crédits
 
 Aucune nouvelle bibliothèque externe, police, API distante ou dépendance de calcul n’est ajoutée en V31. `assets/v31-workspace.js`, `assets/v31-golden-gate.css` et `tests/v31-workspace.test.mjs` sont du code original Jacopo OS ; ils utilisent les API ES natives et les modules locaux du projet. Consulter `THIRD_PARTY_NOTICES.md` et `assets/wallpapers/CREDITS.md` pour les licences et crédits historiques.
+
+
+## Installation GitHub Pages — V32
+
+1. Décompresser le contenu de l’archive V32 directement à la racine du dépôt, sans créer de sous-dossier supplémentaire.
+2. Conserver les configurations Firebase/Google Drive et les règles existantes ; les fichiers sensibles de la V32 ont été comparés à la V31 source.
+3. Vérifier les domaines autorisés dans Firebase Authentication et la configuration OAuth Google du projet.
+4. Publier sur GitHub Pages en HTTPS.
+5. Recharger le site. Le Service Worker V32 utilise `jacopo-os-v32-shell` et les ressources actives sont référencées en `v=32.0`.
+
+Ne pas publier de secrets privés dans le dépôt. Les règles Firestore/Storage doivent rester restrictives et être vérifiées séparément.
+
+## Tests et contrôles V32
+
+Depuis la racine du projet, avec Node.js prenant en charge les modules ES et `node:test` :
+
+```sh
+find . -type f \( -name '*.js' -o -name '*.mjs' \) -print0 | while IFS= read -r -d '' file; do node --check "$file" || exit 1; done
+node --experimental-default-type=module --test tests/*.test.mjs
+```
+
+La checklist `V32_CHECKLIST.md` documente les tests rejoués après extraction du ZIP final, les contrôles de ressources PWA, les fichiers préservés, les empreintes et les limites. La suite Node complète compte 469 tests réussis (434 hérités et 35 tests V32), sans échec ni test ignoré. Ces tests automatisés ne remplacent pas les essais visuels dans les navigateurs cibles, OAuth/Firebase/Drive en production, ni l’ouverture et le recalcul d’un véritable XLSX dans Excel ou LibreOffice.
+
+L’archive finale contient 153 fichiers : 5 ajouts V32 (module, CSS, tests, checklist et manifeste), 23 fichiers modifiés par rapport à la V31 et 125 fichiers inchangés. Aucun fichier V31 n’est supprimé. La liste exacte, les tailles et empreintes SHA-256 sont dans `V32_FILE_MANIFEST.txt`.

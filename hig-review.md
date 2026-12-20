@@ -264,3 +264,13 @@ Cette revue décrit le code livré et ses styles. Elle ne prétend pas valider v
 La V31 ajoute une catégorie « Logique et contrôle » au Guide formules du Tableur. Le traitement visuel reprend les composants existants du Guide plutôt que d'introduire un nouveau système de composants : contenu de carte opaque, accent utilisé uniquement comme repère de catégorie, focus visible et adaptation aux modes clair/sombre. Les règles `forced-colors` remplacent l’accent par `Highlight` et les transitions sont neutralisées lorsque `prefers-reduced-motion` est actif. Aucun changement n’est apporté au Dock, qui reste ancré en bas, ni aux fenêtres et surfaces documentaires historiques.
 
 La transparence Liquid Glass reste réservée aux contrôles système. La grille, les cellules, les formules et les documents conservent des surfaces opaques pour garantir la lisibilité.
+
+
+## Revue Golden Gate — V32
+
+- Le Guide formules ajoute la catégorie « Logique avancée » pour `SI.CONDITIONS`, `SI.MULTIPLE`, `CHOISIR`, `SI.NON.DISP`, `OU.EXCLUSIF` et la révision de `SI`.
+- Le moteur V32 exécute uniquement les branches sélectionnées pour `SI`, `SI.CONDITIONS`, `SI.MULTIPLE`, `CHOISIR` et le secours de `SI.NON.DISP`. Les branches non sélectionnées ne déclenchent donc pas de calculs inutiles ni de références circulaires non pertinentes.
+- Les styles V32 ciblent les repères de catégorie et le focus du Guide ; les cellules, documents et surfaces de travail restent opaques. Les couleurs s’appuient sur les tokens Golden Gate, avec modes clair/sombre et prise en compte de `forced-colors` et `prefers-reduced-motion`.
+- Le Service Worker utilise `jacopo-os-v32-shell`, pré-cache `assets/v32-workspace.js` et `assets/v32-golden-gate.css`, et les ressources actives sont référencées en `v=32.0`. Les versions de requête des anciens imports ES sont alignées sur `v=32.0` afin d’éviter des instances de modules distinctes.
+- Le Dock demeure fixé en bas. Aucun nouvel asset externe, CDN, bibliothèque, permission OAuth ou scope Drive n’est ajouté.
+- Cette revue porte sur le code et les styles. Elle ne constitue pas une certification visuelle dans Safari, Chrome ou Firefox ni une validation des opérations OAuth/Firebase/Drive en production.
