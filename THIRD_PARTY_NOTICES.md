@@ -169,3 +169,9 @@ La V30 n’ajoute aucune bibliothèque tierce, police, API distante ou dépendan
 - `assets/v36-workspace.js`, `assets/v36-golden-gate.css` et `tests/v36-workspace.test.mjs` sont des créations originales de Jacopo OS. Le tri avancé utilise les fonctions JavaScript natives (`Array`, `Intl.Collator`, `Date`, `Number`) et le moteur de classeur existant.
 - La V36 n’ajoute aucune bibliothèque tierce, police, CDN, API distante, clé, permission OAuth, scope Google Drive ou service payant.
 - Les tests V36 utilisent uniquement `node:test`, `node:assert/strict` et les modules Node intégrés.
+
+
+## Jacopo OS Portal V38 — filtres avancés du Tableur
+
+`assets/v38-workspace.js`, `assets/v38-golden-gate.css`, `tests/v38-workspace.test.mjs` et `tests/v38-integration.test.mjs` sont des ajouts originaux Jacopo OS. Les filtres utilisent les API JavaScript natives (`Array`, `Set`, `String`, `Intl.Collator`) et réutilisent les analyseurs numériques et calendaires locaux de `assets/v36-workspace.js`. Aucun paquet, CDN, police, icône distante, API externe, permission OAuth, scope Google Drive ou service payant supplémentaire n’est ajouté. Les tests utilisent `node:test`, `node:assert/strict`, `node:fs/promises`, `node:url` et `node:crypto`, modules intégrés à Node.js. Les notices, licences et crédits historiques V12–V37 sont conservés sans retrait.
+La V38 n’ajoute aucune bibliothèque tierce, aucun CDN, aucun service distant et aucune dépendance d’exécution supplémentaire.

@@ -20,6 +20,7 @@ import { JACOPO_V34_VERSION, JACOPO_V34_FORMULA_GUIDE, evaluateJacopoFormulaV34,
 import { JACOPO_V35_VERSION, parseCellAddressV35, formatCellAddressV35, normalizeRangeV35, extractRangeMatrixV35, serializeTsvV35 } from './assets/v35-workspace.js?v=35.0';
 import { JACOPO_V36_VERSION, sortMatrixRowsV36, inspectSortRowsV36, remapSortedFormulaReferencesV36 } from './assets/v36-workspace.js?v=36.0';
 import { JACOPO_V37_VERSION, sortMatrixRowsV37 } from './assets/v37-workspace.js?v=37.0';
+import { JACOPO_V38_VERSION, JACOPO_V38_CACHE, filterMatrixRowsV38, normalizeFilterConfigV38 } from './assets/v38-workspace.js?v=38.0';
 
 const $ = (id) => document.getElementById(id);
 const state = {
@@ -1637,7 +1638,7 @@ const v7SetStatus=(text,kind='info')=>{const el=document.querySelector('[data-v7
 
 function v7InstallPWA(){
  if('serviceWorker' in navigator && location.protocol!=='file:'){
-  navigator.serviceWorker.register(new URL('service-worker.js?v=37.0',document.baseURI)).then(reg=>{reg.update().catch(()=>{});}).catch(err=>console.warn('Service Worker non disponible',err));
+  navigator.serviceWorker.register(new URL('service-worker.js?v=38.0',document.baseURI)).then(reg=>{reg.update().catch(()=>{});}).catch(err=>console.warn('Service Worker non disponible',err));
  }
  const update=()=>{if(!navigator.onLine)v7SetStatus('Hors ligne · les fichiers déjà chargés restent visibles, les services cloud sont indisponibles.','warning');else v7SetStatus('');};
  window.addEventListener('online',update);window.addEventListener('offline',update);update();
@@ -2680,7 +2681,7 @@ function v10DownloadText(text,name,mime='text/plain;charset=utf-8'){v6Download(n
 
 /* Tableur : vrai classeur multi-feuilles, barre de formule, navigation clavier et historique. */
 async function v10RenderSheet(target,extra={}){
- let sheets=[{name:'Feuille 1',data:Array.from({length:40},()=>Array(16).fill(''))}],active=0,selected={r:0,c:0},cellStyles={},undo=[],redo=[],filter='',rowPage=0,columnPage=0;
+ let sheets=[{name:'Feuille 1',data:Array.from({length:40},()=>Array(16).fill(''))}],active=0,selected={r:0,c:0},cellStyles={},undo=[],redo=[],filter='',rowPage=0,columnPage=0,columnFiltersBySheet={};
  const rowsPerPage=100,columnsPerPage=26;
  const item=extra.itemId?state.items.find(x=>x.id===extra.itemId):null;let name=item?.name||v6FileName(extra,'xlsx'),savedDriveId=item?.driveFileId||null;
  target.innerHTML=`${v6DocumentHeader('Jacopo Tableur',`<input class="v6-inline-name" data-v10-book-name value="${escapeHtml(name)}" aria-label="Nom du classeur">${v6ToolButton('Nouveau','new')}${v6ToolButton('Ouvrir','open')}${v6ToolButton('Enregistrer','save')}<button class="tool-button" data-v10-xlsx>Exporter XLSX</button><button class="tool-button" data-v10-csv>CSV</button><button class="tool-button" data-v10-print>Imprimer</button>`)}
@@ -2693,14 +2694,16 @@ async function v10RenderSheet(target,extra={}){
  const ensureSize=(r,c)=>{if(r<0||c<0||r>=V18_SHEET_MAX_ROWS||c>=V18_SHEET_MAX_COLUMNS)throw new RangeError('La feuille est limitée à 10 000 lignes et 200 colonnes.');const g=current().data;while(g.length<=r)g.push(Array(Math.max(16,c+1)).fill(''));for(const row of g)while(row.length<=c)row.push('');};
  const formulaValue=(v)=>typeof v==='string'&&v.startsWith('=')?evaluateJacopoFormulaV34(v,current().data):v;
  const displayValue=(v,r,c)=>{const value=formulaValue(v);if(value===null||value===undefined||value==='')return '';const format=cellStyles[`${active}:${r}:${c}`]?.format;const numeric=Number(value);if(Number.isFinite(numeric)){if(format==='currency')return new Intl.NumberFormat('fr-FR',{style:'currency',currency:'EUR'}).format(numeric);if(format==='percent')return new Intl.NumberFormat('fr-FR',{style:'percent',maximumFractionDigits:2}).format(numeric);if(format==='number')return new Intl.NumberFormat('fr-FR',{maximumFractionDigits:4}).format(numeric);if(format==='date'){if(!(value instanceof Date)&&Number.isFinite(numeric)&&numeric>=0&&numeric<=2958465){const formatted=formatJacopoDateSerialV30(numeric);if(formatted)return formatted;}const date=value instanceof Date?value:new Date(value);if(!Number.isNaN(date.getTime()))return new Intl.DateTimeFormat('fr-FR').format(date);}}return String(value);};
+ const activeColumnFilters=()=>columnFiltersBySheet[active]||{filters:[],logic:'and',hasHeader:true};
+ const visibleSheetRowIndexes=()=>{const data=current().data,advanced=filterMatrixRowsV38(data,activeColumnFilters(),displayValue);if(advanced.error)return data.map((row,index)=>index);return advanced.visibleRows.filter(index=>!filter||data[index].some(value=>String(value??'').toLocaleLowerCase('fr').includes(filter)));};
  const restoreMeta=metaSnapshot=>{const meta=target.__v12SheetMeta||(target.__v12SheetMeta={}),saved=v10Clone(metaSnapshot||{}),validations=meta.validations||(meta.validations={}),conditions=meta.conditions||(meta.conditions={});Object.keys(meta).filter(key=>key!=='validations'&&key!=='conditions').forEach(key=>delete meta[key]);Object.keys(validations).forEach(key=>delete validations[key]);Object.assign(validations,saved.validations||{});Object.keys(conditions).forEach(key=>delete conditions[key]);Object.assign(conditions,saved.conditions||{});Object.assign(meta,saved);meta.validations=validations;meta.conditions=conditions;target.__v12SheetMeta=meta;};
  const snapshot=()=>{undo.push({sheets:v10Clone(sheets),active,selected:{...selected},cellStyles:v10Clone(cellStyles),sheetMeta:v10Clone(target.__v12SheetMeta||{})});if(undo.length>60)undo.shift();redo=[];};
  const markDirty=()=>{status.textContent='Modifications non enregistrées';clearTimeout(state.v10SheetTimer);state.v10SheetTimer=setTimeout(()=>save(true),2600);};
- const selectCell=(r,c,focus=true,ensurePage=true)=>{r=Math.max(0,Math.min(V18_SHEET_MAX_ROWS-1,Math.trunc(Number(r)||0)));c=Math.max(0,Math.min(V18_SHEET_MAX_COLUMNS-1,Math.trunc(Number(c)||0)));ensureSize(r,c);if(ensurePage){let filtered=current().data.map((row,index)=>index).filter(index=>!filter||current().data[index].some(value=>String(value).toLocaleLowerCase('fr').includes(filter)));if(filter&&!filtered.includes(r)){filter='';const filterInput=target.querySelector('[data-v10-filter]');if(filterInput)filterInput.value='';filtered=current().data.map((row,index)=>index);}const rowPosition=Math.max(0,filtered.indexOf(r)),nextPage=getSheetPageForCellV18(rowPosition,c,{rowsPerPage,columnsPerPage}),nextRowPage=nextPage.rowPage,nextColumnPage=nextPage.columnPage;if(nextRowPage!==rowPage||nextColumnPage!==columnPage){rowPage=nextRowPage;columnPage=nextColumnPage;selected={r,c};draw();if(focus)gridHost.querySelector(`[data-v10-cell="${r}:${c}"] input`)?.focus();return;}}selected={r,c};const raw=current().data[r][c]??'';cellName.value=`${v10ColumnName(c)}${r+1}`;formula.value=raw;result.textContent=displayValue(raw,r,c);gridHost.querySelectorAll('.v10-cell-selected').forEach(x=>x.classList.remove('v10-cell-selected'));const td=gridHost.querySelector(`[data-v10-cell="${r}:${c}"]`);td?.classList.add('v10-cell-selected');const input=td?.querySelector('input');if(input&&focus)input.focus();};
+ const selectCell=(r,c,focus=true,ensurePage=true)=>{r=Math.max(0,Math.min(V18_SHEET_MAX_ROWS-1,Math.trunc(Number(r)||0)));c=Math.max(0,Math.min(V18_SHEET_MAX_COLUMNS-1,Math.trunc(Number(c)||0)));ensureSize(r,c);if(ensurePage){let filtered=visibleSheetRowIndexes();if(filter&&!filtered.includes(r)){filter='';const filterInput=target.querySelector('[data-v10-filter]');if(filterInput)filterInput.value='';filtered=visibleSheetRowIndexes();}if(!filtered.includes(r)&&activeColumnFilters().filters.length)r=filtered[0]??0;const rowPosition=Math.max(0,filtered.indexOf(r)),nextPage=getSheetPageForCellV18(rowPosition,c,{rowsPerPage,columnsPerPage}),nextRowPage=nextPage.rowPage,nextColumnPage=nextPage.columnPage;if(nextRowPage!==rowPage||nextColumnPage!==columnPage){rowPage=nextRowPage;columnPage=nextColumnPage;selected={r,c};draw();if(focus)gridHost.querySelector(`[data-v10-cell="${r}:${c}"] input`)?.focus();return;}}selected={r,c};const raw=current().data[r][c]??'';cellName.value=`${v10ColumnName(c)}${r+1}`;formula.value=raw;result.textContent=displayValue(raw,r,c);gridHost.querySelectorAll('.v10-cell-selected').forEach(x=>x.classList.remove('v10-cell-selected'));const td=gridHost.querySelector(`[data-v10-cell="${r}:${c}"]`);td?.classList.add('v10-cell-selected');const input=td?.querySelector('input');if(input&&focus)input.focus();};
  const renderTabs=()=>{tabsHost.innerHTML=sheets.map((s,i)=>`<button type="button" class="${i===active?'active':''}" data-v10-sheet-tab="${i}" title="Double-cliquez pour renommer">${escapeHtml(s.name)}</button>`).join('')+`<button type="button" data-v10-sheet-add aria-label="Ajouter une feuille">＋</button>`;tabsHost.querySelectorAll('[data-v10-sheet-tab]').forEach(b=>{b.onclick=()=>{active=Number(b.dataset.v10SheetTab);selected={r:0,c:0};rowPage=0;columnPage=0;draw();};b.ondblclick=()=>{const s=current(),next=prompt('Nom de la feuille',s.name);if(next?.trim()){s.name=next.trim().slice(0,31);renderTabs();markDirty();}};});tabsHost.querySelector('[data-v10-sheet-add]').onclick=()=>{snapshot();sheets.push({name:`Feuille ${sheets.length+1}`,data:Array.from({length:40},()=>Array(16).fill(''))});active=sheets.length-1;selected={r:0,c:0};draw();markDirty();};};
  const draw=()=>{
   const g=current().data;
-  const rowIndexes=g.map((row,index)=>index).filter(index=>!filter||g[index].some(value=>String(value).toLocaleLowerCase('fr').includes(filter)));
+  const rowIndexes=visibleSheetRowIndexes();
   const totalColumns=Math.min(V18_SHEET_MAX_COLUMNS,Math.max(12,g.reduce((m,row)=>Math.max(m,row.length),0)));
   const viewport=getSheetViewportV18(rowIndexes.length,totalColumns,rowPage,columnPage,{rowsPerPage,columnsPerPage});
   rowPage=viewport.rowPage;columnPage=viewport.columnPage;
@@ -2710,7 +2713,7 @@ async function v10RenderSheet(target,extra={}){
   for(const r of visibleRows){const row=g[r]||[];html+=`<tr><th>${r+1}</th>`;for(const c of visibleColumns){const key=`${active}:${r}:${c}`,raw=row[c]??'',style=cellStyles[key]||{};const displayed=displayValue(raw,r,c);html+=`<td data-v10-cell="${r}:${c}" style="${style.background?`background:${style.background};`:''}${style.bold?'font-weight:700;':''}"><input data-v10-r="${r}" data-v10-c="${c}" value="${escapeHtml(displayed)}" aria-label="${v10ColumnName(c)}${r+1}" title="${escapeHtml(String(raw))}" data-raw="${escapeHtml(String(raw))}"></td>`;}html+='</tr>';}
   gridHost.innerHTML=html+'</tbody>';
   const rowStatus=target.querySelector('[data-v18-row-status]'),columnStatus=target.querySelector('[data-v18-column-status]');
-  if(rowStatus)rowStatus.textContent=filter?`Résultats ${rowIndexes.length?viewport.rowStart+1:0}–${viewport.rowEnd} / ${rowIndexes.length}`:`Lignes ${rowIndexes.length?viewport.rowStart+1:0}–${viewport.rowEnd} / ${rowIndexes.length}`;
+  if(rowStatus)rowStatus.textContent=(filter||activeColumnFilters().filters.length)?`Résultats ${rowIndexes.length?viewport.rowStart+1:0}–${viewport.rowEnd} / ${rowIndexes.length}`:`Lignes ${rowIndexes.length?viewport.rowStart+1:0}–${viewport.rowEnd} / ${rowIndexes.length}`;
   if(columnStatus)columnStatus.textContent=viewport.columns?`Colonnes ${sheetColumnLabelV18(viewport.columnStart)}–${sheetColumnLabelV18(viewport.columnEnd-1)} / ${viewport.columns}`:'Aucune colonne';
   const rowPrev=target.querySelector('[data-v18-row-prev]'),rowNext=target.querySelector('[data-v18-row-next]'),columnPrev=target.querySelector('[data-v18-column-prev]'),columnNext=target.querySelector('[data-v18-column-next]');
   if(rowPrev)rowPrev.disabled=viewport.rowPage===0;if(rowNext)rowNext.disabled=viewport.rowPage>=viewport.rowPages-1;if(columnPrev)columnPrev.disabled=viewport.columnPage===0;if(columnNext)columnNext.disabled=viewport.columnPage>=viewport.columnPages-1;
@@ -2718,12 +2721,12 @@ async function v10RenderSheet(target,extra={}){
    inp.onfocus=()=>{const r=Number(inp.dataset.v10R),c=Number(inp.dataset.v10C);selectCell(r,c,false);inp.value=String(current().data[r]?.[c]??'');delete inp.dataset.v10Snap;};
    inp.onbeforeinput=()=>{if(!inp.dataset.v10Snap){snapshot();inp.dataset.v10Snap='1';}};
    inp.oninput=()=>{const r=Number(inp.dataset.v10R),c=Number(inp.dataset.v10C);ensureSize(r,c);current().data[r][c]=inp.value;formula.value=inp.value;result.textContent=String(formulaValue(inp.value)??'');status.textContent='Modification…';};
-   inp.onchange=()=>{markDirty();const r=Number(inp.dataset.v10R),c=Number(inp.dataset.v10C);inp.dataset.raw=current().data[r][c];inp.title=`Résultat : ${displayValue(inp.value,r,c)}`;};
+   inp.onchange=()=>{markDirty();const r=Number(inp.dataset.v10R),c=Number(inp.dataset.v10C);inp.dataset.raw=current().data[r][c];inp.title=`Résultat : ${displayValue(inp.value,r,c)}`;if(activeColumnFilters().filters.length&&!visibleSheetRowIndexes().includes(r)){const visible=visibleSheetRowIndexes();selected.r=visible[0]??0;draw();}};
    inp.onblur=()=>{const r=Number(inp.dataset.v10R),c=Number(inp.dataset.v10C),raw=current().data[r]?.[c]??'';inp.value=displayValue(raw,r,c);inp.dataset.raw=String(raw);delete inp.dataset.v10Snap;};
    inp.onkeydown=e=>{const r=Number(inp.dataset.v10R),c=Number(inp.dataset.v10C);if(e.key==='Enter'||e.key==='Tab'||['ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.key)){e.preventDefault();snapshot();const nextR=r+(e.key==='Enter'||e.key==='ArrowDown'?1:e.key==='ArrowUp'?-1:0),nextC=c+(e.key==='Tab'||e.key==='ArrowRight'?1:e.key==='ArrowLeft'?-1:0);current().data[r][c]=inp.value;selectCell(Math.max(0,nextR),Math.max(0,nextC));}else if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==='s'){e.preventDefault();save();}}
    inp.onpaste=e=>{const data=e.clipboardData?.getData('text');if(!data)return;e.preventDefault();snapshot();const matrix=data.replace(/\r/g,'').split('\n').filter((x,i,a)=>i<a.length-1||x!=='').map(line=>line.split('\t'));matrix.forEach((row,ri)=>row.forEach((value,ci)=>{ensureSize(Number(inp.dataset.v10R)+ri,Number(inp.dataset.v10C)+ci);current().data[Number(inp.dataset.v10R)+ri][Number(inp.dataset.v10C)+ci]=value;}));draw();selectCell(Number(inp.dataset.v10R),Number(inp.dataset.v10C),false);markDirty();};
   });
-  selectCell(selected.r,selected.c,false,false);renderTabs();
+  selectCell(selected.r,selected.c,false,false);renderTabs();try{v38EnhanceSheet(target);}catch(error){console.warn('Actualisation des filtres V38 partielle',error);}
  };
  const buildWorkbook=async()=>{
   const x=await v6LoadLib('xlsx'),wb=x.utils.book_new();
@@ -2756,7 +2759,7 @@ async function v10RenderSheet(target,extra={}){
    const raw=await blob.text(),tab=/\.tsv$/i.test(fileName||''),delimiter=tab?'\t':detectDelimitedTextV14(raw,[',',';']);
    const rows=parseDelimitedTextV14(raw,delimiter,{maxRows:10000,maxColumns:200});
    sheets=[{name:String(fileName||'Import').replace(/\.(csv|tsv)$/i,'').slice(0,31)||'Feuille 1',data:rows.length?rows:[['']]}];
-   active=0;selected={r:0,c:0};rowPage=0;columnPage=0;cellStyles={};target.__v12SheetMeta=decodeJacopoSheetMetadataV15('',1);
+   columnFiltersBySheet={};active=0;selected={r:0,c:0};rowPage=0;columnPage=0;cellStyles={};target.__v12SheetMeta=decodeJacopoSheetMetadataV15('',1);
    if(fileName)name=fileName;target.querySelector('[data-v10-book-name]').value=name;draw();status.textContent=`${rows.length} ligne(s) importée(s) depuis ${tab?'TSV':'CSV'} · enregistrement requis`;return;
   }
   const x=await v6LoadLib('xlsx'),wb=x.read(await blob.arrayBuffer(),{type:'array',cellFormula:true});
@@ -2777,14 +2780,14 @@ async function v10RenderSheet(target,extra={}){
    return {name:sheetName,data:rows.length?rows:[['']]};
   });
   if(!sheets.length)sheets=[{name:'Feuille 1',data:[['']]}];
-  Object.assign(cellStyles,meta.cellStyles||{});active=0;selected={r:0,c:0};rowPage=0;columnPage=0;if(fileName)name=fileName;target.querySelector('[data-v10-book-name]').value=name;draw();status.textContent=`${sheets.length} feuille(s) importée(s)${Object.keys(meta.validations).length||Object.keys(meta.conditions).length?' · règles Jacopo restaurées':''}${Object.keys(meta.cellStyles||{}).length?' · styles restaurés':''}`;
+  Object.assign(cellStyles,meta.cellStyles||{});columnFiltersBySheet={};active=0;selected={r:0,c:0};rowPage=0;columnPage=0;if(fileName)name=fileName;target.querySelector('[data-v10-book-name]').value=name;draw();status.textContent=`${sheets.length} feuille(s) importée(s)${Object.keys(meta.validations).length||Object.keys(meta.conditions).length?' · règles Jacopo restaurées':''}${Object.keys(meta.cellStyles||{}).length?' · styles restaurés':''}`;
  }
  if(item){try{await loadWorkbook(extra.blob||await v6GetItemBlob(item),item.name);}catch(e){status.textContent='Ouverture impossible';notify('Jacopo Tableur',e.message,'error');}}
  const nameInput=target.querySelector('[data-v10-book-name]');nameInput.onchange=()=>{name=nameInput.value||'Sans titre.xlsx';markDirty();};
- target.querySelector('[data-v6-action="new"]').onclick=()=>{if(!confirm('Créer un nouveau classeur ?'))return;snapshot();sheets=[{name:'Feuille 1',data:Array.from({length:40},()=>Array(16).fill(''))}];active=0;name='Sans titre.xlsx';nameInput.value=name;selected={r:0,c:0};rowPage=0;columnPage=0;draw();status.textContent='Nouveau classeur';};
+ target.querySelector('[data-v6-action="new"]').onclick=()=>{if(!confirm('Créer un nouveau classeur ?'))return;snapshot();sheets=[{name:'Feuille 1',data:Array.from({length:40},()=>Array(16).fill(''))}];columnFiltersBySheet={};active=0;name='Sans titre.xlsx';nameInput.value=name;selected={r:0,c:0};rowPage=0;columnPage=0;draw();status.textContent='Nouveau classeur';};
  target.querySelector('[data-v6-action="open"]').onclick=()=>target.querySelector('[data-v10-sheet-file]').click();
  target.querySelector('[data-v10-sheet-file]').onchange=async e=>{const file=e.target.files?.[0];if(!file)return;try{await loadWorkbook(file,file.name);savedDriveId=null;}catch(err){notify('Import Tableur',err.message,'error');}};
- const changeRowPage=delta=>{const filtered=current().data.map((row,index)=>index).filter(index=>!filter||current().data[index].some(value=>String(value).toLocaleLowerCase('fr').includes(filter)));const next=Math.max(0,Math.min(Math.ceil(filtered.length/rowsPerPage)-1,rowPage+delta));if(next===rowPage)return;rowPage=next;selected.r=filtered[next*rowsPerPage]??selected.r;selected.c=Math.max(columnPage*columnsPerPage,Math.min(selected.c,(columnPage+1)*columnsPerPage-1));draw();};
+ const changeRowPage=delta=>{const filtered=visibleSheetRowIndexes();const next=Math.max(0,Math.min(Math.ceil(filtered.length/rowsPerPage)-1,rowPage+delta));if(next===rowPage)return;rowPage=next;selected.r=filtered[next*rowsPerPage]??selected.r;selected.c=Math.max(columnPage*columnsPerPage,Math.min(selected.c,(columnPage+1)*columnsPerPage-1));draw();};
  const changeColumnPage=delta=>{const total=Math.min(V18_SHEET_MAX_COLUMNS,Math.max(12,current().data.reduce((max,row)=>Math.max(max,row.length),0))),next=Math.max(0,Math.min(Math.ceil(total/columnsPerPage)-1,columnPage+delta));if(next===columnPage)return;columnPage=next;selected.c=columnPage*columnsPerPage;draw();};
  target.querySelector('[data-v18-row-prev]').onclick=()=>changeRowPage(-1);target.querySelector('[data-v18-row-next]').onclick=()=>changeRowPage(1);target.querySelector('[data-v18-column-prev]').onclick=()=>changeColumnPage(-1);target.querySelector('[data-v18-column-next]').onclick=()=>changeColumnPage(1);
  target.querySelector('[data-v6-action="save"]').onclick=()=>save();
@@ -2802,12 +2805,12 @@ async function v10RenderSheet(target,extra={}){
  target.querySelector('[data-v10-bold]').onclick=()=>{const key=`${active}:${selected.r}:${selected.c}`;cellStyles[key]={...(cellStyles[key]||{}),bold:!cellStyles[key]?.bold};draw();markDirty();};
  target.querySelector('[data-v10-clear-format]').onclick=()=>{delete cellStyles[`${active}:${selected.r}:${selected.c}`];draw();markDirty();};
  target.querySelector('[data-v10-sort]').onclick=()=>{snapshot();const col=selected.c,header=current().data[0],rest=current().data.slice(1).sort((a,b)=>String(a[col]??'').localeCompare(String(b[col]??''),'fr',{numeric:true}));current().data=[header,...rest];rowPage=0;selected.r=0;draw();markDirty();};
- target.querySelector('[data-v10-filter]').oninput=e=>{filter=e.target.value.toLocaleLowerCase('fr');rowPage=0;const matches=current().data.map((row,index)=>index).filter(index=>!filter||current().data[index].some(value=>String(value).toLocaleLowerCase('fr').includes(filter)));if(matches.length&&!matches.includes(selected.r))selected.r=matches[0];draw();};
+ target.querySelector('[data-v10-filter]').oninput=e=>{filter=e.target.value.toLocaleLowerCase('fr');rowPage=0;const matches=visibleSheetRowIndexes();if(matches.length&&!matches.includes(selected.r))selected.r=matches[0];draw();};
  target.querySelector('[data-v10-chart]').onclick=()=>{const rows=current().data.slice(1).filter(r=>r[0]!==''&&Number.isFinite(Number(r[1])));if(!rows.length)return notify('Graphique','Ajoutez les libellés en colonne A et les valeurs numériques en colonne B.');const overlay=document.createElement('div');overlay.className='v10-chart-overlay';overlay.innerHTML='<section><header><b>Graphique du classeur</b><button type="button" aria-label="Fermer">×</button></header><label>Type <select><option value="bar">Histogramme</option><option value="line">Courbe</option></select></label><canvas width="860" height="420"></canvas><button type="button" data-v10-chart-download>Exporter PNG</button></section>';document.body.append(overlay);const canvas=overlay.querySelector('canvas'),ctx=canvas.getContext('2d');const paint=()=>{ctx.clearRect(0,0,canvas.width,canvas.height);const max=Math.max(1,rows.reduce((m,r)=>Math.max(m,Number(r[1])||0),0)),type=overlay.querySelector('select').value,step=760/rows.length;ctx.strokeStyle='#8c98a9';ctx.beginPath();ctx.moveTo(55,20);ctx.lineTo(55,360);ctx.lineTo(835,360);ctx.stroke();ctx.font='13px system-ui';rows.forEach((r,i)=>{const x=65+i*step+step/2,y=340-Number(r[1])/max*290;ctx.fillStyle='#477dc5';if(type==='bar')ctx.fillRect(x-step*.24,y,step*.48,340-y);else{if(i===0)ctx.beginPath(),ctx.moveTo(x,y);else ctx.lineTo(x,y);if(i===rows.length-1)ctx.stroke();ctx.beginPath();ctx.arc(x,y,4,0,Math.PI*2);ctx.fill();}ctx.fillStyle='#64748b';ctx.fillText(String(r[0]).slice(0,12),x-step*.3,386);});};overlay.querySelector('select').onchange=paint;paint();overlay.querySelector('header button').onclick=()=>overlay.remove();overlay.querySelector('[data-v10-chart-download]').onclick=()=>canvas.toBlob(blob=>{if(blob)v6Download(blob,'graphique.png');else notify('Graphique','Impossible de créer l’image PNG dans ce navigateur.','error');},'image/png');};
 
  target.__v13WorkbookApi={
   getProject:()=>normalizeJacopoWorkbookProjectV14({format:'jacopo-workbook',version:2,name,sheets:v10Clone(sheets),activeSheet:active,metadata:{validations:target.__v12SheetMeta?.validations||{},conditions:target.__v12SheetMeta?.conditions||{},cellStyles:v10Clone(cellStyles),frozenColumns:target.__v12SheetMeta?.frozenColumns||0,frozenRows:target.__v12SheetMeta?.frozenRows||0,frozenColumnsBySheet:target.__v12SheetMeta?.frozenColumnsBySheet||[],frozenRowsBySheet:target.__v12SheetMeta?.frozenRowsBySheet||[]}}),
-  importProject:project=>{const clean=normalizeJacopoWorkbookProjectV14(project);if(!confirm('Remplacer le classeur actuellement ouvert par ce projet Jacopo ?'))return false;sheets=clean.sheets.map(s=>({name:s.name,data:s.data}));active=clean.activeSheet;selected={r:0,c:0};cellStyles=v10Clone(clean.metadata.cellStyles||{});const meta=target.__v12SheetMeta||{validations:{},conditions:{}};meta.validations=meta.validations||{};meta.conditions=meta.conditions||{};Object.keys(meta.validations).forEach(key=>delete meta.validations[key]);Object.assign(meta.validations,clean.metadata.validations||{});Object.keys(meta.conditions).forEach(key=>delete meta.conditions[key]);Object.assign(meta.conditions,clean.metadata.conditions||{});meta.cellStyles=v10Clone(clean.metadata.cellStyles||{});meta.frozenColumns=clean.metadata.frozenColumns||0;meta.frozenRows=clean.metadata.frozenRows||0;meta.frozenColumnsBySheet=clean.metadata.frozenColumnsBySheet||clean.sheetMetadata.map(x=>x.frozenColumns||0);meta.frozenRowsBySheet=clean.metadata.frozenRowsBySheet||clean.sheetMetadata.map(x=>x.frozenRows||0);target.__v12SheetMeta=meta;name=clean.name.endsWith('.xlsx')?clean.name:`${clean.name}.xlsx`;target.querySelector('[data-v10-book-name]').value=name;draw();const freezeOn=Number(meta.frozenColumnsBySheet?.[active]??(active===0?meta.frozenColumns:0))===1;const freezeRowOn=Number(meta.frozenRowsBySheet?.[active]??(active===0?meta.frozenRows:0))>0;target.querySelector('[data-v10-grid]')?.classList.toggle('v11-freeze-first-col',freezeOn);target.querySelector('[data-v10-grid]')?.classList.toggle('v14-freeze-header-row',freezeRowOn);const freezeButton=target.querySelector('[data-v11-freeze]');if(freezeButton){freezeButton.setAttribute('aria-pressed',String(freezeOn));freezeButton.textContent=freezeOn?'Libérer la colonne':'Geler la première colonne';}target.querySelector('[data-v10-sheet-tab].active')?.click();markDirty();status.textContent='Projet Jacopo V14 importé · enregistrement requis';return true;},
+  importProject:project=>{const clean=normalizeJacopoWorkbookProjectV14(project);if(!confirm('Remplacer le classeur actuellement ouvert par ce projet Jacopo ?'))return false;sheets=clean.sheets.map(s=>({name:s.name,data:s.data}));columnFiltersBySheet={};active=clean.activeSheet;selected={r:0,c:0};cellStyles=v10Clone(clean.metadata.cellStyles||{});const meta=target.__v12SheetMeta||{validations:{},conditions:{}};meta.validations=meta.validations||{};meta.conditions=meta.conditions||{};Object.keys(meta.validations).forEach(key=>delete meta.validations[key]);Object.assign(meta.validations,clean.metadata.validations||{});Object.keys(meta.conditions).forEach(key=>delete meta.conditions[key]);Object.assign(meta.conditions,clean.metadata.conditions||{});meta.cellStyles=v10Clone(clean.metadata.cellStyles||{});meta.frozenColumns=clean.metadata.frozenColumns||0;meta.frozenRows=clean.metadata.frozenRows||0;meta.frozenColumnsBySheet=clean.metadata.frozenColumnsBySheet||clean.sheetMetadata.map(x=>x.frozenColumns||0);meta.frozenRowsBySheet=clean.metadata.frozenRowsBySheet||clean.sheetMetadata.map(x=>x.frozenRows||0);target.__v12SheetMeta=meta;name=clean.name.endsWith('.xlsx')?clean.name:`${clean.name}.xlsx`;target.querySelector('[data-v10-book-name]').value=name;draw();const freezeOn=Number(meta.frozenColumnsBySheet?.[active]??(active===0?meta.frozenColumns:0))===1;const freezeRowOn=Number(meta.frozenRowsBySheet?.[active]??(active===0?meta.frozenRows:0))>0;target.querySelector('[data-v10-grid]')?.classList.toggle('v11-freeze-first-col',freezeOn);target.querySelector('[data-v10-grid]')?.classList.toggle('v14-freeze-header-row',freezeRowOn);const freezeButton=target.querySelector('[data-v11-freeze]');if(freezeButton){freezeButton.setAttribute('aria-pressed',String(freezeOn));freezeButton.textContent=freezeOn?'Libérer la colonne':'Geler la première colonne';}target.querySelector('[data-v10-sheet-tab].active')?.click();markDirty();status.textContent='Projet Jacopo V14 importé · enregistrement requis';return true;},
   setFrozenColumns:value=>{target.__v12SheetMeta=target.__v12SheetMeta||{validations:{},conditions:{}};target.__v12SheetMeta.frozenColumns=value?1:0;const table=target.querySelector('[data-v10-grid]');table?.classList.toggle('v11-freeze-first-col',!!value);const button=target.querySelector('[data-v11-freeze]');if(button){button.setAttribute('aria-pressed',String(!!value));button.textContent=value?'Libérer la colonne':'Geler la première colonne';}},
   getActiveSelection:()=>({...selected}),
   fillRange:(endAddress,direction='down')=>{
@@ -2902,7 +2905,18 @@ async function v10RenderSheet(target,extra={}){
    markDirty();
    return {...sorted,updated:true};
   },
-  getName:()=>name
+  getName:()=>name,
+  getCurrentData:()=>v10Clone(current().data),
+  getFiltersV38:()=>v10Clone(activeColumnFilters()),
+  previewFiltersV38:options=>filterMatrixRowsV38(current().data,options,(value,row,column)=>displayValue(value,row,column)),
+  setFiltersV38:options=>{
+   const countColumns=Math.max(1,current().data.reduce((max,row)=>Math.max(max,Array.isArray(row)?row.length:0),0));
+   const normalized=normalizeFilterConfigV38(options,countColumns);if(normalized.error)return normalized;
+   const result=filterMatrixRowsV38(current().data,normalized,(value,row,column)=>displayValue(value,row,column));if(result.error)return result;
+   columnFiltersBySheet[active]=normalized;rowPage=0;
+   if(!result.visibleRows.includes(selected.r))selected.r=result.visibleRows[0]??0;
+   draw();return {...result,updated:true};
+  }
  };
  draw();
  const openFormulaGuide=()=>{
@@ -5430,3 +5444,166 @@ const applyPrefsV37Base=applyPrefs;
 applyPrefs=function(){const result=applyPrefsV37Base();try{v37ApplyWorkspace();}catch(error){console.warn('Apparence V37 partielle',error);}return result;};
 setTimeout(()=>{try{v37ApplyWorkspace();}catch(error){console.warn('Initialisation visuelle V37 partielle',error);}},1450);
 
+
+/* ═════════════════════════════════ Jacopo OS Portal 38.0 ═════════════════════════════════
+   Filtres conditionnels non destructifs par colonne, combinables et propres à chaque feuille.
+*/
+function v38OpenFilterDialog(target){
+ const api=target?.__v13WorkbookApi;
+ if(!api?.setFiltersV38||!api?.previewFiltersV38||!api?.getCurrentData)return notify('Filtres du Tableur','Le moteur de filtre n’est pas encore prêt. Réessayez dans un instant.','error');
+ document.querySelector('.v38-filter-backdrop')?.remove();
+ const matrix=api.getCurrentData();
+ if(!Array.isArray(matrix))return notify('Filtres du Tableur','Aucune feuille active disponible.','error');
+ const existing=api.getFiltersV38?.()||{filters:[],logic:'and',hasHeader:true};
+ const returnFocus=document.activeElement;
+ const backdrop=v36CreateElement('div',{className:'v38-filter-backdrop',dataset:{v38FilterDialog:'1'}});
+ const dialog=v36CreateElement('section',{className:'v38-filter-dialog',role:'dialog','aria-modal':'true','aria-labelledby':'v38-filter-title'});
+ const heading=v36CreateElement('header',{className:'v38-filter-heading'});
+ const title=v36CreateElement('h2',{id:'v38-filter-title'},'Filtres avancés');
+ const close=v36CreateElement('button',{type:'button',className:'v38-filter-close','aria-label':'Fermer'},'×');
+ heading.append(title,close);
+ const intro=v36CreateElement('p',{},'Affiche uniquement les lignes qui répondent aux critères. Les données, formules et exports du classeur ne sont ni supprimés ni modifiés par les filtres.');
+ const options=v36CreateElement('div',{className:'v38-filter-options'});
+ const logicLabel=v36CreateElement('label',{},'Combiner les critères');
+ const logic=v36CreateElement('select',{'aria-label':'Combinaison des critères'});
+ [['and','Toutes les conditions (ET)'],['or','Au moins une condition (OU)']].forEach(([value,label])=>{const option=v36CreateElement('option',{value},label);if(value===(existing.logic||'and'))option.selected=true;logic.append(option);});
+ logicLabel.append(logic);
+ const headerLabel=v36CreateElement('label',{className:'v38-filter-header-check'});
+ const hasHeader=v36CreateElement('input',{type:'checkbox',checked:existing.hasHeader!==false});
+ headerLabel.append(hasHeader,document.createTextNode('Conserver la première ligne comme en-tête'));
+ options.append(logicLabel,headerLabel);
+ const ruleHost=v36CreateElement('div',{className:'v38-filter-rules'});
+ const addRow=v36CreateElement('div',{className:'v38-filter-add-row'});
+ const add=v36CreateElement('button',{type:'button',className:'v38-filter-add'},'+ Ajouter un critère');
+ addRow.append(add);
+ const preview=v36CreateElement('div',{className:'v38-filter-preview','aria-live':'polite'});
+ const note=v36CreateElement('p',{className:'v38-filter-note'},'Les filtres sont temporaires à cette session et propres à la feuille active. Le bouton Effacer réaffiche toutes les lignes. Le champ « Filtrer les lignes » reste disponible et peut être combiné avec ces critères.');
+ const actions=v36CreateElement('div',{className:'v38-filter-actions'});
+ const clear=v36CreateElement('button',{type:'button'},'Effacer les filtres');
+ const cancel=v36CreateElement('button',{type:'button'},'Annuler');
+ const apply=v36CreateElement('button',{type:'button',className:'primary'},'Appliquer les filtres');
+ actions.append(clear,cancel,apply);
+ const countColumns=Math.min(200,Math.max(1,matrix.reduce((max,row)=>Math.max(max,Array.isArray(row)?row.length:0),0)));
+ const columnName=index=>{let number=index+1,label='';while(number){const remainder=(number-1)%26;label=String.fromCharCode(65+remainder)+label;number=Math.floor((number-1)/26);}return label;};
+ const columnOptions=Array.from({length:countColumns},(_,column)=>{const label=String(matrix[0]?.[column]??'').trim();return [column,`${columnName(column)}${label?` — ${label.slice(0,48)}`:''}`];});
+ const operatorOptions=[['contains','Contient'],['not-contains','Ne contient pas'],['equals','Égal à'],['not-equals','Différent de'],['starts-with','Commence par'],['ends-with','Se termine par'],['gt','Supérieur à'],['gte','Supérieur ou égal'],['lt','Inférieur à'],['lte','Inférieur ou égal'],['between','Entre deux valeurs'],['empty','Est vide'],['not-empty','N’est pas vide']];
+ const modeOptions=[['auto','Automatique'],['text','Texte'],['number','Nombre'],['date','Date']];
+ let rules=Array.isArray(existing.filters)?existing.filters.map(rule=>({...rule})):[];
+ let controls=[];
+ const makeSelect=(labelText,values,selectedValue,aria)=>{
+  const label=v36CreateElement('label',{},labelText),select=v36CreateElement('select',{'aria-label':aria});
+  values.forEach(([value,text])=>{const option=v36CreateElement('option',{value},text);if(String(value)===String(selectedValue))option.selected=true;select.append(option);});
+  label.append(select);return {label,select};
+ };
+ const readConfig=()=>({filters:controls.map(control=>({columnIndex:Number(control.column.value),operator:control.operator.value,mode:control.mode.value,value:control.value.value,value2:control.value2.value})),logic:logic.value,hasHeader:hasHeader.checked});
+ const syncColumns=()=>{
+  controls.forEach((control,index)=>{
+   const used=new Set(controls.filter((_,other)=>other!==index).map(other=>Number(other.column.value)));
+   [...control.column.options].forEach(option=>{option.disabled=used.has(Number(option.value));});
+  });
+  add.disabled=controls.length>=8||controls.length>=countColumns;
+  add.textContent=controls.length>=8?'Maximum de 8 critères atteint':'+ Ajouter un critère';
+ };
+ const updatePreview=()=>{
+  const config=readConfig(),result=api.previewFiltersV38(config);
+  if(result?.error){preview.textContent=result.error;apply.disabled=true;return;}
+  const criteria=config.filters.length;
+  preview.textContent=criteria?`${result.matchedCount.toLocaleString('fr-FR')} ligne(s) affichée(s) sur ${result.totalRows.toLocaleString('fr-FR')} · ${result.hiddenCount.toLocaleString('fr-FR')} masquée(s) · ${criteria} critère(s) · ${config.logic==='and'?'ET':'OU'}.`:`Aucun filtre avancé : ${result.totalRows.toLocaleString('fr-FR')} ligne(s) disponibles.`;
+  apply.disabled=false;
+ };
+ const updateValueVisibility=control=>{
+  const operator=control.operator.value,needsValue=!['empty','not-empty'].includes(operator);
+  control.valueField.hidden=!needsValue;control.value2Field.hidden=operator!=='between';
+  control.value.setAttribute('aria-label',`Valeur du critère ${control.index+1}`);
+  control.value2.setAttribute('aria-label',`Seconde valeur du critère ${control.index+1}`);
+ };
+ const renderRules=()=>{
+  ruleHost.replaceChildren();controls=[];
+  rules.forEach((rule,index)=>{
+   const row=v36CreateElement('div',{className:'v38-filter-rule','data-v38-rule':index,role:'group','aria-label':`Critère de filtre ${index+1}`});
+   const columnField=makeSelect('Colonne',columnOptions,rule.columnIndex,`Colonne du critère ${index+1}`);
+   const operatorField=makeSelect('Condition',operatorOptions,rule.operator||'contains',`Condition du critère ${index+1}`);
+   const modeField=makeSelect('Type',modeOptions,rule.mode||'auto',`Type du critère ${index+1}`);
+   const valueField=v36CreateElement('label',{},'Valeur');
+   const value=v36CreateElement('input',{type:'text',value:rule.value??'','aria-label':`Valeur du critère ${index+1}`,placeholder:'Valeur à rechercher'});
+   valueField.append(value);
+   const value2Field=v36CreateElement('label',{},'Jusqu’à');
+   const value2=v36CreateElement('input',{type:'text',value:rule.value2??'','aria-label':`Seconde valeur du critère ${index+1}`,placeholder:'Valeur maximale'});
+   value2Field.append(value2);
+   const remove=v36CreateElement('button',{type:'button',className:'v38-filter-remove','aria-label':`Retirer le critère ${index+1}`},'Retirer');
+   row.append(columnField.label,operatorField.label,modeField.label,valueField,value2Field,remove);
+   const control={index,row,column:columnField.select,operator:operatorField.select,mode:modeField.select,value,value2,valueField,value2Field,remove};
+   controls.push(control);
+   [control.column,control.operator,control.mode,control.value,control.value2].forEach(input=>input.addEventListener('input',()=>{updateValueVisibility(control);syncColumns();updatePreview();}));
+   [control.column,control.operator,control.mode].forEach(input=>input.addEventListener('change',()=>{updateValueVisibility(control);syncColumns();updatePreview();}));
+   remove.addEventListener('click',()=>{rules=readConfig().filters;rules.splice(index,1);renderRules();updatePreview();});
+   updateValueVisibility(control);ruleHost.append(row);
+  });
+  syncColumns();updatePreview();
+ };
+ const closeDialog=()=>{backdrop.remove();if(returnFocus?.isConnected)returnFocus.focus();};
+ close.addEventListener('click',closeDialog);cancel.addEventListener('click',closeDialog);
+ add.addEventListener('click',()=>{
+  if(rules.length>=8)return;
+  const used=new Set(rules.map(rule=>Number(rule.columnIndex)));
+  const next=columnOptions.find(([column])=>!used.has(column))?.[0];
+  if(next===undefined)return;
+  rules=readConfig().filters;rules.push({columnIndex:next,operator:'contains',mode:'auto',value:'',value2:''});renderRules();controls.at(-1)?.value.focus();
+ });
+ [logic,hasHeader].forEach(control=>control.addEventListener('change',updatePreview));
+ clear.addEventListener('click',()=>{
+  const result=api.setFiltersV38({filters:[],logic:'and',hasHeader:hasHeader.checked});
+  if(result?.error)return notify('Filtres du Tableur',result.error,'error');
+  v38EnhanceSheet(target);closeDialog();notify('Filtres du Tableur','Tous les filtres avancés ont été effacés. Les lignes sont de nouveau visibles.','success');
+ });
+ apply.addEventListener('click',()=>{
+  const result=api.setFiltersV38(readConfig());
+  if(result?.error)return notify('Filtres du Tableur',result.error,'error');
+  v38EnhanceSheet(target);closeDialog();notify('Filtres du Tableur',`${result.matchedCount.toLocaleString('fr-FR')} ligne(s) affichée(s) sur ${result.totalRows.toLocaleString('fr-FR')}. Les données originales sont intactes.`,'success');
+ });
+ backdrop.addEventListener('pointerdown',event=>{if(event.target===backdrop)closeDialog();});
+ dialog.addEventListener('keydown',event=>{
+  if(event.key==='Escape'){event.preventDefault();closeDialog();return;}
+  if(event.key==='Tab'){
+   const focusable=[close,...controls.flatMap(control=>[control.column,control.operator,control.mode,control.value,control.value2,control.remove]),add,logic,hasHeader,clear,cancel,apply].filter(control=>control?.isConnected&&!control.disabled&&!control.closest('[hidden]'));
+   if(event.shiftKey&&document.activeElement===focusable[0]){event.preventDefault();focusable.at(-1)?.focus();}
+   else if(!event.shiftKey&&document.activeElement===focusable.at(-1)){event.preventDefault();focusable[0]?.focus();}
+  }
+ });
+ dialog.append(heading,intro,options,ruleHost,addRow,preview,note,actions);backdrop.append(dialog);document.body.append(backdrop);renderRules();close.focus();
+}
+function v38EnhanceSheet(target){
+ if(!target||!target.querySelector('[data-v10-grid]'))return;
+ const api=target.__v13WorkbookApi,sortButton=target.querySelector('[data-v10-sort]'),ribbon=target.querySelector('.v10-sheet-ribbon');
+ if(!api?.setFiltersV38||!sortButton||!ribbon)return;
+ let button=target.querySelector('[data-v38-filter-open]');
+ if(!button){button=v36CreateElement('button',{type:'button',className:'tool-button','data-v38-filter-open':'1','aria-haspopup':'dialog'},'Filtres avancés…');sortButton.after(button);}
+ const config=api.getFiltersV38?.()||{filters:[]};
+ const count=Array.isArray(config.filters)?config.filters.length:0;
+ button.textContent=count?`Filtres (${count})`:'Filtres avancés…';button.classList.toggle('v38-filter-active',count>0);button.setAttribute('aria-pressed',String(count>0));
+ button.title='Filtrer les lignes avec jusqu’à huit conditions combinées sans modifier les données';
+ button.onclick=()=>v38OpenFilterDialog(target);
+ target.dataset.v38SheetEnhanced='1';
+}
+function v38ApplyWorkspace(){
+ try{v37ApplyWorkspace();}catch(error){console.warn('Compatibilité V37 partielle',error);}
+ const root=document.documentElement;root.dataset.jacopoVersion=JACOPO_V38_VERSION;root.dataset.jacopoCache=JACOPO_V38_CACHE;root.classList.add('v38-workspace');
+ for(const entry of V17_APPLICATIONS){V7_APP_VERSIONS[entry.id]=JACOPO_V38_VERSION;const info=V6_APP_INFO[entry.id],catalog=V6_CATALOG.find(item=>item.id===entry.id);if(info)info.version=JACOPO_V38_VERSION;if(catalog)catalog.version=JACOPO_V38_VERSION;}
+ const packInfo=V6_CATALOG.find(item=>item.id==='jacopo-pack');if(packInfo){packInfo.version=JACOPO_V38_VERSION;packInfo.description='Pack Jacopo OS V38 : suite personnelle de productivité avec filtres avancés non destructifs jusqu’à huit critères dans le Tableur.';}
+ V7_APP_VERSIONS['jacopo-pack']=JACOPO_V38_VERSION;
+ const sheetDescription='Tableur multi-feuilles avec formules avancées, exports XLSX/CSV/TSV, outils de plage, tri multi-niveau et filtres avancés non destructifs combinables jusqu’à huit critères.';
+ const sheetInfo=V6_APP_INFO['jacopo-sheet'],sheetCatalog=V6_CATALOG.find(item=>item.id==='jacopo-sheet');if(sheetInfo)sheetInfo.description=sheetDescription;if(sheetCatalog)sheetCatalog.description=sheetDescription;
+ const dock=$('dock');if(dock){dock.style.setProperty('top','auto','important');dock.style.setProperty('bottom','13px','important');dock.dataset.position='bottom';}
+}
+const initializeWorkspaceV38Base=initializeWorkspace;
+initializeWorkspace=async function(){const result=await initializeWorkspaceV38Base();try{v38ApplyWorkspace();}catch(error){console.warn('Initialisation V38 partielle',error);}return result;};
+const renderAppV38Base=renderApp;
+renderApp=function(app,extra={}){
+ const result=renderAppV38Base(app,extra);
+ const enhance=()=>{try{v38ApplyWorkspace();if(app==='jacopo-sheet'){v37EnhanceSheet($(`content-${app}`));v38EnhanceSheet($(`content-${app}`));}}catch(error){console.warn('Finition V38 partielle',error);}};
+ if(result&&typeof result.then==='function')return result.then(value=>{requestAnimationFrame(enhance);setTimeout(enhance,240);return value;});
+ requestAnimationFrame(enhance);setTimeout(enhance,240);return result;
+};
+const applyPrefsV38Base=applyPrefs;
+applyPrefs=function(){const result=applyPrefsV38Base();try{v38ApplyWorkspace();}catch(error){console.warn('Apparence V38 partielle',error);}return result;};
+setTimeout(()=>{try{v38ApplyWorkspace();}catch(error){console.warn('Initialisation visuelle V38 partielle',error);}},1550);

@@ -1,47 +1,45 @@
-# Jacopo OS Portal — V37.0
+# Jacopo OS Portal — V38.0
 
 Jacopo OS Portal est un bureau web personnel en français, publié comme site statique GitHub Pages. L’interface suit la direction Golden Gate / Liquid Glass : la translucidité reste réservée aux contrôles et surfaces système ; les documents et contenus des applications demeurent opaques et lisibles.
 
-## Livraison V37 — version actuelle
+## Livraison V38 — version actuelle
 
 - Site : https://rankokx.github.io/Jacopo-OS-Portal/
 - Dépôt : `RANKOKX/Jacopo-OS-Portal`
-- Publication : GitHub Pages, site statique HTTPS, sans build
-- Version : `37.0.0`
-- Cache PWA : `jacopo-os-v37-shell`
-- Paramètre actif du shell : `v=37.0`
-- Base : archive publiée `jacopo-os-portal-v36-current.zip`
+- Publication prévue : GitHub Pages, site statique HTTPS, sans build
+- Version : `38.0.0`
+- Cache PWA : `jacopo-os-v38-shell`
+- Paramètre actif du shell : `v=38.0`
+- Base de travail : archive publiée `jacopo-os-portal-v37-current.zip`
 
-La V37 conserve les applications, le Pack, le Shop, les widgets, les applications installées, les fonds d’écran et leurs crédits, le mot de passe local existant, les fenêtres, le Dock fixe en bas et les fonctions cloud/PWA de la V36. L’authentification Google/Firebase multi-utilisateur, les documents Firestore sous `users/{uid}` et le stockage des fichiers dans le Drive personnel avec le scope `drive.file` ne sont pas modifiés. Aucun service Firebase Blaze, paiement, scope OAuth élargi ou compte de service n’est ajouté.
+La V38 conserve les applications, le Pack, le Shop, les widgets, les applications installées, les fonds d’écran et leurs crédits, le mot de passe local existant, les fenêtres, le Dock fixe en bas et les fonctions cloud/PWA de la V37. L’authentification Google/Firebase multi-utilisateur, les documents Firestore sous `users/{uid}` et le stockage des fichiers dans le Drive personnel avec le scope `drive.file` ne sont pas modifiés. Aucun service Firebase Blaze, paiement, scope OAuth élargi ou compte de service n’est ajouté.
 
-Les quatre fichiers sensibles `firebase-config.js`, `google-drive-config.js`, `firestore.rules` et `storage.rules` sont conservés octet par octet par rapport à l’archive V36 fournie. `privacy.html` est conservé et actualisé. Le Dock reste forcé en bas ; aucune commande V37 ne le repositionne.
+Les quatre fichiers sensibles `firebase-config.js`, `google-drive-config.js`, `firestore.rules` et `storage.rules` sont conservés octet par octet par rapport à l’archive V37 fournie. `privacy.html` est conservé et actualisé. Le Dock reste forcé en bas ; aucune commande V38 ne le repositionne.
 
-### Nouveautés V37 — Tableur : tri hiérarchique
+### Nouveautés V38 — Tableur : filtres avancés non destructifs
 
-Le dialogue de tri du Tableur accepte désormais jusqu’à **trois niveaux** :
+Un bouton **Filtres avancés…** complète le champ historique « Filtrer les lignes » et le tri multi-niveau V37. Le dialogue permet de configurer jusqu’à **huit critères sur huit colonnes distinctes** :
 
-- **Trier par** : priorité principale.
-- **Puis par** : une ou deux priorités secondaires, ajoutables et supprimables dans le dialogue.
-- Pour chaque niveau, choix indépendant de la colonne, de l’ordre croissant/décroissant et du type automatique/texte/nombre/date.
-- Une colonne ne peut être utilisée qu’une fois dans les critères ; les choix déjà utilisés sont désactivés dans les autres listes.
-- La première ligne peut être conservée comme en-tête.
-- Les cellules vides restent en bas à chacun des niveaux, même en ordre décroissant ; les valeurs non reconnues en mode nombre/date sont placées après les valeurs reconnues.
-- Le tri est stable : les lignes égales sur tous les critères conservent leur ordre relatif initial.
-- Les lignes complètes sont déplacées ensemble. Le classeur réutilise son historique Annuler/Rétablir, les sauvegardes existantes, le déplacement des styles/validations et la translation des références relatives des formules déplacées.
+- Combinaison des critères par **ET** (toutes les conditions) ou **OU** (au moins une condition).
+- Opérateurs texte : contient, ne contient pas, égal à, différent de, commence par et se termine par.
+- Opérateurs de comparaison : supérieur, supérieur ou égal, inférieur, inférieur ou égal, entre deux valeurs, vide et non vide.
+- Type automatique, texte, nombre ou date. Les conversions numériques françaises (espaces, virgule décimale, devise et pourcentage) et les dates françaises/ISO sont reprises des analyseurs V36.
+- Option pour conserver ou non la première ligne comme en-tête.
+- Prévisualisation du nombre de lignes visibles, masquées et de critères avant application.
 
-Exemple : trier d’abord par `Service` croissant, puis par `Date` décroissante, puis par `Montant` décroissant. Les types peuvent être différents pour chaque niveau ; l’auto-détection se fait colonne par colonne. Les formats de nombres et dates français héritent des analyseurs V36.
+Les filtres sont **non destructifs** : ils ne suppriment, ne réordonnent et ne modifient aucune cellule. Les formules restent dans la matrice source ; le filtre peut comparer la valeur affichée calculée lorsqu’elle est fournie par le moteur de formule. Les exports XLSX, CSV et TSV continuent d’exporter le classeur complet, pas seulement les lignes visibles. Le champ de recherche historique et les filtres avancés se combinent.
 
-Le calcul est local au navigateur. Les cellules ne sont pas envoyées à un nouveau service. Le tri est appliqué aux lignes utilisées de la feuille active (maximum 10 000 lignes et 200 colonnes). Les critères multiples sont limités à trois colonnes distinctes.
+Les critères sont temporaires à la session, propres à chaque feuille active et ne sont pas enregistrés dans les métadonnées XLSX/JSON. Ils disparaissent lorsqu’un autre classeur est importé ou qu’un nouveau classeur est créé. Limites : huit critères, une règle par colonne, 10 000 lignes et 200 colonnes ; pas encore de listes de valeurs cochables, de filtres par couleur, de règles personnalisées ou de plages partielles arbitraires.
 
-### Installation V37 sur GitHub Pages
+### Installation V38 sur GitHub Pages
 
 1. Décompresser le ZIP à la racine du dépôt `RANKOKX/Jacopo-OS-Portal`, sans créer de sous-dossier.
-2. Dans un dépôt déjà configuré, ne pas écraser `firebase-config.js`, `google-drive-config.js`, `firestore.rules` ni `storage.rules` : conserver les copies déjà présentes dans le dépôt. Les quatre fichiers du ZIP ont été comparés à la base V36 fournie, mais la configuration de production doit rester celle de ton dépôt.
+2. Dans un dépôt déjà configuré, ne pas écraser `firebase-config.js`, `google-drive-config.js`, `firestore.rules` ni `storage.rules` : conserver les copies déjà présentes dans le dépôt. Les quatre fichiers de cette archive ont été comparés à la base V37 jointe, mais la configuration de production doit rester celle de ton dépôt.
 3. Garder `index.html` à la racine et publier via GitHub Pages en HTTPS. Aucun build npm, secret supplémentaire, plan Blaze ni nouveau scope n’est requis.
-4. Après le déploiement, recharger complètement le site. Le Service Worker V37 utilise `jacopo-os-v37-shell`. Les ressources principales utilisent `v=37.0`. Les modules hérités gardent leurs URLs versionnées V35, V36 et plus anciennes ; elles restent précachées par le nouveau shell.
+4. Après le déploiement, recharger complètement le site. Le Service Worker V38 utilise `jacopo-os-v38-shell`. Les ressources principales utilisent `v=38.0`. Les modules hérités gardent leurs URLs versionnées V35, V36 et V37 ; elles restent précachées par le nouveau shell.
 5. Tester avec de vrais comptes séparés la connexion Google, l’isolation Firestore et la sauvegarde Drive. Le contrôle local ne valide pas les paramètres de production OAuth/Firebase.
 
-### Tests V37 et auto-contrôle
+### Tests V38 et auto-contrôle
 
 Depuis la racine du projet, relancer :
 
@@ -50,30 +48,51 @@ node --test tests/*.test.mjs
 find . -type f \( -name '*.js' -o -name '*.mjs' \) -print0 | xargs -0 -n1 node --check
 ```
 
-Les tests V37 couvrent le tri hiérarchique à deux et trois niveaux, les directions indépendantes, les types automatiques/texte/nombre/date, les nombres français, les dates, les vides, les valeurs non reconnues, la stabilité, l’en-tête, les formules calculées et la translation après déplacement, les limites et la compatibilité des anciennes options mono-colonne V36. Les tests hérités V13–V36 restent exécutés.
+Les tests V38 couvrent les combinaisons ET/OU, les opérateurs texte, numériques et calendaires, les nombres français, les dates ISO et françaises, les cellules vides, les valeurs calculées via le getter du moteur, l’en-tête, les critères sans correspondance, l’absence de mutation de la matrice, les limites et la validation stricte. Les suites historiques V13–V37 restent exécutées. Le contrôle final de cette archive a réussi **592/592 tests**, `node --check` sur **65 fichiers JS/MJS**, l’analyse de **31 feuilles CSS** sans erreur, **147 imports relatifs** résolus et **154/154 ressources du Service Worker** servies en HTTP 200 sur serveur local.
 
 ### Portée réelle et limites connues
 
-Jacopo OS Portal reste une suite web personnelle et non une copie complète de macOS ou de Microsoft Office. Le Tableur reste un sous-ensemble des fonctionnalités Excel. Le tri V37 traite au maximum trois colonnes distinctes, sur les lignes utilisées de la feuille active ; il ne propose pas encore des règles de tri personnalisées, les plages de tri partielles, les tris par couleur, les listes de priorité personnalisées ou des critères calculés indépendants. Les formules déplacées dans la zone triée sont adaptées avec le mécanisme historique V36 ; les formules externes qui référencent directement les lignes réordonnées ne sont pas automatiquement réécrites. Les formats complexes stockés hors des styles/validations par cellule ne sont pas remappés comme de nouvelles règles de tri.
+Jacopo OS Portal reste une suite web personnelle et non une copie complète de macOS ou de Microsoft Office. Le Tableur reste un sous-ensemble des fonctionnalités Excel. Les filtres V38 masquent uniquement des lignes à l’affichage ; ils ne changent pas les données, les métadonnées ou les exports. Les critères ne sont pas persistés ni synchronisés entre appareils. Les jokers Excel, les sélecteurs de valeurs individuelles, les filtres par couleur et les combinaisons complexes de conditions imbriquées ne sont pas pris en charge.
 
-Le rendu interactif sous Safari/Chrome/Firefox, GPU et 60 FPS n’est pas certifié par les tests Node/HTTP. Aucun scénario OAuth/Firebase/Drive multi-comptes de production ni essai d’ouverture par Microsoft Excel/LibreOffice n’est revendiqué comme exécuté.
+Une tentative Chromium headless avec `--dump-dom` a expiré avant de produire un DOM ; aucun rendu visuel n’est donc certifié dans cet environnement. Les tests Node et HTTP ne certifient pas le rendu interactif, l’accessibilité à la souris, la fluidité GPU ni 60 FPS. OAuth Google, multi-comptes Firebase, isolation Firestore en production, transferts Drive réels et ouverture Excel/LibreOffice n’ont pas été testés sur des comptes/services de production. La publication GitHub Pages n’a pas été effectuée dans cette tâche.
 
-### Fichiers V37 ajoutés
+### Fichiers V38 ajoutés
 
 ```text
-assets/v37-workspace.js
-assets/v37-golden-gate.css
-tests/v37-workspace.test.mjs
-tests/v37-integration.test.mjs
-V37_CHECKLIST.md
-V37_FILE_MANIFEST.txt
+assets/v38-workspace.js
+assets/v38-golden-gate.css
+tests/v38-workspace.test.mjs
+tests/v38-integration.test.mjs
+V38_CHECKLIST.md
+V38_FILE_MANIFEST.txt
 ```
 
-### Fichiers V37 modifiés
+### Fichiers V38 modifiés (12)
 
-La liste exacte est consignée dans `V37_CHECKLIST.md` et `V37_FILE_MANIFEST.txt` ; aucun fichier de configuration/règles Firebase ou Google Drive n’est modifié.
+```text
+README.md
+THIRD_PARTY_NOTICES.md
+app.js
+index.html
+manifest.webmanifest
+privacy.html
+service-worker.js
+tests/v33-integration.test.mjs
+tests/v34-integration.test.mjs
+tests/v35-integration.test.mjs
+tests/v36-integration.test.mjs
+tests/v37-integration.test.mjs
+```
+
+Les six ajouts, les 171 fichiers inchangés et les empreintes des 188 fichiers hors manifeste sont détaillés dans `V38_FILE_MANIFEST.txt`. Les quatre fichiers Firebase/Drive/règles et les autres fonds/icônes ne sont pas modifiés.
 
 ---
+
+## Historique — V37.0
+
+La V37 a introduit le tri hiérarchique jusqu’à trois niveaux, avec ordre et type indépendants, stabilité, cellules vides en bas, préservation des lignes complètes, des styles/validations et translation des formules déplacées. Elle reste chargée comme module historique utilisé par la V38.
+
+Pour le détail de cette version, consulter `V37_CHECKLIST.md` et `V37_FILE_MANIFEST.txt`.
 
 ## Historique — V36.0
 
