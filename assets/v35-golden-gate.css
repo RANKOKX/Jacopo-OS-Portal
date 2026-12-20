@@ -1,0 +1,25 @@
+/* Jacopo OS Portal V35 — outils de plage, surfaces opaques et états accessibles. */
+.v35-sheet-tools{display:flex;align-items:center;gap:7px;flex-wrap:wrap;padding:7px 10px;border:1px solid var(--gg-separator,rgba(0,0,0,.14));border-radius:12px;background:var(--gg-content-bg,#fff);color:var(--gg-label,#172033);}
+.v35-sheet-tools button{min-height:30px;padding:5px 10px;border:1px solid var(--gg-separator,rgba(0,0,0,.16));border-radius:8px;background:var(--gg-control-bg,#f4f6fa);color:inherit;font:600 11px/1.2 system-ui,sans-serif;cursor:pointer;}
+.v35-sheet-tools button:hover{border-color:var(--gg-focus-ring,#0a84ff);}
+.v35-sheet-tools button:focus-visible,.v35-range-dialog button:focus-visible,.v35-range-dialog input:focus-visible{outline:2px solid var(--gg-focus-ring,#0a84ff);outline-offset:2px;}
+.v35-sheet-selection{margin-inline-start:auto;color:var(--gg-label-2,#596579);font-size:11px;font-variant-numeric:tabular-nums;}
+.v10-sheet-grid td.v35-range-cell{position:relative;outline:2px solid var(--gg-focus-ring,#0a84ff);outline-offset:-2px;background:color-mix(in srgb,var(--gg-focus-ring,#0a84ff) 12%,var(--gg-content-bg,#fff))!important;}
+.v35-range-backdrop{position:fixed;inset:0;z-index:10050;display:grid;place-items:center;padding:20px;background:rgba(8,14,28,.48);backdrop-filter:blur(8px);}
+.v35-range-dialog{width:min(480px,100%);padding:20px;border:1px solid var(--gg-separator,rgba(0,0,0,.16));border-radius:18px;background:var(--gg-content-bg,#fff);color:var(--gg-label,#172033);box-shadow:0 24px 80px rgba(0,0,0,.28);}
+.v35-range-dialog header{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px;}
+.v35-range-dialog h2{margin:0;font-size:17px;}
+.v35-range-dialog p{color:var(--gg-label-2,#596579);font-size:12px;line-height:1.55;}
+.v35-range-dialog label{display:grid;gap:6px;margin:12px 0;color:var(--gg-label-2,#596579);font-size:12px;font-weight:600;}
+.v35-range-dialog input{width:100%;min-height:38px;padding:8px 10px;border:1px solid var(--gg-separator,rgba(0,0,0,.18));border-radius:9px;background:var(--gg-control-bg,#f4f6fa);color:var(--gg-label,#172033);font:600 14px/1.2 ui-monospace,monospace;}
+.v35-range-dialog .v35-range-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px;}
+.v35-range-dialog button{min-height:36px;padding:7px 11px;border:1px solid var(--gg-separator,rgba(0,0,0,.18));border-radius:9px;background:var(--gg-control-bg,#f4f6fa);color:var(--gg-label,#172033);font:600 12px/1.2 system-ui,sans-serif;cursor:pointer;}
+.v35-range-dialog button.primary{background:var(--gg-accent,#0a84ff);border-color:var(--gg-accent,#0a84ff);color:white;}
+.v35-range-preview{min-height:34px;padding:8px 10px;border-radius:8px;background:var(--gg-content-bg,#fff);border:1px solid var(--gg-separator,rgba(0,0,0,.12));font:11px/1.45 ui-monospace,monospace;color:var(--gg-label-2,#596579);}
+.v35-range-close{width:30px;height:30px;padding:0!important;border-radius:50%!important;font-size:18px!important;}
+html.dark-ui .v35-sheet-tools,html.dark-ui .v35-range-dialog{background:#1c2638;color:#f1f5ff;border-color:#46536d;}
+html.dark-ui .v35-sheet-tools button,html.dark-ui .v35-range-dialog button,html.dark-ui .v35-range-dialog input,html.dark-ui .v35-range-preview{background:#27344a;color:#f1f5ff;border-color:#52617a;}
+html.dark-ui .v35-sheet-selection,html.dark-ui .v35-range-dialog p,html.dark-ui .v35-range-dialog label{color:#c0cada;}
+@media(max-width:760px){.v35-sheet-tools{align-items:stretch}.v35-sheet-tools button{flex:1}.v35-sheet-selection{width:100%;margin:2px 0 0}.v35-range-backdrop{padding:10px}}
+@media(forced-colors:active){.v35-sheet-tools,.v35-range-dialog,.v35-range-preview{border:1px solid CanvasText;background:Canvas;color:CanvasText}.v35-sheet-tools button,.v35-range-dialog button,.v35-range-dialog input{border:1px solid ButtonText;background:ButtonFace;color:ButtonText}.v10-sheet-grid td.v35-range-cell{outline:2px solid Highlight}}
+@media(prefers-reduced-motion:reduce){.v35-range-backdrop{backdrop-filter:none}.v35-sheet-tools *,.v35-range-dialog *{transition:none!important;animation:none!important}}
