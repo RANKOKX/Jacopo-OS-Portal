@@ -2,11 +2,11 @@ import {
   JACOPO_V31_FORMULA_GUIDE,
   evaluateJacopoFormulaV31,
   jacopoFormulaToExcelV31
-} from './v31-workspace.js?v=32.0';
-import { evaluateJacopoFormulaV30 } from './v30-workspace.js?v=32.0';
-import { evaluateJacopoFormulaV20 } from './v20-workspace.js?v=32.0';
-import { evaluateJacopoFormulaV19 } from './v19-workspace.js?v=32.0';
-import { evaluateJacopoFormulaV15 } from './v15-workspace.js?v=32.0';
+} from './v31-workspace.js?v=33.0';
+import { evaluateJacopoFormulaV30 } from './v30-workspace.js?v=33.0';
+import { evaluateJacopoFormulaV20 } from './v20-workspace.js?v=33.0';
+import { evaluateJacopoFormulaV19 } from './v19-workspace.js?v=33.0';
+import { evaluateJacopoFormulaV15 } from './v15-workspace.js?v=33.0';
 
 export const JACOPO_V32_VERSION = '32.0.0';
 export const JACOPO_V32_CACHE = 'jacopo-os-v32-shell';

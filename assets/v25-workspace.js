@@ -1,5 +1,5 @@
 /* Jacopo OS Portal V25 — calculs conditionnels à critères multiples du Tableur. */
-import { JACOPO_V24_FORMULA_GUIDE, V24_MAX_RANGE_CELLS, evaluateJacopoFormulaV24, jacopoFormulaToExcelV24 } from './v24-workspace.js?v=32.0';
+import { JACOPO_V24_FORMULA_GUIDE, V24_MAX_RANGE_CELLS, evaluateJacopoFormulaV24, jacopoFormulaToExcelV24 } from './v24-workspace.js?v=33.0';
 
 export const JACOPO_V25_VERSION = '25.0.0';
 export const JACOPO_V25_CACHE = 'jacopo-os-v25-shell';

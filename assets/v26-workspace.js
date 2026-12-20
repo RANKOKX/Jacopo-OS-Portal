@@ -4,14 +4,14 @@ import {
   V25_MAX_RANGE_CELLS,
   evaluateJacopoFormulaV25,
   jacopoFormulaToExcelV25
-} from './v25-workspace.js?v=32.0';
-import { jacopoFormulaToExcelV24 } from './v24-workspace.js?v=32.0';
-import { jacopoFormulaToExcelV23 } from './v23-workspace.js?v=32.0';
-import { jacopoFormulaToExcelV22 } from './v22-workspace.js?v=32.0';
-import { jacopoFormulaToExcelV21 } from './v21-workspace.js?v=32.0';
-import { jacopoFormulaToExcelV20 } from './v20-workspace.js?v=32.0';
-import { jacopoFormulaToExcelV19 } from './v19-workspace.js?v=32.0';
-import { jacopoFormulaToExcelV15 } from './v15-workspace.js?v=32.0';
+} from './v25-workspace.js?v=33.0';
+import { jacopoFormulaToExcelV24 } from './v24-workspace.js?v=33.0';
+import { jacopoFormulaToExcelV23 } from './v23-workspace.js?v=33.0';
+import { jacopoFormulaToExcelV22 } from './v22-workspace.js?v=33.0';
+import { jacopoFormulaToExcelV21 } from './v21-workspace.js?v=33.0';
+import { jacopoFormulaToExcelV20 } from './v20-workspace.js?v=33.0';
+import { jacopoFormulaToExcelV19 } from './v19-workspace.js?v=33.0';
+import { jacopoFormulaToExcelV15 } from './v15-workspace.js?v=33.0';
 
 export const JACOPO_V26_VERSION = '26.0.0';
 export const JACOPO_V26_CACHE = 'jacopo-os-v26-shell';

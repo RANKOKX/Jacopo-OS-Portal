@@ -1,5 +1,5 @@
 /* Jacopo OS Portal V23 — corrélation, covariance et régression linéaire du Tableur. */
-import { JACOPO_V22_FORMULA_GUIDE, V22_MAX_RANGE_CELLS, evaluateJacopoFormulaV22, jacopoFormulaToExcelV22 } from './v22-workspace.js?v=32.0';
+import { JACOPO_V22_FORMULA_GUIDE, V22_MAX_RANGE_CELLS, evaluateJacopoFormulaV22, jacopoFormulaToExcelV22 } from './v22-workspace.js?v=33.0';
 
 export const JACOPO_V23_VERSION = '23.0.0';
 export const JACOPO_V23_CACHE = 'jacopo-os-v23-shell';

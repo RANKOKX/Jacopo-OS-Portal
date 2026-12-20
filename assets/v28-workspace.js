@@ -3,7 +3,7 @@ import {
   JACOPO_V27_FORMULA_GUIDE,
   evaluateJacopoFormulaV27,
   jacopoFormulaToExcelV27
-} from './v27-workspace.js?v=32.0';
+} from './v27-workspace.js?v=33.0';
 
 export const JACOPO_V28_VERSION = '28.0.0';
 export const JACOPO_V28_CACHE = 'jacopo-os-v28-shell';
