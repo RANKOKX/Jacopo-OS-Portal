@@ -1,4 +1,4 @@
-# Notices des bibliothèques et services tiers — Jacopo OS Portal V23
+# Notices des bibliothèques et services tiers — Jacopo OS Portal V28
 
 La V23 n’ajoute aucune nouvelle bibliothèque, police, API distante, clé, service payant ou dépendance de calcul. Les fonctions V17–V19 (catalogue des applications, recherche globale, palette, diagnostic, fonctions de recherche du Tableur et raccourcis) sont du JavaScript/CSS original Jacopo OS. Les outils de calcul hérités des versions précédentes ne s'appuient ni sur `eval`, ni sur `Function`, ni sur un moteur de calcul tiers.
 
@@ -114,3 +114,11 @@ La V26 n’ajoute aucune bibliothèque tierce, police, CDN, API distante ou perm
 ## Jacopo OS Portal V27
 
 La V27 n’ajoute aucune bibliothèque tierce, police, CDN, API distante ou permission OAuth. `assets/v27-workspace.js` et `assets/v27-golden-gate.css` sont du code original du projet. Le moteur V27 s’appuie sur les modules Jacopo V15 à V26 déjà présents. Les fonctions `MAX.SI.ENS`, `MIN.SI.ENS`, `NBVAL` et `NB.VIDE` utilisent JavaScript natif ; les tests utilisent `node:test` et `node:assert/strict` intégrés à Node.js.
+
+
+## Changements V28
+
+- `assets/v28-workspace.js` et `tests/v28-workspace.test.mjs` sont du code original Jacopo OS. Ils utilisent les API ES natives, l’évaluateur V27 déjà présent et les modules Node intégrés `node:test` / `node:assert`.
+- La fonction `RECHERCHEX` / `XLOOKUP`, ses modes de recherche, sa résolution des dépendances de cellules et sa conversion XLSX sont implémentés localement. Aucune bibliothèque de recherche ou de calcul externe n’est ajoutée.
+- `assets/v28-golden-gate.css` est une feuille de style originale et ne charge aucune ressource distante.
+- Aucun nouveau CDN, paquet, service cloud, scope Drive, permission OAuth, police ou service payant n’est introduit.

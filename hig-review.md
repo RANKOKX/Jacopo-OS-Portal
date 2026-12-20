@@ -218,3 +218,14 @@ La V26 ajoute deux repères de catégorie dans le Guide formules : « Critères 
 - `prefers-reduced-motion` désactive les transitions du guide.
 - Les contenus de formule restent opaques et lisibles en clair/sombre.
 - Aucun asset distant ni nouvelle bibliothèque n’est requis.
+
+
+## Revue Golden Gate — V28
+
+- Le Guide formules ajoute la catégorie `Recherche moderne` pour `RECHERCHEX` / `XLOOKUP`.
+- La nouvelle feuille CSS limite ses styles aux libellés, lignes et états de focus du guide ; elle n'applique pas de translucidité aux cellules ou au contenu du Tableur.
+- Les couleurs s’appuient sur les tokens Golden Gate avec valeurs de repli ; `forced-colors` reçoit un style dédié et `prefers-reduced-motion` neutralise les transitions du guide.
+- Les contrôles restent lisibles en clair/sombre et la surface du document reste opaque.
+- Le shell utilise `jacopo-os-v28-shell` et les ressources actives `v=28.0`.
+- Aucun asset distant ni aucune bibliothèque supplémentaire n’est requis.
+- Cette revue porte sur le code et les styles. Elle ne constitue pas une certification visuelle dans Safari, Chrome ou Firefox.
