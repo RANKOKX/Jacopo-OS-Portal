@@ -94,13 +94,13 @@ test('fusion feuille métadonnées n’écrase pas les indices de cellules', () 
 });
 
 test('détection du séparateur ignore les séparateurs dans les champs cités', () => {
-  assert.equal(detectDelimitedTextV14('Nom;Note\r\n"A,B";ok', [',', ';']), ';');
-  assert.equal(detectDelimitedTextV14('Nom,Note\n"A;B",ok', [',', ';']), ',');
+  assert.equal(detectDelimitedTextV14('Nom;Note\r\u000A"A,B";ok', [',', ';']), ';');
+  assert.equal(detectDelimitedTextV14('Nom,Note\u000A"A;B",ok', [',', ';']), ',');
 });
 
 test('CSV lit guillemets, séparateurs, lignes multilignes, BOM et CRLF', () => {
-  const rows = parseDelimitedTextV14('\uFEFFnom;note\r\n"A; B";"ligne 1\r\nligne 2"\r\n"Il dit ""oui""";ok');
-  assert.deepEqual(rows, [['nom', 'note'], ['A; B', 'ligne 1\r\nligne 2'], ['Il dit "oui"', 'ok']]);
+  const rows = parseDelimitedTextV14('\uFEFFnom;note\r\u000A"A; B";"ligne 1\r\u000Aligne 2"\r\u000A"Il dit ""oui""";ok');
+  assert.deepEqual(rows, [['nom', 'note'], ['A; B', 'ligne 1\r\u000Aligne 2'], ['Il dit "oui"', 'ok']]);
 });
 
 test('CSV rejette les chaînes de guillemets incomplètes et les colonnes excessives', () => {
