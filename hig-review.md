@@ -209,3 +209,12 @@ Les résultats effectivement obtenus sont consignés dans `assets/checklist.md`.
 ## Revue Golden Gate — V26
 
 La V26 ajoute deux repères de catégorie dans le Guide formules : « Critères simples » et « Calcul matriciel ». Les styles sont limités aux libellés de catégorie et au focus clavier des lignes du guide ; ils ne changent pas la surface du document ni le contraste du contenu du Tableur. Les couleurs utilisent les jetons d’accent/succès avec des valeurs de repli. En mode `forced-colors`, les libellés héritent de `CanvasText` et le focus utilise `Highlight`. Les mouvements des lignes sont désactivés lorsque `prefers-reduced-motion: reduce` est actif. Le contrôle visuel complet reste un essai à faire dans les navigateurs de production.
+
+## Revue V27 — agrégats conditionnels et comptage
+
+- Le Guide formules ajoute les catégories `Agrégats conditionnels` et `Comptage`.
+- Les catégories sont distinctes sans ajouter de surface translucide au contenu du Tableur.
+- Les contrôles et les états de focus reprennent les tokens Golden Gate ; `forced-colors` reçoit un style dédié.
+- `prefers-reduced-motion` désactive les transitions du guide.
+- Les contenus de formule restent opaques et lisibles en clair/sombre.
+- Aucun asset distant ni nouvelle bibliothèque n’est requis.

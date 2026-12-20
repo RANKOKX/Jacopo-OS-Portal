@@ -109,3 +109,8 @@ La V24 n’ajoute aucune bibliothèque tierce. Les fonctions `GRANDE.VALEUR`, `P
 ## Jacopo OS Portal V26
 
 La V26 n’ajoute aucune bibliothèque tierce, police, CDN, API distante ou permission OAuth. `assets/v26-workspace.js` et `assets/v26-golden-gate.css` sont du code original du projet. Le module V26 s’appuie sur les modules Jacopo V15 à V25 déjà présents. Les bibliothèques du Tableur et des autres applications restent chargées à la demande par les mécanismes existants ; aucune bibliothèque n’est téléchargée à l’ouverture du bureau du seul fait de cette version.
+
+
+## Jacopo OS Portal V27
+
+La V27 n’ajoute aucune bibliothèque tierce, police, CDN, API distante ou permission OAuth. `assets/v27-workspace.js` et `assets/v27-golden-gate.css` sont du code original du projet. Le moteur V27 s’appuie sur les modules Jacopo V15 à V26 déjà présents. Les fonctions `MAX.SI.ENS`, `MIN.SI.ENS`, `NBVAL` et `NB.VIDE` utilisent JavaScript natif ; les tests utilisent `node:test` et `node:assert/strict` intégrés à Node.js.
