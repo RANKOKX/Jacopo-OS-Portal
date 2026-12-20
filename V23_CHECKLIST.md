@@ -1,133 +1,75 @@
-# Auto-contrôle — Jacopo OS Portal V23
+# Checklist de contrôle — Jacopo OS Portal V23
 
-**Version contrôlée :** 23.0.0  
-**Base de comparaison :** `jacopo-os-portal-v22-current.zip` fournie pour cette livraison  
-**Date :** 20 décembre 2026
+Version contrôlée : **23.0.0**  
+Base : archive V22 fournie dans cette conversation.  
+Périmètre : archive V23 extraite dans son intégralité, contrôles statiques, tests Node et serveur HTTP local.
 
-## Résultat global
+## Résultats automatisés
 
-| Contrôle | Résultat observé | Statut |
-|---|---:|---|
-| Tests Node de toutes les suites V13 à V23 | 163 réussis, 0 échec | PASS |
-| Syntaxe des fichiers JavaScript et MJS | 29 fichiers contrôlés par Node | PASS |
-| Analyse syntaxique des feuilles CSS | 16 feuilles, 0 erreur remontée par `tinycss2` | PASS |
-| Analyse HTML de `index.html` | 58 identifiants, aucun doublon | PASS |
-| Références locales `href` / `src` de `index.html` | 26 vérifiées, aucune cible manquante | PASS |
-| Imports de modules relatifs | 43 vérifiés, aucune cible manquante | PASS |
-| `manifest.webmanifest` | JSON valide, 3 icônes référencées | PASS |
-| Précache du Service Worker | 75 entrées, 75 ressources présentes | PASS |
-| Version du Service Worker | `jacopo-os-v23-shell` | PASS |
-| Paramètres de cache de l'entrée principale | références actives en `v=23.0`, aucune référence `v=22.0` dans les ressources `index.html` | PASS |
-| Déclarations de fonctions V23 | 13 déclarations, aucun nom déclaré deux fois | PASS |
-| Scopes OAuth Google Drive trouvés dans le JavaScript | uniquement `https://www.googleapis.com/auth/drive.file` | PASS |
+| Contrôle | Résultat |
+|---|---:|
+| Fichiers dans la livraison | 108 |
+| Fichiers V22 conservés | 103/103 |
+| Fichiers V22 inchangés | 95 |
+| Fichiers V22 modifiés | 8 |
+| Nouveaux fichiers V23 | 5 |
+| Fichiers JavaScript et MJS passés par `node --check` | 29 |
+| Feuilles CSS analysées | 16 |
+| Tests Node cumulés V13–V23 | 173 réussis, 0 échec, 0 ignoré |
+| Ressources du shell PWA | 81 déclarées et présentes |
+| Ressources testées sur le serveur HTTP local | 81 réponses HTTP 200 |
+| Empreintes du manifeste contrôlées | 107 |
+| Déclarations de fonctions scannées dans les JS/MJS | 490, sans doublon par fichier |
+| Fichiers protégés identiques à V22 | 4/4 |
 
-## Tests automatisés
+Les 173 tests se composent des **151 tests historiques V13 à V22** et des **22 tests V23**. Ils vérifient les fonctions précédentes ainsi que les nouvelles fonctions de régression et de corrélation, les erreurs, les cellules calculées, les formules imbriquées, les limites de plages, les cycles et la conversion des noms pour XLSX.
 
-Commande réellement exécutée depuis la racine du portail :
+Les 29 fichiers `.js` et `.mjs` ont chacun été contrôlés individuellement avec `node --check`. Les 16 feuilles CSS ont été analysées avec tinycss2. Les documents HTML, identifiants, références locales, imports ES, manifeste PWA et URL du shell Service Worker ont été contrôlés sur l'extraction finale.
 
-```bash
-node --test tests/*.test.mjs
-```
+Les URL historiques encore présentes dans le Service Worker sont uniquement les versions exactes demandées par les imports ES transitifs des modules V13–V22. Elles sont mises en cache en plus des ressources actives `v=23.0` afin de préserver le chargement hors ligne du graphe de modules.
 
-Résultat : **163 tests réussis, 0 échec, 0 test ignoré**. Le total inclut les régressions couvertes par les suites V13 à V22 et les 12 tests V23 qui vérifient notamment :
+## Vérification de préservation
 
-- la version explicite de la couche V23 ;
-- la validation des adresses A1 et des plages, avec limites ;
-- les CSV/TSV, séparateurs, guillemets, guillemets doublés, BOM, CRLF et retours multilignes cités ;
-- le rejet des guillemets malformés ;
-- les statistiques sur constantes numériques et le traitement séparé des formules ;
-- l'export CSV et la protection des cellules interprétables comme formules.
+Ces quatre fichiers ont été comparés par SHA-256 à l'archive V22 :
 
-## Contrôle de syntaxe JavaScript
+- `firebase-config.js` — identique ;
+- `google-drive-config.js` — identique ;
+- `firestore.rules` — identique ;
+- `storage.rules` — identique.
 
-Les 29 fichiers `.js` et `.mjs` ont été contrôlés individuellement avec Node :
+Les 103 fichiers V22 sont présents dans V23. Aucun fichier de base n'a été supprimé. Les cinq nouveaux fichiers sont les deux documents V23, le module de calcul, sa feuille CSS et sa suite de tests.
 
-```bash
-# Fichiers .js chargés comme modules ES
-node --input-type=module --check < fichier.js
+## Contrôles de sécurité et de version
 
-# Fichiers .mjs
-node --check fichier.mjs
-```
+- Aucun `eval()` ni `new Function()` dans le nouveau moteur V23.
+- Aucun nom de fonction déclaré deux fois dans chacun des 29 fichiers JS/MJS (490 déclarations scannées).
+- Aucun `\\n` littéral dans les trois nouveaux fichiers de code/style/test.
+- Le cache Service Worker est `jacopo-os-v23-shell`.
+- Les ressources principales de la page, de l'application et du manifeste utilisent `v=23.0`.
+- Aucune bibliothèque externe ou nouvelle permission OAuth n'est ajoutée.
+- Google Drive conserve le scope `drive.file` ; aucun service Blaze ni paiement n'est ajouté.
+- Le Dock est toujours forcé en bas par le code de compatibilité existant.
 
-Aucune erreur de syntaxe remontée.
+## Limites fonctionnelles V23
 
-Aucun des 29 fichiers `.js` et `.mjs` ne contient de séquence de texte littérale `\n`. Les échappements newline historiques ont été remplacés par leurs équivalents Unicode `\u000A` ; les deux cas où la sortie doit contenir les caractères antislash + `n` ont été conservés par construction explicite, sans séquence `\n` dans le code source. Les tests de non-régression ont été relancés après cette normalisation.
+La V23 ajoute huit fonctions de corrélation et de régression au Tableur : `CORREL`, `PEARSON`, `PENTE`, `ORDONNEE.ORIGINE`, `RSQ`, `COVARIANCE.P`, `COVARIANCE.S` et `PREVISION.LINEAIRE`.
 
-## Contrôles de structure et de ressources
+Les deux séries d'une fonction à deux plages doivent avoir le même nombre de cellules après aplatissement. Les valeurs sont appariées par position ; les paires contenant une cellule vide ou textuelle sont ignorées ; les erreurs de cellule sont propagées. Les calculs de corrélation et de régression demandent assez de paires numériques et une variation suffisante. Les plages sont rectangulaires et bornées à 250 000 cellules, dans la limite du classeur (10 000 lignes × 200 colonnes).
 
-- `index.html` : 58 attributs `id`, aucun doublon ; 26 références locales `src`/`href`, toutes résolues dans l'arborescence.
-- Modules : 43 imports relatifs relevés dans les JavaScript/MJS ; toutes les cibles existent.
-- CSS : 16 feuilles analysées ; aucune erreur de syntaxe détectée par `tinycss2`.
-- PWA : `manifest.webmanifest` analysé comme JSON valide ; les trois icônes déclarées sont présentes dans l'archive.
-- Service Worker : 75 chemins déclarés dans la liste de précache, tous présents dans le projet ; nouvelle version de cache `jacopo-os-v23-shell`.
-- Les références d'actifs d'`index.html` et les imports d'application contrôlés portent la version `v=23.0`.
+Ce moteur est un sous-ensemble Jacopo compatible avec les fonctions documentées, pas un remplacement complet d'Excel. Les références non contiguës, noms de plage, références inter-feuilles ou externes, tableaux dynamiques, macros et moteur complet de recalcul XLSX ne sont pas fournis. Le parcours d'export écrit les noms Excel correspondants ; l'ouverture et le recalcul par un logiciel tiers doivent encore être vérifiés.
 
-## Préservation exacte de la V22
+La V23 améliore le Tableur et son guide. Elle ne réécrit pas les moteurs métier des 20 autres applications, qui conservent leurs fonctions antérieures.
 
-Comparaison octet pour octet avec les fichiers présents dans l'archive V22 d'origine :
+## Tests prioritaires après publication
 
-| Fichier protégé | Résultat |
-|---|---|
-| `firebase-config.js` | Identique |
-| `google-drive-config.js` | Identique |
-| `firestore.rules` | Identique |
-| `storage.rules` | Identique |
-| `privacy.html` | Identique |
-| `THIRD_PARTY_NOTICES.md` | Identique |
-| `assets/wallpapers/CREDITS.md` | Identique |
+1. Publier sur GitHub Pages et vérifier une installation fraîche du Service Worker V23, puis un rechargement hors ligne du shell.
+2. Ouvrir le Tableur et essayer les huit fonctions avec des données connues, des cellules vides, des textes et une erreur.
+3. Exporter un classeur XLSX qui contient les huit fonctions ; l'ouvrir et le recalculer dans Excel et LibreOffice pour comparer les résultats.
+4. Tester la connexion Google réelle, les règles Firestore et l'isolation des données entre deux comptes distincts.
+5. Tester création, lecture et mise à jour des fichiers dans le Drive autorisé avec le scope `drive.file`.
+6. Parcourir les interfaces et raccourcis dans Safari, Chrome et Firefox, en modes clair/sombre et avec contraste forcé.
+7. Mesurer les performances sur les appareils cibles ; aucun objectif de 60 FPS n'est certifié par les tests Node.
 
-Aucun fichier de la V22 n'a été supprimé. Après ajout du présent rapport et du manifeste de fichiers, l'archive contient **108 fichiers** : 94 inchangés, 9 fichiers hérités modifiés et 5 nouveaux fichiers.
+## Ce qui n'a pas été certifié
 
-Les deux fichiers de configuration sont inclus dans le ZIP afin de fournir une archive complète. Au déploiement, conserver les versions personnalisées déjà présentes dans le dépôt, sans les écraser.
-
-## Liste des changements
-
-### Fichiers hérités modifiés
-
-```text
-README.md
-app.js
-assets/v12-document-formats.js
-assets/v14-workspace.js
-assets/v22-workspace.js
-index.html
-manifest.webmanifest
-service-worker.js
-tests/v14-workspace.test.mjs
-```
-
-### Fichiers ajoutés
-
-```text
-V23_CHECKLIST.md
-V23_FILE_MANIFEST.txt
-assets/v23-golden-gate.css
-assets/v23-workspace.js
-tests/v23-workspace.test.mjs
-```
-
-Le fichier `V23_FILE_MANIFEST.txt` contient la taille en octets et le SHA-256 de chaque fichier de l'archive, sauf le manifeste lui-même.
-
-## Vérifications manuelles encore nécessaires
-
-Les contrôles ci-dessus sont des tests automatisés Node et des vérifications statiques de fichiers. Ils ne constituent pas une validation complète en navigateur connecté. À effectuer après publication sur GitHub Pages :
-
-1. Connexion Google OAuth, déconnexion/reconnexion et test de deux utilisateurs distincts ; vérifier que les documents Firestore et les fichiers Drive restent séparés.
-2. Vérifier les règles déployées dans Firebase Console, le domaine autorisé, le consentement OAuth et le fonctionnement Drive avec le scope `drive.file`.
-3. Ouvrir un classeur réel : importer un CSV/TSV, analyser une plage, recopier des formules et vérifier les exports XLSX/CSV dans Excel ou LibreOffice.
-4. Ouvrir et exporter une présentation PPTX, un DOCX, un PDF et plusieurs images ; comparer les rendus dans des logiciels tiers.
-5. Tester l'export vidéo selon les codecs de l'appareil, la permission micro/caméra et le comportement de la timeline. Le CSV V23 n'est qu'un inventaire de clips.
-6. Tester le Service Worker et la mise à jour PWA après fermeture des anciens onglets, en ligne puis hors ligne.
-7. Vérifier l'affichage en clair/sombre, clavier seul, zoom, contraste, lecteurs d'écran et petit écran sur les navigateurs réellement ciblés.
-8. Confirmer que le Dock reste bas après ouverture des Réglages, des fenêtres et des préférences héritées, et que le mot de passe local existant fonctionne toujours.
-
-## Limites de certification
-
-- Une tentative de lancement headless Chromium avec `--dump-dom` a été interrompue au bout du délai maximal de l’environnement ; aucun résultat de rendu ou de démarrage navigateur n’est donc revendiqué. Aucun test Playwright/WebDriver ni test visuel réel dans Safari, Firefox ou mobile n’a été exécuté dans cette livraison.
-- Les connexions réelles Google/Firebase, les quotas, les règles distantes et les autorisations OAuth ne peuvent pas être certifiés par des tests locaux hors compte connecté.
-- L'analyse statistique des plages V23 ne recalcule pas les formules ; elle distingue les cellules-formules des constantes numériques.
-- Les exports PNG et rapports V23 portent sur la page, la toile, le document ou la vue actuellement rendus. Ils ne constituent pas des fonctions avancées d'édition de PDF/PSD/vidéo.
-- Les fonctions historiques de chaque application restent limitées par leurs moteurs, les API navigateur, les formats pris en charge et les bibliothèques conservées dans la V22.
-
-**Conclusion :** les tests automatisés, les contrôles syntaxiques et les vérifications statiques listés ici ont été exécutés et sont passés. La validation des parcours utilisateurs réels et des intégrations hébergées reste à effectuer après déploiement.
+Les tests automatisés et HTTP locaux ne prouvent pas le bon fonctionnement d'OAuth, des règles Firebase distantes, de Google Drive en production, d'Excel/LibreOffice, du rendu graphique dans chaque navigateur ni des performances. Ces essais nécessitent le site publié et des comptes/appareils réels. Le lancement Chromium headless tenté dans cet environnement n’a pas rendu le DOM avant le délai imposé ; la validation visuelle reste donc à faire. Aucun résultat de production n’est revendiqué ici.

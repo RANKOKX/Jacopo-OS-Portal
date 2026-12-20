@@ -1,6 +1,6 @@
-# Notices des bibliothèques et services tiers — Jacopo OS Portal V21
+# Notices des bibliothèques et services tiers — Jacopo OS Portal V23
 
-La V19 n’ajoute aucune nouvelle bibliothèque, police, API distante, clé, service payant ou dépendance de calcul. Les fonctions V17–V19 (catalogue des applications, recherche globale, palette, diagnostic, fonctions de recherche du Tableur et raccourcis) sont du JavaScript/CSS original Jacopo OS. Les outils de calcul hérités des versions précédentes ne s'appuient ni sur `eval`, ni sur `Function`, ni sur un moteur de calcul tiers.
+La V23 n’ajoute aucune nouvelle bibliothèque, police, API distante, clé, service payant ou dépendance de calcul. Les fonctions V17–V19 (catalogue des applications, recherche globale, palette, diagnostic, fonctions de recherche du Tableur et raccourcis) sont du JavaScript/CSS original Jacopo OS. Les outils de calcul hérités des versions précédentes ne s'appuient ni sur `eval`, ni sur `Function`, ni sur un moteur de calcul tiers.
 
 | Projet / service | Version utilisée | Licence / conditions | Source |
 |---|---:|---|---|
@@ -85,3 +85,11 @@ Les bibliothèques héritées restent chargées à la demande par les parcours a
 - `assets/v22-golden-gate.css` est une feuille de style originale pour la catégorie Statistiques du guide de formules, avec états clair/sombre et prise en compte de `forced-colors`.
 - La V22 n'ajoute aucune bibliothèque, police, API distante, clé, permission OAuth, dépendance de calcul ou service payant. Les calculs utilisent JavaScript natif et les tests utilisent `node:test` / `node:assert` intégrés à Node.js.
 - Les modules historiques V13 à V21 et leurs obligations de licence restent inchangés. Les nouveaux alias français sont convertis en fonctions anglaises lors de la construction XLSX.
+
+
+## Changements V23
+
+- `assets/v23-workspace.js` et `tests/v23-workspace.test.mjs` sont du code original Jacopo OS. Ils ajoutent CORREL/PEARSON, PENTE/SLOPE, ORDONNEE.ORIGINE/INTERCEPT, RSQ, COVARIANCE.P/S et PREVISION.LINEAIRE/FORECAST.LINEAR avec des calculs locaux bornés.
+- `assets/v23-golden-gate.css` est une feuille de style originale pour la catégorie Régression du guide de formules ; elle prend en compte les modes clair/sombre et `forced-colors`.
+- La V23 n’ajoute aucune bibliothèque, police, API distante, permission OAuth, dépendance de calcul ou service payant. Les fonctions utilisent les API JavaScript natives et les tests utilisent `node:test` / `node:assert` intégrés à Node.js.
+- Les modules historiques V13 à V22 et leurs obligations de licence restent inchangés. Les noms français V23 sont convertis vers les fonctions Excel correspondantes lors de la construction XLSX.

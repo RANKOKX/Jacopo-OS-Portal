@@ -1,10 +1,24 @@
-# Audit Golden Gate — Jacopo OS Portal V19
+# Audit Golden Gate — Jacopo OS Portal V23
 
-**Base comparée :** archive V18 fournie (`jacopo-os-portal-v18-current.zip`).  
-**Version livrée :** V19.0.0.  
+**Base comparée :** archive V22 fournie (`jacopo-os-portal-v22-current(1).zip`).  
+**Version livrée :** V23.0.0.  
 **Direction visuelle demandée :** macOS 27 Golden Gate / Liquid Glass. Cet audit compare des principes d'interface et de lisibilité ; il ne prétend pas reproduire le code, les composants ou les API Apple.
 
-## Synthèse de la V19
+## Revue V23
+
+La V23 ajoute une catégorie « Régression » au guide de formules. Le style distingue cette catégorie sans rendre translucides les cellules ou les surfaces du document. Le focus est indiqué par un contour visible et le badge possède une variante sombre ainsi qu'un traitement `forced-colors`. La feuille V23 est chargée après les feuilles historiques ; elle ne remplace ni les règles de disposition du bureau ni le Dock inférieur.
+
+| Surface | Observation dans le code V23 | Limite honnête |
+|---|---|---|
+| Guide de formules | Les huit entrées de corrélation/régression sont étiquetées « Régression » ; exemples insérables et équivalents Excel affichés. | Le contenu du guide n'est pas une validation des résultats par Microsoft Excel. |
+| Contrôles | Le badge de catégorie et le focus de ligne utilisent des repères CSS dédiés. | Pas de test perceptuel automatisé des contrastes sur tous les écrans. |
+| Clair/sombre | Couleurs de badge explicites pour `body.dark-ui` et `data-appearance="dark"`. | Les thèmes réellement actifs dépendent aussi des feuilles et préférences héritées. |
+| Contraste forcé | `@media (forced-colors: active)` rend la bordure et le texte compatibles avec les couleurs système. | Le comportement doit être parcouru dans un navigateur avec le mode de contraste forcé activé. |
+| Contenu / Liquid Glass | Le style V23 cible des repères du guide et ne donne pas de fond translucide aux cellules. | Audit de CSS source uniquement ; aucune capture visuelle complète n'a été validée. |
+| Dock | Les wrappers V23 conservent sa position inférieure historique. | La position doit être inspectée après publication et redimensionnement de fenêtre. |
+| PWA | Cache shell `jacopo-os-v23-shell`, feuilles et module V23 référencés avec `v=23.0` ; les URL anciennes requises par les imports transitifs sont aussi mises en cache. | Le test local vérifie les ressources et les réponses HTTP, pas une installation réelle sur chaque navigateur mobile. |
+
+## Revue historique V19
 
 La V19 prolonge le Tableur avec `RECHERCHEV`, `RECHERCHEH`, `INDEX` et `EQUIV`, vérifie leur conversion dans le vrai chemin XLSX multi-feuilles et ajoute des raccourcis uniquement aux commandes qui existent dans la fenêtre active. Les 21 applications et la pagination V18 sont conservées. Les contrôles de l’aide clavier peuvent employer un matériau translucide, tandis que les documents et tableaux demeurent opaques. Cette revue décrit le code livré et ses règles ; elle n'est pas une validation visuelle en navigateur.
 
@@ -159,4 +173,14 @@ Les résultats effectivement obtenus sont consignés dans `assets/checklist.md`.
 - Le guide existant est étendu au lieu d'être remplacé. La catégorie Statistiques dispose d'un repère visuel ; les cellules de travail restent opaques et les contrôles conservent le matériau Golden Gate.
 - Les fonctions peuvent être imbriquées dans les expressions et dans des cellules référencées. Les calculs restent dans un parseur borné ; aucun `eval`, `new Function` ou moteur distant n'est introduit.
 - La V22 actualise les ressources en `v=22.0`, le manifeste PWA et le cache `jacopo-os-v22-shell`. Le Dock reste fixé en bas.
+- Portée : ajout au moteur du Tableur uniquement ; les autres applications ne sont pas réécrites par cette version.
+
+
+## Revue V23 — corrélation et régression du Tableur
+
+- Le moteur V23 ajoute huit fonctions de corrélation/régression (`CORREL`, `PEARSON`, `PENTE`, `ORDONNEE.ORIGINE`, `RSQ`, `COVARIANCE.P`, `COVARIANCE.S`, `PREVISION.LINEAIRE`) et convertit les alias français vers les noms Excel à l’export XLSX.
+- Les calculs appairent les séries, ignorent les paires contenant une valeur vide ou textuelle, propagent les erreurs et rejettent les longueurs différentes. Les plages restent limitées à 250 000 cellules.
+- Le guide hérite des fonctions précédentes et marque la catégorie Régression avec un badge sobre ; le contenu et les cellules restent opaques, sans verre décoratif sur la zone de travail.
+- La feuille V23 respecte les modes clair/sombre et `forced-colors`. Aucun nouveau filtre de flou, animation obligatoire, CDN ou dépendance graphique n’est ajouté.
+- Les ressources passent à `v=23.0` et au cache `jacopo-os-v23-shell`. Le shell inclut également les URL à paramètres historiques dont les imports ES transitifs ont encore besoin hors ligne. Le Dock reste fixé en bas.
 - Portée : ajout au moteur du Tableur uniquement ; les autres applications ne sont pas réécrites par cette version.

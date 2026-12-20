@@ -13,6 +13,8 @@ const SHELL=[
  './assets/v21-workspace.js?v=23.0','./assets/v21-golden-gate.css?v=23.0',
  './assets/v22-workspace.js?v=23.0','./assets/v22-golden-gate.css?v=23.0',
  './assets/v23-workspace.js?v=23.0','./assets/v23-golden-gate.css?v=23.0',
+ './assets/v13-workspace.js?v=19.0','./assets/v14-workspace.js?v=19.0','./assets/v15-workspace.js?v=19.0','./assets/v17-workspace.js?v=19.0',
+ './assets/v20-workspace.js?v=21.0','./assets/v21-workspace.js?v=22.0',
  './app.js?v=23.0','./firebase-config.js?v=23.0','./google-drive-config.js?v=23.0',
  './assets/gg-wallpaper.js?v=23.0','./assets/gg-window-drag.js?v=23.0',
  './assets/icons/jacopo-mark.svg','./assets/icons/jacopo-pwa-192.png','./assets/icons/jacopo-pwa-512.png',
