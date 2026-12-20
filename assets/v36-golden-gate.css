@@ -1,0 +1,22 @@
+/* Jacopo OS Portal V36 — boîte de tri avancé, surfaces opaques et focus accessibles. */
+.v36-sort-backdrop{position:fixed;inset:0;z-index:10060;display:grid;place-items:center;padding:18px;background:rgba(8,14,28,.5);backdrop-filter:blur(9px);}
+.v36-sort-dialog{width:min(520px,100%);max-height:min(86vh,720px);overflow:auto;padding:21px;border:1px solid var(--gg-separator,rgba(0,0,0,.16));border-radius:19px;background:var(--gg-content-bg,#fff);color:var(--gg-label,#172033);box-shadow:0 24px 80px rgba(0,0,0,.3);}
+.v36-sort-dialog header{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:8px;}
+.v36-sort-dialog h2{margin:0;font-size:18px;}
+.v36-sort-dialog p{color:var(--gg-label-2,#596579);font-size:12px;line-height:1.55;}
+.v36-sort-dialog label{display:grid;gap:6px;margin:12px 0;color:var(--gg-label-2,#596579);font-size:12px;font-weight:650;}
+.v36-sort-dialog select{width:100%;min-height:39px;padding:8px 10px;border:1px solid var(--gg-separator,rgba(0,0,0,.18));border-radius:9px;background:var(--gg-control-bg,#f4f6fa);color:var(--gg-label,#172033);font:600 13px/1.2 system-ui,sans-serif;}
+.v36-sort-dialog input[type=checkbox]{accent-color:var(--gg-accent,#0a84ff);}
+.v36-sort-dialog .v36-sort-header-check{display:flex;align-items:center;gap:9px;font-weight:600;}
+.v36-sort-preview{min-height:40px;padding:10px 12px;border:1px solid var(--gg-separator,rgba(0,0,0,.12));border-radius:9px;background:var(--gg-content-bg,#fff);color:var(--gg-label-2,#596579);font-size:11px;line-height:1.5;}
+.v36-sort-actions{display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap;margin-top:17px;}
+.v36-sort-dialog button{min-height:36px;padding:7px 12px;border:1px solid var(--gg-separator,rgba(0,0,0,.18));border-radius:9px;background:var(--gg-control-bg,#f4f6fa);color:var(--gg-label,#172033);font:650 12px/1.2 system-ui,sans-serif;cursor:pointer;}
+.v36-sort-dialog button.primary{border-color:var(--gg-accent,#0a84ff);background:var(--gg-accent,#0a84ff);color:#fff;}
+.v36-sort-dialog button:focus-visible,.v36-sort-dialog select:focus-visible,.v36-sort-dialog input:focus-visible{outline:2px solid var(--gg-focus-ring,#0a84ff);outline-offset:2px;}
+.v36-sort-close{width:31px;height:31px;padding:0!important;border-radius:50%!important;font-size:18px!important;}
+html.dark-ui .v36-sort-dialog{border-color:#46536d;background:#1c2638;color:#f1f5ff;}
+html.dark-ui .v36-sort-dialog select,html.dark-ui .v36-sort-dialog button:not(.primary),html.dark-ui .v36-sort-preview{border-color:#52617a;background:#27344a;color:#f1f5ff;}
+html.dark-ui .v36-sort-dialog p,html.dark-ui .v36-sort-dialog label,html.dark-ui .v36-sort-preview{color:#c0cada;}
+@media(max-width:600px){.v36-sort-backdrop{padding:9px}.v36-sort-dialog{padding:16px;border-radius:15px}.v36-sort-actions button{flex:1}}
+@media(forced-colors:active){.v36-sort-dialog,.v36-sort-preview{border:1px solid CanvasText;background:Canvas;color:CanvasText}.v36-sort-dialog select,.v36-sort-dialog button{border:1px solid ButtonText;background:ButtonFace;color:ButtonText}.v36-sort-dialog button.primary{background:Highlight;color:HighlightText}}
+@media(prefers-reduced-motion:reduce){.v36-sort-backdrop{backdrop-filter:none}.v36-sort-dialog *{transition:none!important;animation:none!important}}
