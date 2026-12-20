@@ -1,62 +1,99 @@
-# Jacopo OS Portal V24 — rapport d’auto-contrôle
+# Checklist de contrôle — Jacopo OS Portal V24
 
-**Version :** 24.0.0  
-**Base :** `jacopo-os-portal-v23-current.zip` (V23 publiée)  
-**Cible :** site statique GitHub Pages, sans service serveur obligatoire.
+Version contrôlée : **24.0.0**  
+Base : archive V23 fournie dans cette conversation.  
+Périmètre : extraction complète de la V24 finale, contrôles statiques, tests Node et serveur HTTP local.
 
-## Contrôles automatisés exécutés
+## Résultats automatisés
 
-| Contrôle | Résultat | Détail |
-|---|---:|---|
-| Tests Node historiques et V24 | RÉUSSI | `node --test tests/*.test.mjs` : 180 tests, 180 réussis, 0 échec. |
-| Syntaxe JavaScript | RÉUSSI | `node --check` sur les 31 fichiers `.js` et `.mjs` du projet. |
-| Graphe des imports ES modules | RÉUSSI | 16 fichiers de modules parcourus ; chaque import relatif résout vers un fichier existant. |
-| Références locales de `index.html` | RÉUSSI | Les références locales `src`/`href` analysées pointent vers des fichiers présents. |
-| Pré-cache PWA | RÉUSSI | 83 entrées déclarées dans `SHELL`, toutes associées à des fichiers présents. |
-| Manifeste PWA | RÉUSSI | `manifest.webmanifest` se parse comme JSON valide. |
-| Serveur HTTP statique local | RÉUSSI | Réponses HTTP 200 vérifiées pour `index.html`, `privacy.html`, `service-worker.js`, les deux nouveaux assets V24, `app.js` et les deux fichiers de configuration. |
-| Fichiers protégés | RÉUSSI | SHA-256 inchangés pour `firebase-config.js`, `google-drive-config.js`, `firestore.rules`, `storage.rules` et `privacy.html`, comparés à l’archive source. |
-| Ressources versionnées | RÉUSSI | Ressources actives et shell PWA alignés sur `v=24.0` et `jacopo-os-v24-shell`. |
-| Chaîne d’amorçage | RÉUSSI AU NIVEAU STATIQUE | Le module V24 est séparé du module principal ; il est entouré d’un garde-fou et ne remplace pas le noyau de démarrage. Les imports et chemins statiques sont présents. |
+| Contrôle | Résultat |
+|---|---:|
+| Fichiers dans la livraison | 113 |
+| Fichiers V23 conservés | 108/108 |
+| Fichiers V23 inchangés | 100 |
+| Fichiers V23 modifiés | 8 |
+| Nouveaux fichiers V24 | 5 |
+| Fichiers JavaScript/MJS passés par `node --check` | 31/31 |
+| Feuilles CSS analysées avec tinycss2 | 17/17, 0 erreur |
+| Tests Node cumulés V13–V24 | 197 réussis, 0 échec, 0 ignoré |
+| Ressources du shell PWA | 83 déclarées et présentes |
+| Ressources testées sur le serveur HTTP local | 83 réponses HTTP 200 |
+| Identifiants dans `index.html` | 58, aucun doublon |
+| Références locales de `index.html` | 28, aucune cible manquante |
+| Imports JavaScript/MJS statiques | aucune cible manquante |
+| Déclarations de fonctions nommées | aucun doublon détecté dans un même fichier |
+| Empreintes du manifeste contrôlées | 112 |
+| Fichiers protégés identiques à V23 | 4/4 |
+| Intégrité ZIP | 113 entrées, aucune erreur CRC |
 
-## Vérifications de conservation
+Les 197 tests se composent des **173 tests historiques V13 à V23** et des **24 tests V24**. Les nouveaux tests couvrent les cinq fonctions de classement, les erreurs, les cellules vides et textuelles, les ex æquo, les ordres croissant/décroissant, les références de cellules calculées, les cycles, les limites et les conversions XLSX.
 
-- Aucune modification du contenu des fichiers `firebase-config.js` ou `google-drive-config.js`.
-- Règles Firestore/Storage et `privacy.html` conservées byte à byte.
-- Aucune modification des fonds d’écran, crédits, icônes historiques, PWA existante, modules historiques, registre d’applications, Shop, Pack ou widgets.
-- Aucun scope OAuth ajouté : Google Drive reste limité à `https://www.googleapis.com/auth/drive.file`.
-- Les chemins Firestore existants restent limités à `users/{uid}` et aux sous-collections de l’utilisateur connecté.
-- `privacy.html` est conservé octet pour octet ; ses références CSS héritées sont laissées telles quelles. Le Service Worker V24 utilise `ignoreSearch` pour retrouver les ressources de même chemin dans le cache versionné.
-- Aucun service payant, compte Blaze, paiement, CDN ou paquet externe supplémentaire n’a été introduit.
-- Le Dock est maintenu au bas de l’écran par le code de finition V24 ; aucune commande de déplacement n’est ajoutée.
-- Les trois nouveaux fichiers V24 ne contiennent pas de séquence source littérale `\\n` susceptible d’être affichée comme texte.
+Les 31 fichiers `.js` et `.mjs` ont chacun été contrôlés individuellement avec `node --check`. Les 17 feuilles CSS ont été analysées avec tinycss2. Les documents HTML, identifiants, références locales, imports ES, manifeste PWA et URL du shell Service Worker ont été contrôlés sur l'extraction finale.
 
-## Fonctions V24 vérifiées dans le code et les tests
+Les 83 URL du shell Service Worker ont été demandées depuis un serveur statique local ; chacune a répondu HTTP 200. Les URL historiques requises par les imports ES transitifs sont incluses avec leurs paramètres de requête exacts.
 
-- Centre de commandes lié à la fenêtre active, recherche tolérante aux accents, navigation clavier et commandes exécutant les contrôles réellement présents.
-- Raccourcis Mac/Windows ; les raccourcis ne déclenchent une action d’application que si le bouton correspondant existe. La propagation de `⌘/Ctrl K` est arrêtée pour éviter l’ouverture simultanée de l’ancienne recherche globale.
-- Exports Markdown/TXT et copie locale des Notes.
-- Diaporama Photos avec précédent/suivant, lecture/pause, compteur et fermeture par Échap.
-- Guides de capacités et limites intégrés aux 21 applications ; synonymes (Excel, PowerPoint, etc.) exploités dans la recherche des commandes.
-- Nouveaux contrôles et panneaux V24 à fond opaque en clair/sombre ; effet translucide limité au voile d’arrière-plan ; focus visible, réduction des animations et fallback `forced-colors`.
+## Fichiers ajoutés et modifiés
 
-## Contrôle visuel non réalisé
+**Ajoutés :**
+```text
+V24_CHECKLIST.md
+V24_FILE_MANIFEST.txt
+assets/v24-golden-gate.css
+assets/v24-workspace.js
+tests/v24-workspace.test.mjs
+```
 
-**Le test interactif Chromium n’a pas pu être mené à bien dans l’environnement de construction.** Le binaire Chromium présent s’est bloqué au démarrage en mode headless, y compris avec une page HTML minimale, avant le rendu de l’application. Le contrôle visuel des fenêtres, l’enchaînement réel des clics, les dialogues OAuth et les interactions tactiles ne sont donc pas déclarés réussis. Les contrôles HTTP et syntaxiques ne remplacent pas un test de navigateur.
+**Modifiés :**
+```text
+README.md
+THIRD_PARTY_NOTICES.md
+app.js
+hig-review.md
+index.html
+manifest.webmanifest
+privacy.html
+service-worker.js
+```
+
+Les 108 fichiers V23 sont présents ; aucun n'a été supprimé. Les quatre fichiers Firebase/Drive et règles ont été comparés par SHA-256 à l'archive V23 :
+
+- `firebase-config.js` — identique ;
+- `google-drive-config.js` — identique ;
+- `firestore.rules` — identique ;
+- `storage.rules` — identique.
+
+## Contrôles de sécurité et de version
+
+- Aucun `eval()` ni `new Function()` dans le nouveau moteur V24.
+- Aucun nom de fonction déclaré deux fois par fichier dans les scripts JS/MJS.
+- Aucun `\\n` littéral dans les trois nouveaux fichiers de code/style/test.
+- Le cache Service Worker est `jacopo-os-v24-shell`.
+- Les ressources principales de la page, de l'application et du manifeste utilisent `v=24.0`.
+- Le module V24 importe la V23 avec le paramètre exact `v=24.0` ; les dépendances historiques nécessaires aux modules V23 à V13 sont préservées dans le shell.
+- Aucune bibliothèque externe ou nouvelle permission OAuth n'est ajoutée.
+- Google Drive conserve le scope `drive.file` ; aucun service Blaze ni paiement n'est ajouté.
+- Le Dock est toujours forcé en bas par le wrapper de compatibilité existant et réappliqué par le wrapper V24.
+
+## Limites fonctionnelles V24
+
+La V24 ajoute cinq fonctions au Tableur : `GRANDE.VALEUR`, `PETITE.VALEUR`, `RANG.EQ`, `RANG.MOYEN` et `MOYENNE.REDUITE`.
+
+Les plages acceptées sont rectangulaires et limitées à 250 000 cellules, dans la limite du classeur (10 000 lignes × 200 colonnes). Les cellules vides et textuelles rencontrées dans les plages sont ignorées ; les erreurs de cellules sont propagées. `GRANDE.VALEUR` et `PETITE.VALEUR` exigent un rang entier valide. `RANG.EQ` classe par ordre décroissant par défaut ; tout ordre non nul inverse le classement. `RANG.MOYEN` moyenne les positions occupées par les ex æquo. `MOYENNE.REDUITE` accepte un pourcentage entre 0 et 1 et supprime symétriquement le nombre de points arrondi vers le bas au nombre pair le plus proche.
+
+Ce moteur est un sous-ensemble Jacopo compatible avec les fonctions documentées, pas un remplacement complet d'Excel. Les références non contiguës, noms de plage, références inter-feuilles ou externes, tableaux dynamiques, macros et moteur complet de recalcul XLSX ne sont pas fournis. Le parcours d'export écrit les noms Excel correspondants ; l'ouverture et le recalcul par un logiciel tiers doivent encore être vérifiés.
+
+La V24 améliore le Tableur et son guide. Elle ne réécrit pas les moteurs métier des 20 autres applications, qui conservent leurs fonctions antérieures.
 
 ## Tests prioritaires après publication
 
-1. Ouvrir le site dans une fenêtre privée, vérifier l’écran de démarrage, la connexion Google et l’absence d’erreur dans la console.
-2. Tester deux comptes Google distincts : vérifier que les préférences, notes et documents Firestore restent séparés sous `users/{uid}`.
-3. Connecter Drive pour chaque compte, confirmer le compte sélectionné et vérifier création, import, lecture et export de fichiers dans le Drive personnel avec `drive.file` uniquement.
-4. Ouvrir les 21 applications, installer/désinstaller via le Shop, lancer le Pack et tester les widgets ; vérifier l’ouverture, la fermeture, le redimensionnement et le Dock toujours en bas.
-5. Dans chaque application, vérifier les actions proposées par la palette. Tester `⌘/Ctrl K`, `⌘/Ctrl S`, `⇧⌘/Ctrl E`, annuler/rétablir et présentation seulement lorsque disponibles.
-6. Dans Notes, exporter un `.md`, un `.txt` et copier le texte. Dans Photos, lancer un diaporama, naviguer au clavier et le fermer par Échap.
-7. Ouvrir Tableur, Présentation, Texte et PDF ; créer un petit fichier, enregistrer, exporter et rouvrir le fichier exporté dans un logiciel compatible.
-8. Vérifier thèmes clair/sombre, contraste, zoom, petite largeur mobile, clavier seul et préférence de réduction des animations.
-9. Installer la PWA, recharger après publication V24, puis vérifier un démarrage hors ligne et une mise à jour de cache depuis V23.
-10. Vérifier les règles et le comportement de la corbeille avant toute opération de suppression ; aucune fonction de nettoyage système réel n’est annoncée.
+1. Publier sur GitHub Pages et vérifier une installation fraîche du Service Worker V24, puis un rechargement hors ligne du shell.
+2. Ouvrir le Tableur et essayer les cinq fonctions avec des données connues, des cellules vides, des textes et une erreur.
+3. Exporter un classeur XLSX qui contient les cinq fonctions ; l'ouvrir et le recalculer dans Excel et LibreOffice pour comparer les résultats.
+4. Tester la connexion Google réelle, les règles Firestore et l'isolation des données entre deux comptes distincts.
+5. Tester création, lecture et mise à jour des fichiers dans le Drive autorisé avec le scope `drive.file`.
+6. Parcourir les interfaces et raccourcis dans Safari, Chrome et Firefox, en modes clair/sombre et avec contraste forcé.
+7. Mesurer les performances sur les appareils cibles ; aucun objectif de 60 FPS n'est certifié par les tests Node.
 
-## Limites fonctionnelles conservées
+## Ce qui n'a pas été certifié
 
-Jacopo OS Portal reste une application web statique : ce n’est ni macOS, ni une suite Office complète. Les moteurs XLSX/PPTX/DOCX/PDF ne couvrent pas toutes les fonctionnalités des logiciels de référence. Les codecs vidéo, les bibliothèques chargées à la demande, le navigateur intégré et les services externes restent soumis au navigateur, à l’appareil, au réseau et à leurs propres conditions. La traduction et la météo peuvent transmettre des requêtes à des services externes. Le diaporama ne montre que les photos déjà présentes et chargées dans la session. Le portefeuille est informatif et n’effectue aucun paiement. Les parcours cloud multi-utilisateur doivent être validés en production avec les projets Firebase et Google réels.
+Les tests automatisés et HTTP locaux ne prouvent pas le bon fonctionnement d'OAuth, des règles Firebase distantes, de Google Drive en production, d'Excel/LibreOffice, du rendu graphique dans chaque navigateur ni des performances. Ces essais nécessitent le site publié et des comptes/appareils réels. Une tentative Chromium headless sur le serveur local a dépassé le délai imposé sans produire de DOM exploitable ; aucune validation graphique complète n'est revendiquée. Aucun résultat de production n'est revendiqué ici.

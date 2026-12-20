@@ -11,7 +11,7 @@ const SHELL=[
  './assets/v19-workspace.js?v=24.0','./assets/v19-golden-gate.css?v=24.0',
  './assets/v20-workspace.js?v=24.0','./assets/v20-golden-gate.css?v=24.0',
  './assets/v21-workspace.js?v=24.0','./assets/v21-golden-gate.css?v=24.0',
- './assets/v22-workspace.js?v=24.0','./assets/v22-golden-gate.css?v=24.0',
+ './assets/v22-workspace.js?v=23.0','./assets/v22-golden-gate.css?v=24.0',
  './assets/v23-workspace.js?v=24.0','./assets/v23-golden-gate.css?v=24.0',
  './assets/v24-workspace.js?v=24.0','./assets/v24-golden-gate.css?v=24.0',
  './assets/v13-workspace.js?v=19.0','./assets/v14-workspace.js?v=19.0','./assets/v15-workspace.js?v=19.0','./assets/v17-workspace.js?v=19.0',

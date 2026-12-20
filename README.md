@@ -2,86 +2,59 @@
 
 **Version livrée :** 24.0.0  
 **Langue :** français  
-**Hébergement visé :** GitHub Pages (site statique HTTPS)  
+**Hébergement :** GitHub Pages (site statique HTTPS)  
 **Dépôt :** `RANKOKX/Jacopo-OS-Portal`  
 **URL :** <https://rankokx.github.io/Jacopo-OS-Portal/>
 
-Jacopo OS Portal est un bureau web personnel inspiré de macOS. Il fonctionne dans un navigateur et reste soumis à ses API, permissions, quotas, codecs et limites de sécurité ; il ne remplace pas macOS.
-
+Jacopo OS Portal est un bureau web personnel inspiré de macOS. Il fonctionne dans un navigateur et reste soumis aux API, permissions, quotas, codecs et limites de sécurité de celui-ci ; il ne remplace pas macOS.
 
 ## Nouveautés V24
 
-La V24 ajoute une couche de productivité commune aux applications déjà présentes, sans remplacer leurs données, leurs moteurs historiques ni leurs formats.
+La V24 prolonge le moteur sécurisé du Tableur avec cinq fonctions de classement et de sélection. Elles sont intégrées à l’évaluation des formules, aux cellules calculées, au Guide formules et à la conversion des noms français vers les fonctions Excel lors de l’export XLSX.
 
-### Centre de commandes contextuel
+### Tableur : cinq fonctions de classement et de sélection
 
-- Ouvrez-le avec **⌘ K** sur Mac ou **Ctrl K** sur Windows/Linux, ou avec le nouveau bouton de commande dans la barre de titre de chaque fenêtre.
-- Il indexe les commandes réellement présentes dans l’application ouverte : boutons actifs, actions d’export, outils de création, navigation et commandes de fenêtre. Une commande déclenche le bouton existant ; aucune fonction fictive n’est annoncée.
-- Recherche multi-termes tolérante aux accents, navigation au clavier avec les flèches et validation avec Entrée. Échap ferme la palette.
-- La fiche « À propos » de chaque application résume ses capacités et ses limites vérifiées.
+| Fonction Jacopo | Équivalent Excel | Syntaxe | Rôle |
+|---|---|---|---|
+| `GRANDE.VALEUR` | `LARGE` | `=GRANDE.VALEUR(matrice;k)` | k-ième plus grande valeur numérique |
+| `PETITE.VALEUR` | `SMALL` | `=PETITE.VALEUR(matrice;k)` | k-ième plus petite valeur numérique |
+| `RANG.EQ` | `RANK.EQ` | `=RANG.EQ(nombre;référence;[ordre])` | Rang avec rang identique pour les ex æquo |
+| `RANG.MOYEN` | `RANK.AVG` | `=RANG.MOYEN(nombre;référence;[ordre])` | Rang moyen en cas d’ex æquo |
+| `MOYENNE.REDUITE` | `TRIMMEAN` | `=MOYENNE.REDUITE(matrice;pourcentage)` | Moyenne après exclusion symétrique des extrêmes |
 
-### Raccourcis et actions transversales
+Exemples (valeurs en A1:A6) :
+```excel
+=GRANDE.VALEUR(A1:A6;2)
+=PETITE.VALEUR(A1:A6;2)
+=RANG.EQ(A1;A1:A6;0)
+=RANG.MOYEN(A1;A1:A6;0)
+=MOYENNE.REDUITE(A1:A6;0.2)
+```
 
-| Raccourci | Action |
-|---|---|
-| `⌘/Ctrl K` | Ouvrir le centre de commandes |
-| `⌘/Ctrl S` | Enregistrer, si l’application expose un vrai bouton d’enregistrement |
-| `⇧⌘/Ctrl E` | Lancer l’export disponible |
-| `⌘/Ctrl Z` | Annuler, si un outil le propose |
-| `⇧⌘/Ctrl Z` ou `Ctrl Y` | Rétablir, si un outil le propose |
-| `⌘/Ctrl P` | Imprimer ou générer l’aperçu PDF si disponible |
-| `F5` ou `⇧⌘/Ctrl Entrée` | Présenter, uniquement si l’application propose ce mode |
-| `Espace` dans Musique | Lecture / pause, hors champ de saisie |
+- `GRANDE.VALEUR` et `PETITE.VALEUR` exigent un rang `k` entier compris entre 1 et le nombre de valeurs numériques de la plage.
+- `RANG.EQ` classe par ordre décroissant par défaut (`ordre=0`). Toute valeur d’ordre non nulle demande un classement croissant. Les ex æquo reçoivent le rang de leur première position.
+- `RANG.MOYEN` renvoie la moyenne des positions occupées par les valeurs identiques.
+- `MOYENNE.REDUITE` exige un pourcentage compris entre 0 et 1. Le nombre de points retirés est arrondi vers le bas au nombre pair le plus proche, puis retiré de façon symétrique des deux extrémités, conformément au comportement `TRIMMEAN`.
+- Dans les plages, les cellules vides et textes sont ignorés ; les erreurs de cellules sont propagées. Les arguments scalaires non numériques produisent une erreur de valeur.
+- Les plages sont rectangulaires et limitées à 250 000 cellules dans les limites du classeur (10 000 lignes × 200 colonnes). Les références non contiguës, noms de plage et références inter-feuilles ne sont pas ajoutés.
 
-Les raccourcis d’action ne sont interceptés que lorsqu’un contrôle correspondant existe dans la fenêtre active. Les commandes d’enregistrement, export, annulation et présentation restent donc dépendantes des possibilités de l’application.
+Le calcul est effectué localement en JavaScript dans le navigateur. Les formules ne sont jamais évaluées avec `eval()` ou `new Function()`.
 
-### Notes et Photos
+### Guide formules et export XLSX
 
-- **Notes** : trois actions locales ajoutées à l’éditeur ouvert — export Markdown `.md`, export texte `.txt` et copie dans le presse-papiers. La synchronisation du contenu demeure celle de la V23 via l’espace utilisateur ; les exports locaux ne changent pas les originaux.
-- **Photos** : diaporama plein écran des images déjà chargées dans la photothèque, avec précédent/suivant, lecture automatique, compteur et fermeture par Échap. Les sources photo restent celles de l’espace Drive courant.
-- Les autres logiciels conservent leurs actions natives, désormais accessibles depuis le centre de commandes : Tableur, Présentation, Texte, PDF, Studio Photo, Dessin, Vidéo, Traducteur, Finder, Navigateur, Musique, Calendrier, Rappels, Météo, Horloge, Calculatrice, Portefeuille, Shop et Réglages.
-
-### Panorama des 21 applications
-
-Cette table décrit les fonctions présentes dans la base V23 conservée et les ajouts V24 explicitement identifiés. Elle ne prétend pas ajouter des fonctions métier qui ne figurent pas dans le code livré.
-
-| Application | Fonctions disponibles et sorties réelles | Limite principale |
-|---|---|---|
-| Tableur | Classeur multi-feuilles, formules Jacopo, tri, filtres, styles, validations, règles conditionnelles, graphiques et exports XLSX/CSV. | Sous-ensemble de fonctions et références Excel ; pas de parité complète. |
-| Présentation | Diapositives, notes, visuels, transitions, mode présentation et exports PPTX/PDF. | Certaines mises en page et animations PowerPoint avancées ne sont pas reproduites. |
-| Texte | Éditeur de documents formatés, avec exports bureautiques DOCX/PDF selon les bibliothèques chargées. | La fidélité de mise en page DOCX dépend des fonctions prises en charge. |
-| PDF | Lecture PDF, annotations et export d’une copie PDF. | Pas de signatures certifiées ni de prise en charge complète des formulaires avancés. |
-| Studio Photo | Retouche raster, ajustements, texte, formes, historique, export PNG/JPEG. | Pas de flux RAW ou d’édition non destructive complète. |
-| Dessin | Toile raster, pinceau, gomme, formes, texte, annulation et export PNG. | Pas de calques vectoriels ni de format natif vectoriel. |
-| Vidéo | Timeline web, pistes, médias, réglages, sous-titres et export selon les codecs du navigateur. | Formats, codecs et performances dépendent de l’appareil et du navigateur. |
-| Traducteur | Traduction en ligne via MyMemory. | Le texte est transmis à un service externe ; éviter les contenus sensibles. |
-| Finder | Import, dossiers, recherche, tri, favoris et accès au Drive personnel. | Opérations soumises aux permissions du navigateur et de Drive. |
-| Navigateur | Onglets, historique et favoris dans une vue intégrée. | Certains sites interdisent l’intégration et doivent s’ouvrir à l’extérieur. |
-| Notes | Notes synchronisées dans l’espace utilisateur ; export Markdown/TXT et copie locale ajoutés en V24. | Les exports sont des copies locales ; la synchronisation cloud dépend de Firebase. |
-| Photos | Photothèque de l’utilisateur, aperçu et diaporama V24 des images déjà chargées. | Le diaporama ne récupère pas des images non chargées dans la session. |
-| Musique | Lecture de fichiers audio importés, file de lecture, aléatoire, répétition et volume. | Formats pris en charge selon le navigateur ; aucun service de streaming inclus. |
-| Calendrier | Calendrier personnel et export des événements au format ICS. | Pas de synchronisation automatique avec des calendriers tiers annoncée. |
-| Rappels | Listes de tâches personnelles, suivi d’état et export CSV. | Pas de notification système garantie quand le site est fermé. |
-| Météo | Données et prévisions par un service public externe. | Dépend du réseau, du service et de la localisation fournie. |
-| Horloge | Heure locale, chronomètre et minuteur dans le navigateur. | Les minuteurs dépendent du fonctionnement de l’onglet et de l’appareil. |
-| Calculatrice | Calculatrice et fonctions mathématiques exécutées localement. | Pas un environnement de calcul symbolique complet. |
-| Portefeuille | Cartes et passes informatifs personnels. | Aucun paiement, compte bancaire ou portefeuille financier sécurisé. |
-| Shop | Catalogue, installation et désinstallation d’applications par utilisateur. | Aucun achat ou contenu payant. |
-| Réglages | Préférences, apparence, accessibilité, confidentialité et état de synchronisation. | Les options cloud nécessitent les services réels correctement configurés. |
-
+Le bouton **Guide formules** conserve les catalogues V13–V23 et ajoute la catégorie **Classement** avec syntaxe, description, équivalent Excel et exemple insérable. Les conversions d’export sont : `GRANDE.VALEUR` → `LARGE`, `PETITE.VALEUR` → `SMALL`, `RANG.EQ` → `RANK.EQ`, `RANG.MOYEN` → `RANK.AVG` et `MOYENNE.REDUITE` → `TRIMMEAN`. Les textes littéraux entre guillemets ne sont pas modifiés.
 
 ### Interface, accessibilité et cache
 
-- Les nouveaux panneaux et fiches utilisent des surfaces opaques en clair et en sombre ; les effets translucides restent limités aux contrôles et au voile de dialogue.
-- États de focus visibles, libellés accessibles, commandes utilisables au clavier, adaptation mobile et styles de repli pour le mode de contraste forcé.
-- Version applicative `24.0.0`, ressources actives `v=24.0` et cache PWA `jacopo-os-v24-shell`.
-- Aucun nouveau CDN, paquet externe, droit OAuth, API cloud, paiement ou dépendance supplémentaire. Le module V24 est séparé du module de démarrage principal : son indisponibilité ne bloque pas le chargement du noyau V23.
+- La catégorie Classement possède un repère visuel dédié. Les surfaces de travail restent opaques ; les contrôles conservent le style Golden Gate.
+- Modes clair/sombre, focus visible, `forced-colors` et `prefers-reduced-motion` sont pris en compte.
+- Version applicative `24.0.0`, ressources actives `v=24.0`, cache Service Worker `jacopo-os-v24-shell`.
+- Aucun paquet, CDN, service cloud, droit OAuth, API externe ou service payant supplémentaire n’est ajouté pour les fonctions V24.
+- Les 21 applications, le Dock fixe en bas, Firebase Auth, Firestore `users/{uid}`, Google Drive `drive.file`, le Pack, le Shop, les widgets, les fonds/crédits et la politique de confidentialité sont conservés.
 
-### Portée et limites honnêtes
+### Portée exacte
 
-La V24 améliore l’accès aux commandes sur les 21 applications et ajoute les fonctions transversales décrites ci-dessus. Elle **ne transforme pas** ces outils en clones complets d’Excel, PowerPoint, Word, Acrobat, Photoshop ou Premiere. Les limites des moteurs de formule, de la fidélité des formats, des codecs vidéo, des fonctions PDF avancées et des services externes restent celles des versions antérieures et sont précisées dans les fiches d’application. Le centre de commandes ne montre que les contrôles réellement présents dans la vue courante ; une commande non rendue ou désactivée n’est pas proposée.
-
-Aucun nettoyage de stockage, optimisation cloud, scan antivirus ou réparation système fictifs n’est ajouté. Les données cloud, comptes, règles et fichiers ne sont pas supprimés ni migrés.
+La V24 ajoute des fonctions au moteur du Tableur et au Guide formules. Les autres applications héritent de leurs capacités V23 et antérieures ; cette version ne réécrit pas les moteurs de Présentation, Texte, PDF, Photo, Dessin, Vidéo ou des autres logiciels.
 
 ## Fichiers V24 ajoutés et modifiés
 
@@ -94,100 +67,20 @@ assets/v24-workspace.js
 tests/v24-workspace.test.mjs
 ```
 
-**Modifiés :** `README.md`, `app.js`, `assets/v23-workspace.js`, `hig-review.md`, `index.html`, `manifest.webmanifest` et `service-worker.js`.
-
-**Conservés sans modification :** `firebase-config.js`, `google-drive-config.js`, `firestore.rules`, `storage.rules`, `privacy.html`, les fonds et crédits, les icônes existantes, les modules historiques, les applications, le Shop, le Pack, les widgets et les données de compte. Les configurations Firebase et Google Drive ne sont pas remplacées ; le code continue d’utiliser le scope OAuth `drive.file` et les chemins Firestore sous `users/{uid}`. Le Dock reste verrouillé en bas de l’écran.
-
-Le manifeste `V24_FILE_MANIFEST.txt` donne le chemin, la taille et le SHA-256 de chaque fichier livré, sauf son propre hash pour éviter une référence circulaire. `V24_CHECKLIST.md` décrit les contrôles réalisés et les essais manuels restant à faire.
-
-## Publication GitHub Pages V24
-
-1. Décompresser l’archive à la racine du dépôt `RANKOKX/Jacopo-OS-Portal`, sans créer de sous-dossier supplémentaire.
-2. Conserver vos fichiers `firebase-config.js` et `google-drive-config.js` actuels, ainsi que les règles Firestore/Storage.
-3. Vérifier les domaines autorisés Firebase Authentication et les paramètres OAuth Google ; publier en HTTPS.
-4. Activer GitHub Pages sur la branche et le dossier configurés.
-5. Publier, puis recharger le site. Le Service Worker V24 utilise `jacopo-os-v24-shell` et les ressources actives sont demandées avec `v=24.0`.
-
----
-
-## Nouveautés V23
-
-La V23 prolonge le moteur sécurisé du Tableur avec huit fonctions de corrélation et de régression linéaire. Elles sont intégrées à l’évaluation des formules, aux cellules calculées, au guide de formules et à la conversion des noms français vers les fonctions Excel lors de la construction XLSX. Les applications historiques, les données et les configurations de l’utilisateur sont conservées.
-
-### Tableur : huit fonctions de corrélation et de régression
-
-| Fonction Jacopo | Équivalent Excel | Syntaxe | Rôle |
-|---|---|---|---|
-| `CORREL` | `CORREL` | `=CORREL(y_connus;x_connus)` | Coefficient de corrélation linéaire de Pearson |
-| `PEARSON` | `PEARSON` | `=PEARSON(y_connus;x_connus)` | Alias de corrélation de Pearson |
-| `PENTE` | `SLOPE` | `=PENTE(y_connus;x_connus)` | Pente de la droite de régression |
-| `ORDONNEE.ORIGINE` | `INTERCEPT` | `=ORDONNEE.ORIGINE(y_connus;x_connus)` | Ordonnée à l’origine de la droite |
-| `RSQ` | `RSQ` | `=RSQ(y_connus;x_connus)` | Coefficient de détermination r² |
-| `COVARIANCE.P` | `COVARIANCE.P` | `=COVARIANCE.P(y_connus;x_connus)` | Covariance de population |
-| `COVARIANCE.S` | `COVARIANCE.S` | `=COVARIANCE.S(y_connus;x_connus)` | Covariance d’échantillon |
-| `PREVISION.LINEAIRE` | `FORECAST.LINEAR` | `=PREVISION.LINEAIRE(x;y_connus;x_connus)` | Prévision y à partir de la droite de régression |
-
-Exemples (x en A1:A5 et y en B1:B5) :
-```excel
-=CORREL(A1:A5;B1:B5)
-=PEARSON(A1:A5;B1:B5)
-=PENTE(B1:B5;A1:A5)
-=ORDONNEE.ORIGINE(B1:B5;A1:A5)
-=RSQ(B1:B5;A1:A5)
-=COVARIANCE.P(A1:A5;B1:B5)
-=COVARIANCE.S(A1:A5;B1:B5)
-=PREVISION.LINEAIRE(6;B1:B5;A1:A5)
-```
-
-- Les deux séries doivent avoir le même nombre de cellules ; sinon le résultat est `#N/A`.
-- Les calculs appairent les éléments aux mêmes positions. Une paire est ignorée si l'une de ses deux cellules est vide ou textuelle ; les erreurs présentes dans les cellules sont propagées.
-- `CORREL`/`PEARSON` et `RSQ` exigent au moins deux paires numériques et une variation dans les deux séries. `PENTE`, `ORDONNEE.ORIGINE` et `PREVISION.LINEAIRE` exigent une variation de x.
-- `COVARIANCE.P` divise par n ; `COVARIANCE.S` divise par n−1 et exige au moins deux paires.
-- Les plages rectangulaires sont bornées à 250 000 cellules et aux limites du classeur (10 000 lignes × 200 colonnes). Les fonctions attendent des références/plages ou des valeurs calculables par le parseur Jacopo.
-- Le moteur est un sous-ensemble Jacopo compatible avec les fonctions Excel citées, pas un moteur Excel complet. Les références non contiguës, noms de plage, références inter-feuilles et matrices dynamiques ne sont pas ajoutés.
-
-### Guide de formules et exports
-
-Le bouton **Guide formules** conserve les catalogues V13–V22 et ajoute les huit fonctions de Régression avec syntaxe, description, équivalent Excel et exemple insérable. Les alias français sont convertis pendant la construction XLSX : `PENTE` → `SLOPE`, `ORDONNEE.ORIGINE` → `INTERCEPT` et `PREVISION.LINEAIRE` → `FORECAST.LINEAR`. `PEARSON`, `CORREL`, `RSQ` et les deux fonctions `COVARIANCE` gardent leur nom Excel. Les textes littéraux entre guillemets ne sont pas modifiés.
-
-### Interface, accessibilité et cache
-
-- La catégorie Régression dispose d’un repère visuel dans le guide ; les cellules et les surfaces de travail restent opaques, tandis que les contrôles conservent le style Golden Gate.
-- Version applicative `23.0.0`, ressources actives `v=23.0` et cache PWA `jacopo-os-v23-shell`.
-- Aucun paquet, CDN, police, service cloud, droit OAuth, API externe ou service payant supplémentaire n’est ajouté. Les calculs V23 utilisent JavaScript natif.
-- Les 21 applications, le Dock fixe en bas, Firebase Auth, Firestore `users/{uid}`, Google Drive `drive.file`, le Pack, le Shop, les widgets, les fonds/crédits et la politique de confidentialité sont conservés.
-
-### Portée exacte
-
-La V23 ajoute des fonctions au moteur du Tableur et au guide de formules. Les autres applications héritent de leurs capacités V22 et antérieures ; cette version ne réécrit pas les moteurs de Présentation, Texte, PDF, Photo, Dessin, Vidéo ou des autres logiciels.
-
-## Fichiers V23 ajoutés et modifiés
-
-**Ajoutés :**
-```text
-V23_CHECKLIST.md
-V23_FILE_MANIFEST.txt
-assets/v23-golden-gate.css
-assets/v23-workspace.js
-tests/v23-workspace.test.mjs
-```
-
 **Modifiés :** `README.md`, `THIRD_PARTY_NOTICES.md`, `app.js`, `hig-review.md`, `index.html`, `manifest.webmanifest`, `privacy.html` et `service-worker.js`.
 
-La livraison complète contient **108 fichiers** : 95 fichiers V22 inchangés, 8 fichiers V22 modifiés et 5 nouveaux fichiers. Aucun fichier V22 n’est supprimé. Les configurations Firebase/Google Drive et les règles Firestore/Storage ne sont pas écrasées.
+La livraison complète contient **113 fichiers** : les 108 fichiers V23 sont tous conservés, 8 sont modifiés et 5 sont ajoutés. Aucun fichier V23 n’est supprimé. Les configurations Firebase/Google Drive et les règles Firestore/Storage ne sont pas écrasées.
 
-Le manifeste `V23_FILE_MANIFEST.txt` contient les chemins, tailles et SHA-256 des 107 autres fichiers ; son propre hash est volontairement omis pour éviter une référence circulaire. `V23_CHECKLIST.md` détaille les contrôles réellement effectués et les validations manuelles restantes.
+Le manifeste `V24_FILE_MANIFEST.txt` contient les chemins, tailles et SHA-256 des 112 autres fichiers ; son propre hash est volontairement omis pour éviter une référence circulaire. `V24_CHECKLIST.md` détaille les contrôles réellement effectués et les validations manuelles restantes.
 
-### Contrôles automatisés de livraison
+## Contrôles automatisés de livraison
 
-- Tests Node : **173/173 réussis** (151 tests historiques V13 à V22 + 22 tests V23), aucun test ignoré.
-- Les 29 fichiers JavaScript/MJS passent `node --check` ; les 16 feuilles CSS sont analysées sans erreur.
-- Les 81 URL du shell PWA sont présentes et répondent HTTP 200 sur un serveur statique local.
-- Chaque fichier JavaScript/MJS passe `node --check`.
-- Les feuilles CSS sont analysées avec tinycss2 ; le HTML, les identifiants, les références locales, les imports et les manifestes JSON sont contrôlés.
-- Les ressources déclarées dans le shell Service Worker, y compris les URL historiques nécessaires aux imports ES transitifs, sont testées sur un serveur statique local.
-- Les quatre fichiers Firebase/Drive et règles sont comparés octet par octet à la base V22.
-- Le rendu interactif complet, OAuth/Firebase/Drive et les essais Excel/LibreOffice ne sont pas certifiés par ces tests locaux ; voir `V23_CHECKLIST.md`.
+- Tests Node : **197/197 réussis** (173 tests historiques V13 à V23 + 24 tests V24), aucun test ignoré.
+- Les 31 fichiers JavaScript/MJS passent `node --check` ; les 17 feuilles CSS sont analysées sans erreur.
+- Les ressources déclarées dans le shell PWA sont présentes et répondent HTTP 200 sur un serveur statique local.
+- Le HTML, les identifiants, les références locales, les imports ES, les manifestes JSON et les ressources du Service Worker sont contrôlés sur l’extraction finale.
+- Les quatre fichiers Firebase/Drive et règles sont comparés octet par octet à la base V23.
+- Le rendu interactif complet, OAuth/Firebase/Drive et les essais Excel/LibreOffice ne sont pas certifiés par ces tests locaux ; voir `V24_CHECKLIST.md`.
 
 ## Publication GitHub Pages
 
@@ -195,7 +88,7 @@ Le manifeste `V23_FILE_MANIFEST.txt` contient les chemins, tailles et SHA-256 de
 2. Conserver les exemplaires existants `firebase-config.js` et `google-drive-config.js`, ainsi que les règles Firestore/Storage.
 3. Vérifier les domaines autorisés Firebase Authentication et les paramètres OAuth Google ; publier en HTTPS.
 4. Activer GitHub Pages sur la branche et le dossier configurés.
-5. Publier, puis recharger le site. Le Service Worker V23 utilise `jacopo-os-v23-shell` et les ressources actives sont demandées avec `v=23.0`.
+5. Publier, puis recharger le site. Le Service Worker V24 utilise `jacopo-os-v24-shell` et les ressources actives sont demandées avec `v=24.0`.
 
 ## Historique des nouveautés antérieures
 
@@ -502,3 +395,4 @@ La livraison V19 passe les contrôles de syntaxe `node --check` sur les 21 fichi
 ## Historique de compatibilité
 
 La V19 est construite sur l'archive V18 fournie. Les versions V16, V17 et V18 constituent les bases fonctionnelles héritées. Les modules V13 à V18, les formats historiques, les applications, les fonds/crédits, le Pack, les widgets, la PWA, la politique de confidentialité, le Dock fixe et les fonctionnalités existantes sont conservés sauf mention contraire explicite. Les fichiers de configuration Firebase/Drive et les règles Firestore/Storage sont inchangés octet par octet par rapport à la source V18 fournie.
+

@@ -1,13 +1,29 @@
-JACOPO OS PORTAL V24 — MANIFESTE INTÉGRAL DES FICHIERS
+JACOPO OS PORTAL V24 — MANIFESTE DES FICHIERS
 Version : 24.0.0
-Algorithme : SHA-256
-Nombre de fichiers référencés : 112
-Taille : octets ; empreinte calculée sur le contenu exact.
-Le présent manifeste est exclu de sa propre liste pour éviter une empreinte circulaire.
+Nombre total de fichiers dans le ZIP : 113
+Fichiers avec empreinte SHA-256 : 112
+Format : chemin relatif | taille en octets | SHA-256
+Le manifeste ne contient pas sa propre empreinte afin d’éviter une référence circulaire.
 
-CHEMIN | TAILLE_OCTETS | SHA256
---- | ---: | ---
-app.js | 699395 | 9bfa163b3058f0020c468c73e7c043f7520d673d0dcb2f42cd83afffaea6cf1d
+README.md | 36612 | 66a43f76b57b524df8182facfe07af32ee33feb3fa044ac76b31b035031e080c
+THIRD_PARTY_NOTICES.md | 10518 | e0f12e979c2e4f7bf49663ede2978f9111f54693221a273bba54c6372f4c6b2c
+V16_FILE_MANIFEST.txt | 2185 | 4d7f414425b62e29794d18f42d41608f7d7b1fedcb71fc4e0cc76eef122f0547
+V17_CHECKLIST.md | 4668 | e544cd9ac8c84b47a2ad37c613f167d01295b41ced56aca3c513835ddb86a942
+V17_FILE_MANIFEST.txt | 7729 | beb2029f6187512b9d9dc8c63f4178fc6dd926bf2f4ebbd55f33e2f7940f6495
+V18_CHECKLIST.md | 6647 | 210ecefdf5231c01cb3f4b6c6fe9dc82787fdd59be5aab493989683440c2fa1a
+V18_FILE_MANIFEST.txt | 8157 | 979baabc22c3330db7330de5cab8f989fb069ec355ccd6c6e66afbd6b5f3e3d6
+V19_CHECKLIST.md | 3556 | e562ac45e5e2b5be3e9415b9064b6e09c5709ca3160885aa94733448949d1230
+V19_FILE_MANIFEST.txt | 9831 | 8a111c2fb0164fd753ac9944d6e663efeed70c2937a40616fc8c8f667ce021f6
+V20_CHECKLIST.md | 3881 | e1b2f2cdcb6078d957203c0d8ac12992bf992bea5f3c6fa1c150eaf1ced36dcb
+V20_FILE_MANIFEST.txt | 9750 | a9dd0733639a0a549cf6eb591ac0eecca3f1fe16e59f2d9a0cf591cab8064ca1
+V21_CHECKLIST.md | 4711 | 8714ff4312f690b950499b61cd7961cc073cdfedbd017c4a45dd14048143afb6
+V21_FILE_MANIFEST.txt | 10041 | 6e0e516d09ac0d7e3c48408cac1036a4e5623e4ab2d1dc726c8c1a435da2b33d
+V22_CHECKLIST.md | 5314 | 517c2a8d2e54a907a1244ac520ad0ad33894e022371b8b7b456ff3b6e4bbd65a
+V22_FILE_MANIFEST.txt | 10192 | e42d3a37afb70795c9dd5b8d9ab894bb29c35ad96a20d232b1e025ba886ec8d8
+V23_CHECKLIST.md | 5854 | af01c2230cd6369d96993a57281c95f2c352ef51968a44d49a7bf0d97684f891
+V23_FILE_MANIFEST.txt | 10587 | d8c9e6a996ccc6309bdae57542f59c0d8a40da77a4843c921fe09f1116c25494
+V24_CHECKLIST.md | 6501 | d1b34e0b15cd24e60eea34fa7db3bcca6db0a448ae14c61d1c1c14fb82b4b85a
+app.js | 699535 | c71fef4af296130ffa13a5b856986a286d4ee0e5428deb3eafecc4b26cb0e516
 assets/checklist.md | 7636 | 846eb78efad50d642b598542f1daffefd7327a3630f193e09d79858daf6066a0
 assets/gg-wallpaper.js | 18950 | 322559a08973ad8ec61cbb4032b99495055b04f11dbebf103a6859a9cd077d08
 assets/gg-window-drag.js | 3997 | a950378a0de11def647b92f5a29425d121210d4edca18d021aed6013e64cb018
@@ -65,12 +81,12 @@ assets/v21-workspace.js | 22279 | 89955f9fdea36fa1347fd838406fc01bda97054620d8c3
 assets/v22-golden-gate.css | 747 | 602cab83f8858f5fa2be38a6d41c095ae7cbc5ed038c157a11b673a2130334fd
 assets/v22-workspace.js | 17854 | eb6abdbc30a2f13e4427204969a77f3152a434129f750065afb69fc1d5181376
 assets/v23-golden-gate.css | 865 | 9b379d4bbec4a5b835f7cd15c2ab2c8832450a0567e4bd86df6f6f1c13210596
-assets/v23-workspace.js | 17510 | 283b6ccbc9a50ac7cc9cb75049d657976c3bf14f48708755950caab0fd7968d4
-assets/v24-golden-gate.css | 6452 | 881d7882d7c1a44bce0a2d2a74657f7c17f17fdc0fa2c379cbe2a57232af997f
-assets/v24-workspace.js | 26536 | ffcc9b31111df28b4e0f4855caa26dc15c5476a1d9fd3aa0409331308ad70ad5
+assets/v23-workspace.js | 17510 | 51f2dd3b38be9113aa100a93b195a3583ee6bb33f7099904905123e6758e80bf
+assets/v24-golden-gate.css | 1108 | e41004e43fc8dfe95afcbfd0d20901d1ea8b6110e35df574ff0ea3ad2debbbd7
+assets/v24-workspace.js | 15997 | 182fe40bdaaaae1023db5a31b4cd5c5ac34df43baa7ba9691c632405e913ae56
+assets/wallpapers/CREDITS.md | 940 | 957874832b4fae7c4ed7b05abb83765e9f43fd1ce4e31a3ce886ae30aaa9e1e0
 assets/wallpapers/big-sur-fog.jpg | 305595 | b86be4f6e02d70167d851bbdd2850465493e4e32edd9832d549c8c5d4be5a721
 assets/wallpapers/big-sur-mcway-falls.jpg | 425205 | c1794c604297e3221e678cacfce50570d0397b1648b5775ff176e60f45e28ae4
-assets/wallpapers/CREDITS.md | 940 | 957874832b4fae7c4ed7b05abb83765e9f43fd1ce4e31a3ce886ae30aaa9e1e0
 assets/wallpapers/golden-gate-bay.jpg | 384149 | 70dc00271ba79bba541e8f2aeb0354267053c000dea15c5c5a0d66a0e1f6250d
 assets/wallpapers/golden-gate-sunset.jpg | 334129 | 6448d6d50e039e13323f01dec04a925f92170abe85eb97a0dd591d636fa8a180
 assets/wallpapers/thumbs/big-sur-fog.jpg | 12509 | cc08881d9619035dce00920f57d180587718f1ad7c940cf7b657394abf18c8a1
@@ -82,12 +98,11 @@ assets/wallpapers/yosemite-valley.jpg | 880256 | 5912435989ad69c6dcb73141fabb4f6
 firebase-config.js | 577 | 5d3cdfb88368d5f53a45849d8e9c2a8508ec5fbb7c868a5f558578b5df5dab86
 firestore.rules | 628 | 7f54af5a9eae5299225cfda4cc164ed012bbf5441e811b5240e25478c55d6ff1
 google-drive-config.js | 186 | 6014392470cc127538815338aa4fa06d0114193b81d528a96e580a51e049b53e
-hig-review.md | 26429 | 5816436ca9e39751decca5f6d4eab897c2cb0fee535083eb4f7697fbec9f475b
-index.html | 11945 | acf25252a257643c9211361a27ced1290e2b484a257219d6c5034021fd01713e
-manifest.webmanifest | 755 | 261490e66c0f13396d024176c624e4a607d1d4b833708dfce462d0e9b29a21f5
-privacy.html | 13303 | 4b427ecfe49a2df8b2a60351755b70cd3f4b45fe86eefa74bc0cfade5c1a0cfd
-README.md | 46760 | eaf22e9f2762f212bfb7992d54f3201960667c594c86f7e86e87ebafc6fea5aa
-service-worker.js | 4437 | 6ec51ec00b3bd2b112d79511ba10a2d436bbd14ee7b10d105376e59883af78b8
+hig-review.md | 26120 | a809a59c535a95d2535f266251c21d555d0df339e99b1155c586637733129676
+index.html | 11857 | 176b93f363728311d124bb8bfd8d2d24e7473e084b5d41df34de58a96799f116
+manifest.webmanifest | 759 | ef8015dd10566e7ea76faa319a24bdbc5203ad77c6bd8ad58db4dcd368e0e37b
+privacy.html | 13318 | 6f823f6e1f915a3a9c06b545faf0699e9717c6efea0347496a5430c0d863c603
+service-worker.js | 4437 | 7ae71eabd7646e11e5390971985ba5ec33c9a39f98315bd802e15a246f7b9420
 storage.rules | 280 | 7b1631366b223793c28655dd7c30428af10c33dc92d77684fa902679f03937c8
 styles.css | 137128 | 12ba2d7c8f301c65204cd51a56544c84db8d3a4db633c6c50375ea79ed4843f5
 tests/v13-workspace.test.mjs | 6678 | 6bb2b86011ef63c8bebc08095a4bdbbad0168219552c768a58611f65037c36f6
@@ -101,21 +116,4 @@ tests/v20-workspace.test.mjs | 6597 | ffdef2b8f3e1e0baa856ddce476ff1cf799230aa6f
 tests/v21-workspace.test.mjs | 6839 | cfbeb61ad9f0dc20c0812db527848c7f7df4aa2103d5699c1d8489bbaa6782b1
 tests/v22-workspace.test.mjs | 7030 | 5f3ab9ff073455f388e1a791428b72bd2d87c34e23ce73dedc94aa8b6d2ac42e
 tests/v23-workspace.test.mjs | 8638 | f46d916063a4b51276f942e4bd468b202bb8797a0c3495717601376471c194ce
-tests/v24-workspace.test.mjs | 3259 | 5809e0af9faa9d862a1d775393b2578e1e18c4b521514a45cf81e1f54e8117fa
-THIRD_PARTY_NOTICES.md | 10180 | 35116f4dcacb2c6d30d200eb36f81887c0021334d7718a048d54fa73c8ab7dd4
-V16_FILE_MANIFEST.txt | 2185 | 4d7f414425b62e29794d18f42d41608f7d7b1fedcb71fc4e0cc76eef122f0547
-V17_CHECKLIST.md | 4668 | e544cd9ac8c84b47a2ad37c613f167d01295b41ced56aca3c513835ddb86a942
-V17_FILE_MANIFEST.txt | 7729 | beb2029f6187512b9d9dc8c63f4178fc6dd926bf2f4ebbd55f33e2f7940f6495
-V18_CHECKLIST.md | 6647 | 210ecefdf5231c01cb3f4b6c6fe9dc82787fdd59be5aab493989683440c2fa1a
-V18_FILE_MANIFEST.txt | 8157 | 979baabc22c3330db7330de5cab8f989fb069ec355ccd6c6e66afbd6b5f3e3d6
-V19_CHECKLIST.md | 3556 | e562ac45e5e2b5be3e9415b9064b6e09c5709ca3160885aa94733448949d1230
-V19_FILE_MANIFEST.txt | 9831 | 8a111c2fb0164fd753ac9944d6e663efeed70c2937a40616fc8c8f667ce021f6
-V20_CHECKLIST.md | 3881 | e1b2f2cdcb6078d957203c0d8ac12992bf992bea5f3c6fa1c150eaf1ced36dcb
-V20_FILE_MANIFEST.txt | 9750 | a9dd0733639a0a549cf6eb591ac0eecca3f1fe16e59f2d9a0cf591cab8064ca1
-V21_CHECKLIST.md | 4711 | 8714ff4312f690b950499b61cd7961cc073cdfedbd017c4a45dd14048143afb6
-V21_FILE_MANIFEST.txt | 10041 | 6e0e516d09ac0d7e3c48408cac1036a4e5623e4ab2d1dc726c8c1a435da2b33d
-V22_CHECKLIST.md | 5314 | 517c2a8d2e54a907a1244ac520ad0ad33894e022371b8b7b456ff3b6e4bbd65a
-V22_FILE_MANIFEST.txt | 10192 | e42d3a37afb70795c9dd5b8d9ab894bb29c35ad96a20d232b1e025ba886ec8d8
-V23_CHECKLIST.md | 5854 | af01c2230cd6369d96993a57281c95f2c352ef51968a44d49a7bf0d97684f891
-V23_FILE_MANIFEST.txt | 10587 | d8c9e6a996ccc6309bdae57542f59c0d8a40da77a4843c921fe09f1116c25494
-V24_CHECKLIST.md | 6861 | 6d70908feec9ca9bbbf19f371ad8248e259865bae3fd40db8faed7f536dd4801
+tests/v24-workspace.test.mjs | 9628 | 9903cdfc00e09ba65993f8f2d16fe7306fec4f44ba94ac72774f97a922ad36ce

@@ -93,3 +93,8 @@ Les bibliothèques héritées restent chargées à la demande par les parcours a
 - `assets/v23-golden-gate.css` est une feuille de style originale pour la catégorie Régression du guide de formules ; elle prend en compte les modes clair/sombre et `forced-colors`.
 - La V23 n’ajoute aucune bibliothèque, police, API distante, permission OAuth, dépendance de calcul ou service payant. Les fonctions utilisent les API JavaScript natives et les tests utilisent `node:test` / `node:assert` intégrés à Node.js.
 - Les modules historiques V13 à V22 et leurs obligations de licence restent inchangés. Les noms français V23 sont convertis vers les fonctions Excel correspondantes lors de la construction XLSX.
+
+
+## V24 — fonctions de classement
+
+La V24 n’ajoute aucune bibliothèque tierce. Les fonctions `GRANDE.VALEUR`, `PETITE.VALEUR`, `RANG.EQ`, `RANG.MOYEN` et `MOYENNE.REDUITE` utilisent le moteur JavaScript natif déjà présent dans Jacopo OS Portal. Aucun nouveau CDN, paquet, police, service externe ou code tiers n’est introduit.
