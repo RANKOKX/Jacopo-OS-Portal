@@ -144,3 +144,8 @@ La V30 n’ajoute aucune bibliothèque tierce, police, API distante ou dépendan
 ## Jacopo OS Portal V32 — nouveaux fichiers
 
 `assets/v32-workspace.js`, `assets/v32-golden-gate.css` et `tests/v32-workspace.test.mjs` sont des ajouts originaux au projet. Ils utilisent les API JavaScript/ECMAScript natives et les modules Jacopo déjà présents ; les tests s’appuient sur `node:test` et `node:assert/strict`. La V32 n’ajoute aucune bibliothèque tierce, police, CDN, API distante, permission OAuth, scope Google Drive ou service payant. Les conversions XLSX réutilisent SheetJS Community Edition déjà référencé dans cette notice. Les licences et crédits historiques restent inchangés.
+
+
+## Jacopo OS Portal V33 — nouveaux fichiers
+
+`assets/v33-workspace.js`, `assets/v33-golden-gate.css`, `tests/v33-workspace.test.mjs` et `tests/v33-integration.test.mjs` sont des ajouts originaux. Le moteur V33 utilise les API JavaScript natives (`Date`, arithmétique numérique et `Intl.Segmenter` avec solution de repli) et les modules Jacopo déjà présents ; les tests reposent sur `node:test`, `node:assert/strict` et `node:fs` intégrés à Node.js. La V33 n’ajoute aucune bibliothèque tierce, police, CDN, API distante, permission OAuth, scope Google Drive ou service payant. Les conversions XLSX s’appuient sur SheetJS Community Edition déjà référencé dans cette notice. Les licences et crédits historiques restent inchangés.

@@ -1,8 +1,96 @@
-# Jacopo OS Portal — V32.0
+# Jacopo OS Portal — V33.0
 
 Jacopo OS Portal est un bureau web personnel en français, publié comme site statique GitHub Pages. L’interface suit la direction Golden Gate / Liquid Glass : la translucidité est réservée aux contrôles et surfaces système ; les documents et contenus des applications demeurent opaques et lisibles.
 
-## Livraison V32
+
+## Livraison V33
+
+- Site : https://rankokx.github.io/Jacopo-OS-Portal/
+- Dépôt : `RANKOKX/Jacopo-OS-Portal`
+- Publication : GitHub Pages, HTTPS, site statique sans build
+- Version : `33.0.0`
+- Cache PWA : `jacopo-os-v33-shell`
+- Paramètre actif des ressources : `v=33.0`
+- Base de travail : archive publiée V32 fournie (`jacopo-os-portal-v32-current.zip`)
+
+La V33 conserve le bureau multi-utilisateur, les 21 applications, le Dock fixe en bas, les widgets, le Pack, le Shop, les applications installées, les fonds d’écran et leurs crédits, le mot de passe local existant, la PWA et les parcours cloud déjà présents. L’authentification Google/Firebase et les données Firestore restent isolées sous `users/{uid}`. Les fichiers continuent d’être stockés dans le Drive personnel avec le scope `drive.file`. Aucun service Blaze, paiement, scope OAuth élargi ou nouvelle permission n’est ajouté.
+
+Les fichiers `firebase-config.js`, `google-drive-config.js`, `firestore.rules` et `storage.rules` restent strictement inchangés. `privacy.html` est conservé et actualisé. Le Dock demeure verrouillé en bas ; les préférences et interactions ne permettent pas de le repositionner.
+
+### Nouveautés fonctionnelles V33 — Tableur : dates et heures
+
+Le moteur V33 étend le guide, l’évaluation des formules, les références imbriquées et les parcours XLSX (export, enregistrement et sauvegarde automatique) avec les fonctions suivantes :
+
+| Fonction Jacopo | Équivalent Excel | Fonction |
+|---|---|---|
+| `TEMPS` | `TIME` | Construit une fraction de journée à partir des heures, minutes et secondes ; les dépassements positifs sont normalisés sur 24 heures. |
+| `HEURE` | `HOUR` | Extrait l’heure d’un numéro de série date/heure. |
+| `MINUTE` | `MINUTE` | Extrait les minutes. |
+| `SECONDE` | `SECOND` | Extrait les secondes. |
+| `JOURS` | `DAYS` | Calcule l’écart en jours calendaires entre deux numéros de série. |
+| `NO.SEMAINE.ISO` | `ISOWEEKNUM` | Calcule la semaine ISO 8601, du lundi au dimanche. |
+| `DATEVAL` | `DATEVALUE` | Convertit une date texte au format `AAAA-MM-JJ` ou `JJ/MM/AAAA` (séparateurs `/`, `.`, espace ou `-` pour le second format). |
+| `TEMPSVAL` | `TIMEVALUE` | Convertit `HH:MM`, `HH:MM:SS`, les secondes fractionnaires et les suffixes `AM`/`PM`. |
+
+Exemples :
+
+```excel
+=TEMPS(14;30;45)
+=HEURE(TEMPS(14;30;45))
+=MINUTE(TEMPS(14;30;45))
+=SECONDE(TEMPS(14;30;45))
+=JOURS(DATE(2025;1;10);DATE(2025;1;1))
+=NO.SEMAINE.ISO(DATE(2025;1;1))
+=DATEVAL("31/12/2025")
+=TEMPSVAL("2:30:45 PM")
+```
+
+Les dates et heures sont évaluées localement dans le navigateur. Les dates utilisent l’époque de série du classeur (base 30/12/1899) et l’UTC pour éviter que le fuseau local ne déplace un jour. Les bornes validées sont 1900–9999 pour `DATEVAL` et les numéros de série de 0 à 2 958 465 pour les fonctions qui lisent une date. `TEMPS` accepte des composantes positives, les tronque à l’entier puis ramène le résultat dans une journée ; `TEMPSVAL` valide les minutes et secondes de 0 à 59. Les formats de dates ambigus, les noms de mois localisés et les textes libres ne sont pas interprétés.
+
+Les alias français sont convertis sans toucher aux chaînes littérales entre guillemets : `TEMPS` → `TIME`, `JOURS` → `DAYS`, `NO.SEMAINE.ISO` → `ISOWEEKNUM`, `HEURE` → `HOUR`, `SECONDE` → `SECOND`, `DATEVAL` → `DATEVALUE` et `TEMPSVAL` → `TIMEVALUE`. `MINUTE` porte déjà le nom XLSX correspondant.
+
+### Finitions des applications
+
+- **Texte** : statistiques éditoriales actualisées à la frappe — mots, caractères et estimation du temps de lecture (base indicative de 200 mots/minute). Les fonctions d’édition, d’ouverture et les exports DOCX, HTML, Markdown, TXT et PDF par impression hérités sont conservés.
+- **Présentation** : raccourcis clavier `Ctrl/⌘ + Maj + D` pour dupliquer la diapositive active et `Ctrl/⌘ + Entrée` pour en ajouter une. Les contrôles existants restent disponibles ; les exports PPTX, PDF/impression, projet Jacopo et notes restent en place.
+- **Tableur** : le guide affiche les nouvelles fonctions de date/heure ; l’évaluation locale et la conversion XLSX sont branchées sur le moteur V33. Les fonctions multi-feuilles, règles, formats, raccourcis, undo/redo et exports existants restent hérités de la V32.
+- **Ensemble du catalogue** : les 21 applications et le Pack affichent la version 33.0.0. Les contrôles visuels V33 renforcent la lisibilité des zones de travail opaques et gardent les effets Liquid Glass sur les commandes. Les bibliothèques de production déjà présentes restent chargées à la demande ; aucune nouvelle bibliothèque distante n’est ajoutée.
+
+### Portée réelle et limites
+
+Jacopo OS est une suite web personnelle, et non une copie complète de Microsoft Office ou des applications macOS natives. Le moteur de calcul prend en charge un sous-ensemble explicite de fonctions ; ce n’est pas toute la grammaire Excel. Le tableur ne lance pas les macros, ne garantit pas la fidélité des fonctions non prises en charge et ne fournit pas de calcul distribué. Les références inter-feuilles ou externes, les noms de plage et les matrices dynamiques ne sont pas généralisés à toutes les fonctions.
+
+La présentation exporte des fichiers PPTX, mais l’import/édition de présentations PPTX tierces n’est pas pris en charge ; les projets `.jdeck.json` restent le format éditable natif. L’ouverture DOCX repose sur la bibliothèque de conversion déjà présente et peut perdre des mises en page complexes. L’export PDF utilise l’impression du navigateur. Les opérations Firebase/Drive, les services météo/traduction existants et les ressources distantes nécessitent un réseau ; le cache PWA ne met pas en cache les jetons d’authentification ou les fichiers cloud. Aucun parcours réel de comptes Google de production ni audit visuel multi-navigateurs n’est revendiqué par les tests Node.
+
+### Fichiers V33 ajoutés
+
+```text
+assets/v33-workspace.js
+assets/v33-golden-gate.css
+tests/v33-workspace.test.mjs
+tests/v33-integration.test.mjs
+V33_CHECKLIST.md
+V33_FILE_MANIFEST.txt
+```
+
+La liste des fichiers modifiés, le nombre exact de fichiers conservés, les empreintes SHA-256, les contrôles exécutés et les limites de validation sont répertoriés dans `V33_CHECKLIST.md` et `V33_FILE_MANIFEST.txt`.
+
+
+## Installation GitHub Pages — V33
+
+1. Décompresser le contenu de `Jacopo-OS-Portal-V33.zip` directement à la racine du dépôt `RANKOKX/Jacopo-OS-Portal`, sans créer de sous-dossier supplémentaire.
+2. Lors de la copie dans un dépôt déjà configuré, **ne pas écraser** les fichiers `firebase-config.js`, `google-drive-config.js`, `firestore.rules` et `storage.rules` de l’installation existante. Les copies fournies dans l’archive sont identiques à la base V32, mais les configurations privées du dépôt publié doivent rester celles de ce dépôt.
+3. Vérifier que le site GitHub Pages sert `index.html` à la racine et que le dépôt reste en mode statique. Aucun build, npm install ou secret supplémentaire n’est requis pour les changements V33.
+4. Après publication, recharger complètement le site. Le Service Worker V33 utilise `jacopo-os-v33-shell` et les ressources actives portent `v=33.0`. En cas d’ancien affichage, fermer les onglets Jacopo OS puis recharger le site afin de laisser le nouveau cache remplacer l’ancien.
+5. Tester séparément la connexion Google, l’isolation des comptes et une sauvegarde dans le Drive personnel ; les vérifications locales de l’archive ne certifient pas les services de production.
+
+## Tests et contrôles V33
+
+La checklist `V33_CHECKLIST.md` documente les tests rejoués après extraction du ZIP final, les contrôles syntaxiques, CSS, imports, HTML, Service Worker, HTTP local et préservation des fichiers sensibles. La suite Node V33 complète est annoncée à **486 tests réussis, 0 échec, 0 ignoré** (469 hérités, 9 tests moteur V33 et 8 tests d’intégration). La liste et les empreintes des fichiers sont dans `V33_FILE_MANIFEST.txt`.
+
+Les tests automatisés ne remplacent pas les essais visuels sur Safari/Chrome/Firefox, l’essai réel du Service Worker dans un navigateur, la connexion OAuth/Firebase/Drive avec plusieurs comptes de production, ni l’ouverture et le recalcul d’un classeur dans Excel ou LibreOffice. L’environnement d’assemblage n’a pas permis de faire terminer Chromium headless, même sur une page minimale ; aucun résultat de rendu réel ou de performance 60 FPS n’est revendiqué.
+
+## Livraison V32 — historique
 
 - Site : https://rankokx.github.io/Jacopo-OS-Portal/
 - Dépôt : `RANKOKX/Jacopo-OS-Portal`
