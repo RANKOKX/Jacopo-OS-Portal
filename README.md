@@ -1,8 +1,53 @@
-# Jacopo OS Portal — V38.0
+# Jacopo OS Portal — V39.0
 
 Jacopo OS Portal est un bureau web personnel en français, publié comme site statique GitHub Pages. L’interface suit la direction Golden Gate / Liquid Glass : la translucidité reste réservée aux contrôles et surfaces système ; les documents et contenus des applications demeurent opaques et lisibles.
 
-## Livraison V38 — version actuelle
+## Livraison V39 — version actuelle
+
+- Site : https://rankokx.github.io/Jacopo-OS-Portal/
+- Dépôt : `RANKOKX/Jacopo-OS-Portal`
+- Publication : GitHub Pages statique, sans étape de build
+- Version : `39.0.0`
+- Cache PWA : `jacopo-os-v39-shell`
+- Paramètre actif du shell : `v=39.0`
+- Base : archive V38 fournie dans la conversation
+
+La V39 conserve le bureau Golden Gate, le compte Google/Firebase multi-utilisateur, Firestore sous `users/{uid}`, le stockage Google Drive personnel limité au scope `drive.file`, le mot de passe local existant, les fonds et crédits, les icônes originales, la PWA, le Shop, les applications installées, les widgets, le Pack, les règles et `privacy.html`. Les fichiers `firebase-config.js` et `google-drive-config.js` ainsi que `firestore.rules` et `storage.rules` n’ont pas été modifiés. Le Dock reste ancré en bas ; ses propriétés de position sont filtrées des mises à jour de préférences. Aucun plan Blaze, paiement, bibliothèque payante, clé supplémentaire ou scope OAuth supplémentaire n’est ajouté.
+
+### Nouveautés fonctionnelles V39
+
+- **Aide de chaque application** : bouton Aide dans la barre de titre, documentation contextuelle des 21 applications, fonctions disponibles, exports et limites explicites. `F1` ouvre l’aide de la fenêtre active ; `Échap` la ferme.
+- **Raccourcis transversaux** : `⌘/Ctrl + S` enregistre lorsque l’application expose cette commande ; `⌘/Ctrl + F` active la recherche disponible ; `⌘/Ctrl + ⇧ + E` déclenche l’export compatible ; `⌘/Ctrl + K` ouvre Spotlight ; `⌘/Ctrl + W` ferme la fenêtre active. Les commandes non prises en charge par une vue ne sont pas simulées.
+- **Jacopo Texte** : statistiques de caractères, mots, paragraphes, phrases et temps de lecture estimé, en plus des exports DOCX, HTML, Markdown, TXT et PDF via impression déjà présents.
+- **Notes** : nouvel export Markdown direct en complément du TXT et de l’impression.
+- **Traducteur** : export TXT de la traduction affichée. Le texte soumis est toujours envoyé à MyMemory comme indiqué dans l’application.
+- **Calendrier** : export ICS reconstruit avec événements datés, horaires locaux flottants, durée par défaut d’une heure, dates de fin, échappement des champs et pliage des lignes. Les événements invalides ou sans titre sont ignorés.
+- **Rappels et Portefeuille** : export CSV UTF-8 avec BOM, séparateur point-virgule, guillemets correctement échappés et neutralisation des cellules textuelles commençant par des caractères d’interprétation de formule.
+- **Exports unifiés** : bouton Exporter en barre de titre dans les fenêtres ayant une commande d’export réellement disponible. Il déclenche l’export natif de l’application, au lieu de créer un faux fichier.
+- **Interface** : surfaces de contenu opaques et lisibles, commandes Liquid Glass discrètes, variantes clair/sombre de l’aide, focus visible, couleurs à contraste renforcé et prise en compte des préférences de réduction du mouvement/de transparence et des couleurs forcées.
+- **PWA** : cache `jacopo-os-v39-shell`, requêtes `v=39.0` dans le shell actif et précache des deux nouveaux modules V39. Les bibliothèques documentaires historiques restent chargées à la demande ; aucune dépendance externe n’est ajoutée pour V39.
+
+### Applications et limites honnêtes
+
+Les 21 applications du catalogue restent présentes : Tableur, Présentation, Texte, PDF, Studio Photo, Dessin, Vidéo, Traducteur, Finder, Navigateur, Notes, Photos, Musique, Calendrier, Rappels, Météo, Horloge, Calculatrice, Portefeuille, Shop et Réglages. Le Pack bureautique et les applications déjà installées ne sont pas réinitialisés.
+
+Jacopo OS est une application web au style inspiré de macOS Golden Gate / Liquid Glass, pas macOS natif et pas une copie de Microsoft Office. Le Tableur ne garantit pas la totalité des formules, macros, tableaux croisés ou automatismes d’Excel ; Présentation ne reproduit pas toutes les animations ou mises en page PowerPoint ; les fichiers complexes peuvent nécessiter une vérification après import/export. Le Studio Photo et Dessin exportent des images aplaties. Le montage vidéo dépend des codecs du navigateur et n’intègre pas la piste audio séparée au rendu de la V39. Le Navigateur intégré ne peut pas afficher les sites interdisant les iframes. Finder et Photos ne voient que les fichiers accessibles à l’application, pas l’ensemble du disque local. Météo et Traducteur nécessitent internet et utilisent leurs services externes historiques. Les notifications et alarmes ne sont pas garanties si le navigateur est fermé. Le Portefeuille est un inventaire descriptif et ne réalise aucun paiement ; ne pas y saisir de données bancaires sensibles.
+
+Le socle d’authentification, les règles de sécurité et les paramètres OAuth/Firebase de production sont conservés sans validation de serveur : le contrôle de cette archive ne prouve pas qu’un nouveau déploiement Google/Firebase est configuré correctement. Les tests de connexion, isolation entre deux comptes et écriture Drive réelle doivent être effectués après publication avec des comptes de test distincts. Le rendu graphique Chromium n’a pas pu être certifié dans l’environnement de contrôle ; voir les limites consignées dans `V39_CHECKLIST.md`.
+
+### Installation V39 sur GitHub Pages
+
+1. Décompresser le ZIP à la racine du dépôt `RANKOKX/Jacopo-OS-Portal`, sans créer de sous-dossier.
+2. **Ne pas remplacer** les copies de `firebase-config.js`, `google-drive-config.js`, `firestore.rules` ni `storage.rules` déjà présentes dans le dépôt. Elles sont identiques à la base V38 jointe, mais conserver les fichiers de configuration de production déjà vérifiés dans ton dépôt.
+3. Conserver `index.html` à la racine et publier via GitHub Pages en HTTPS. Aucun build npm, secret supplémentaire, plan Blaze ou nouveau scope OAuth n’est requis.
+4. Après le déploiement, recharger complètement le site. Le Service Worker V39 utilise `jacopo-os-v39-shell` ; les ressources principales utilisent `v=39.0`. Les modules hérités gardent leurs versions propres (V35 à V38) et restent précachés.
+5. Tester la connexion Google, l’isolation Firestore et les sauvegardes Drive avec deux comptes distincts.
+
+### Auto-contrôle et tests V39
+
+Les résultats détaillés sont consignés dans `V39_CHECKLIST.md`. La suite `node --test tests/*.test.mjs` passe avec 612 tests sur 612 ; `node --check` valide les 68 fichiers JavaScript/modules ; les 32 CSS passent l’analyse PostCSS ; les 156 ressources du Service Worker et les 42 références locales de l’index existent sans doublon ni cible manquante. Les hashes SHA-256 des fichiers protégés sont comparés à la base V38. L’inventaire exact des 195 fichiers, avec leur statut et leur empreinte SHA-256, est dans `V39_FILE_MANIFEST.txt`.
+
+## Historique — V38.0 (base de travail de la V39)
 
 - Site : https://rankokx.github.io/Jacopo-OS-Portal/
 - Dépôt : `RANKOKX/Jacopo-OS-Portal`

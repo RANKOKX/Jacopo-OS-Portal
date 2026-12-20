@@ -21,6 +21,7 @@ import { JACOPO_V35_VERSION, parseCellAddressV35, formatCellAddressV35, normaliz
 import { JACOPO_V36_VERSION, sortMatrixRowsV36, inspectSortRowsV36, remapSortedFormulaReferencesV36 } from './assets/v36-workspace.js?v=36.0';
 import { JACOPO_V37_VERSION, sortMatrixRowsV37 } from './assets/v37-workspace.js?v=37.0';
 import { JACOPO_V38_VERSION, JACOPO_V38_CACHE, filterMatrixRowsV38, normalizeFilterConfigV38 } from './assets/v38-workspace.js?v=38.0';
+import { JACOPO_V39_VERSION, JACOPO_V39_CACHE, V39_APPLICATION_GUIDE, V39_COMMON_SHORTCUTS, getApplicationGuideV39, analyzeDocumentTextV39, serializeCsvV39, buildCalendarIcsV39, normalizeFileNameV39 } from './assets/v39-workspace.js?v=39.0';
 
 const $ = (id) => document.getElementById(id);
 const state = {
@@ -1638,7 +1639,7 @@ const v7SetStatus=(text,kind='info')=>{const el=document.querySelector('[data-v7
 
 function v7InstallPWA(){
  if('serviceWorker' in navigator && location.protocol!=='file:'){
-  navigator.serviceWorker.register(new URL('service-worker.js?v=38.0',document.baseURI)).then(reg=>{reg.update().catch(()=>{});}).catch(err=>console.warn('Service Worker non disponible',err));
+  navigator.serviceWorker.register(new URL('service-worker.js?v=39.0',document.baseURI)).then(reg=>{reg.update().catch(()=>{});}).catch(err=>console.warn('Service Worker non disponible',err));
  }
  const update=()=>{if(!navigator.onLine)v7SetStatus('Hors ligne · les fichiers déjà chargés restent visibles, les services cloud sont indisponibles.','warning');else v7SetStatus('');};
  window.addEventListener('online',update);window.addEventListener('offline',update);update();
@@ -5607,3 +5608,273 @@ renderApp=function(app,extra={}){
 const applyPrefsV38Base=applyPrefs;
 applyPrefs=function(){const result=applyPrefsV38Base();try{v38ApplyWorkspace();}catch(error){console.warn('Apparence V38 partielle',error);}return result;};
 setTimeout(()=>{try{v38ApplyWorkspace();}catch(error){console.warn('Initialisation visuelle V38 partielle',error);}},1550);
+
+/* Jacopo OS Portal V39 — aide, exports sûrs et cohérence inter-applications. */
+function v39DownloadTextFile(content,name,mime='text/plain;charset=utf-8'){
+ const blob=new Blob([content],{type:mime});
+ const filename=normalizeFileNameV39(name);
+ v6Download(blob,filename);
+}
+function v39ExportCalendar(){
+ const events=v5Items('event');
+ if(!events.length)return notify('Calendrier','Aucun événement à exporter.');
+ const content=buildCalendarIcsV39(events);
+ v39DownloadTextFile(content,'jacopo-calendrier.ics','text/calendar;charset=utf-8');
+ notify('Calendrier','Fichier iCalendar exporté.','success');
+}
+function v39ExportReminders(){
+ const rows=[['Tâche','Échéance','Priorité','Terminée'],...v5Items('reminder').map(item=>[item.title||'',item.due||'',item.priority||'Normale',item.done?'Oui':'Non'])];
+ const content=serializeCsvV39(rows);
+ v39DownloadTextFile(content,'jacopo-rappels.csv','text/csv;charset=utf-8');
+}
+function v39ExportWallet(){
+ const rows=[['Nom','Type','Organisme','4 derniers chiffres','Expiration'],...v5Items('wallet').map(card=>[card.name||'',card.type||'',card.issuer||'',card.last4||'',card.expiry||''])];
+ const content=serializeCsvV39(rows);
+ v39DownloadTextFile(content,'jacopo-portefeuille.csv','text/csv;charset=utf-8');
+}
+const v39CalendarEnhanceBase=v10EnhanceCalendar;
+v10EnhanceCalendar=function(content){
+ v39CalendarEnhanceBase(content);
+ const button=content.querySelector('[data-v10-calendar-export]');
+ if(button)button.onclick=v39ExportCalendar;
+};
+const v39RemindersEnhanceBase=v10EnhanceReminders;
+v10EnhanceReminders=function(content){
+ v39RemindersEnhanceBase(content);
+ const button=content.querySelector('[data-v10-reminders-export]');
+ if(button)button.onclick=v39ExportReminders;
+};
+const v39WalletEnhanceBase=v10EnhanceWallet;
+v10EnhanceWallet=function(content){
+ v39WalletEnhanceBase(content);
+ const button=content.querySelector('[data-v10-wallet-export]');
+ if(button)button.onclick=v39ExportWallet;
+};
+const v39NotesEnhanceBase=v10EnhanceNotes;
+v10EnhanceNotes=function(content){
+ v39NotesEnhanceBase(content);
+ const toolbar=content.querySelector('.app-toolbar')||content.querySelector('.note-sidebar-head');
+ if(!toolbar||toolbar.querySelector('[data-v39-note-markdown]'))return;
+ const button=document.createElement('button');
+ button.type='button';button.className='tool-button';button.dataset.v39NoteMarkdown='1';button.textContent='Exporter MD';
+ button.title='Exporter la note sélectionnée en Markdown';
+ button.onclick=()=>{
+  const note=state.items.find(item=>item.id===state.activeNote);
+  if(!note)return notify('Notes','Aucune note sélectionnée.');
+  v39DownloadTextFile(note.content||'',normalizeFileNameV39(note.name||'Note','md'));
+ };
+ toolbar.append(button);
+};
+const v39TranslatorRenderBase=v8TranslatorRender;
+v8TranslatorRender=function(target){
+ v39TranslatorRenderBase(target);
+ const actions=target.querySelector('.v8-actions');
+ if(!actions||actions.querySelector('[data-v39-translate-export]'))return;
+ const button=document.createElement('button');
+ button.type='button';button.className='tool-button';button.dataset.v39TranslateExport='1';button.textContent='Exporter TXT';
+ button.onclick=()=>{
+  const output=target.querySelector('[data-translate-output]')?.value||'';
+  if(!output.trim())return notify('Traducteur','Aucune traduction à exporter.');
+  const from=target.querySelector('[data-translate-from]')?.value||'source';
+  const to=target.querySelector('[data-translate-to]')?.value||'cible';
+  v39DownloadTextFile(output,`traduction-${from}-${to}.txt`);
+ };
+ actions.append(button);
+};
+const v39TextRenderBase=v6RenderText;
+v6RenderText=async function(target,extra={}){
+ await v39TextRenderBase(target,extra);
+ const editor=target.querySelector('[data-editor]');
+ const meta=target.querySelector('.v6-doc-meta');
+ if(!editor||!meta)return;
+ let stats=meta.querySelector('[data-v39-doc-stats]');
+ if(!stats){
+  stats=document.createElement('span');stats.dataset.v39DocStats='1';stats.className='v39-doc-stats';
+  stats.setAttribute('aria-live','polite');meta.append(stats);
+ }
+ const update=()=>{
+  const result=analyzeDocumentTextV39(editor.innerText||'');
+  stats.textContent=`${result.characters.toLocaleString('fr-FR')} caractères · ${result.paragraphs.toLocaleString('fr-FR')} paragraphes · ${result.readingMinutes} min`;
+  stats.title=`${result.words} mots · ${result.charactersNoSpaces} caractères sans espaces · ${result.sentences} phrases`;
+ };
+ editor.addEventListener('input',update);
+ update();
+};
+
+const v39ExportSelectors=Object.freeze({
+ 'jacopo-sheet':'[data-v10-xlsx]',
+ 'jacopo-slides':'[data-v10-pptx-export]',
+ 'jacopo-text':'[data-v6-action="docx"]',
+ 'jacopo-pdf':'[data-v6-action="export"]',
+ 'studio-photo':'[data-photo-download="image/png"]',
+ 'jacopo-draw':'[data-draw-download]',
+ 'jacopo-video':'[data-video-export]',
+ 'notes':'[data-v10-note-export]',
+ 'calendar':'[data-v10-calendar-export]',
+ 'reminders':'[data-v10-reminders-export]',
+ 'wallet':'[data-v10-wallet-export]'
+});
+function v39TriggerExport(win){
+ if(!win?.isConnected)return false;
+ const app=win.dataset.app;
+ if(app==='translator'){
+  const button=win.querySelector('[data-v39-translate-export]');
+  if(button){button.click();return true;}
+ }
+ const selector=v39ExportSelectors[app];
+ const button=selector?win.querySelector(selector):null;
+ if(button&&!button.disabled){button.click();return true;}
+ notify('Export','Aucun export direct n’est proposé pour cette vue.');
+ return false;
+}
+function v39CreateTextElement(tag,className,text){
+ const element=document.createElement(tag);
+ if(className)element.className=className;
+ if(text!==undefined)element.textContent=String(text);
+ return element;
+}
+function v39OpenHelp(win){
+ if(!win?.isConnected)return;
+ document.querySelectorAll('.v39-help-scrim').forEach(element=>element.remove());
+ const app=win.dataset.app;
+ const guide=getApplicationGuideV39(app);
+ const title=guide?.name||WINDOW_TITLES[app]||APP_NAMES[app]||'Jacopo OS';
+ const previous=document.activeElement;
+ const scrim=v39CreateTextElement('div','v39-help-scrim');
+ scrim.dataset.theme=win.classList.contains('dark-window')?'dark':'light';
+ const dialog=v39CreateTextElement('section','v39-help-dialog');
+ dialog.setAttribute('role','dialog');dialog.setAttribute('aria-modal','true');dialog.setAttribute('aria-labelledby','v39-help-title');
+ const header=v39CreateTextElement('header','v39-help-header');
+ const heading=v39CreateTextElement('div','v39-help-heading');
+ heading.append(v39CreateTextElement('span','v39-help-kicker','AIDE JACOPO OS · V39'),v39CreateTextElement('h2','',`Aide — ${title}`));
+ heading.querySelector('h2').id='v39-help-title';
+ const close=v39CreateTextElement('button','v39-help-close','×');
+ close.type='button';close.setAttribute('aria-label','Fermer l’aide');
+ header.append(heading,close);
+ const body=v39CreateTextElement('div','v39-help-body');
+ body.append(v39CreateTextElement('p','v39-help-summary',guide?.summary||'Aide et commandes générales de Jacopo OS Portal.'));
+ const addSection=(label,items)=>{
+  const section=v39CreateTextElement('section','v39-help-section');
+  section.append(v39CreateTextElement('h3','',label));
+  const list=document.createElement('ul');
+  items.forEach(item=>list.append(v39CreateTextElement('li','',item)));
+  section.append(list);body.append(section);
+ };
+ if(guide){
+  addSection('Fonctions disponibles',guide.features);
+  addSection('Exports',guide.exports);
+  const limit=v39CreateTextElement('p','v39-help-limit',`Limites : ${guide.limits}`);
+  body.append(limit);
+ }else{
+  addSection('Commandes générales',['Spotlight permet de rechercher une application ou un fichier.','Les applications et leurs données restent liées au compte connecté.','La position du Dock est fixe en bas de l’écran.']);
+ }
+ addSection('Raccourcis',V39_COMMON_SHORTCUTS.map(item=>`${item.keys} — ${item.label}`));
+ const foot=v39CreateTextElement('footer','v39-help-footer');
+ foot.append(v39CreateTextElement('span','',`Jacopo OS Portal ${JACOPO_V39_VERSION} · Interface française`));
+ const done=v39CreateTextElement('button','v39-help-done','Terminé');done.type='button';foot.append(done);
+ dialog.append(header,body,foot);scrim.append(dialog);document.body.append(scrim);
+ const closeHelp=()=>{scrim.remove();if(previous?.isConnected)previous.focus();};
+ close.addEventListener('click',closeHelp);done.addEventListener('click',closeHelp);
+ scrim.addEventListener('pointerdown',event=>{if(event.target===scrim)closeHelp();});
+ dialog.addEventListener('keydown',event=>{
+  if(event.key==='Escape'){event.preventDefault();closeHelp();return;}
+  if(event.key==='Tab'){
+   const focusable=[...dialog.querySelectorAll('button:not([disabled]),a[href],input:not([disabled]),[tabindex]:not([tabindex="-1"])')];
+   if(!focusable.length)return;
+   if(event.shiftKey&&document.activeElement===focusable[0]){event.preventDefault();focusable.at(-1).focus();}
+   else if(!event.shiftKey&&document.activeElement===focusable.at(-1)){event.preventDefault();focusable[0].focus();}
+  }
+ });
+ close.focus();
+}
+function v39EnhanceWindow(win){
+ if(!win?.isConnected)return;
+ const titlebar=win.querySelector('.window-titlebar');
+ const search=titlebar?.querySelector('[data-window-search]');
+ if(!titlebar||!search)return;
+ let help=titlebar.querySelector('[data-v39-help]');
+ if(!help){
+  help=document.createElement('button');help.type='button';help.className='v39-titlebar-action';help.dataset.v39Help='1';
+  help.textContent='Aide';help.title='Aide de l’application · F1';help.setAttribute('aria-label','Ouvrir l’aide de l’application');
+  help.addEventListener('click',()=>v39OpenHelp(win));
+  search.after(help);
+ }
+ const app=win.dataset.app;
+ const selector=v39ExportSelectors[app];
+ const translator=app==='translator';
+ if(selector||translator){
+  let exportButton=titlebar.querySelector('[data-v39-export]');
+  if(!exportButton){
+   exportButton=document.createElement('button');exportButton.type='button';exportButton.className='v39-titlebar-action v39-export-action';
+   exportButton.dataset.v39Export='1';exportButton.textContent='Exporter';exportButton.title='Exporter le document ou les données';
+   exportButton.addEventListener('click',()=>v39TriggerExport(win));
+   help.after(exportButton);
+  }
+ }
+}
+function v39PinDockBottom(){
+ const dock=$('dock');
+ if(!dock)return;
+ dock.style.setProperty('top','auto','important');
+ dock.style.setProperty('bottom','13px','important');
+ dock.dataset.position='bottom';
+ dock.removeAttribute('data-position-editable');
+}
+function v39ApplyWorkspace(){
+ try{v38ApplyWorkspace();}catch(error){console.warn('Compatibilité V38 partielle',error);}
+ const root=document.documentElement;
+ root.dataset.jacopoVersion=JACOPO_V39_VERSION;root.dataset.jacopoCache=JACOPO_V39_CACHE;root.classList.add('v39-workspace');
+ for(const entry of V17_APPLICATIONS){
+  V7_APP_VERSIONS[entry.id]=JACOPO_V39_VERSION;
+  const info=V6_APP_INFO[entry.id],catalog=V6_CATALOG.find(item=>item.id===entry.id),guide=getApplicationGuideV39(entry.id);
+  if(info){info.version=JACOPO_V39_VERSION;if(guide)info.description=guide.summary;}
+  if(catalog){catalog.version=JACOPO_V39_VERSION;if(guide)catalog.description=guide.summary;}
+ }
+ const packInfo=V6_CATALOG.find(item=>item.id==='jacopo-pack');
+ if(packInfo){packInfo.version=JACOPO_V39_VERSION;packInfo.description='Pack Jacopo OS V39 : Texte, Tableur, Présentation et PDF avec exports documentaires renforcés et aide intégrée.';}
+ V7_APP_VERSIONS['jacopo-pack']=JACOPO_V39_VERSION;
+ v39PinDockBottom();
+}
+const v39SavePrefsBase=savePrefs;
+savePrefs=async function(patch={}){
+ const safePatch={...(patch||{})};delete safePatch.dockPosition;delete safePatch.dockSide;delete safePatch.dockPlacement;
+ const result=await v39SavePrefsBase(safePatch);
+ v39PinDockBottom();
+ return result;
+};
+const v39InitializeWorkspaceBase=initializeWorkspace;
+initializeWorkspace=async function(){
+ const result=await v39InitializeWorkspaceBase();
+ try{v39ApplyWorkspace();}catch(error){console.warn('Initialisation V39 partielle',error);}
+ return result;
+};
+const v39RenderAppBase=renderApp;
+renderApp=function(app,extra={}){
+ const result=v39RenderAppBase(app,extra);
+ const enhance=()=>{
+  try{v39ApplyWorkspace();v39EnhanceWindow(state.windows.get(app)?.el);}
+  catch(error){console.warn('Finition V39 partielle',error);}
+ };
+ if(result&&typeof result.then==='function')return result.then(value=>{requestAnimationFrame(enhance);setTimeout(enhance,220);return value;});
+ requestAnimationFrame(enhance);setTimeout(enhance,220);return result;
+};
+const v39ApplyPrefsBase=applyPrefs;
+applyPrefs=function(){
+ const result=v39ApplyPrefsBase();
+ try{v39PinDockBottom();}catch(error){console.warn('Position du Dock V39 partielle',error);}
+ return result;
+};
+document.addEventListener('keydown',event=>{
+ const mod=event.ctrlKey||event.metaKey;
+ if(event.key==='F1'){
+  const win=activeWindow()?.el;
+  if(win){event.preventDefault();event.stopPropagation();v39OpenHelp(win);}
+  return;
+ }
+ if(mod&&event.shiftKey&&event.key.toLowerCase()==='e'){
+  const win=activeWindow()?.el;
+  if(win){event.preventDefault();event.stopPropagation();v39TriggerExport(win);}
+ }
+},true);
+setTimeout(()=>{try{v39ApplyWorkspace();state.windows?.forEach(win=>v39EnhanceWindow(win.el));}catch(error){console.warn('Initialisation visuelle V39 partielle',error);}},1700);
+

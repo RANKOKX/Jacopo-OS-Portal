@@ -1,8 +1,18 @@
-# Bibliothèques tierces et crédits — V37
+# Notices des bibliothèques et services tiers — Jacopo OS Portal V39
 
-V37 n’ajoute aucune bibliothèque tierce, aucun CDN, aucun service externe, aucun paquet ni aucune icône distante. Le tri multi-niveau est du JavaScript natif et réutilise les analyseurs V36, `Intl.Collator` du navigateur, le moteur de classeur, l’historique et la sauvegarde existants. Les bibliothèques et crédits historiques V12–V36 restent inchangés.
+## Changements V39
 
-# Notices des bibliothèques et services tiers — Jacopo OS Portal V32
+- `assets/v39-workspace.js`, `assets/v39-golden-gate.css` et les tests V39 sont du code original Jacopo OS ; ils utilisent les API natives JavaScript/CSS, `node:test` et `node:assert`.
+- V39 n’ajoute aucune bibliothèque, police, dépendance de production, paquet, CDN, icône distante ou service tiers.
+- Les exports CSV et iCalendar, le nettoyage des noms, les statistiques de texte, l’aide et les raccourcis utilisent le code du projet et les API de la plateforme.
+- SheetJS, Mammoth, docx, PptxGenJS, PDF.js et pdf-lib restent des bibliothèques historiques chargées à la demande par les éditeurs qui en ont besoin ; leurs licences et crédits historiques sont conservés ci-dessous.
+- MyMemory et Open-Meteo demeurent des services HTTP distants historiques. Les conditions, quotas, disponibilité et traitements de données de ces fournisseurs continuent de s’appliquer.
+
+## Historique — V37
+
+V37 n’ajoutait aucune bibliothèque tierce, aucun CDN, aucun service externe, aucun paquet ni aucune icône distante. Le tri multi-niveau était du JavaScript natif et réutilisait les analyseurs V36, `Intl.Collator` du navigateur, le moteur de classeur, l’historique et la sauvegarde existants. Les bibliothèques et crédits historiques V12–V36 restent inchangés.
+
+
 
 La V32 n’ajoute aucune nouvelle bibliothèque, police, API distante, clé, service payant ou dépendance de calcul. Les ajouts V32 (`assets/v32-workspace.js`, `assets/v32-golden-gate.css` et `tests/v32-workspace.test.mjs`) sont du code original Jacopo OS. Le moteur de logique avancée s’appuie sur les modules Jacopo locaux déjà présents et les API JavaScript natives ; il n’utilise ni `eval`, ni `Function`, ni moteur de calcul tiers. Les services distants déjà listés ci-dessous restent des intégrations historiques des versions précédentes.
 
