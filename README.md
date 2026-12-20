@@ -1,12 +1,89 @@
-# Jacopo OS Portal — V20 Golden Gate
+# Jacopo OS Portal — V21 Golden Gate
 
-**Version livrée :** 20.0.0  
+**Version livrée :** 21.0.0  
 **Langue :** français  
 **Hébergement visé :** GitHub Pages (site statique HTTPS)  
 **Dépôt :** `RANKOKX/Jacopo-OS-Portal`  
 **URL :** <https://rankokx.github.io/Jacopo-OS-Portal/>
 
 Jacopo OS Portal est un bureau web personnel inspiré de macOS. Il ne remplace pas macOS : il fonctionne dans un navigateur et reste soumis à ses API, permissions, quotas, codecs et limites de sécurité.
+
+## Nouveautés V21
+
+La V21 étend le moteur sécurisé du Tableur avec sept fonctions financières, la lecture de plages de flux, la résolution numérique de TAUX/TRI et l'intégration des équivalents Excel dans tous les parcours XLSX existants. Le guide de formules inclut maintenant ces fonctions. Aucun moteur d'application historique n'est supprimé.
+
+### Tableur : fonctions financières
+
+| Fonction française | Équivalent Excel | Syntaxe | Rôle |
+|---|---|---|---|
+| `VPM` | `PMT` | `=VPM(taux;npm;va;[vc];[type])` | Paiement périodique constant |
+| `VA` | `PV` | `=VA(taux;npm;vpm;[vc];[type])` | Valeur actuelle |
+| `VC` | `FV` | `=VC(taux;npm;vpm;[va];[type])` | Valeur future |
+| `NPM` | `NPER` | `=NPM(taux;vpm;va;[vc];[type])` | Nombre de périodes |
+| `TAUX` | `RATE` | `=TAUX(npm;vpm;va;[vc];[type];[estimation])` | Taux par période, résolu numériquement |
+| `VAN` | `NPV` | `=VAN(taux;flux1;[flux2];...)` | Valeur actualisée nette |
+| `TRI` | `IRR` | `=TRI(plage_flux;[estimation])` | Taux de rendement interne |
+
+Exemples :
+```excel
+=VPM(0.05/12;36;10000)
+=VA(0.05/12;36;-300)
+=VC(0.05/12;36;-300;10000)
+=NPM(0.08/12;-100;5000)
+=TAUX(36;-300;10000)
+=VAN(0.1;100;200;300)
+=TRI(A1:A4;0.1)
+```
+
+- Les taux sont exprimés **par période** : pour un taux annuel payé mensuellement, diviser le taux annuel par 12 et convertir la durée en mois.
+- `type` accepte `0` (paiement en fin de période, par défaut) ou `1` (début de période).
+- `VAN` actualise le premier flux fourni à la fin de la première période, comme Excel. Pour un investissement initial à la date zéro, l'ajouter séparément, par exemple `=A1+VAN(0.1;B1:B5)`.
+- `TRI` attend une plage rectangulaire contiguë d'au moins deux cellules avec au moins un flux positif et un négatif. `VAN` accepte des valeurs individuelles ou des plages.
+- Les plages sont limitées à 250 000 cellules ; les fonctions VAN/TRI sont limitées à 10 000 flux par calcul.
+- `TAUX` et `TRI` utilisent une résolution numérique bornée (taux compris entre -0,999 et 1 000). Une série de flux peut avoir plusieurs solutions ; l'estimation fournie influence la solution retenue. Un calcul sans solution renvoie `#NOMBRE!`.
+- Les fonctions financières peuvent être imbriquées dans d'autres fonctions, dans une expression arithmétique et dans des cellules référencées directement. Les plages peuvent inclure des cellules contenant des formules.
+- Le moteur n'est pas une reproduction complète d'Excel : plages non contiguës, références externes/inter-feuilles, macros, fonctions financières exotiques et grammaire complète des formules ne sont pas pris en charge.
+
+### Guide de formules V21
+
+Le bouton **Guide formules** dans le ruban du Tableur conserve le catalogue V20 et ajoute les fonctions financières. La recherche, la syntaxe, les équivalents Excel et l'insertion des exemples restent locaux. Le guide indique que les taux sont par période et précise le calendrier des flux VAN/TRI.
+
+### Interface, accessibilité et cache
+
+- Une catégorie Finance est mise en évidence dans le guide ; le document du Tableur reste opaque et les contrôles conservent le style Golden Gate.
+- Version applicative `21.0.0`, ressources actives `v=21.0` et cache PWA `jacopo-os-v21-shell`.
+- Les fonctions de calcul utilisent JavaScript natif ; aucun paquet, CDN, police, service cloud, droit OAuth ou service payant supplémentaire n'est ajouté.
+- Les 21 applications, le Dock fixe en bas, Firebase Auth, Firestore `users/{uid}`, Google Drive `drive.file`, le Pack, le Shop, les widgets, les fonds/crédits et la politique de confidentialité sont conservés.
+
+### Portée exacte
+
+La V21 apporte un ajout réel au moteur du Tableur. Les autres applications héritent de leurs capacités V20 et antérieures ; cette version ne réécrit pas les moteurs de Présentation, Texte, PDF, Photo, Dessin, Vidéo ou des autres logiciels.
+
+## Fichiers V21 ajoutés et modifiés
+
+**Ajoutés :**
+```text
+V21_CHECKLIST.md
+V21_FILE_MANIFEST.txt
+assets/v21-golden-gate.css
+assets/v21-workspace.js
+tests/v21-workspace.test.mjs
+```
+
+**Modifiés :** `README.md`, `THIRD_PARTY_NOTICES.md`, `app.js`, `hig-review.md`, `index.html`, `manifest.webmanifest`, `privacy.html` et `service-worker.js`. Les quatre fichiers Firebase/Drive et règles ne sont pas modifiés. Aucun fichier V20 n'est supprimé.
+
+La livraison complète contient **98 fichiers** : 85 fichiers V20 inchangés, 8 fichiers V20 modifiés et 5 nouveaux fichiers. Aucun fichier de la base V20 n'est supprimé.
+
+Le manifeste `V21_FILE_MANIFEST.txt` contient les chemins, tailles et SHA-256 de chacun des 97 autres fichiers ; son propre hash est volontairement omis pour éviter une référence circulaire. `V21_CHECKLIST.md` détaille les contrôles réellement effectués et les vérifications manuelles encore nécessaires.
+
+### Contrôles automatisés de livraison
+
+- 136 tests Node réussis, aucun échec ; les 18 tests V21 portent sur les fonctions financières, les références/plages, les erreurs, les cycles et les exports.
+- `node --check` réussi sur les 25 fichiers JS/MJS ; parsing CSS réussi sur les 14 feuilles.
+- Les 58 identifiants de `index.html` sont uniques ; les références locales et imports sont présents.
+- Les 71 ressources du shell Service Worker ont répondu HTTP 200 sur un serveur statique local.
+- Les quatre fichiers Firebase/Drive et règles ont été comparés octet par octet à la base V20.
+- Le lancement Chromium headless n'a pas rendu de DOM avant le délai imposé dans l'environnement de build : aucun contrôle visuel interactif n'est revendiqué. Les tests OAuth/Firebase/Drive sont à faire sur le projet publié.
 
 ## Nouveautés V20
 

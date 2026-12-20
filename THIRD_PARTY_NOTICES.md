@@ -1,4 +1,4 @@
-# Notices des bibliothèques et services tiers — Jacopo OS Portal V20
+# Notices des bibliothèques et services tiers — Jacopo OS Portal V21
 
 La V19 n’ajoute aucune nouvelle bibliothèque, police, API distante, clé, service payant ou dépendance de calcul. Les fonctions V17–V19 (catalogue des applications, recherche globale, palette, diagnostic, fonctions de recherche du Tableur et raccourcis) sont du JavaScript/CSS original Jacopo OS. Les outils de calcul hérités des versions précédentes ne s'appuient ni sur `eval`, ni sur `Function`, ni sur un moteur de calcul tiers.
 
@@ -69,3 +69,11 @@ Les bibliothèques héritées restent chargées à la demande par les parcours a
 - `assets/v20-workspace.js` et `tests/v20-workspace.test.mjs` sont du code original Jacopo OS ; ils utilisent les API JavaScript natives et les modules intégrés `node:test` / `node:assert`.
 - `assets/v20-golden-gate.css` est une feuille de style originale pour le guide des formules du Tableur.
 - La V20 n'ajoute aucune bibliothèque, police, API distante, clé, permission OAuth, service payant ou dépendance de calcul. Les fonctions de texte, maths et trigonométrie utilisent les API JavaScript natives.
+
+
+## Changements V21
+
+- `assets/v21-workspace.js` et `tests/v21-workspace.test.mjs` sont du code original Jacopo OS. Ils ajoutent les fonctions financières VPM/PMT, VA/PV, VC/FV, NPM/NPER, TAUX/RATE, VAN/NPV et TRI/IRR, l'évaluation de plages de cellules bornées et une résolution numérique locale pour les taux.
+- `assets/v21-golden-gate.css` est une feuille de style originale pour distinguer la catégorie Finance dans le guide du Tableur et conserver le contraste.
+- La V21 n'ajoute aucune bibliothèque, police, API distante, clé, permission OAuth, dépendance de calcul ou service payant. Les fonctions utilisent les API JavaScript natives.
+- Les modules historiques V13 à V20 et leurs licences restent inchangés. Les noms français V21 sont convertis en fonctions anglaises standard lors de la construction XLSX.

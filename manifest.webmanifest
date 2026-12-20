@@ -1,7 +1,7 @@
 {
   "name": "Jacopo OS Portal",
   "short_name": "Jacopo OS",
-  "description": "Jacopo OS Portal V20 — bureau web personnel, tableur enrichi et aide aux formules.",
+  "description": "Jacopo OS Portal V21 — bureau web personnel, tableur enrichi et fonctions financières.",
   "lang": "fr-FR",
   "start_url": "./",
   "scope": "./",

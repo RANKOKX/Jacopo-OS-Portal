@@ -140,3 +140,13 @@ Les résultats effectivement obtenus sont consignés dans `assets/checklist.md`.
 - La V20 actualise le numéro de version des applications et du Pack, le marqueur HTML, les ressources `v=20.0` et le cache `jacopo-os-v20-shell`. Le Dock est réappliqué en bas sans option de déplacement.
 - Contrôles effectués pour la livraison : `node --check` sur chaque fichier JavaScript/MJS, suites de tests node, vérification des ressources du Service Worker, parsing HTML/CSS/JSON, vérification des imports locaux, serveur HTTP local et CRC du ZIP. Ces contrôles statiques ne remplacent pas une validation OAuth/Firebase/Drive ni un test graphique en navigateur.
 - Aucune nouvelle bibliothèque ou ressource distante n’est ajoutée. Aucune modification du scope Drive, des règles, des fichiers de configuration ou du modèle Firestore n’est effectuée.
+
+
+## Revue V21 — fonctions financières du Tableur
+
+- Le moteur V21 ajoute VPM, VA, VC, NPM, TAUX, VAN et TRI, avec les noms XLSX PMT, PV, FV, NPER, RATE, NPV et IRR. Les plages de flux sont limitées à 250 000 cellules ; VAN/TRI acceptent au plus 10 000 valeurs par calcul.
+- Les fonctions de taux utilisent une résolution numérique bornée. L'estimation est prise en compte ; plusieurs solutions peuvent exister pour une même série de flux. Les entrées invalides et les cycles renvoient des erreurs de formule, sans exécuter de code arbitraire.
+- Le guide existant est étendu au lieu d'être remplacé. La catégorie Finance dispose d'un repère visuel ; le guide et les zones de document restent opaques, tandis que les contrôles conservent un matériau discret.
+- Les états clair/sombre et `forced-colors` sont pris en compte ; aucun nouvel effet n'est appliqué aux cellules ou aux contenus de travail.
+- La V21 actualise les ressources en `v=21.0`, le diagnostic et le cache `jacopo-os-v21-shell`. Le Dock reste fixé en bas.
+- Portée : ajout au moteur du Tableur uniquement ; les autres applications ne sont pas réécrites par cette version.
