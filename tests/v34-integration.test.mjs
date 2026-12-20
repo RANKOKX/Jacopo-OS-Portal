@@ -11,8 +11,8 @@ test('la version V34 est déclarée dans le shell, le manifeste et les applicati
   const manifest = JSON.parse(await read('manifest.webmanifest'));
   assert.match(app, /JACOPO_V34_VERSION/);
   assert.match(app, /root\.dataset\.jacopoVersion=JACOPO_V34_VERSION/);
-  assert.match(html, /Jacopo OS Portal — V34 Golden Gate/);
-  assert.equal(manifest.name, 'Jacopo OS Portal V34');
+  assert.match(html, /Jacopo OS Portal — V35 Golden Gate/);
+  assert.equal(manifest.name, 'Jacopo OS Portal V35');
   assert.equal(manifest.lang, 'fr-FR');
 });
 
@@ -24,12 +24,12 @@ test('l’ensemble des modules Jacopo est chargé avec les URLs de cache V34', a
   assert.match(app, /firebase-config\.js\?v=34\.0/);
   assert.match(app, /google-drive-config\.js\?v=34\.0/);
   assert.match(app, /v34-workspace\.js\?v=34\.0/);
-  assert.match(index, /v34-golden-gate\.css\?v=34\.0/);
+  assert.match(index, /v34-golden-gate\.css\?v=35\.0/);
 });
 
 test('le Service Worker renouvelle son cache et contient les nouvelles ressources', async () => {
   const sw = await read('service-worker.js');
-  assert.match(sw, /const VERSION='jacopo-os-v34-shell'/);
+  assert.match(sw, /const VERSION='jacopo-os-v35-shell'/);
   assert.match(sw, /assets\/v34-workspace\.js\?v=34\.0/);
   assert.match(sw, /assets\/v34-golden-gate\.css\?v=34\.0/);
   const body = sw.match(/const SHELL=\[(.*?)\];/s)?.[1] || '';
@@ -49,7 +49,7 @@ test('le Dock est explicitement maintenu au bas de l’écran', async () => {
 
 test('la confidentialité documente les fonctions texte V34 et le stockage cloud existant', async () => {
   const privacy = await read('privacy.html');
-  assert.match(privacy, /Service Worker V34/);
+  assert.match(privacy, /Service Worker V35/);
   assert.match(privacy, /fonctions V34 de texte/);
   assert.match(privacy, /drive\.file/);
   assert.match(privacy, /users/);

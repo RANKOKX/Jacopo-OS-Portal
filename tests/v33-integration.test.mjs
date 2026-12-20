@@ -46,9 +46,9 @@ test('version V34 verrouille le Dock en bas et versionne le catalogue', async ()
 
 test('Service Worker V34 versionne et précache les nouveaux fichiers sans doublons', async () => {
   const sw = await read('service-worker.js');
-  assert.match(sw, /jacopo-os-v34-shell/);
+  assert.match(sw, /jacopo-os-v35-shell/);
   assert.match(sw, /assets\/v34-workspace\.js\?v=34\.0/);
-  assert.match(sw, /assets\/v34-golden-gate\.css\?v=34\.0/);
+  assert.match(sw, /assets\/v34-golden-gate\.css\?v=35\.0/);
   assert.doesNotMatch(sw, /jacopo-os-v33-shell/);
   const shell = sw.match(/const SHELL=\[(.*?)\];/s)?.[1] || '';
   const paths = [...shell.matchAll(/'([^']+)'/g)].map(match => match[1]);
@@ -58,11 +58,11 @@ test('Service Worker V34 versionne et précache les nouveaux fichiers sans doubl
 test('HTML et manifeste PWA pointent vers V34', async () => {
   const html = await read('index.html');
   const manifest = JSON.parse(await read('manifest.webmanifest'));
-  assert.match(html, /assets\/v34-golden-gate\.css\?v=34\.0/);
-  assert.match(html, /app\.js\?v=34\.0/);
-  assert.match(html, /manifest\.webmanifest\?v=34\.0/);
-  assert.match(html, /Jacopo OS Portal — V34 Golden Gate/);
-  assert.equal(manifest.name, 'Jacopo OS Portal V34');
+  assert.match(html, /assets\/v34-golden-gate\.css\?v=35\.0/);
+  assert.match(html, /app\.js\?v=35\.0/);
+  assert.match(html, /manifest\.webmanifest\?v=35\.0/);
+  assert.match(html, /Jacopo OS Portal — V35 Golden Gate/);
+  assert.equal(manifest.name, 'Jacopo OS Portal V35');
 });
 
 test('les fichiers de confidentialité et les références de configuration restent présents et versionnés', async () => {
@@ -70,7 +70,7 @@ test('les fichiers de confidentialité et les références de configuration rest
   assert.match(app, /firebase-config\.js\?v=34\.0/);
   assert.match(app, /google-drive-config\.js\?v=34\.0/);
   const privacy = await read('privacy.html');
-  assert.match(privacy, /Service Worker V34/);
+  assert.match(privacy, /Service Worker V35/);
   assert.match(privacy, /drive\.file/);
   assert.match(privacy, /fonctions V34 de texte/);
 });
