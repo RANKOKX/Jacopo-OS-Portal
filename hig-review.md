@@ -204,3 +204,8 @@ Les résultats effectivement obtenus sont consignés dans `assets/checklist.md`.
 - La catégorie V25 utilise des surfaces de contrôle discrètes, un focus accentué, des couleurs clair/sombre et la prise en compte de `forced-colors` et `prefers-reduced-motion`. Les surfaces de travail ne deviennent pas translucides.
 - Le shell utilise `jacopo-os-v25-shell`, les modules/styles actifs `v=25.0`, et les anciennes URL de modules transitifs sont conservées exactement selon leurs imports.
 - Aucun nouveau paquet, CDN, service cloud, permission, police ou service payant n'est introduit.
+
+
+## Revue Golden Gate — V26
+
+La V26 ajoute deux repères de catégorie dans le Guide formules : « Critères simples » et « Calcul matriciel ». Les styles sont limités aux libellés de catégorie et au focus clavier des lignes du guide ; ils ne changent pas la surface du document ni le contraste du contenu du Tableur. Les couleurs utilisent les jetons d’accent/succès avec des valeurs de repli. En mode `forced-colors`, les libellés héritent de `CanvasText` et le focus utilise `Highlight`. Les mouvements des lignes sont désactivés lorsque `prefers-reduced-motion: reduce` est actif. Le contrôle visuel complet reste un essai à faire dans les navigateurs de production.

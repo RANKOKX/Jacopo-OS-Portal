@@ -1,7 +1,7 @@
 {
   "name": "Jacopo OS Portal",
   "short_name": "Jacopo OS",
-  "description": "Jacopo OS Portal V25 — bureau web personnel, tableur et calculs à critères multiples.",
+  "description": "Jacopo OS Portal V26 — bureau web personnel, tableur et formules à critères simples et calcul matriciel.",
   "lang": "fr-FR",
   "start_url": "./",
   "scope": "./",
