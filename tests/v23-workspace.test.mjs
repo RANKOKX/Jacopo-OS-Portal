@@ -2,116 +2,176 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
   JACOPO_V23_VERSION,
-  parseJacopoCellAddressV23,
-  parseJacopoRangeV23,
-  parseJacopoDelimitedV23,
-  analyseJacopoRangeV23,
-  serialiseJacopoCsvV23
+  JACOPO_V23_CACHE,
+  JACOPO_V23_FORMULA_GUIDE,
+  V23_MAX_RANGE_CELLS,
+  V23_MAX_ARGUMENTS,
+  evaluateJacopoFormulaV23,
+  jacopoFormulaToExcelV23
 } from '../assets/v23-workspace.js';
+import { evaluateJacopoFormulaV22, jacopoFormulaToExcelV22 } from '../assets/v22-workspace.js';
+import { evaluateJacopoFormulaV21, jacopoFormulaToExcelV21 } from '../assets/v21-workspace.js';
+import { evaluateJacopoFormulaV20, jacopoFormulaToExcelV20 } from '../assets/v20-workspace.js';
+import { evaluateJacopoFormulaV19, jacopoFormulaToExcelV19 } from '../assets/v19-workspace.js';
+import { evaluateJacopoFormulaV15, jacopoFormulaToExcelV15 } from '../assets/v15-workspace.js';
 
-const LF = String.fromCharCode(10);
-const CRLF = String.fromCharCode(13, 10);
+const evaluate = (formula, grid = [['']]) => evaluateJacopoFormulaV23(
+  formula,
+  grid,
+  evaluateJacopoFormulaV20,
+  evaluateJacopoFormulaV19,
+  evaluateJacopoFormulaV15
+);
+const format = formula => jacopoFormulaToExcelV23(
+  formula,
+  value => jacopoFormulaToExcelV22(
+    value,
+    source => jacopoFormulaToExcelV21(
+      source,
+      input => jacopoFormulaToExcelV20(input, inner => jacopoFormulaToExcelV19(inner, jacopoFormulaToExcelV15))
+    )
+  )
+);
+const sample = [[1, 2], [2, 3], [3, 5], [4, 4], [5, 6]];
 
-test('la version de la couche V23 est explicite', () => {
-  assert.equal(JACOPO_V23_VERSION, '23.0');
-});
-
-test('les adresses A1 sont converties en coordonnées zéro-indexées', () => {
-  assert.deepEqual(parseJacopoCellAddressV23('A1'), { row: 0, column: 0 });
-  assert.deepEqual(parseJacopoCellAddressV23('$AB$12'), { row: 11, column: 27 });
-  assert.equal(parseJacopoCellAddressV23('A0'), null);
-  assert.equal(parseJacopoCellAddressV23('A10001'), null);
-  assert.equal(parseJacopoCellAddressV23('GRI1'), null);
-});
-
-test('les plages sont validées et limitées', () => {
-  assert.deepEqual(parseJacopoRangeV23('B2:D4'), {
-    start: { row: 1, column: 1 }, end: { row: 3, column: 3 }
-  });
-  assert.deepEqual(parseJacopoRangeV23('C3'), {
-    start: { row: 2, column: 2 }, end: { row: 2, column: 2 }
-  });
-  assert.equal(parseJacopoRangeV23('D4:B2'), null);
-  assert.equal(parseJacopoRangeV23('A1:XFD1048576'), null);
-  assert.equal(parseJacopoRangeV23('A1:B250001'), null);
-});
-
-test('le parseur CSV gère séparateurs, guillemets, séparateurs doublés et CRLF', () => {
-  const csv = ['Nom;Ville;Note', '"Dupont; Alice";Paris;"a dit ""bonjour"""', 'Martin;Lyon;18'].join(CRLF);
-  assert.deepEqual(parseJacopoDelimitedV23(csv), [
-    ['Nom', 'Ville', 'Note'],
-    ['Dupont; Alice', 'Paris', 'a dit "bonjour"'],
-    ['Martin', 'Lyon', '18']
+test('V23 : version, cache, limites et catalogue hérités', () => {
+  assert.equal(JACOPO_V23_VERSION, '23.0.0');
+  assert.equal(JACOPO_V23_CACHE, 'jacopo-os-v23-shell');
+  assert.equal(V23_MAX_RANGE_CELLS, 250000);
+  assert.equal(V23_MAX_ARGUMENTS, 255);
+  assert.equal(JACOPO_V23_FORMULA_GUIDE.length, 47);
+  assert.deepEqual(JACOPO_V23_FORMULA_GUIDE.slice(-8).map(item => item.name), [
+    'CORREL', 'PEARSON', 'PENTE', 'ORDONNEE.ORIGINE', 'RSQ', 'COVARIANCE.P', 'COVARIANCE.S', 'PREVISION.LINEAIRE'
   ]);
 });
 
-test('le parseur CSV conserve les retours à la ligne dans les cellules citées', () => {
-  const source = `Nom,Commentaire${LF}"Équipe A","Ligne 1${LF}Ligne 2"`;
-  assert.deepEqual(parseJacopoDelimitedV23(source), [
-    ['Nom', 'Commentaire'],
-    ['Équipe A', `Ligne 1${LF}Ligne 2`]
-  ]);
+test('CORREL et PEARSON : coefficient linéaire connu', () => {
+  assert.ok(Math.abs(evaluate('=CORREL(A1:A5;B1:B5)', sample) - 0.9) < 1e-12);
+  assert.ok(Math.abs(evaluate('=PEARSON(A1:A5;B1:B5)', sample) - 0.9) < 1e-12);
+  assert.ok(Math.abs(evaluate('=correl(A1:A5;B1:B5)', sample) - 0.9) < 1e-12);
 });
 
-test('le parseur TSV détecte les tabulations et complète les lignes', () => {
-  const source = ['A\tB\tC', '1\t2', '3\t4\t5'].join(LF);
-  assert.deepEqual(parseJacopoDelimitedV23(source), [
-    ['A', 'B', 'C'],
-    ['1', '2', ''],
-    ['3', '4', '5']
-  ]);
+test('PENTE : coefficient directeur de la régression', () => {
+  assert.ok(Math.abs(evaluate('=PENTE(B1:B5;A1:A5)', sample) - 0.9) < 1e-12);
+  assert.ok(Math.abs(evaluate('=SLOPE(B1:B5;A1:A5)', sample) - 0.9) < 1e-12);
 });
 
-test('l’analyse de plage calcule les statistiques et isole les formules', () => {
-  const result = analyseJacopoRangeV23([
-    [1, '2', '=SOMME(A1:A2)'],
-    [3, '', 'texte']
-  ]);
-  assert.equal(result.total, 6);
-  assert.equal(result.filled, 5);
-  assert.equal(result.empty, 1);
-  assert.equal(result.formulas, 1);
-  assert.equal(result.text, 1);
-  assert.equal(result.numeric, 3);
-  assert.equal(result.sum, 6);
-  assert.equal(result.mean, 2);
-  assert.equal(result.median, 2);
-  assert.equal(result.min, 1);
-  assert.equal(result.max, 3);
-  assert.ok(Math.abs(result.standardDeviation - Math.sqrt(2 / 3)) < 1e-12);
+test('ORDONNEE.ORIGINE : constante de la droite', () => {
+  assert.ok(Math.abs(evaluate('=ORDONNEE.ORIGINE(B1:B5;A1:A5)', sample) - 1.3) < 1e-12);
+  assert.ok(Math.abs(evaluate('=INTERCEPT(B1:B5;A1:A5)', sample) - 1.3) < 1e-12);
 });
 
-test('une plage sans nombres ne produit pas de valeurs statistiques trompeuses', () => {
-  const result = analyseJacopoRangeV23([['texte', '=A1', '']]);
-  assert.equal(result.numeric, 0);
-  assert.equal(result.sum, 0);
-  assert.equal(result.mean, null);
-  assert.equal(result.median, null);
-  assert.equal(result.standardDeviation, null);
+test('RSQ : coefficient de détermination', () => {
+  assert.ok(Math.abs(evaluate('=RSQ(B1:B5;A1:A5)', sample) - 0.81) < 1e-12);
 });
 
-test('l’export CSV protège les cellules interprétables comme formules', () => {
-  const csv = serialiseJacopoCsvV23([['nom', 'valeur'], ['=1+1', 'A;B'], ['texte avec "guillemets"', 'ok']]);
-  assert.match(csv, /'=1\+1/);
-  assert.match(csv, /"A;B"/);
-  assert.match(csv, /"texte avec ""guillemets"""/);
+test('COVARIANCE.P et COVARIANCE.S : dénominateurs population et échantillon', () => {
+  assert.ok(Math.abs(evaluate('=COVARIANCE.P(A1:A5;B1:B5)', sample) - 1.8) < 1e-12);
+  assert.ok(Math.abs(evaluate('=COVARIANCE.S(A1:A5;B1:B5)', sample) - 2.25) < 1e-12);
+  assert.equal(evaluate('=COVARIANCE.P(A1:A1;B1:B1)', [[3, 7]]), 0);
+  assert.equal(evaluate('=COVARIANCE.S(A1:A1;B1:B1)', [[3, 7]]), '#DIV/0!');
 });
 
-test('l’export CSV préserve les retours à la ligne dans une cellule citée', () => {
-  const csv = serialiseJacopoCsvV23([['Titre'], [`ligne 1${LF}ligne 2`]]);
-  assert.match(csv, /"ligne 1[\s\S]*ligne 2"/);
+test('PREVISION.LINEAIRE : prédit une valeur à partir de la droite', () => {
+  assert.ok(Math.abs(evaluate('=PREVISION.LINEAIRE(6;B1:B5;A1:A5)', sample) - 6.7) < 1e-12);
+  assert.ok(Math.abs(evaluate('=FORECAST.LINEAR(6;B1:B5;A1:A5)', sample) - 6.7) < 1e-12);
 });
 
-test('la détection du séparateur ignore les virgules à l’intérieur des champs cités', () => {
-  const source = 'Nom;Description;Prix' + LF + 'Objet;"bleu, gris";12';
-  assert.deepEqual(parseJacopoDelimitedV23(source), [
-    ['Nom', 'Description', 'Prix'],
-    ['Objet', 'bleu, gris', '12']
-  ]);
+test('V23 : ignore les paires contenant du texte ou des cellules vides', () => {
+  const grid = [[1, 2], ['texte', 4], [3, 'x'], [4, 5], [5, 6], ['', 8]];
+  assert.ok(Math.abs(evaluate('=PENTE(B1:B6;A1:A6)', grid) - 1) < 1e-12);
+  assert.ok(Math.abs(evaluate('=CORREL(A1:A6;B1:B6)', grid) - 1) < 1e-12);
 });
 
-test('le parseur CSV rejette les guillemets incomplets et inattendus', () => {
-  assert.throws(() => parseJacopoDelimitedV23('Nom;Note' + LF + 'Alice;"incomplet'), /non terminé/);
-  assert.throws(() => parseJacopoDelimitedV23('Al"ice;Paris'), /inattendu/);
-  assert.throws(() => parseJacopoDelimitedV23('"Alice"x;Paris'), /Texte inattendu/);
+test('V23 : les séries de tailles différentes renvoient #N/A', () => {
+  assert.equal(evaluate('=CORREL(A1:A5;B1:B4)', sample), '#N/A');
+  assert.equal(evaluate('=PENTE(A1:A5;B1:B4)', sample), '#N/A');
+});
+
+test('V23 : trop peu de paires et séries constantes sont contrôlées', () => {
+  assert.equal(evaluate('=CORREL(A1:A1;B1:B1)', [[1, 2]]), '#DIV/0!');
+  assert.equal(evaluate('=PENTE(A1:A3;B1:B3)', [[1, 2], [2, 2], [3, 2]]), '#DIV/0!');
+  assert.equal(evaluate('=RSQ(A1:A3;B1:B3)', [[1, 2], [1, 3], [1, 4]]), '#DIV/0!');
+  assert.equal(evaluate('=CORREL(A1:A3;B1:B3)', [[1, 2], [2, 3], [3, 4]]), 1);
+});
+
+test('V23 : covariance, corrélation et pente propagent les erreurs de cellules', () => {
+  assert.equal(evaluate('=CORREL(A1:A2;B1:B2)', [['#REF!', 1], [2, 2]]), '#REF!');
+  assert.equal(evaluate('=COVARIANCE.P(A1:A2;B1:B2)', [[1, '#DIV/0!'], [2, 2]]), '#DIV/0!');
+});
+
+test('V23 : accepte les références absolues et les plages sur plusieurs colonnes', () => {
+  assert.ok(Math.abs(evaluate('=PENTE($B$1:$B$5;$A$1:$A$5)', sample) - 0.9) < 1e-12);
+  const wide = [[1, 2, 4, 8], [3, 4, 12, 16]];
+  assert.ok(Math.abs(evaluate('=PENTE(A1:B2;C1:D2)', wide) - 0.25) < 1e-12);
+  assert.ok(Math.abs(evaluate('=CORREL(A1:B2;C1:D2)', wide) - 1) < 1e-12);
+});
+
+test('V23 : expressions imbriquées et fonctions héritées dans une même formule', () => {
+  assert.ok(Math.abs(evaluate('=CORREL(A1:A5;B1:B5)+PENTE(B1:B5;A1:A5)', sample) - 1.8) < 1e-12);
+  assert.ok(Math.abs(evaluate('=MOYENNE(CORREL(A1:A5;B1:B5);RSQ(B1:B5;A1:A5))', sample) - 0.855) < 1e-12);
+  assert.equal(evaluate('=SOMME(A1:A5)+PENTE(B1:B5;A1:A5)', sample), 15.9);
+});
+
+test('V23 : les cellules contenant une formule de régression sont évaluables', () => {
+  const grid = sample.map(row => [...row]);
+  grid.push(['=PENTE(B1:B5;A1:A5)', '=CORREL(A1:A5;B1:B5)']);
+  grid.push(['=A6+1', '=PREVISION.LINEAIRE(6;B1:B5;A1:A5)']);
+  assert.ok(Math.abs(evaluate('=A6', grid) - 0.9) < 1e-12);
+  assert.ok(Math.abs(evaluate('=B6', grid) - 0.9) < 1e-12);
+  assert.ok(Math.abs(evaluate('=A7', grid) - 1.9) < 1e-12);
+  assert.ok(Math.abs(evaluate('=B7', grid) - 6.7) < 1e-12);
+});
+
+test('V23 : les cellules calculées par V23 peuvent alimenter une autre plage', () => {
+  const grid = [[1, 2], [2, 3], [3, 5], [4, 4], [5, 6], ['=PENTE(B1:B5;A1:A5)', '=CORREL(A1:A5;B1:B5)']];
+  assert.ok(Math.abs(evaluate('=CORREL(A1:A6;B1:B6)', grid) - 0.919211383282711) < 1e-12);
+});
+
+test('V23 : références circulaires et plages invalides sont détectées', () => {
+  assert.equal(evaluate('=PENTE(A1:A2;B1:B2)', [['=PENTE(A1:A2;B1:B2)', 1], [2, 2]]), '#CYCLE!');
+  assert.equal(evaluate('=CORREL(A1:GR10000;B1:B2)', sample), '#REF!');
+});
+
+test('V23 : le code arbitraire et les fonctions inconnues restent rejetés', () => {
+  assert.equal(evaluate('=FONCTION_INCONNUE(A1:A3;B1:B3)', sample), '#NOM?');
+  assert.equal(evaluate('=globalThis.alert(1)', sample), '#NOM?');
+});
+
+test('Export XLSX : convertit les noms français en équivalents Excel', () => {
+  assert.equal(format('=PENTE(B1:B5;A1:A5)'), '=SLOPE(B1:B5,A1:A5)');
+  assert.equal(format('=ORDONNEE.ORIGINE(B1:B5;A1:A5)'), '=INTERCEPT(B1:B5,A1:A5)');
+  assert.equal(format('=PREVISION.LINEAIRE(6;B1:B5;A1:A5)'), '=FORECAST.LINEAR(6,B1:B5,A1:A5)');
+  assert.equal(format('=PEARSON(A1:A5;B1:B5)+CORREL(A1:A5;B1:B5)'), '=PEARSON(A1:A5,B1:B5)+CORREL(A1:A5,B1:B5)');
+});
+
+test('Export XLSX : les textes contenant des noms de fonctions ne sont pas modifiés', () => {
+  assert.equal(format('="PENTE et PREVISION.LINEAIRE"&PENTE(B1:B5;A1:A5)'), '="PENTE et PREVISION.LINEAIRE"&SLOPE(B1:B5,A1:A5)');
+});
+
+test('Export XLSX : toutes les formules V23 du guide ont un nom exportable', () => {
+  const expected = {
+    CORREL: 'CORREL', PEARSON: 'PEARSON', PENTE: 'SLOPE', 'ORDONNEE.ORIGINE': 'INTERCEPT',
+    RSQ: 'RSQ', 'COVARIANCE.P': 'COVARIANCE.P', 'COVARIANCE.S': 'COVARIANCE.S', 'PREVISION.LINEAIRE': 'FORECAST.LINEAR'
+  };
+  for (const [name, excel] of Object.entries(expected)) {
+    const item = JACOPO_V23_FORMULA_GUIDE.find(entry => entry.name === name);
+    assert.ok(item, `Guide manquant : ${name}`);
+    assert.equal(item.excel, excel);
+    assert.equal(format(`=${name}(A1:A5;B1:B5)`), `=${excel}(A1:A5,B1:B5)`);
+  }
+});
+
+test('Guide V23 : chaque exemple de régression se calcule sans erreur', () => {
+  for (const item of JACOPO_V23_FORMULA_GUIDE.slice(-8)) {
+    const value = evaluate(item.example, sample);
+    assert.ok(typeof value === 'number' && Number.isFinite(value), `${item.name}: ${value}`);
+  }
+});
+
+test('V23 : conserve les fonctions historiques V13 à V22', () => {
+  assert.equal(evaluate('=SOMME(A1:A5)', [[1], [2], [3], [4], [5]]), 15);
+  assert.equal(evaluate('=RECHERCHEV("B";A1:B2;2;FAUX)', [['A', 10], ['B', 20]]), 20);
+  assert.ok(Math.abs(evaluate('=VAN(0.1;100;200;300)') - 481.5927873771236) < 1e-8);
+  assert.ok(Math.abs(evaluate('=VAR.P(A1:A5)', [[1], [2], [2], [4], [5]]) - 2.16) < 1e-12);
 });
