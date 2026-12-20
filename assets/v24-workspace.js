@@ -1,5 +1,5 @@
 /* Jacopo OS Portal V24 — classement, sélection et moyenne réduite du Tableur. */
-import { JACOPO_V23_FORMULA_GUIDE, V23_MAX_RANGE_CELLS, evaluateJacopoFormulaV23, jacopoFormulaToExcelV23 } from './v23-workspace.js?v=24.0';
+import { JACOPO_V23_FORMULA_GUIDE, V23_MAX_RANGE_CELLS, evaluateJacopoFormulaV23, jacopoFormulaToExcelV23 } from './v23-workspace.js?v=26.0';
 
 export const JACOPO_V24_VERSION = '24.0.0';
 export const JACOPO_V24_CACHE = 'jacopo-os-v24-shell';

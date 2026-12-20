@@ -1,0 +1,29 @@
+/* Jacopo OS Portal V26 — repères discrets du guide de formules. */
+.v26-simple-criteria-category{
+ color:var(--gg-accent,#0a84ff);
+ font-weight:700;
+ letter-spacing:.01em;
+}
+.v26-array-category{
+ color:var(--gg-success,#16845b);
+ font-weight:700;
+ letter-spacing:.01em;
+}
+.v26-workspace .v20-formula-row:focus-within{
+ outline:2px solid var(--gg-accent,#0a84ff);
+ outline-offset:2px;
+}
+@media (forced-colors:active){
+ .v26-simple-criteria-category,.v26-array-category{
+  color:CanvasText;
+ }
+ .v26-workspace .v20-formula-row:focus-within{
+  outline:2px solid Highlight;
+ }
+}
+@media (prefers-reduced-motion:reduce){
+ .v26-workspace .v20-formula-row{
+  scroll-behavior:auto;
+  transition:none;
+ }
+}

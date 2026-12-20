@@ -1,5 +1,5 @@
 /* Jacopo OS Portal V22 — statistiques avancées du Tableur. */
-import { evaluateJacopoFormulaV21, jacopoFormulaToExcelV21, JACOPO_V21_FORMULA_GUIDE, V21_MAX_RANGE_CELLS } from './v21-workspace.js?v=23.0';
+import { evaluateJacopoFormulaV21, jacopoFormulaToExcelV21, JACOPO_V21_FORMULA_GUIDE, V21_MAX_RANGE_CELLS } from './v21-workspace.js?v=26.0';
 
 export const JACOPO_V22_VERSION = '22.0.0';
 export const JACOPO_V22_CACHE = 'jacopo-os-v22-shell';
