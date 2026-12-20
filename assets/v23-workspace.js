@@ -1,440 +1,382 @@
-/* Jacopo OS Portal V23 — outils métiers complémentaires, sans dépendance distante. */
-export const JACOPO_V23_VERSION = '23.0';
-const LF = String.fromCharCode(10);
-const CR = String.fromCharCode(13);
+/* Jacopo OS Portal V23 — corrélation, covariance et régression linéaire du Tableur. */
+import { JACOPO_V22_FORMULA_GUIDE, V22_MAX_RANGE_CELLS, evaluateJacopoFormulaV22, jacopoFormulaToExcelV22 } from './v22-workspace.js?v=23.0';
 
-export function parseJacopoCellAddressV23(value) {
-  const match = /^\$?([A-Z]{1,3})\$?([1-9]\d*)$/i.exec(String(value || '').trim());
+export const JACOPO_V23_VERSION = '23.0.0';
+export const JACOPO_V23_CACHE = 'jacopo-os-v23-shell';
+export const V23_MAX_RANGE_CELLS = V22_MAX_RANGE_CELLS;
+export const V23_MAX_ARGUMENTS = 255;
+export const JACOPO_V23_FORMULA_GUIDE = Object.freeze([
+  ...JACOPO_V22_FORMULA_GUIDE,
+  { name: 'CORREL', excel: 'CORREL', syntax: '=CORREL(y_connus;x_connus)', category: 'Régression', description: 'Calcule le coefficient de corrélation linéaire de Pearson pour deux séries appariées.', example: '=CORREL(A1:A5;B1:B5)' },
+  { name: 'PEARSON', excel: 'PEARSON', syntax: '=PEARSON(y_connus;x_connus)', category: 'Régression', description: 'Alias de CORREL : mesure la corrélation linéaire entre deux séries.', example: '=PEARSON(A1:A5;B1:B5)' },
+  { name: 'PENTE', excel: 'SLOPE', syntax: '=PENTE(y_connus;x_connus)', category: 'Régression', description: 'Calcule la pente de la droite de régression linéaire.', example: '=PENTE(B1:B5;A1:A5)' },
+  { name: 'ORDONNEE.ORIGINE', excel: 'INTERCEPT', syntax: '=ORDONNEE.ORIGINE(y_connus;x_connus)', category: 'Régression', description: 'Calcule l’ordonnée à l’origine de la droite de régression.', example: '=ORDONNEE.ORIGINE(B1:B5;A1:A5)' },
+  { name: 'RSQ', excel: 'RSQ', syntax: '=RSQ(y_connus;x_connus)', category: 'Régression', description: 'Renvoie le coefficient de détermination r² de la régression linéaire.', example: '=RSQ(B1:B5;A1:A5)' },
+  { name: 'COVARIANCE.P', excel: 'COVARIANCE.P', syntax: '=COVARIANCE.P(y_connus;x_connus)', category: 'Régression', description: 'Calcule la covariance de population de deux séries appariées.', example: '=COVARIANCE.P(A1:A5;B1:B5)' },
+  { name: 'COVARIANCE.S', excel: 'COVARIANCE.S', syntax: '=COVARIANCE.S(y_connus;x_connus)', category: 'Régression', description: 'Calcule la covariance d’échantillon de deux séries appariées.', example: '=COVARIANCE.S(A1:A5;B1:B5)' },
+  { name: 'PREVISION.LINEAIRE', excel: 'FORECAST.LINEAR', syntax: '=PREVISION.LINEAIRE(x;y_connus;x_connus)', category: 'Régression', description: 'Prévoit une valeur y à partir de x avec la droite de régression linéaire.', example: '=PREVISION.LINEAIRE(6;B1:B5;A1:A5)' }
+]);
+
+const ALIASES = Object.freeze({
+  CORREL: 'CORREL', PEARSON: 'CORREL',
+  PENTE: 'SLOPE', SLOPE: 'SLOPE',
+  'ORDONNEE.ORIGINE': 'INTERCEPT', INTERCEPT: 'INTERCEPT',
+  RSQ: 'RSQ',
+  'COVARIANCE.P': 'COVARIANCE.P', 'COVARIANCE.S': 'COVARIANCE.S',
+  'PREVISION.LINEAIRE': 'FORECAST.LINEAR', 'FORECAST.LINEAR': 'FORECAST.LINEAR'
+});
+const EXCEL_NAMES = Object.freeze({
+  PENTE: 'SLOPE', 'ORDONNEE.ORIGINE': 'INTERCEPT', 'PREVISION.LINEAIRE': 'FORECAST.LINEAR'
+});
+const ERROR_PATTERN = /^#(?:CYCLE|REF|DIV\/0|VALUE|VALEUR|NOM|FORMULE|NOMBRE|N\/A|NUM)/i;
+
+function isError(value) {
+  return typeof value === 'string' && ERROR_PATTERN.test(value);
+}
+
+function splitArguments(source) {
+  const args = [];
+  let current = '', depth = 0, quoted = false;
+  for (let index = 0; index < source.length; index++) {
+    const character = source[index];
+    if (character === '"') {
+      if (quoted && source[index + 1] === '"') { current += '""'; index++; continue; }
+      quoted = !quoted;
+      current += character;
+      continue;
+    }
+    if (!quoted) {
+      if (character === '(') depth++;
+      else if (character === ')') depth--;
+      else if ((character === ';' || character === ',') && depth === 0) {
+        args.push(current.trim());
+        current = '';
+        continue;
+      }
+      if (depth < 0) return null;
+    }
+    current += character;
+  }
+  if (quoted || depth !== 0) return null;
+  if (current.trim() || source.trim()) args.push(current.trim());
+  return args;
+}
+
+function findCallEnd(source, openingIndex) {
+  let depth = 0, quoted = false;
+  for (let index = openingIndex; index < source.length; index++) {
+    const character = source[index];
+    if (character === '"') {
+      if (quoted && source[index + 1] === '"') { index++; continue; }
+      quoted = !quoted;
+      continue;
+    }
+    if (!quoted) {
+      if (character === '(') depth++;
+      else if (character === ')') {
+        depth--;
+        if (depth === 0) return index;
+        if (depth < 0) return -1;
+      }
+    }
+  }
+  return -1;
+}
+
+function callNameAt(source, index) {
+  const match = source.slice(index).match(/^[A-Za-z_][A-Za-z0-9_.$]*/);
+  if (!match) return null;
+  const token = match[0], name = token.toLocaleUpperCase('fr-FR');
+  let opening = index + token.length;
+  while (/\s/.test(source[opening] || '')) opening++;
+  return ALIASES[name] && source[opening] === '(' ? { name: ALIASES[name], token, opening } : null;
+}
+
+function parseCellAddress(address) {
+  const match = /^\$?([A-Z]{1,3})\$?(\d{1,5})$/i.exec(String(address || '').trim());
   if (!match) return null;
   let column = 0;
   for (const letter of match[1].toUpperCase()) column = column * 26 + letter.charCodeAt(0) - 64;
   const row = Number(match[2]);
-  if (!Number.isSafeInteger(row) || row > 10000 || column > 200) return null;
+  if (row < 1 || row > 10000 || column < 1 || column > 200) return null;
   return { row: row - 1, column: column - 1 };
 }
 
-export function parseJacopoRangeV23(value) {
-  const parts = String(value || '').trim().split(':');
-  if (parts.length > 2) return null;
-  const start = parseJacopoCellAddressV23(parts[0]);
-  const end = parseJacopoCellAddressV23(parts[1] || parts[0]);
-  if (!start || !end || end.row < start.row || end.column < start.column) return null;
-  if ((end.row - start.row + 1) * (end.column - start.column + 1) > 250000) return null;
-  return { start, end };
-}
-
-export function parseJacopoDelimitedV23(input, delimiter) {
-  const source = String(input ?? '').replace(/^\uFEFF/, '');
-  if (!source) return [];
-  let separator = delimiter;
-  if (!separator) {
-    const candidates = ['\t', ';', ','];
-    const counts = new Map(candidates.map(candidate => [candidate, 0]));
-    let inQuotes = false;
-    for (let index = 0; index < source.length; index += 1) {
-      const char = source[index];
-      if (char === '"') {
-        if (inQuotes && source[index + 1] === '"') index += 1;
-        else inQuotes = !inQuotes;
-      } else if ((char === LF || char === CR) && !inQuotes) break;
-      else if (!inQuotes && counts.has(char)) counts.set(char, counts.get(char) + 1);
-    }
-    separator = candidates.sort((left, right) => counts.get(right) - counts.get(left))[0];
+function parseRangeAddress(address) {
+  const parts = String(address || '').trim().split(':');
+  if (parts.length === 1) {
+    const cell = parseCellAddress(parts[0]);
+    return cell ? { rowStart: cell.row, rowEnd: cell.row, columnStart: cell.column, columnEnd: cell.column, cells: 1 } : null;
   }
-  if (typeof separator !== 'string' || separator.length !== 1 || separator === '"' || separator === LF || separator === CR) throw new Error('Séparateur CSV invalide.');
-  const rows = [];
-  let row = [], cell = '', quoted = false, afterQuote = false;
-  const finishRow = () => { row.push(cell); rows.push(row); row = []; cell = ''; afterQuote = false; };
-  for (let index = 0; index < source.length; index += 1) {
-    const char = source[index];
-    if (quoted) {
-      if (char === '"') {
-        if (source[index + 1] === '"') { cell += '"'; index += 1; }
-        else { quoted = false; afterQuote = true; }
-      } else cell += char;
-      continue;
-    }
-    if (char === separator) { row.push(cell); cell = ''; afterQuote = false; continue; }
-    if (char === LF || char === CR) {
-      if (char === CR && source[index + 1] === LF) index += 1;
-      finishRow();
-      continue;
-    }
-    if (afterQuote) {
-      if (char === ' ' || char === '\t') continue;
-      throw new Error('Texte inattendu après un champ CSV entre guillemets.');
-    }
-    if (char === '"') {
-      if (cell.length) throw new Error('Guillemet inattendu au milieu d’un champ CSV.');
-      quoted = true;
-      continue;
-    }
-    cell += char;
+  if (parts.length !== 2) return null;
+  const start = parseCellAddress(parts[0]), end = parseCellAddress(parts[1]);
+  if (!start || !end) return null;
+  const rowStart = Math.min(start.row, end.row), rowEnd = Math.max(start.row, end.row);
+  const columnStart = Math.min(start.column, end.column), columnEnd = Math.max(start.column, end.column);
+  const cells = (rowEnd - rowStart + 1) * (columnEnd - columnStart + 1);
+  return cells <= V23_MAX_RANGE_CELLS ? { rowStart, rowEnd, columnStart, columnEnd, cells } : null;
+}
+
+function columnLabel(index) {
+  let value = index + 1, label = '';
+  while (value > 0) {
+    const remainder = (value - 1) % 26;
+    label = String.fromCharCode(65 + remainder) + label;
+    value = Math.floor((value - 1) / 26);
   }
-  if (quoted) throw new Error('Champ CSV entre guillemets non terminé.');
-  if (row.length || cell !== '' || afterQuote || rows.length === 0) { row.push(cell); rows.push(row); }
-  const width = Math.max(0, ...rows.map(entry => entry.length));
-  return rows.map(entry => Array.from({ length: width }, (_, index) => entry[index] ?? ''));
+  return label;
 }
 
-export function analyseJacopoRangeV23(matrix) {
-  const cells = Array.isArray(matrix) ? matrix.flat() : [];
-  const formulas = cells.filter(value => typeof value === 'string' && value.trim().startsWith('='));
-  const constants = cells.filter(value => !(typeof value === 'string' && value.trim().startsWith('=')) && value !== '' && value !== null && value !== undefined);
-  const numbers = constants.map(value => typeof value === 'number' ? value : String(value).trim() !== '' ? Number(String(value).replace(',', '.')) : NaN).filter(Number.isFinite);
-  const sorted = [...numbers].sort((a, b) => a - b);
-  const sum = numbers.reduce((total, value) => total + value, 0);
-  const mean = numbers.length ? sum / numbers.length : null;
-  const median = !sorted.length ? null : sorted.length % 2 ? sorted[(sorted.length - 1) / 2] : (sorted[sorted.length / 2 - 1] + sorted[sorted.length / 2]) / 2;
-  const variance = mean === null ? null : numbers.reduce((total, value) => total + (value - mean) ** 2, 0) / numbers.length;
-  return {
-    total: cells.length,
-    filled: constants.length + formulas.length,
-    empty: cells.length - constants.length - formulas.length,
-    formulas: formulas.length,
-    text: constants.filter(value => typeof value === 'string' && value.trim() !== '' && !Number.isFinite(Number(value.replace(',', '.')))).length,
-    numeric: numbers.length,
-    sum,
-    mean,
-    median,
-    min: sorted.length ? sorted[0] : null,
-    max: sorted.length ? sorted[sorted.length - 1] : null,
-    standardDeviation: variance === null ? null : Math.sqrt(variance)
-  };
+function containsRegressionCall(formula) {
+  const source = String(formula || '').replace(/^=/, '');
+  let index = 0, quoted = false;
+  while (index < source.length) {
+    const character = source[index];
+    if (character === '"') {
+      if (quoted && source[index + 1] === '"') { index += 2; continue; }
+      quoted = !quoted;
+      index++;
+      continue;
+    }
+    if (!quoted && /[A-Za-z_]/.test(character) && callNameAt(source, index)) return true;
+    index++;
+  }
+  return false;
 }
 
-export function serialiseJacopoCsvV23(rows, delimiter = ';') {
-  return (rows || []).map(row => (row || []).map(value => {
-    let text = String(value ?? '');
-    if (/^[\s]*[=+@-]/.test(text)) text = `'${text}`;
-    if (text.includes('"') || text.includes(delimiter) || text.includes(LF) || text.includes(CR)) text = `"${text.replace(/"/g, '""')}"`;
-    return text;
-  }).join(delimiter)).join(LF);
+function finiteNumber(value) {
+  return typeof value === 'number' && Number.isFinite(value);
 }
 
-function fileBase(value, fallback = 'jacopo-export') {
-  const clean = String(value || fallback).replace(/\.[^.]+$/, '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-zA-Z0-9_-]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 70);
-  return clean || fallback;
+function pairedSeries(firstValues, secondValues) {
+  if (isError(firstValues)) return firstValues;
+  if (isError(secondValues)) return secondValues;
+  const first = Array.isArray(firstValues) ? firstValues : [firstValues];
+  const second = Array.isArray(secondValues) ? secondValues : [secondValues];
+  if (first.length !== second.length) return '#N/A';
+  const pairs = [];
+  for (let index = 0; index < first.length; index++) {
+    const a = first[index], b = second[index];
+    if (isError(a)) return a;
+    if (isError(b)) return b;
+    if (finiteNumber(a) && finiteNumber(b)) pairs.push([a, b]);
+  }
+  if (!pairs.length) return '#DIV/0!';
+  return pairs;
 }
 
-function downloadV23(content, name, mime = 'text/plain;charset=utf-8') {
-  const blob = content instanceof Blob ? content : new Blob([content], { type: mime });
-  const url = URL.createObjectURL(blob);
-  const link = document.createElement('a');
-  link.href = url;
-  link.download = name;
-  link.hidden = true;
-  document.body.append(link);
-  link.click();
-  link.remove();
-  setTimeout(() => URL.revokeObjectURL(url), 1200);
+function regression(pairs) {
+  if (isError(pairs)) return pairs;
+  if (pairs.length < 2) return '#DIV/0!';
+  const count = pairs.length;
+  const meanX = pairs.reduce((sum, pair) => sum + pair[1], 0) / count;
+  const meanY = pairs.reduce((sum, pair) => sum + pair[0], 0) / count;
+  let xx = 0, yy = 0, xy = 0;
+  for (const [y, x] of pairs) {
+    const dx = x - meanX, dy = y - meanY;
+    xx += dx * dx;
+    yy += dy * dy;
+    xy += dx * dy;
+  }
+  if (!Number.isFinite(xx) || !Number.isFinite(yy) || !Number.isFinite(xy)) return '#NOMBRE!';
+  if (xx === 0) return '#DIV/0!';
+  const slope = xy / xx;
+  const intercept = meanY - slope * meanX;
+  const correlation = yy === 0 ? NaN : xy / Math.sqrt(xx * yy);
+  const result = { count, meanX, meanY, xx, yy, xy, slope, intercept, correlation };
+  return Object.values(result).some(value => typeof value === 'number' && !Number.isFinite(value) && !Number.isNaN(value)) ? '#NOMBRE!' : result;
 }
 
-function showV23Report(title, lines) {
-  const dialog = document.createElement('dialog');
-  dialog.className = 'v23-report-dialog';
-  const heading = document.createElement('header');
-  const titleNode = document.createElement('strong');
-  titleNode.textContent = title;
-  const close = document.createElement('button');
-  close.type = 'button'; close.className = 'tool-button'; close.textContent = 'Fermer';
-  close.addEventListener('click', () => { if (typeof dialog.close === 'function') dialog.close(); else dialog.remove(); });
-  heading.append(titleNode, close);
-  const body = document.createElement('pre');
-  body.textContent = lines.join(LF);
-  dialog.append(heading, body);
-  document.body.append(dialog);
-  if (typeof dialog.showModal === 'function') dialog.showModal(); else dialog.setAttribute('open', '');
-  dialog.addEventListener('close', () => dialog.remove(), { once: true });
+function evaluateRegression(name, args, resolveValues) {
+  const forecast = name === 'FORECAST.LINEAR';
+  if (args.length !== (forecast ? 3 : 2) || args.length > V23_MAX_ARGUMENTS) return '#N/A';
+  const xValue = forecast ? resolveValues(args[0]) : null;
+  if (isError(xValue)) return xValue;
+  if (forecast && !finiteNumber(xValue)) return '#VALUE!';
+  const firstIndex = forecast ? 1 : 0;
+  const first = resolveValues(args[firstIndex]);
+  const second = resolveValues(args[firstIndex + 1]);
+  const pairs = pairedSeries(first, second);
+  if (isError(pairs)) return pairs;
+  if (name === 'COVARIANCE.P' || name === 'COVARIANCE.S') {
+    if (name === 'COVARIANCE.S' && pairs.length < 2) return '#DIV/0!';
+    if (name === 'COVARIANCE.P' && pairs.length === 1) return 0;
+    const stats = regression(pairs);
+    if (isError(stats)) return stats;
+    return stats.xy / (name === 'COVARIANCE.P' ? stats.count : stats.count - 1);
+  }
+  const stats = regression(pairs);
+  if (isError(stats)) return stats;
+  let result;
+  switch (name) {
+    case 'CORREL':
+      if (stats.count < 2 || stats.xx === 0 || stats.yy === 0) return '#DIV/0!';
+      result = stats.correlation;
+      break;
+    case 'SLOPE': result = stats.slope; break;
+    case 'INTERCEPT': result = stats.intercept; break;
+    case 'RSQ':
+      if (stats.count < 2 || stats.xx === 0 || stats.yy === 0) return '#DIV/0!';
+      result = stats.correlation * stats.correlation;
+      result = Math.max(0, Math.min(1, result));
+      break;
+    case 'FORECAST.LINEAR': result = stats.intercept + stats.slope * xValue; break;
+    default: return '#NOM?';
+  }
+  return Number.isFinite(result) ? (Object.is(result, -0) ? 0 : result) : '#NOMBRE!';
 }
 
-function makeV23Actions(target, label, entries) {
-  if (target.querySelector(':scope > .v23-workbench')) return;
-  const bar = document.createElement('section');
-  bar.className = 'v23-workbench';
-  bar.setAttribute('aria-label', label);
-  const caption = document.createElement('span');
-  caption.className = 'v23-workbench-label'; caption.textContent = 'OUTILS V23';
-  bar.append(caption);
-  entries.forEach(([text, action, title]) => {
-    const button = document.createElement('button');
-    button.type = 'button'; button.className = 'tool-button v23-tool-button';
-    button.textContent = text; button.title = title || text;
-    button.addEventListener('click', () => {
-      try { action(); } catch (error) { console.error('Outil V23 indisponible', error); showV23Report('Action impossible', [error?.message || 'Une erreur inattendue est survenue.']); }
-    });
-    bar.append(button);
-  });
-  const toolbar = target.querySelector('.v6-doc-toolbar,.v10-sheet-ribbon,.v6-pdf-tools,.v8-editor-head,.app-toolbar,.browser-top,.v8-editor-foot');
-  if (toolbar) toolbar.append(bar); else target.prepend(bar);
+function replaceRegressionCalls(source, evaluateCall) {
+  let output = '', index = 0, quoted = false, changed = false;
+  while (index < source.length) {
+    const character = source[index];
+    if (character === '"') {
+      output += character;
+      if (quoted && source[index + 1] === '"') { output += '"'; index += 2; continue; }
+      quoted = !quoted;
+      index++;
+      continue;
+    }
+    if (!quoted && /[A-Za-z_]/.test(character)) {
+      const found = callNameAt(source, index);
+      if (found) {
+        const closing = findCallEnd(source, found.opening);
+        if (closing < 0) return { error: '#FORMULE!' };
+        const args = splitArguments(source.slice(found.opening + 1, closing));
+        if (!args) return { error: '#FORMULE!' };
+        const result = evaluateCall(found.name, args);
+        if (isError(result)) return { error: result };
+        if (!finiteNumber(result)) return { error: '#NOMBRE!' };
+        output += Object.is(result, -0) ? '0' : String(result);
+        index = closing + 1;
+        changed = true;
+        continue;
+      }
+    }
+    output += character;
+    index++;
+  }
+  return { output, changed };
 }
 
-function getVisibleFinderRows(target) {
-  return [...target.querySelectorAll('#file-grid .file-card[data-id]')].filter(card => card.getClientRects().length).map(card => {
-    const name = card.querySelector('.file-name')?.textContent?.trim() || 'Sans nom';
-    const details = card.querySelector('small')?.textContent?.trim() || '';
-    return [name, details, card.dataset.id || ''];
-  });
-}
-
-function installForWindow(win) {
-  if (!win?.isConnected) return;
-  const app = win.dataset.app;
-  const target = win.querySelector('.window-content');
-  if (!target || target.querySelector(':scope > .v23-workbench')) return;
-  if (app === 'jacopo-sheet') {
-    makeV23Actions(target, 'Outils avancés du Tableur', [
-      ['Analyser plage', () => {
-        const api = target.__v13WorkbookApi;
-        if (!api) throw new Error('Le classeur n’est pas encore prêt.');
-        const project = api.getProject();
-        const sheet = project.sheets?.[project.activeSheet || 0];
-        const data = sheet?.data || [];
-        const maxRow = Math.max(1, data.length);
-        const maxCol = Math.max(1, ...data.map(row => row.length));
-        const defaultRange = `A1:${columnName(maxCol)}${maxRow}`;
-        const address = prompt('Plage à analyser (ex. A1:D50). Les formules seront comptées séparément.', defaultRange);
-        if (!address) return;
-        const range = parseJacopoRangeV23(address);
-        if (!range) throw new Error('Plage invalide ou trop grande. Limite : 250 000 cellules, lignes 1 à 10 000 et colonnes A à GRH (200).');
-        const matrix = [];
-        for (let row = range.start.row; row <= range.end.row; row += 1) matrix.push(Array.from({ length: range.end.column - range.start.column + 1 }, (_, offset) => data[row]?.[range.start.column + offset] ?? ''));
-        const result = analyseJacopoRangeV23(matrix);
-        const number = value => value === null ? '—' : new Intl.NumberFormat('fr-FR', { maximumFractionDigits: 4 }).format(value);
-        const lines = [`Feuille : ${sheet?.name || 'Feuille active'}`, `Plage : ${address.toUpperCase()}`, `Cellules : ${result.total}`, `Renseignées : ${result.filled}`, `Vides : ${result.empty}`, `Formules (comptées, non recalculées ici) : ${result.formulas}`, `Textes : ${result.text}`, `Constantes numériques : ${result.numeric}`, `Somme : ${number(result.sum)}`, `Moyenne : ${number(result.mean)}`, `Médiane : ${number(result.median)}`, `Minimum : ${number(result.min)}`, `Maximum : ${number(result.max)}`, `Écart-type population : ${number(result.standardDeviation)}`, '', 'Note : les statistiques numériques portent sur les constantes numériques. Les résultats des formules ne sont pas recalculés par cet outil.'];
-        showV23Report('Analyse de plage', lines);
-        downloadV23(lines.join(LF), `${fileBase(api.getName(), 'classeur')}-analyse.txt`);
-      }, 'Rapport statistique sur la plage choisie'],
-      ['Importer CSV / TSV', () => {
-        const api = target.__v13WorkbookApi;
-        if (!api) throw new Error('Le classeur n’est pas encore prêt.');
-        const picker = document.createElement('input'); picker.type = 'file'; picker.accept = '.csv,.tsv,.txt,text/csv,text/tab-separated-values';
-        picker.addEventListener('change', async () => {
-          const file = picker.files?.[0]; if (!file) return;
-          try {
-            const rows = parseJacopoDelimitedV23(await file.text());
-            if (!rows.length) throw new Error('Le fichier ne contient aucune donnée.');
-            const selection = api.getActiveSelection();
-            const start = prompt('Cellule de départ (A1, B3…).', `${columnName(selection.column + 1)}${selection.row + 1}`);
-            if (!start) return;
-            const point = parseJacopoCellAddressV23(start);
-            if (!point) throw new Error('Adresse de départ invalide.');
-            if (rows.length + point.row > 10000 || rows[0].length + point.column > 200 || rows.reduce((total, entry) => total + entry.length, 0) > 200000) throw new Error('Import trop volumineux pour la feuille (maximum 10 000 lignes, 200 colonnes et 200 000 cellules collées).');
-            const count = api.pasteMatrix(point.row, point.column, rows);
-            if (count === false) throw new Error('Le collage a été refusé par le classeur.');
-            showV23Report('Import terminé', [`Fichier : ${file.name}`, `Lignes : ${rows.length}`, `Colonnes : ${rows[0].length}`, `Cellules collées : ${count}`, `Départ : ${start.toUpperCase()}`, 'Le collage est effectué dans la feuille active. Enregistrez ensuite le classeur.']);
-          } catch (error) { showV23Report('Import CSV / TSV impossible', [error?.message || 'Le fichier ne peut pas être importé.']); }
-        }, { once: true });
-        picker.click();
-      }, 'Importer un fichier CSV ou TSV à partir de la cellule active'],
-      ['Remplir vers le bas / droite', () => {
-        const api = target.__v13WorkbookApi;
-        if (!api) throw new Error('Le classeur n’est pas prêt.');
-        const selection = api.getActiveSelection();
-        const start = `${columnName(selection.column + 1)}${selection.row + 1}`;
-        const end = prompt(`Cellule de fin depuis ${start} (même colonne ou même ligne).`, `${columnName(selection.column + 1)}${selection.row + 10}`);
-        if (!end) return;
-        const point = parseJacopoCellAddressV23(end);
-        if (!point) throw new Error('Adresse de fin invalide.');
-        const direction = point.column === selection.column && point.row > selection.row ? 'down' : point.row === selection.row && point.column > selection.column ? 'right' : null;
-        if (!direction) throw new Error('La destination doit être située sous la cellule ou à sa droite.');
-        const count = api.fillRange(end, direction);
-        if (count === false) throw new Error('Remplissage impossible pour cette destination.');
-        showV23Report('Remplissage terminé', [`Cellule source : ${start}`, `Destination : ${end.toUpperCase()}`, `Cellules alimentées : ${count}`, 'Les références relatives des formules sont décalées par le moteur du classeur.']);
-      }, 'Recopier une valeur ou une formule avec translation relative']
-    ]);
-  } else if (app === 'jacopo-slides') {
-    makeV23Actions(target, 'Outils de présentation', [
-      ['Exporter les notes', () => {
-        const api = target.__v14DeckApi;
-        if (!api) throw new Error('La présentation n’est pas prête.');
-        const notes = api.exportNotes();
-        downloadV23(notes, `${fileBase(target.querySelector('[data-v10-deck-name]')?.value, 'presentation')}-notes.txt`);
-        showV23Report('Notes exportées', [`Diapositives : ${api.getSlideCount()}`, `Caractères exportés : ${notes.length}`, 'Les notes restent également dans le projet Jacopo.']);
-      }, 'Exporter les notes du présentateur dans un fichier texte'],
-      ['Fiche de présentation', () => {
-        const api = target.__v14DeckApi;
-        if (!api) throw new Error('La présentation n’est pas prête.');
-        const count = api.getSlideCount();
-        const lines = [`Présentation : ${target.querySelector('[data-v10-deck-name]')?.value || 'Sans titre'}`, `Nombre de diapositives : ${count}`, `Notes exportées : ${api.exportNotes().length} caractères`, 'Formats de sortie déjà disponibles : projet Jacopo (.jdeck.json), PPTX et impression PDF.'];
-        downloadV23(lines.join(LF), `${fileBase(target.querySelector('[data-v10-deck-name]')?.value, 'presentation')}-fiche.txt`);
-      }, 'Créer une fiche récapitulative de la présentation']
-    ]);
-  } else if (app === 'jacopo-text') {
-    makeV23Actions(target, 'Outils éditoriaux', [
-      ['Insérer une structure', () => {
-        const editor = target.querySelector('[data-editor]');
-        if (!editor) throw new Error('Éditeur de texte introuvable.');
-        const html = '<h1>Titre du document</h1><p>Résumé introductif.</p><h2>Contexte</h2><p>Présentez le contexte et les objectifs.</p><h2>Développement</h2><p>Organisez les idées et les éléments de preuve.</p><h2>Conclusion</h2><p>Synthétisez les points essentiels.</p>';
-        editor.focus();
-        if (document.queryCommandSupported?.('insertHTML')) document.execCommand('insertHTML', false, html);
-        else editor.insertAdjacentHTML('beforeend', html);
-        editor.dispatchEvent(new Event('input', { bubbles: true }));
-      }, 'Insérer une structure éditoriale à l’emplacement du curseur'],
-      ['Statistiques du document', () => {
-        const editor = target.querySelector('[data-editor]');
-        if (!editor) throw new Error('Éditeur introuvable.');
-        const text = editor.innerText || '';
-        const words = text.trim() ? text.trim().split(/\s+/u).length : 0;
-        const paragraphs = [...editor.querySelectorAll('p')].length;
-        const headings = [...editor.querySelectorAll('h1,h2,h3')].length;
-        const lines = [`Document : ${target.querySelector('[data-doc-name]')?.value || 'Sans titre'}`, `Mots : ${words}`, `Caractères : ${text.length}`, `Paragraphes : ${paragraphs}`, `Titres : ${headings}`, `Temps de lecture estimé : ${Math.max(1, Math.ceil(words / 220))} min`];
-        showV23Report('Statistiques éditoriales', lines);
-        downloadV23(lines.join(LF), `${fileBase(target.querySelector('[data-doc-name]')?.value, 'document')}-statistiques.txt`);
-      }, 'Compter mots, caractères, paragraphes, titres et temps de lecture']
-    ]);
-  } else if (app === 'jacopo-pdf') {
-    makeV23Actions(target, 'Outils PDF', [
-      ['Exporter la page en PNG', () => {
-        const canvas = target.querySelector('[data-pdf-canvas]');
-        if (!canvas || canvas.width < 2 || canvas.height < 2) throw new Error('Ouvrez d’abord un PDF et affichez la page à exporter.');
-        canvas.toBlob(blob => { if (!blob) { showV23Report('Export PNG impossible', ['Le navigateur n’a pas pu générer le PNG de cette page.']); return; } downloadV23(blob, `jacopo-pdf-page-${target.querySelector('[data-page-value]')?.textContent?.split('/')[0]?.trim() || '1'}.png`); }, 'image/png');
-      }, 'Exporter la page actuellement rendue en image PNG'],
-      ['Exporter les notes', () => {
-        const notes = target.querySelector('[data-pdf-notes]')?.value || '';
-        if (!notes.trim()) throw new Error('Aucune note n’a été saisie pour ce PDF.');
-        downloadV23(notes, 'jacopo-pdf-notes.txt');
-      }, 'Exporter séparément les notes et annotations textuelles']
-    ]);
-  } else if (app === 'studio-photo') {
-    makeV23Actions(target, 'Outils photo', [
-      ['Fiche image', () => {
-        const canvas = target.querySelector('[data-v11-photo-canvas]');
-        if (!canvas) throw new Error('Toile photo indisponible.');
-        const empty = target.querySelector('[data-v11-photo-empty]');
-        if (empty && !empty.hidden) throw new Error('Importez une image avant de créer sa fiche.');
-        const lines = [`Dimensions de la composition : ${canvas.width} × ${canvas.height} px`, `Pixels : ${(canvas.width * canvas.height).toLocaleString('fr-FR')}`, `Calques : ${target.querySelectorAll('[data-v11-photo-layers] .v11-layer-row').length}`, `Luminosité : ${target.querySelector('[data-v11-brightness]')?.value ?? '—'} %`, `Contraste : ${target.querySelector('[data-v11-contrast]')?.value ?? '—'} %`, `Saturation : ${target.querySelector('[data-v11-saturation]')?.value ?? '—'} %`, `Flou : ${target.querySelector('[data-v11-blur]')?.value ?? '—'}`];
-        showV23Report('Fiche image', lines);
-        downloadV23(lines.join(LF), 'jacopo-studio-photo-fiche.txt');
-      }, 'Exporter les dimensions et réglages de la composition']
-    ]);
-  } else if (app === 'jacopo-draw') {
-    makeV23Actions(target, 'Outils de dessin', [
-      ['Fiche de la toile', () => {
-        const canvas = target.querySelector('[data-v11-draw-composite]');
-        if (!canvas) throw new Error('Toile de dessin introuvable.');
-        const rows = [...target.querySelectorAll('[data-v11-layer-list] .v11-layer-row')];
-        const lines = [`Dimensions : ${canvas.width} × ${canvas.height} px`, `Calques : ${rows.length}`, `Calque actif : ${target.querySelector('[data-v11-layer-list] .v11-layer-row.active button')?.textContent || 'Non identifié'}`, 'L’export PNG existant produit une image aplatie, pas un fichier vectoriel.'];
-        showV23Report('Fiche de la toile', lines);
-        downloadV23(lines.join(LF), 'jacopo-dessin-fiche.txt');
-      }, 'Récapitulatif des dimensions et calques de dessin']
-    ]);
-  } else if (app === 'jacopo-video') {
-    makeV23Actions(target, 'Outils de montage', [
-      ['Exporter la liste de montage', () => {
-        const rows = [];
-        for (const [lane, selector] of [['Vidéo / image', '[data-video-lane="visual"] .v8-clip'], ['Audio', '[data-video-lane="audio"] .v8-clip']]) {
-          target.querySelectorAll(selector).forEach((clip, index) => {
-            const name = clip.querySelector('b')?.textContent?.trim() || 'Clip';
-            const time = clip.querySelector('small')?.textContent?.trim() || '';
-            rows.push([lane, index + 1, name, time]);
-          });
+function inlineRegressionFormulaCells(source, grid, evaluateCell, options) {
+  let output = '', index = 0, quoted = false, changed = false;
+  while (index < source.length) {
+    const character = source[index];
+    if (character === '"') {
+      output += character;
+      if (quoted && source[index + 1] === '"') { output += '"'; index += 2; continue; }
+      quoted = !quoted;
+      index++;
+      continue;
+    }
+    if (!quoted && /[A-Za-z_$]/.test(character)) {
+      const match = source.slice(index).match(/^\$?[A-Z]{1,3}\$?\d{1,5}/i);
+      if (match) {
+        const token = match[0], before = source[index - 1] || '', after = source[index + token.length] || '';
+        const cell = parseCellAddress(token), raw = cell ? grid?.[cell.row]?.[cell.column] : null;
+        const validBoundary = !/[A-Za-z0-9_.]/.test(before) && !/[A-Za-z0-9_]/.test(after) && after !== ':';
+        if (cell && validBoundary && typeof raw === 'string' && raw.startsWith('=')) {
+          const value = evaluateCell(token, options);
+          if (isError(value)) return { error: value };
+          if (finiteNumber(value)) output += Object.is(value, -0) ? '0' : String(value);
+          else if (typeof value === 'boolean') output += value ? 'TRUE' : 'FALSE';
+          else if (typeof value === 'string') output += `"${value.replace(/"/g, '""')}"`;
+          else return { error: '#VALUE!' };
+          index += token.length;
+          changed = true;
+          continue;
         }
-        if (!rows.length) throw new Error('La timeline ne contient aucun média.');
-        downloadV23('\uFEFF' + serialiseJacopoCsvV23([['Piste', 'Ordre', 'Média', 'Plage affichée'], ...rows]), 'jacopo-montage.csv', 'text/csv;charset=utf-8');
-        showV23Report('Liste de montage exportée', [`Médias : ${rows.length}`, 'Le fichier décrit les éléments visibles de la timeline. Il ne contient pas les médias eux-mêmes.']);
-      }, 'Exporter la liste visible des clips en CSV']
-    ]);
-  } else if (app === 'translator') {
-    makeV23Actions(target, 'Outils de traduction', [
-      ['Exporter la traduction', () => {
-        const input = target.querySelector('[data-translate-input]')?.value || '';
-        const output = target.querySelector('[data-translate-output]')?.value || '';
-        if (!output.trim()) throw new Error('Aucune traduction disponible à exporter.');
-        const from = target.querySelector('[data-translate-from]')?.selectedOptions?.[0]?.textContent || 'Source';
-        const to = target.querySelector('[data-translate-to]')?.selectedOptions?.[0]?.textContent || 'Cible';
-        const payload = [`Traduction : ${from} → ${to}`, '', 'TEXTE SOURCE', input, '', 'TRADUCTION', output].join(LF);
-        downloadV23(payload, 'jacopo-traduction.txt');
-      }, 'Exporter ensemble le texte source et la traduction reçue']
-    ]);
-  } else if (app === 'explorer') {
-    makeV23Actions(target, 'Outils Finder', [
-      ['Exporter cette vue en CSV', () => {
-        const rows = getVisibleFinderRows(target);
-        if (!rows.length) throw new Error('Aucun élément visible dans ce dossier ou cette recherche.');
-        downloadV23('\uFEFF' + serialiseJacopoCsvV23([['Nom', 'Type / date affichés', 'Identifiant local'], ...rows]), 'jacopo-finder-vue.csv', 'text/csv;charset=utf-8');
-        showV23Report('Inventaire exporté', [`Éléments visibles : ${rows.length}`, 'L’export porte uniquement sur le dossier ou les résultats actuellement visibles, pas sur tout le Drive.']);
-      }, 'Exporter le contenu actuellement affiché dans Finder']
-    ]);
-  } else if (app === 'notes') {
-    makeV23Actions(target, 'Outils de notes', [
-      ['Exporter en Markdown', () => {
-        const body = target.querySelector('#note-text')?.value;
-        if (body === undefined) throw new Error('Aucune note n’est sélectionnée.');
-        const title = target.querySelector('#note-title')?.value || 'Sans titre';
-        downloadV23(`# ${title}${LF}${LF}${body}`, `${fileBase(title, 'note')}.md`, 'text/markdown;charset=utf-8');
-      }, 'Exporter la note active dans un fichier Markdown']
-    ]);
-  } else if (app === 'browser') {
-    makeV23Actions(target, 'Outils Navigateur', [
-      ['Copier l’adresse', async () => {
-        const address = target.querySelector('#browser-address')?.value?.trim();
-        if (!address) throw new Error('Aucune adresse à copier.');
-        try { await navigator.clipboard.writeText(address); }
-        catch { showV23Report('Adresse à copier', [address]); }
-      }, 'Copier l’URL de l’onglet actif']
-    ]);
-  } else if (app === 'calculator') {
-    makeV23Actions(target, 'Outils Calculatrice', [
-      ['Exporter l’historique', () => {
-        const values = [...target.querySelectorAll('#calc-history .v5-list-item')].map(row => [row.textContent.trim()]);
-        if (!values.length) throw new Error('Aucun calcul enregistré dans cette session.');
-        downloadV23('\uFEFF' + serialiseJacopoCsvV23([['Calcul'], ...values]), 'jacopo-calculatrice-historique.csv', 'text/csv;charset=utf-8');
-      }, 'Exporter les calculs de la session en CSV']
-    ]);
+      }
+    }
+    output += character;
+    index++;
   }
+  return { output, changed };
 }
 
-function columnName(number) {
-  let n = Math.max(1, Number(number) || 1), result = '';
-  while (n > 0) { const remainder = (n - 1) % 26; result = String.fromCharCode(65 + remainder) + result; n = Math.floor((n - 1) / 26); }
-  return result;
+export function evaluateJacopoFormulaV23(input, grid, baseEvaluatorV20, baseEvaluatorV19, baseEvaluatorV15, options = {}) {
+  if (typeof baseEvaluatorV20 !== 'function' || typeof baseEvaluatorV19 !== 'function' || typeof baseEvaluatorV15 !== 'function') return '#ERREUR!';
+  const source = String(input ?? '').trim();
+  if (!source.startsWith('=')) return source;
+  const adapter = (formula, innerGrid, evaluatorV19, evaluatorV15, innerOptions = {}) => {
+    if (containsRegressionCall(formula)) return evaluateJacopoFormulaV23(formula, innerGrid, baseEvaluatorV20, baseEvaluatorV19, baseEvaluatorV15, innerOptions);
+    return evaluateJacopoFormulaV22(formula, innerGrid, baseEvaluatorV20, baseEvaluatorV19, baseEvaluatorV15, innerOptions);
+  };
+  const evaluateScalar = raw => {
+    const expression = String(raw ?? '').trim();
+    if (!expression) return '';
+    const formula = expression.startsWith('=') ? expression : `=${expression}`;
+    return containsRegressionCall(formula)
+      ? evaluateJacopoFormulaV23(formula, grid, baseEvaluatorV20, baseEvaluatorV19, baseEvaluatorV15, options)
+      : evaluateJacopoFormulaV22(formula, grid, baseEvaluatorV20, baseEvaluatorV19, baseEvaluatorV15, options);
+  };
+  const evaluateCell = (address, innerOptions = options) => {
+    const cell = parseCellAddress(address);
+    if (!cell) return '#REF!';
+    const activeRefs = innerOptions.activeRefs instanceof Set ? innerOptions.activeRefs : new Set();
+    const key = `${cell.row}:${cell.column}`;
+    if (activeRefs.has(key)) return '#CYCLE!';
+    const raw = grid?.[cell.row]?.[cell.column] ?? '';
+    if (typeof raw === 'string' && raw.startsWith('=')) {
+      activeRefs.add(key);
+      try {
+        const nestedOptions = { ...innerOptions, activeRefs };
+        if (containsRegressionCall(raw)) return evaluateJacopoFormulaV23(raw, grid, baseEvaluatorV20, baseEvaluatorV19, baseEvaluatorV15, nestedOptions);
+        const inlined = inlineRegressionFormulaCells(raw, grid, evaluateCell, nestedOptions);
+        if (inlined.error) return inlined.error;
+        if (inlined.changed) return evaluateJacopoFormulaV22(inlined.output, grid, baseEvaluatorV20, baseEvaluatorV19, baseEvaluatorV15, nestedOptions);
+      } finally {
+        activeRefs.delete(key);
+      }
+    }
+    return evaluateJacopoFormulaV22(`=${address}`, grid, baseEvaluatorV20, baseEvaluatorV19, baseEvaluatorV15, { ...innerOptions, activeRefs });
+  };
+  const resolveValues = argument => {
+    const range = parseRangeAddress(argument);
+    if (!range && /^\$?[A-Z]{1,3}\$?\d{1,5}:\$?[A-Z]{1,3}\$?\d{1,5}$/i.test(String(argument || '').trim())) return '#REF!';
+    if (!range) return evaluateScalar(argument);
+    const values = [];
+    for (let row = range.rowStart; row <= range.rowEnd; row++) {
+      for (let column = range.columnStart; column <= range.columnEnd; column++) values.push(evaluateCell(`${columnLabel(column)}${row + 1}`, options));
+    }
+    return values.find(isError) || values;
+  };
+  const replaced = replaceRegressionCalls(source.slice(1), (name, args) => evaluateRegression(name, args, resolveValues));
+  if (replaced.error) return replaced.error;
+  let formula = `=${replaced.output}`;
+  const inlined = inlineRegressionFormulaCells(formula, grid, evaluateCell, options);
+  if (inlined.error) return inlined.error;
+  if (inlined.changed) formula = inlined.output;
+  return evaluateJacopoFormulaV22(formula, grid, baseEvaluatorV20, baseEvaluatorV19, baseEvaluatorV15, options);
 }
 
-export function installJacopoV23() {
-  if (typeof document === 'undefined' || document.documentElement.dataset.v23Installed === 'true') return;
-  document.documentElement.dataset.jacopoVersion = JACOPO_V23_VERSION;
-  document.documentElement.dataset.v23Installed = 'true';
-  document.documentElement.classList.add('v23-workspace');
-  const dock = document.getElementById('dock');
-  const pinDock = () => {
-    const element = document.getElementById('dock');
-    if (!element) return;
-    element.classList.remove('v6-dock-left', 'v6-dock-right');
-    element.style.setProperty('position', 'fixed', 'important');
-    element.style.setProperty('top', 'auto', 'important');
-    element.style.setProperty('bottom', '13px', 'important');
-    element.style.setProperty('left', '50%', 'important');
-    element.style.setProperty('right', 'auto', 'important');
-    element.style.setProperty('transform', 'translateX(-50%)', 'important');
-    element.dataset.position = 'bottom';
-    element.setAttribute('aria-label', 'Dock — position fixe en bas');
-  };
-  pinDock();
-  const enhance = () => {
-    pinDock();
-    document.querySelectorAll('.os-window[data-app]').forEach(installForWindow);
-  };
-  enhance();
-  const observer = new MutationObserver(() => {
-    if (installJacopoV23.pending) return;
-    installJacopoV23.pending = true;
-    queueMicrotask(() => { installJacopoV23.pending = false; try { enhance(); } catch (error) { console.warn('V23 amélioration facultative ignorée', error); } });
-  });
-  observer.observe(document.getElementById('window-layer') || document.body, { childList: true, subtree: true });
-  document.addEventListener('click', event => {
-    if (event.target.closest('#dock-position-left,#dock-position-right,[data-dock-position="left"],[data-dock-position="right"]')) {
-      event.preventDefault(); event.stopImmediatePropagation(); pinDock();
+export function jacopoFormulaToExcelV23(formula, baseFormatterV22) {
+  if (typeof formula !== 'string' || !formula.startsWith('=')) return formula;
+  const base = jacopoFormulaToExcelV22(formula, typeof baseFormatterV22 === 'function' ? baseFormatterV22 : undefined);
+  let output = '', index = 0, quoted = false;
+  while (index < base.length) {
+    const character = base[index];
+    if (character === '"') {
+      output += character;
+      if (quoted && base[index + 1] === '"') { output += '"'; index += 2; continue; }
+      quoted = !quoted;
+      index++;
+      continue;
     }
-  }, true);
-  document.addEventListener('keydown', event => {
-    if (!(event.metaKey || event.ctrlKey) || event.altKey) return;
-    const app = document.querySelector('.os-window.is-active[data-app]');
-    if (!app) return;
-    if (event.key.toLowerCase() === 's') {
-      const button = app.querySelector('[data-v6-action="save"],[data-v10-project-save],[data-photo-save],[data-v11-photo-save],[data-v11-draw-save]');
-      if (button && !button.disabled) { event.preventDefault(); button.click(); }
+    if (!quoted && /[A-Za-z_]/.test(character)) {
+      const match = base.slice(index).match(/^[A-Za-z_][A-Za-z0-9_.$]*/);
+      if (match) {
+        const token = match[0], key = token.toLocaleUpperCase('fr-FR');
+        let look = index + token.length;
+        while (/\s/.test(base[look] || '')) look++;
+        output += EXCEL_NAMES[key] && base[look] === '(' ? EXCEL_NAMES[key] : token;
+        index += token.length;
+        continue;
+      }
     }
-  });
-  return { version: JACOPO_V23_VERSION, observer, dock };
+    output += character;
+    index++;
+  }
+  return output;
 }
