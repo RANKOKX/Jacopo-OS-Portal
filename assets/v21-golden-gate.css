@@ -1,0 +1,34 @@
+/* Jacopo OS Portal V21 — repères financiers du guide Tableur. */
+.v20-formula-meta small.v21-finance-category {
+  justify-self: start;
+  width: fit-content;
+  padding: 3px 7px;
+  border: 1px solid #a9c5e7;
+  border-radius: 999px;
+  color: #174b82;
+  background: #e8f2ff;
+  font-weight: 720;
+}
+.v21-workspace .v20-formula-note {
+  color: #33465e;
+  background: #edf3fa;
+  line-height: 1.5;
+}
+body.dark-ui .v20-formula-meta small.v21-finance-category,
+:root[data-appearance="dark"] .v20-formula-meta small.v21-finance-category {
+  border-color: #42658e;
+  color: #d3e8ff;
+  background: #183453;
+}
+body.dark-ui .v21-workspace .v20-formula-note,
+:root[data-appearance="dark"] .v21-workspace .v20-formula-note {
+  color: #dbe7f6;
+  background: #202d3f;
+}
+@media (forced-colors: active) {
+  .v20-formula-meta small.v21-finance-category {
+    border: 1px solid ButtonText;
+    color: CanvasText;
+    background: Canvas;
+  }
+}
