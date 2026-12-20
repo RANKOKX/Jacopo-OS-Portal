@@ -4,7 +4,7 @@ import {
   V26_MAX_RANGE_CELLS,
   evaluateJacopoFormulaV26,
   jacopoFormulaToExcelV26
-} from './v26-workspace.js?v=27.0';
+} from './v26-workspace.js?v=31.0';
 
 export const JACOPO_V27_VERSION = '27.0.0';
 export const JACOPO_V27_CACHE = 'jacopo-os-v27-shell';

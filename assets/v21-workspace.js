@@ -1,5 +1,5 @@
 /* Jacopo OS Portal V21 — fonctions financières du Tableur et plages de flux. */
-import { JACOPO_V20_FORMULA_GUIDE } from './v20-workspace.js?v=27.0';
+import { JACOPO_V20_FORMULA_GUIDE } from './v20-workspace.js?v=31.0';
 
 export const JACOPO_V21_VERSION = '21.0.0';
 export const JACOPO_V21_CACHE = 'jacopo-os-v21-shell';
