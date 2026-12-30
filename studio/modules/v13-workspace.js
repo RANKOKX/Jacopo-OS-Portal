@@ -44,6 +44,17 @@ function sanitizeConditions(input) {
   return output;
 }
 
+// Mise en forme du texte des cellules (ajout V41) : chaque valeur est contrôlée.
+export function cleanTextStyle(s) {
+  const o = {};
+  for (const k of ['italic', 'underline', 'strike', 'border', 'wrap']) if (s[k] === true) o[k] = true;
+  if (/^#[0-9a-f]{6}$/i.test(s.color || '')) o.color = s.color;
+  if (Number.isFinite(s.size) && s.size >= 6 && s.size <= 96) o.size = s.size;
+  if (typeof s.font === 'string' && /^[\p{L}\d ]{1,40}$/u.test(s.font)) o.font = s.font;
+  if (['left', 'center', 'right'].includes(s.align)) o.align = s.align;
+  return o;
+}
+
 export function encodeJacopoSheetMetadataV13(meta = {}) {
   const payload = {
     version: 2,
@@ -56,6 +67,7 @@ export function encodeJacopoSheetMetadataV13(meta = {}) {
   for (const [key, style] of Object.entries(payload.cellStyles)) {
     if (!/^\d{1,3}:\d{1,5}:\d{1,3}$/.test(key) || !plainObject(style)) continue;
     const clean = {};
+    Object.assign(clean, cleanTextStyle(style));
     if (typeof style.background === 'string' && /^#[0-9a-f]{6}$/i.test(style.background)) clean.background = style.background;
     if (style.bold === true) clean.bold = true;
     if (['general', 'number', 'currency', 'percent', 'date'].includes(style.format)) clean.format = style.format;
@@ -86,7 +98,8 @@ export function decodeJacopoSheetMetadataV13(raw) {
       for (const [key, style] of Object.entries(parsed.cellStyles)) {
         if (!/^\d{1,3}:\d{1,5}:\d{1,3}$/.test(key) || !plainObject(style)) continue;
         const clean = {};
-        if (typeof style.background === 'string' && /^#[0-9a-f]{6}$/i.test(style.background)) clean.background = style.background;
+        Object.assign(clean, cleanTextStyle(style));
+    if (typeof style.background === 'string' && /^#[0-9a-f]{6}$/i.test(style.background)) clean.background = style.background;
         if (style.bold === true) clean.bold = true;
         if (['general', 'number', 'currency', 'percent', 'date'].includes(style.format)) clean.format = style.format;
         if (Object.keys(clean).length) result.cellStyles[key] = clean;

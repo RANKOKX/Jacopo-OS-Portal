@@ -1,5 +1,5 @@
 // Fichier généré par « node tools/build-sw.mjs ». Relancez la commande après toute modification du site.
-const VERSION = 'jacopo-os-41-73f3a14c7f';
+const VERSION = 'jacopo-os-41-13c90e3ea0';
 const CORE = [
  "./",
  "./assets/icons/apps/browser.svg",

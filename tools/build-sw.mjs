@@ -4,6 +4,9 @@ import { createHash } from 'node:crypto';
 import { join, relative } from 'node:path';
 const root = new URL('..', import.meta.url).pathname, walk = d => readdirSync(d).flatMap(f => { const p = join(d, f); return statSync(p).isDirectory() ? walk(p) : [p]; });
 const rel = p => './' + relative(root, p).split('\\').join('/');
+// Le moteur historique a ses propres styles « !important » : le ruban y est servi dans une couche CSS prioritaire.
+const src = ['ribbon.css', 'engine.css'].map(f => readFileSync(join(root, 'studio/office', f), 'utf8')).join('\n').replace(/\/\*[\s\S]*?\*\//g, ''), imp = src.replace(/\{([^{}]*)\}/g, (m, b) => '{' + b.replace(/(:[^;{}]+?)(\s*!important)?\s*(;|$)/g, (x, v, i, e) => /^:\s*$/.test(v) ? x : v + ' !important' + e) + '}');
+writeFileSync(join(root, 'studio/office/ribbon.engine.css'), '/* Fichier généré par tools/build-sw.mjs depuis ribbon.css et engine.css. */\n@layer jos {\n:where(.rb, .rb-pop, .rb-back, .rb-dlg, .rb-status, .st-rail, .st-menu) :where(:not(svg, svg *, input[type=range], input[type=color], input[type=checkbox], [style])) { all: revert !important; box-sizing: border-box !important; }\n[hidden] { display: none !important; }\n' + imp + '\n}\n');
 const core = ['index.html', 'manifest.webmanifest', 'firebase-config.js', 'google-drive-config.js'].map(f => join(root, f)).concat(walk(join(root, 'os')), walk(join(root, 'assets/icons')), walk(join(root, 'assets/wallpapers/thumbs')), [join(root, 'assets/wallpapers/golden-gate-sunset.jpg')]).sort();
 const studio = walk(join(root, 'studio')), hash = createHash('sha256'); for (const f of [...core, ...studio]) hash.update(rel(f)).update(readFileSync(f)); const v = 'jacopo-os-41-' + hash.digest('hex').slice(0, 10);
 writeFileSync(join(root, 'service-worker.js'), `// Fichier généré par « node tools/build-sw.mjs ». Relancez la commande après toute modification du site.

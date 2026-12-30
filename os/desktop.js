@@ -1,14 +1,14 @@
 // Bureau : fond, icônes (sélection au lasso, clavier, glisser), menu contextuel, widgets.
 import { h, $, $$, fill, menu, onContext, drag, prompt, pick, isMobile, clamp, dayKey, debounce, ago, bytes, fold, eatClick } from './ui.js';
 import { icon } from './icons.js';
-import { S, on, item, children, addItem, updateItem, setPrefs, data, saveData, recents, local } from './store.js';
+import { S, on, item, children, addItem, setPrefs, data, saveData, recents, local } from './store.js';
 import { APPS, visibleApps } from './registry.js';
 import { appIcon, notify } from './notify.js';
 import { docIcon, kindOf } from './files.js';
-import { importFiles, trash, rename, thumb, D, driveReady, connectDrive } from './drive.js';
+import { importFiles, trash, rename, moveTo, thumb, D, driveReady, connectDrive } from './drive.js';
 import { open, blurAll, W } from './wm.js';
 import { openItem } from './open.js';
-import { dragItems } from './dnd.js';
+import { dragItems, setDesktopDrop } from './dnd.js';
 import { itemMenu } from './itemmenu.js';
 import { player } from './player.js';
 import { forecast, place, WX } from './meteo.js';
@@ -18,29 +18,52 @@ import { lens } from './glass.js';
 let desk, icons, wlayer; const sel = new Set();
 export function mountDesktop() {
   icons = h('div.icons'); wlayer = h('div.widgets'); W.layer = h('div.wins');
-  desk = h('main.desktop', { 'aria-label': 'Bureau', data: { folder: '' } }, icons, wlayer); desk.id = 'desktop';
+  desk = h('main.desktop', { 'aria-label': 'Bureau', data: { folder: '' } }, wlayer, icons); desk.id = 'desktop';
   onContext(desk, e => { if (e.target.closest?.('.win,.widget')) return; deskMenu(e); });
   desk.addEventListener('pointerdown', e => { if (e.target === desk || e.target === icons || e.target === wlayer) { blurAll(); if (!e.shiftKey) { sel.clear(); paint(); } } }); lasso();
   desk.addEventListener('dragover', e => { if (e.dataTransfer?.types.includes('Files')) { e.preventDefault(); desk.classList.add('drop-os'); } }); desk.addEventListener('dragleave', e => { if (!e.relatedTarget) desk.classList.remove('drop-os'); });
-  desk.addEventListener('drop', e => { desk.classList.remove('drop-os'); if (!e.dataTransfer.files.length) return; e.preventDefault(); importFiles(e.dataTransfer.files); });
+  desk.addEventListener('drop', e => { desk.classList.remove('drop-os'); if (!e.dataTransfer.files.length) return; e.preventDefault(); const at = { x: e.clientX, y: e.clientY }; importFiles(e.dataTransfer.files).then(ids => ids?.length && !isMobile() && placeAt(ids, at)); }); setDesktopDrop(placeAt);
   addEventListener('dragover', e => e.preventDefault()); addEventListener('drop', e => e.preventDefault());
   addEventListener('keydown', e => { if (W.active || !sel.size || e.target.closest('input,textarea,.overlay,.veil,.menu')) return; if (e.key === 'Delete' || e.key === 'Backspace') trash([...sel]); else if (e.key === 'Enter') openItem([...sel][0]); else if (e.key === 'F2') startRename([...sel][0]); else return; e.preventDefault(); });
   const di = debounce(drawIcons, 30); on('items prefs apps drive', di); addEventListener('resize', debounce(() => { drawIcons(); drawWidgets(); }, 120)); drawIcons(); on('prefs', drawWidgets); drawWidgets();
   return [desk, W.layer];
 }
-const deskMenu = e => menu([{ label: 'Nouveau dossier', icon: 'folder-plus', action: () => newFolder(null) }, { label: 'Nouvelle note', icon: 'compose', action: () => open('notes', { create: true }) }, { label: 'Importer des fichiers…', icon: 'upload', action: async () => importFiles(await pick({ multiple: true })) }, '-', { label: 'Aligner les icônes', icon: 'grid', action: tidy }, { label: 'Taille des icônes', icon: 'apps', sub: [[48, 'Petite'], [60, 'Moyenne'], [76, 'Grande']].map(([v, l]) => ({ label: l, check: (S.prefs.iconSize41 || 60) === v, action: () => setPrefs({ iconSize41: v }) })) }, { label: 'Afficher les widgets', icon: 'widgets', check: S.prefs.widgetsEnabled !== false, action: () => setPrefs({ widgetsEnabled: S.prefs.widgetsEnabled === false }) }, { label: 'Modifier les widgets…', action: () => open('settings', { tab: 'widgets' }) }, '-', { label: 'Changer le fond d’écran…', icon: 'image', action: () => open('settings', { tab: 'wallpaper' }) }], { x: e.clientX, y: e.clientY });
+const deskMenu = e => menu([{ label: 'Nouveau dossier', icon: 'folder-plus', action: () => newFolder(null) }, { label: 'Nouvelle note', icon: 'compose', action: () => open('notes', { create: true }) }, { label: 'Importer des fichiers…', icon: 'upload', action: async () => importFiles(await pick({ multiple: true })) }, '-', { label: 'Ranger les icônes par', icon: 'grid', sub: Object.entries(SORTS).map(([k, [l]]) => ({ label: l, action: () => tidy(k) })) }, { label: 'Aligner sur la grille', check: !!S.prefs.gridSnap41, action: () => { const on = !S.prefs.gridSnap41; setPrefs({ gridSnap41: on }); if (on) snapAll(); } }, { label: 'Taille des icônes', icon: 'apps', sub: [[48, 'Petite'], [60, 'Moyenne'], [76, 'Grande']].map(([v, l]) => ({ label: l, check: (S.prefs.iconSize41 || 60) === v, action: () => setPrefs({ iconSize41: v }) })) }, { label: 'Afficher les widgets', icon: 'widgets', check: S.prefs.widgetsEnabled !== false, action: () => setPrefs({ widgetsEnabled: S.prefs.widgetsEnabled === false }) }, { label: 'Modifier les widgets…', action: () => open('settings', { tab: 'widgets' }) }, '-', { label: 'Changer le fond d’écran…', icon: 'image', action: () => open('settings', { tab: 'wallpaper' }) }], { x: e.clientX, y: e.clientY });
 export async function newFolder(parentId, after) { const names = new Set(children(parentId).map(i => i.name)); let n = 'Nouveau dossier', k = 2; while (names.has(n)) n = `Nouveau dossier ${k++}`; const id = await addItem({ type: 'folder', name: n, parentId }); if (after) after(id); else if (!parentId) setTimeout(() => startRename(id), 60); return id; }
-const tidy = () => { children().forEach(i => i.desktopPosition && updateItem(i.id, { desktopPosition: null })); setPrefs({ desktopPositions: {} }); };
-
-/* ── Icônes : placées sur une grille à droite (ordinateur) ; écran d'accueil d'apps (mobile) ── */
-const cell = () => { const s = S.prefs.iconSize41 || 60; return { w: s + 44, h: s + 46, s }; };
+/* ── Icônes : libres au pixel près sur ordinateur, comme sur macOS ; écran d'accueil d'apps sur mobile ──
+   Les positions tiennent dans un seul réglage (desktopPositions). Un élément jamais déplacé prend la première place libre et n'en bouge plus. */
+const byName = (a, b) => a.name.localeCompare(b.name, 'fr', { numeric: true }), when = i => +new Date(i.updatedAt?.toDate?.() || i.updatedAt || 0);
+const SORTS = { type: ['Type', (a, b) => (a.type === 'folder' ? 0 : 1) - (b.type === 'folder' ? 0 : 1) || kindOf(a).localeCompare(kindOf(b)) || byName(a, b)], name: ['Nom', byName], date: ['Date de modification', (a, b) => when(b) - when(a)], size: ['Taille', (a, b) => (Number(b.size) || 0) - (Number(a.size) || 0)] };
+const cell = () => { const s = S.prefs.iconSize41 || 60; return { w: s + 44, h: s + 46, s }; }, onDesk = () => children().filter(i => i.type !== 'note');
+let spots = new Map(), flow = new Map(), fsig = '';
+const room = () => { const r = $('#dock')?.getBoundingClientRect(); return { W: innerWidth, H: innerHeight - 30, dock: r && r.top < innerHeight - 20 ? { l: r.left - 6, r: r.right + 6, t: r.top - 36 } : null }; };
+const fit = (x, y, c = cell(), R = room()) => { x = clamp(x, 0, R.W - c.w); y = clamp(y, 0, R.H - c.h); if (R.dock && x < R.dock.r && x + c.w > R.dock.l && y + c.h > R.dock.t) y = Math.max(0, R.dock.t - c.h); return { x: Math.round(x), y: Math.round(y) }; };
+// Une icône rangée à droite ou en bas y reste quand la fenêtre du navigateur change de taille.
+const stored = id => { const p = S.prefs.desktopPositions?.['item:' + id] || S.prefs.desktopPositions?.[id] || item(id)?.desktopPosition; if (!p || !Number.isFinite(p.x) || !Number.isFinite(p.y)) return null; const { W, H } = room(); return { x: p.x + (p.w && p.x > p.w / 2 ? W - p.w : 0), y: p.y + (p.h && p.y > p.h / 2 ? H - p.h : 0) }; };
+const near = (a, b, c) => Math.abs(a.x - b.x) < c.w * .72 && Math.abs(a.y - b.y) < c.h * .8;
+function grid(c = cell()) { const R = room(), out = [], rows = Math.max(1, Math.floor(((R.dock?.t ?? R.H) - 10) / c.h)), cols = Math.max(1, Math.floor((R.W - 24) / c.w)); for (let x = 0; x < cols; x++) for (let y = 0; y < rows; y++) out.push({ x: 12 + x * c.w, y: 10 + y * c.h }); return out; }
+/** Garde la place de toutes les icônes : en déplacer une ne décale jamais les autres. */
+function keep(moves) { const { W, H } = room(), out = {}; for (const i of onDesk()) { const p = moves.get(i.id) || spots.get(i.id); if (p) out['item:' + i.id] = { x: Math.round(p.x), y: Math.round(p.y), w: W, h: H }; } setPrefs({ desktopPositions: out }); drawIcons(); }
+const snap = (p, taken, c = cell()) => grid(c).filter(g => !taken.some(t => near(g, t, c))).sort((a, b) => Math.hypot(a.x - p.x, a.y - p.y) - Math.hypot(b.x - p.x, b.y - p.y))[0] || p;
+export async function placeAt(ids, at) {
+  const c = cell(), moves = new Map(), R = room(), out = ids.filter(id => (item(id)?.parentId ?? null) !== null);
+  ids.forEach((id, k) => { const o = at.real && spots.get(id); moves.set(id, fit(...(o ? [o.x + at.dx, o.y + at.dy] : [at.x - c.w / 2 + (k % 5) * c.w, at.y - 30 - c.s / 2 + Math.floor(k / 5) * c.h]), c, R)); });
+  if (S.prefs.gridSnap41) { const taken = onDesk().filter(i => !moves.has(i.id)).map(i => spots.get(i.id)).filter(Boolean); for (const [id, p] of moves) { const g = snap(p, taken, c); moves.set(id, g); taken.push(g); } }
+  for (const [id, p] of moves) flow.set(id, p); if (out.length) { const done = moveTo(out, null); keep(moves); await done; } keep(moves);
+}
+const snapAll = () => { const taken = [], m = new Map(); for (const [id, p] of spots) { const g = snap(p, taken); taken.push(g); m.set(id, g); } keep(m); };
+const tidy = (by = 'type') => { const g = grid(), m = new Map(); onDesk().sort(SORTS[by][1]).forEach((i, k) => m.set(i.id, g[k] || g[g.length - 1])); keep(m); };
+function layout(c) {
+  const its = onDesk().sort(SORTS.type[1]), sig = [innerWidth, innerHeight, c.s].join(), out = new Map(), R = room(); if (sig !== fsig) { flow = new Map(); fsig = sig; }
+  for (const i of its) { const p = stored(i.id); if (p) out.set(i.id, fit(p.x, p.y, c, R)); else if (flow.has(i.id)) out.set(i.id, flow.get(i.id)); }
+  const cells = grid(c); for (const i of its) if (!out.has(i.id)) { const n = cells.findIndex(g => ![...out.values()].some(t => near(g, t, c))); const p = n < 0 ? cells[cells.length - 1] : cells[n]; out.set(i.id, p); flow.set(i.id, p); }
+  return [its, spots = out];
+}
 function drawIcons() {
   if (!icons) return; document.documentElement.style.setProperty('--ico', (isMobile() ? 60 : S.prefs.iconSize41 || 60) + 'px'); for (const id of sel) if (!item(id) || item(id).deleted) sel.delete(id);
   if (isMobile()) { icons.className = 'icons home'; const dk = new Set(dockList().slice(0, 4)); fill(icons, visibleApps().filter(a => !dk.has(a.id)).map(a => { const b = h('button.ico', { onclick: () => { if (!b.dataset.held) open(a.id); } }, h('span.ico-im', {}, appIcon(a.id)), h('span.ico-nm', {}, a.name)); onContext(b, e => menu(appMenu(a.id), { x: e.clientX, y: e.clientY })); return b; })); return; }
-  icons.className = 'icons'; const c = cell(), H = innerHeight - 30 - (parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--dock')) || 52) - 60, rows = Math.max(1, Math.floor(H / c.h)), cols = Math.max(1, Math.floor((innerWidth - 24) / c.w)), used = new Set(), its = children().filter(i => i.type !== 'note').sort((a, b) => (a.type === 'folder' ? 0 : 1) - (b.type === 'folder' ? 0 : 1) || a.name.localeCompare(b.name, 'fr', { numeric: true })), pos = new Map();
-  for (const i of its) { const p = i.desktopPosition; if (!p || !Number.isFinite(p.x) || !Number.isFinite(p.y)) continue; const gx = clamp(Math.round(p.x / c.w), 0, cols - 1), gy = clamp(Math.round(p.y / c.h), 0, rows - 1); if (used.has(gx + ',' + gy)) continue; used.add(gx + ',' + gy); pos.set(i.id, [gx, gy]); }
-  let k = 0; for (const i of its) if (!pos.has(i.id)) { while (used.has(Math.floor(k / rows) + ',' + k % rows)) k++; if (k >= rows * cols) break; pos.set(i.id, [Math.floor(k / rows), k % rows]); used.add(Math.floor(k / rows) + ',' + k % rows); }
-  const old = new Map($$('.ico', icons).map(b => [b.dataset.id, b])); fill(icons, its.filter(i => pos.has(i.id)).map(i => { const [x, y] = pos.get(i.id), sig = i.name + i.type + (i.driveModifiedTime || '') + (i.mime || '') + (kindOf(i) === 'image' && driveReady()); let b = old.get(i.id); if (!b || b._sig !== sig) { b = iconEl(i); b._sig = sig; } b.style.transform = `translate(${12 + x * c.w}px,${10 + y * c.h}px)`; return b; })); paint();
+  icons.className = 'icons'; const [its, pos] = layout(cell()), old = new Map($$('.ico', icons).map(b => [b.dataset.id, b]));
+  fill(icons, its.map(i => { const p = pos.get(i.id), sig = i.name + i.type + (i.driveModifiedTime || '') + (i.mime || '') + (kindOf(i) === 'image' && driveReady()); let b = old.get(i.id); if (!b || b._sig !== sig) { b = iconEl(i); b._sig = sig; } b.style.transform = `translate(${p.x}px,${p.y}px)`; return b; })); paint();
 }
 function iconEl(i) {
   const im = h('span.ico-im', {}, docIcon(i)), b = h('button.ico', { data: { id: i.id, ...(i.type === 'folder' ? { folder: i.id } : {}) }, title: i.name, ondblclick: () => openItem(i.id) }, im, h('span.ico-nm', {}, i.name));
@@ -48,7 +71,7 @@ function iconEl(i) {
   b.addEventListener('pointerdown', e => { if (e.button) return; if (e.shiftKey || e.metaKey || e.ctrlKey) sel.has(i.id) ? sel.delete(i.id) : sel.add(i.id); else if (!sel.has(i.id)) { sel.clear(); sel.add(i.id); } blurAll(); paint(); });
   b.addEventListener('click', e => { if (e.pointerType === 'touch' && !b.dataset.held) openItem(i.id); });
   onContext(b, e => { if (!sel.has(i.id)) { sel.clear(); sel.add(i.id); paint(); } menu(itemMenu([...sel], { rename: startRename }), { x: e.clientX, y: e.clientY }); });
-  dragItems(b, () => [...sel], { onDesktop: (ids, e) => { const c = cell(), x = Math.floor((e.clientX - 12) / c.w), y = Math.floor((e.clientY - 40) / c.h); ids.forEach((id, k) => updateItem(id, { parentId: null, desktopPosition: { x: Math.max(0, x) * c.w, y: Math.max(0, y + k) * c.h } })); } }); return b;
+  dragItems(b, () => [...sel], { nodes: ids => ids.map(id => $(`.ico[data-id="${CSS.escape(id)}"]`, icons)).filter(Boolean) }); return b;
 }
 const paint = () => $$('.ico', icons).forEach(b => b.classList.toggle('sel', sel.has(b.dataset.id)));
 export function startRename(id) { const n = $(`.ico[data-id="${CSS.escape(id)}"] .ico-nm`, icons); if (n) inlineRename(n, id); }

@@ -43,6 +43,15 @@ git rm -rq . && cp -R ~/Downloads/Jacopo-OS-Portal-V41/. . && git add -A && git 
 - **Hors ligne** : le bureau s'ouvre avec les dernières données. Les modifications partent au retour du réseau.
 - **Vos données V40 sont reprises telles quelles.** Seule la disposition des widgets repart de zéro.
 
+## Mise à jour : bureau libre et apps bureautiques
+
+- **Bureau** : les fichiers se posent où vous voulez, au pixel près, y compris par-dessus les widgets. En déplacer un ne bouge plus les autres. Auparavant, un dépôt sur le bureau était pris pour un simple rangement : la position n'était pas gardée. Le glisser marche aussi depuis le Finder, Photos et Musique, vers le bureau, un dossier, le Dock ou une fenêtre ouverte. Une grille facultative et un tri sont dans le menu du clic droit.
+- **Texte** (réécrit) : ruban, règle, vraies pages, page Fichier, modèles, tableaux, images, en-tête, numéros de page, sommaire. Les DOCX sont relus **et** réécrits avec polices, tailles, couleurs, alignements, listes, tableaux, images et marges.
+- **Présentation** (réécrite) : objets libres (texte, images, formes) avec poignées et repères, miniatures, 8 thèmes, 7 dispositions, transitions, notes, diaporama. **Les PPTX s'ouvrent** maintenant, et s'exportent avec textes et formes modifiables. Les anciens projets `.jdeck.json` sont convertis à l'ouverture.
+- **PDF** (réécrit) : lecture en continu, annotations visibles et déplaçables sur la page, signature dessinée, notes, pages à pivoter, déplacer, supprimer, extraire ou fusionner.
+- **Tableur** : ruban, sélection de plages, poignée de recopie, largeur des colonnes, copier-coller avec formules, polices, bordures et couleurs. L'export XLSX contient désormais ces styles, des nombres reconnus comme nombres et des formules au format attendu par Excel.
+- **Studio Photo et Vidéo** : espaces de travail sombres, avec outils à gauche, réglages à droite et montage en bas. Leurs fonctions n'ont pas changé.
+
 ## Limites, honnêtement
 
 **Pas testé en vrai**
@@ -62,7 +71,12 @@ git rm -rq . && cp -R ~/Downloads/Jacopo-OS-Portal-V41/. . && git add -A && git 
 - Tous les sites publiés sous `rankokx.github.io` partagent le même espace de stockage du navigateur. N'y publiez que du code de confiance.
 
 **Fonctions**
-- Les apps Studio gardent les capacités de la V40 : pas d'ouverture de PPTX externes, export vidéo selon les codecs du navigateur. Elles téléchargent leurs bibliothèques à la première utilisation. L'ouverture de vrais fichiers DOCX, CSV, PDF et PNG et l'enregistrement en DOCX et XLSX ont été testés ; les autres exports (PPTX, PDF annoté, vidéo) ne l'ont pas été.
+- **Bureautique** : les interfaces suivent les conventions du genre (ruban, onglets, couleurs), sans reprendre les logos ni les noms d'autres éditeurs. Ce ne sont pas des équivalents complets.
+  - DOCX : commentaires, notes de bas de page, équations, zones de texte, colonnes et suivi des modifications ne sont pas repris. L'app le signale et enregistre alors une copie.
+  - PPTX : tableaux, graphiques, SmartArt et animations ne sont pas repris ; une zone de texte n'a qu'un seul style. Les transitions ne passent pas dans l'export.
+  - XLSX : les couleurs et polices d'un classeur venu d'Excel ne sont pas relues ; l'enregistrer par-dessus l'original les perd. Il n'y a donc pas d'enregistrement automatique sur ces fichiers.
+  - PDF : une fois enregistrées, les annotations font partie de la page. L'original n'est jamais écrasé.
+- Ces apps téléchargent leurs bibliothèques à la première utilisation. L'export vidéo dépend des codecs du navigateur.
 - Sur téléphone, ces apps restent plus à l'aise en mode paysage ou sur tablette.
 - Retirés : Stage Manager (remplacé par Mission Control et les bureaux), capture du bureau, historique du presse-papiers, piles du bureau, choix de la langue anglaise (il était partiel).
 
@@ -74,13 +88,16 @@ git rm -rq . && cp -R ~/Downloads/Jacopo-OS-Portal-V41/. . && git add -A && git 
 - Hors ligne complet : le bureau s'ouvre et une note peut être créée.
 - Tests automatiques : `node --test "tests/**/*.test.mjs"` (570 : 13 pour le bureau, 557 pour les moteurs).
 
+- Mise à jour bureau et bureautique : 13 contrôles du bureau et 40 des apps bureautiques, réussis. DOCX, PPTX et XLSX exportés puis ouverts avec LibreOffice, pas avec Microsoft Office.
+
 ## Structure
 
 ```
 index.html            page d'entrée
 os/                   le bureau : store (Firestore), drive, wm (fenêtres), shell, panels, desktop, glass…
 os/apps/              une app = un fichier, chargé à la première ouverture
-studio/               moteurs Texte, Tableur, Présentation, PDF, Photo, Dessin, Vidéo (isolés)
+studio/               moteur du Tableur, de Photo, Dessin et Vidéo (isolé)
+studio/office/        Texte, Présentation, PDF, ruban et habillage du Tableur, de Photo et de Vidéo
 assets/               icônes et fonds d'écran
 tools/                build-sw.mjs (cache), make_icons.py (icônes)
 tests/                tests automatiques

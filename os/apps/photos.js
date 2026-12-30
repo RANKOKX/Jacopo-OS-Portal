@@ -3,6 +3,7 @@ import { icon } from '../icons.js';
 import { S, item, alive, updateItem, local } from '../store.js';
 import { kindOf } from '../files.js';
 import { thumb, getBlob, importFiles, trash, driveReady, connectDrive } from '../drive.js';
+import { dragItems } from '../dnd.js';
 import { itemMenu } from '../itemmenu.js';
 import { setDriveWallpaper } from '../theme.js';
 import { open } from '../wm.js';
@@ -18,7 +19,7 @@ export default function photos(w, args) {
     fill(side, h('div.side-in', {}, sh('Photothèque'), si('image', 'Tout', { on: scope === 'all', count: A.length, onclick: () => { scope = 'all'; draw(); } }), si('star', 'Favoris', { on: scope === 'fav', onclick: () => { scope = 'fav'; draw(); } }), si('video', 'Vidéos', { on: scope === 'video', onclick: () => { scope = 'video'; draw(); } }), albums.length ? sh('Albums (dossiers)') : null, albums.map(a => si('folder', a.name, { on: scope === a.id, count: A.filter(i => i.parentId === a.id).length, folder: a.id, onclick: () => { scope = a.id; draw(); } }))));
     if (!l.length) return fill(main, empty('image', 'Aucune photo ici', 'Importez des images : elles vont dans votre Google Drive personnel.', h('button.btn.primary', { onclick: imp }, 'Importer des photos')));
     const by = new Map(); for (const i of l) { const k = new Date(ms(i.createdAt) || Date.now()).toLocaleDateString('fr-FR', { month: 'long', year: 'numeric' }); by.has(k) ? by.get(k).push(i) : by.set(k, [i]); }
-    fill(main, !driveReady() && h('div.banner', {}, icon('cloud-off'), h('span', {}, 'Drive est déconnecté : seules les vignettes déjà vues s’affichent.'), h('button.btn.small', { onclick: connectDrive }, 'Connecter')), h('div.ph', { style: { '--z': size + 'px' } }, [...by].map(([k, v]) => [h('h2', {}, k), h('div.ph-grid', {}, v.map(i => { const b = h('button.ph-it', { data: { id: i.id }, 'aria-label': i.name, onclick: () => { if (!b.dataset.held) show(i.id); } }, kindOf(i) === 'video' && h('span.ph-v', {}, icon('play')), i.favorite && h('span.ph-f', {}, icon('star-f'))); onContext(b, e => menu(itemMenu([i.id]), { x: e.clientX, y: e.clientY })); io.observe(b); return b; }))])));
+    fill(main, !driveReady() && h('div.banner', {}, icon('cloud-off'), h('span', {}, 'Drive est déconnecté : seules les vignettes déjà vues s’affichent.'), h('button.btn.small', { onclick: connectDrive }, 'Connecter')), h('div.ph', { style: { '--z': size + 'px' } }, [...by].map(([k, v]) => [h('h2', {}, k), h('div.ph-grid', {}, v.map(i => { const b = h('button.ph-it', { data: { id: i.id }, 'aria-label': i.name, onclick: () => { if (!b.dataset.held) show(i.id); } }, kindOf(i) === 'video' && h('span.ph-v', {}, icon('play')), i.favorite && h('span.ph-f', {}, icon('star-f'))); onContext(b, e => menu(itemMenu([i.id]), { x: e.clientX, y: e.clientY })); dragItems(b, () => [i.id]); io.observe(b); return b; }))])));
   }
   const imp = async () => importFiles(await pick({ multiple: true, accept: 'image/*,video/*' }), S.items.some(i => i.id === 'folder-images' && !i.deleted) ? 'folder-images' : null);
   function show(id) {

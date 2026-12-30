@@ -1,0 +1,74 @@
+/* Ruban, page Fichier, menus, boîtes de dialogue et barre d'état. Partagé par toutes les apps Studio.
+   Couleurs : --app (barre et onglets), --k (accent des icônes). tools/build-sw.mjs en dérive ribbon.engine.css pour le moteur historique. */
+:root { --app: #2456a6; --app2: #1b4487; --k: #2456a6; --rb: #f5f5f7; --rb2: #ffffff; --rt: #26282d; --rt2: #4e525b; --rl: #d5d7dd; --rh: rgba(30, 40, 70, .1); --ro: rgba(36, 86, 166, .18); --desk: #e4e5e9; }
+:root.jdark { --rb: #2b2c30; --rb2: #37393f; --rt: #f1f2f5; --rt2: #b3b7c0; --rl: #46484f; --rh: rgba(255, 255, 255, .12); --ro: rgba(255, 255, 255, .22); --desk: #1d1e21; }
+.rb { flex: none; position: relative; z-index: 5; user-select: none; -webkit-user-select: none; font: 12px/1.25 -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, sans-serif; color: var(--rt); }
+.rb-tabs { display: flex; align-items: flex-end; height: 31px; padding: 0 10px; gap: 1px; background: var(--app); overflow-x: auto; scrollbar-width: none; }
+.rb-tabs button { flex: none; height: 28px; padding: 0 13px; border: 0; border-radius: 6px 6px 0 0; background: transparent; color: #fff; font: inherit; font-size: 12.5px; white-space: nowrap; cursor: default; }
+.rb-tabs button[hidden] { display: none; }
+.rb-tabs button:hover { background: rgba(255, 255, 255, .18); }
+.rb-tabs button.on { background: var(--rb); color: var(--k); font-weight: 650; }
+.jdark .rb-tabs button.on { color: #fff; }
+.rb-tabs button.ctx:not(.on) { box-shadow: inset 0 3px 0 rgba(255, 255, 255, .8); }
+.rb-body { height: 95px; background: var(--rb); border-bottom: 1px solid var(--rl); overflow: auto hidden; scrollbar-width: none; }
+.rb.folded .rb-body { display: none; }
+.rb-pane { display: flex; height: 94px; width: max-content; min-width: 100%; }
+.rb-gr { display: flex; flex-direction: column; padding: 5px 7px 2px; border-right: 1px solid var(--rl); }
+.rb-gr:last-child { border-right: 0; }
+.rb-in { flex: 1; display: flex; align-items: stretch; gap: 3px; }
+.rb-gr small { height: 15px; text-align: center; color: var(--rt2); font-size: 10.5px; line-height: 15px; white-space: nowrap; }
+.rb-col { display: flex; flex-direction: column; justify-content: center; gap: 2px; }
+.rb-row { display: flex; align-items: center; gap: 1px; }
+.rbi { width: 17px; height: 17px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.rbi .k { stroke: var(--k); stroke-width: 1.9; }
+.jdark .rbi .k { stroke: color-mix(in srgb, var(--k) 45%, #fff); }
+.rb-big { display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: 3px; min-width: 52px; max-width: 78px; padding: 5px 5px 0; border: 0; border-radius: 5px; background: transparent; color: inherit; font: inherit; font-size: 11.5px; line-height: 1.15; cursor: default; }
+.rb-big .rbi { width: 30px; height: 30px; stroke-width: 1.25; }
+.rb-big .rbi .k { stroke-width: 1.5; }
+.rb-big span { text-align: center; }
+.rb-sm { display: inline-flex; align-items: center; justify-content: center; gap: 5px; height: 23px; min-width: 25px; padding: 0 4px; border: 0; border-radius: 4px; background: transparent; color: inherit; font: inherit; font-size: 11.5px; white-space: nowrap; cursor: default; }
+.rb-sm.lb { justify-content: flex-start; padding: 0 7px 0 4px; }
+:is(.rb-big, .rb-sm):hover { background: var(--rh); }
+:is(.rb-big, .rb-sm):active, :is(.rb-big, .rb-sm).on { background: var(--ro); }
+:is(.rb-big, .rb-sm):disabled { opacity: .4; }
+.rb-gl { font: 600 14px/1 Georgia, "Times New Roman", serif; min-width: 14px; text-align: center; }
+.rb-gl.i { font-style: italic; } .rb-gl.u { text-decoration: underline; } .rb-gl.s { text-decoration: line-through; } .rb-gl.sans { font-family: Arial, sans-serif; font-weight: 500; }
+.rb-ar { display: inline-block; width: 0; height: 0; margin-left: 4px; vertical-align: middle; border: 3.5px solid transparent; border-top-color: currentColor; border-bottom: 0; opacity: .7; }
+.rb-split { display: inline-flex; border-radius: 4px; }
+.rb-split .rb-drop { min-width: 13px; width: 13px; padding: 0; }
+.rb-drop .rb-ar { margin: 0; }
+.rb-clr > span { display: grid; justify-items: center; gap: 1px; }
+.rb-clr .rbi { width: 15px; height: 14px; }
+.rb-bar { width: 17px; height: 4px; border-radius: 1px; box-shadow: 0 0 0 .5px rgba(0, 0, 0, .25); }
+.rb-sel { height: 23px; padding: 0 3px 0 6px; border: 1px solid var(--rl); border-radius: 4px; background: var(--rb2); color: var(--rt); font: inherit; font-size: 12px; }
+.rb-field { display: flex; align-items: center; justify-content: space-between; gap: 6px; font-size: 11.5px; color: var(--rt); }
+.rb-field input { width: 62px; height: 22px; padding: 0 5px; border: 1px solid var(--rl); border-radius: 4px; background: var(--rb2); color: var(--rt); font: inherit; }
+.rb-field input[type=range] { width: 96px; padding: 0; border: 0; background: none; accent-color: var(--k); }
+.rb-gal { display: flex; align-items: stretch; gap: 3px; padding: 3px; border: 1px solid var(--rl); border-radius: 6px; background: var(--rb2); }
+.rb-gal button { border: 1px solid transparent; border-radius: 4px; background: transparent; color: inherit; padding: 2px; font: inherit; cursor: default; }
+.rb-gal button:hover { border-color: var(--k); } .rb-gal button.on { border-color: var(--k); box-shadow: inset 0 0 0 1px var(--k); }
+.rb-pop { position: fixed; z-index: 90; min-width: 170px; max-height: calc(100vh - 14px); overflow: auto; padding: 5px; border-radius: 9px; background: var(--rb2); color: var(--rt); box-shadow: 0 0 0 .5px rgba(0, 0, 0, .25), 0 10px 32px rgba(0, 0, 0, .25); font: 12.5px/1.3 -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, sans-serif; }
+.rb-pop > button { display: flex; align-items: center; gap: 8px; width: 100%; min-height: 27px; padding: 3px 10px 3px 6px; border: 0; border-radius: 5px; background: transparent; color: inherit; font: inherit; text-align: left; cursor: default; }
+.rb-pop > button:is(:hover, :focus-visible) { background: var(--rh); outline: 0; } .rb-pop > button:disabled { opacity: .45; }
+.rb-pop > button .c { width: 18px; height: 18px; flex: none; } .rb-pop > button small { margin-left: auto; padding-left: 16px; color: var(--rt2); }
+.rb-pop hr { margin: 5px 4px; border: 0; border-top: 1px solid var(--rl); }
+.rb-sw { display: grid; grid-template-columns: repeat(8, 22px); gap: 4px; padding: 5px; } .rb-sw button { width: 22px; height: 22px; padding: 0; border: 1px solid rgba(0, 0, 0, .25); border-radius: 3px; } .rb-sw button:hover { outline: 2px solid var(--k); }
+.rb-more { display: flex; align-items: center; justify-content: space-between; padding: 5px 8px; } .rb-more input { width: 38px; height: 24px; padding: 0; border: 0; background: none; }
+.rb-grid { display: grid; grid-template-columns: repeat(10, 17px); gap: 2px; padding: 5px; } .rb-grid i { width: 17px; height: 17px; border: 1px solid var(--rl); } .rb-grid i.on { background: var(--ro); border-color: var(--k); } .rb-gridl { text-align: center; padding: 2px; }
+.rb-sym { display: grid; grid-template-columns: repeat(10, 28px); gap: 2px; padding: 4px; } .rb-sym button { height: 28px; border: 0; border-radius: 4px; background: transparent; color: inherit; font-size: 16px; } .rb-sym button:hover { background: var(--rh); }
+.rb-status { flex: none; display: flex; align-items: center; gap: 4px; height: 25px; padding: 0 10px; background: var(--rb); border-top: 1px solid var(--rl); color: var(--rt2); font: 11.5px/1 -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, sans-serif; white-space: nowrap; overflow: hidden; user-select: none; -webkit-user-select: none; }
+.rb-status > :is(span, button):not(.sp) { padding: 0 7px; } .rb-status button { height: 21px; border: 0; border-radius: 4px; background: transparent; color: inherit; font: inherit; } .rb-status button:hover { background: var(--rh); } .rb-status button.on { background: var(--ro); color: var(--rt); } .rb-status .rbi { width: 15px; height: 15px; vertical-align: middle; }
+.rb-status .sp { flex: 1; } .rb-zoom { display: flex; align-items: center; } .rb-zoom input { width: 108px; accent-color: var(--k); } .rb-zoom .rb-zv { min-width: 46px; }
+.rb-back { position: fixed; inset: 0; z-index: 60; display: flex; background: var(--rb2); color: var(--rt); font: 13px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, sans-serif; outline: 0; }
+.rb-back nav { flex: none; width: 190px; padding: 10px 0; background: var(--app); overflow: auto; } .rb-back nav button { display: flex; align-items: center; gap: 11px; width: 100%; height: 38px; padding: 0 18px; border: 0; background: transparent; color: #fff; font: inherit; text-align: left; } .rb-back nav button:hover { background: rgba(255, 255, 255, .15); } .rb-back nav button.on { background: rgba(0, 0, 0, .24); } .rb-back nav .rbi .k { stroke: #fff; } .rb-back nav .bk { height: 46px; } .rb-back nav .bk .rbi { width: 27px; height: 27px; stroke-width: 1.3; }
+.rb-bmain { flex: 1; min-width: 0; overflow: auto; padding: 26px 34px; } .rb-bmain h1 { margin: 0 0 18px; font-size: 27px; font-weight: 400; } .rb-bmain h2 { margin: 22px 0 10px; font-size: 14px; font-weight: 650; }
+.rb-tpl { display: flex; flex-wrap: wrap; gap: 16px; } .rb-tpl button { width: 128px; padding: 0; border: 0; background: transparent; color: inherit; font: inherit; text-align: left; } .rb-tpl button > span { display: block; height: 150px; margin-bottom: 7px; overflow: hidden; border: 1px solid var(--rl); background: #fff; color: #222; } .rb-tpl.wide button { width: 176px; } .rb-tpl.wide button > span { height: 99px; } .rb-tpl button:hover > span { outline: 2px solid var(--k); }
+.rb-list button { display: flex; align-items: center; gap: 12px; width: 100%; padding: 9px 10px; border: 0; border-bottom: 1px solid var(--rl); background: transparent; color: inherit; font: inherit; text-align: left; } .rb-list button:hover { background: var(--rh); } .rb-list button small { margin-left: auto; color: var(--rt2); } .rb-list .rbi { width: 24px; height: 24px; }
+.rb-acts { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 10px; } .rb-acts button { display: flex; gap: 12px; align-items: center; padding: 13px; border: 1px solid var(--rl); border-radius: 8px; background: transparent; color: inherit; font: inherit; text-align: left; } .rb-acts button:hover { background: var(--rh); border-color: var(--k); } .rb-acts .rbi { width: 30px; height: 30px; stroke-width: 1.3; } .rb-acts b, .rb-acts small { display: block; } .rb-acts small { color: var(--rt2); }
+.rb-info { display: grid; grid-template-columns: max-content 1fr; gap: 9px 20px; align-items: center; max-width: 560px; } .rb-info dt { color: var(--rt2); } .rb-info dd { margin: 0; } .rb-info input { width: 100%; height: 30px; padding: 0 9px; border: 1px solid var(--rl); border-radius: 5px; background: var(--rb2); color: var(--rt); font: inherit; }
+.rb-dlg { position: fixed; inset: 0; z-index: 95; display: grid; place-items: center; background: rgba(0, 0, 0, .28); } .rb-dlg form { width: min(410px, calc(100vw - 24px)); max-height: calc(100vh - 24px); overflow: auto; padding: 18px; border-radius: 13px; background: var(--rb2); color: var(--rt); box-shadow: 0 18px 60px rgba(0, 0, 0, .4); font: 13px/1.4 -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, sans-serif; } .rb-dlg h2 { margin: 0 0 12px; font-size: 16px; } .rb-dlg p { margin: 0 0 12px; color: var(--rt2); }
+.rb-dlg label { display: grid; gap: 4px; margin-bottom: 11px; } .rb-dlg label.ck { display: flex; flex-direction: row-reverse; justify-content: flex-end; gap: 8px; } .rb-dlg :is(input:not([type=checkbox]), select) { width: 100%; height: 31px; padding: 0 9px; border: 1px solid var(--rl); border-radius: 6px; background: var(--rb); color: var(--rt); font: inherit; } .rb-dlg .bt { display: flex; justify-content: flex-end; gap: 8px; margin-top: 14px; } .rb-dlg .bt button { height: 30px; padding: 0 16px; border: 0; border-radius: 7px; background: var(--rh); color: inherit; font: inherit; } .rb-dlg .bt .ok { background: var(--app); color: #fff; }
+.rb-phs { display: grid; grid-template-columns: repeat(auto-fill, minmax(100px, 1fr)); gap: 8px; } .rb-phs button { padding: 4px; border: 0; border-radius: 7px; background: transparent; color: inherit; font: inherit; } .rb-phs button:hover { background: var(--rh); } .rb-phs span { display: grid; place-items: center; height: 74px; background: var(--rh); border-radius: 5px; overflow: hidden; } .rb-phs img { width: 100%; height: 100%; object-fit: cover; } .rb-phs small { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rb-toast { position: fixed; z-index: 99; left: 50%; bottom: 40px; translate: -50% 0; max-width: 90vw; padding: 9px 16px; border-radius: 9px; background: rgba(28, 30, 36, .94); color: #fff; font: 13px/1.4 -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, sans-serif; }
+.rb :focus-visible, .rb-back :focus-visible, .rb-dlg :focus-visible, .rb-status :focus-visible { outline: 2px solid var(--k); outline-offset: 1px; } .rb-tabs :focus-visible, .rb-back nav :focus-visible { outline-color: #fff; outline-offset: -3px; } .jdark :is(.rb, .rb-back, .rb-dlg, .rb-status) :focus-visible { outline-color: #9ec1ff; }
+@media (max-width: 640px) { .rb-back nav { width: 58px; } .rb-back nav span { display: none; } .rb-bmain { padding: 18px; } .rb-status .opt { display: none; } .rb-zoom input { width: 70px; } .rb-tabs button { height: 30px; } .rb-sm { height: 25px; min-width: 30px; } }

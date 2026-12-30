@@ -198,3 +198,5 @@ La V38 n’ajoute aucune bibliothèque tierce, aucun CDN, aucun service distant 
 ## Jacopo OS Portal V41
 
 Le bureau (`os/`), les icônes d'apps (`assets/icons/apps/`, dessinées par `tools/make_icons.py`), l'adaptateur (`studio/host.js`, `studio/studio.css`) et les tests sont des créations originales du projet. Aucune bibliothèque, police ou icône tierce n'est ajoutée. Les anciennes polices Google Fonts ne sont plus chargées. Les bibliothèques des apps Studio gardent leurs versions et licences indiquées plus haut. Les fonds d'écran gardent leurs crédits (`assets/wallpapers/CREDITS.md`).
+
+Mise à jour bureautique : l'export du Tableur utilise xlsx-js-style 1.2.0 (Apache License 2.0, https://github.com/gitbrent/xlsx-js-style), chargé à la demande depuis jsDelivr. Les lecteurs DOCX et PPTX (`studio/office/docx.js`, `pptx.js`, `zip.js`) et le ruban sont des ajouts originaux.
