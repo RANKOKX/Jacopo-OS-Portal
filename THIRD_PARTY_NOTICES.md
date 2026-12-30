@@ -193,3 +193,8 @@ La V30 n’ajoute aucune bibliothèque tierce, police, API distante ou dépendan
 
 `assets/v38-workspace.js`, `assets/v38-golden-gate.css`, `tests/v38-workspace.test.mjs` et `tests/v38-integration.test.mjs` sont des ajouts originaux Jacopo OS. Les filtres utilisent les API JavaScript natives (`Array`, `Set`, `String`, `Intl.Collator`) et réutilisent les analyseurs numériques et calendaires locaux de `assets/v36-workspace.js`. Aucun paquet, CDN, police, icône distante, API externe, permission OAuth, scope Google Drive ou service payant supplémentaire n’est ajouté. Les tests utilisent `node:test`, `node:assert/strict`, `node:fs/promises`, `node:url` et `node:crypto`, modules intégrés à Node.js. Les notices, licences et crédits historiques V12–V37 sont conservés sans retrait.
 La V38 n’ajoute aucune bibliothèque tierce, aucun CDN, aucun service distant et aucune dépendance d’exécution supplémentaire.
+
+
+## Jacopo OS Portal V41
+
+Le bureau (`os/`), les icônes d'apps (`assets/icons/apps/`, dessinées par `tools/make_icons.py`), l'adaptateur (`studio/host.js`, `studio/studio.css`) et les tests sont des créations originales du projet. Aucune bibliothèque, police ou icône tierce n'est ajoutée. Les anciennes polices Google Fonts ne sont plus chargées. Les bibliothèques des apps Studio gardent leurs versions et licences indiquées plus haut. Les fonds d'écran gardent leurs crédits (`assets/wallpapers/CREDITS.md`).

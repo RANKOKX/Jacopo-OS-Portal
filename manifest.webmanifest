@@ -1,32 +1,9 @@
 {
-  "name": "Jacopo OS Portal V40",
-  "short_name": "Jacopo OS V40",
-  "description": "Bureau personnel Jacopo OS Golden Gate V40.",
-  "lang": "fr-FR",
-  "start_url": "./",
-  "scope": "./",
-  "display": "standalone",
-  "background_color": "#101a30",
-  "theme_color": "#101a30",
+  "id": "./", "name": "Jacopo OS Portal", "short_name": "Jacopo OS", "description": "Un bureau personnel dans le navigateur.", "lang": "fr-FR",
+  "start_url": "./", "scope": "./", "display": "standalone", "background_color": "#0b0e16", "theme_color": "#0b0e16",
   "icons": [
-    {
-      "src": "assets/icons/jacopo-pwa-192.png",
-      "sizes": "192x192",
-      "type": "image/png",
-      "purpose": "any"
-    },
-    {
-      "src": "assets/icons/jacopo-pwa-512.png",
-      "sizes": "512x512",
-      "type": "image/png",
-      "purpose": "any maskable"
-    },
-    {
-      "src": "assets/icons/jacopo-mark.svg",
-      "sizes": "any",
-      "type": "image/svg+xml",
-      "purpose": "any"
-    }
-  ],
-  "id": "./"
+    { "src": "assets/icons/jacopo-pwa-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "assets/icons/jacopo-pwa-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" },
+    { "src": "assets/icons/jacopo-mark.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ]
 }

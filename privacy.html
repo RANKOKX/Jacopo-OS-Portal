@@ -6,9 +6,6 @@
   <meta name="theme-color" content="#101629">
   <meta name="description" content="Politique de confidentialité de Jacopo OS Portal V40.">
   <title>Confidentialité — Jacopo OS Portal</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css?v=38.0">
   <link rel="stylesheet" href="assets/v11-golden-gate.css?v=38.0">
 <link rel="stylesheet" href="assets/v12-golden-gate.css?v=38.0">
@@ -82,6 +79,12 @@
 
     <h2>9. Contact</h2>
     <p>Pour toute question relative à la confidentialité : <a href="mailto:gabrielpezzoli03@gmail.com">gabrielpezzoli03@gmail.com</a>.</p>
+
+    <h2>Ce qui change avec la version 41</h2>
+    <p>Hors ligne : le SDK Firebase garde sur cet appareil une copie de vos données Firestore, pour que le bureau s'ouvre sans réseau. Les vignettes de vos photos sont gardées dans une base locale propre à votre compte, ainsi que la position des fenêtres, l'historique du navigateur intégré, du Terminal et de la Calculatrice. Tout cela est effacé quand vous choisissez « Fermer la session ».</p>
+    <p>L'écran de connexion se souvient du nom, de l'adresse e-mail et de la photo des derniers comptes utilisés sur cet appareil. Vous pouvez retirer un compte avec la croix à côté de son nom.</p>
+    <p>Service Worker : seuls les fichiers du site et, après leur première utilisation, les bibliothèques publiques à version fixe (SDK Firebase, moteurs bureautiques jsDelivr) sont mis en cache. Ni jeton, ni fichier Drive.</p>
+    <p>Services contactés seulement quand vous utilisez l'app concernée : Open-Meteo (ville choisie), Wikipédia (recherche), MyMemory (texte à traduire), jsDelivr (moteurs bureautiques).</p>
 </main>
 </body>
 </html>

@@ -2,146 +2,27 @@
 <html lang="fr">
 <head>
   <meta charset="utf-8">
-  <link rel="manifest" href="manifest.webmanifest?v=40.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+  <title>Jacopo OS</title>
+  <meta name="description" content="Jacopo OS Portal — un bureau personnel dans le navigateur, avec vos fichiers dans votre Google Drive.">
+  <meta name="theme-color" content="#0b0e16">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" type="image/svg+xml" href="assets/icons/jacopo-mark.svg">
-<link rel="apple-touch-icon" href="assets/icons/jacopo-pwa-192.png">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="theme-color" content="#101a30">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#101629">
-  <meta name="description" content="Jacopo OS Portal V40 — bureau personnel Golden Gate, déverrouillage corrigé, corbeille synchronisée, logos SVG et navigateur amélioré.">
-  <title>Jacopo OS Portal — V40 Golden Gate</title>
-  <link rel="stylesheet" href="assets/golden-gate-tokens.css?v=39.0">
-  <link rel="stylesheet" href="styles.css?v=39.0">
-  <link rel="stylesheet" href="assets/v10-golden-gate.css?v=39.0">
-  <link rel="stylesheet" href="assets/v11-golden-gate.css?v=39.0">
-  <link rel="stylesheet" href="assets/v12-golden-gate.css?v=39.0">
-<link rel="stylesheet" href="assets/v13-golden-gate.css?v=39.0">
-  <link rel="stylesheet" href="assets/v14-golden-gate.css?v=39.0">
-  <link rel="stylesheet" href="assets/v15-golden-gate.css?v=39.0">
-  <link rel="stylesheet" href="assets/v16-golden-gate.css?v=39.0">
-  <link rel="stylesheet" href="assets/v17-golden-gate.css?v=39.0">
-  <link rel="stylesheet" href="assets/v18-golden-gate.css?v=39.0">
-  <link rel="stylesheet" href="assets/v19-golden-gate.css?v=39.0">
-  <link rel="stylesheet" href="assets/v20-golden-gate.css?v=39.0">
-  <link rel="stylesheet" href="assets/v21-golden-gate.css?v=39.0">
-  <link rel="stylesheet" href="assets/v22-golden-gate.css?v=39.0">
-  <link rel="stylesheet" href="assets/v23-golden-gate.css?v=39.0">
-  <link rel="stylesheet" href="assets/v24-golden-gate.css?v=39.0">
-  <link rel="stylesheet" href="assets/v25-golden-gate.css?v=39.0">
-  <link rel="stylesheet" href="assets/v26-golden-gate.css?v=39.0">
-  <link rel="stylesheet" href="assets/v27-golden-gate.css?v=39.0">
-  <link rel="stylesheet" href="assets/v28-golden-gate.css?v=39.0">
-  <link rel="stylesheet" href="assets/v29-golden-gate.css?v=39.0">
-  <link rel="stylesheet" href="assets/v30-golden-gate.css?v=39.0">
-  <link rel="stylesheet" href="assets/v31-golden-gate.css?v=39.0">
-  <link rel="stylesheet" href="assets/v32-golden-gate.css?v=39.0">
-  <link rel="stylesheet" href="assets/v33-golden-gate.css?v=39.0">
-  <link rel="stylesheet" href="assets/v34-golden-gate.css?v=39.0">
-  <link rel="stylesheet" href="assets/v35-golden-gate.css?v=39.0">
-  <link rel="stylesheet" href="assets/v36-golden-gate.css?v=39.0">
-  <link rel="stylesheet" href="assets/v37-golden-gate.css?v=39.0">
-  <link rel="stylesheet" href="assets/v38-golden-gate.css?v=39.0">
-  <link rel="stylesheet" href="assets/v39-golden-gate.css?v=39.0">
-  <link rel="stylesheet" href="assets/v40-golden-gate.css?v=40.0">
+  <link rel="apple-touch-icon" href="assets/icons/jacopo-pwa-192.png">
   <link rel="privacy-policy" href="privacy.html">
-  <script src="https://accounts.google.com/gsi/client" async defer></script>
+  <link rel="preconnect" href="https://www.gstatic.com" crossorigin>
+  <link rel="modulepreload" href="os/main.js">
+  <link rel="modulepreload" href="os/store.js">
+  <link rel="stylesheet" href="os/css/system.css">
+  <link rel="stylesheet" href="os/css/shell.css">
+  <link rel="stylesheet" href="os/css/apps.css">
 </head>
 <body>
-  <svg class="gg-filter-defs" aria-hidden="true" focusable="false">
-    <defs>
-      <filter id="lens" x="-20%" y="-20%" width="140%" height="140%" color-interpolation-filters="sRGB">
-        <feImage id="lensMap" x="-20%" y="-20%" width="140%" height="140%" preserveAspectRatio="none" result="map"/>
-        <feDisplacementMap in="SourceGraphic" in2="map" scale="-220" xChannelSelector="R" yChannelSelector="G"/>
-      </filter>
-    </defs>
-  </svg>
-  <div id="boot" class="boot-screen" aria-label="Démarrage de Jacopo OS">
-    <div class="boot-brand"><div class="brand-mark"><img src="assets/icons/jacopo-mark.svg" alt=""></div><div><strong>Jacopo OS</strong><span>PORTAL</span></div></div>
-    <div class="boot-track"><i id="boot-progress"></i></div><p id="boot-status">Préparation de votre espace…</p>
-    <button id="boot-retry" class="boot-retry hidden" type="button">Réessayer</button>
-  </div>
-
-  <main id="login-screen" class="login-screen hidden">
-    <div class="login-shade"></div>
-    <div class="login-content">
-      <div class="login-clock" id="login-clock">--:--</div>
-      <div class="login-date" id="login-date">Chargement…</div>
-      <div class="login-card">
-        <div class="brand-mark large"><img src="assets/icons/jacopo-mark.svg" alt=""></div>
-        <h1>Jacopo OS Portal</h1><p>Votre espace personnel, partout avec vous.</p>
-        <div id="login-profile" class="login-profile hidden"><img id="login-avatar" alt=""><span id="login-name"></span></div>
-        <button id="google-login" class="primary-button"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M4.5 20c.7-3.5 3.2-5.5 7.5-5.5s6.8 2 7.5 5.5"/></svg>Continuer avec Google</button>
-        <p id="login-message" class="muted small">Connectez-vous avec votre compte Google. Chacun retrouve son propre bureau et son propre Drive.</p>
-      </div>
-      <span class="login-foot">Un bureau privé, synchronisé et personnel. · <a href="privacy.html" target="_blank" rel="noopener">Confidentialité</a></span>
-    </div>
-  </main>
-
-  <div id="desktop-shell" class="desktop-shell hidden">
-    <header class="menubar gg-glass" id="menubar">
-      <div class="menu-left">
-        <button class="menu-logo" id="menu-home" aria-label="Menu Jacopo OS"><span class="mini-mark">J</span></button>
-        <strong id="active-app-name">Bureau</strong>
-        <button class="menu-item" data-menu="fichier">Fichier</button>
-        <button class="menu-item" data-menu="edition">Édition</button>
-        <button class="menu-item" data-menu="format">Format</button>
-        <button class="menu-item" data-menu="presentation">Présentation</button>
-        <button class="menu-item" data-menu="fenetre">Fenêtre</button>
-        <button class="menu-item" data-menu="aide">Aide</button>
-      </div>
-      <div class="menu-right">
-        <span class="sync-indicator" id="sync-indicator"><i></i><span id="sync-label">Hors ligne</span></span>
-        <button class="status-button" id="search-open" aria-label="Spotlight" title="Spotlight (⌘ Espace)"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 5 5"/></svg></button>
-        <button class="status-button" id="control-open" aria-label="Centre de contrôle" title="Centre de contrôle"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 17h16"/><circle cx="9" cy="7" r="2.2"/><circle cx="15" cy="17" r="2.2"/></svg></button>
-        <button class="status-button" id="notifications-open" aria-label="Notifications" title="Notifications"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></svg></button>
-        <span id="menu-date"></span><span id="menu-time"></span>
-        <button id="account-menu" class="account-chip" aria-label="Compte"><img id="menu-avatar" alt=""></button>
-      </div>
-    </header>
-    <div id="menubar-menu" class="menubar-menu gg-glass hidden" role="menu"></div>
-    <section id="desktop" class="desktop" aria-label="Bureau">
-      <div id="desktop-icons" class="desktop-icons">
-        <button class="desktop-icon" data-kind="app" data-id="explorer" data-app="explorer" aria-label="Explorateur"><span class="app-glyph folder-glyph"><img class="jacopo-app-logo" src="assets/icons/apps/explorer.svg" alt="Explorateur" loading="lazy" decoding="async"></span><span>Explorateur</span></button>
-        <button class="desktop-icon" data-kind="app" data-id="notes" data-app="notes" aria-label="Bloc-notes"><span class="app-glyph note-glyph"><img class="jacopo-app-logo" src="assets/icons/apps/notes.svg" alt="Bloc-notes" loading="lazy" decoding="async"></span><span>Bloc-notes</span></button>
-        <button class="desktop-icon" data-kind="app" data-id="photos" data-app="photos" aria-label="Photos"><span class="app-glyph photo-glyph"><img class="jacopo-app-logo" src="assets/icons/apps/photos.svg" alt="Photos" loading="lazy" decoding="async"></span><span>Photos</span></button>
-        <button class="desktop-icon" data-kind="app" data-id="music" data-app="music" aria-label="Musique"><span class="app-glyph music-glyph"><img class="jacopo-app-logo" src="assets/icons/apps/music.svg" alt="Musique" loading="lazy" decoding="async"></span><span>Musique</span></button>
-        <button class="desktop-icon" data-kind="app" data-id="browser" data-app="browser" aria-label="Navigateur"><span class="app-glyph browser-glyph"><img class="jacopo-app-logo" src="assets/icons/apps/browser.svg" alt="Navigateur" loading="lazy" decoding="async"></span><span>Navigateur</span></button>
-        <button class="desktop-icon" data-kind="app" data-id="settings" data-app="settings" aria-label="Réglages"><span class="app-glyph settings-glyph"><img class="jacopo-app-logo" src="assets/icons/apps/settings.svg" alt="Réglages" loading="lazy" decoding="async"></span><span>Réglages</span></button>
-      </div>
-      <div id="window-layer" class="window-layer"></div>
-      <div id="context-menu" class="context-menu hidden" role="menu"></div>
-      <div id="search-panel" class="search-panel glass hidden"><div class="search-field"><span>⌕</span><input id="global-search" placeholder="Rechercher une application, un fichier, une note…" autocomplete="off"><kbd>Échap</kbd></div><div id="search-results" class="search-results"><p class="muted">Commencez à écrire pour rechercher.</p></div></div>
-      <aside id="control-panel" class="control-panel glass hidden"><div class="panel-heading"><div><b>Centre de contrôle</b><small>Personnalisez votre espace</small></div><button class="icon-button" data-close-panel="control-panel">×</button></div><div class="control-grid"><button id="theme-toggle" class="control-tile"><span>◐</span><b>Apparence</b><small id="theme-label">Automatique</small></button><button id="sound-toggle" class="control-tile"><span>♫</span><b>Sons</b><small id="sound-label">Activés</small></button><button id="control-drive" class="control-tile"><span>◈</span><b>Google Drive</b><small>Connexion et quota</small></button></div><label class="control-label">Fond d’écran</label><div class="wallpaper-choices"><button data-wallpaper="golden-gate" aria-label="Golden Gate"></button><button data-wallpaper="yosemite" aria-label="Yosemite"></button><button data-wallpaper="big-sur" aria-label="Big Sur"></button><button data-wallpaper="aurora" aria-label="Aurore"></button></div><label class="control-label" for="dock-size">Taille du Dock</label><input id="dock-size" type="range" min="70" max="120" value="100"><label class="control-label" for="control-glass">Transparence Liquid Glass</label><input id="control-glass" type="range" min="0" max="100" value="48"><p class="muted tiny" id="control-sync">État de synchronisation : en attente</p></aside>
-      <div id="notification-area" class="notification-area" aria-live="polite"></div>
-      <section id="mission-control" class="system-overlay hidden" aria-label="Mission Control">
-        <div class="overlay-heading"><b>Mission Control</b><button data-overlay-close="mission-control" aria-label="Fermer">×</button></div>
-        <div id="mission-windows" class="mission-grid"></div>
-      </section>
-      <section id="launchpad" class="system-overlay launchpad-overlay hidden" aria-label="Launchpad">
-        <div class="overlay-heading"><b>Applications</b><input id="launchpad-search" placeholder="Rechercher" aria-label="Rechercher une application"><button data-overlay-close="launchpad" aria-label="Fermer">×</button></div>
-        <div id="launchpad-grid" class="launchpad-grid"></div>
-      </section>
-      <nav id="dock" class="dock gg-glass" aria-label="Applications">
-        <button class="dock-app" data-app="explorer" title="Explorateur"><span class="app-glyph folder-glyph"><img class="jacopo-app-logo" src="assets/icons/apps/explorer.svg" alt="Explorateur" loading="lazy" decoding="async"></span></button>
-        <button class="dock-app" data-app="notes" title="Bloc-notes"><span class="app-glyph note-glyph"><img class="jacopo-app-logo" src="assets/icons/apps/notes.svg" alt="Bloc-notes" loading="lazy" decoding="async"></span></button>
-        <button class="dock-app" data-app="photos" title="Photos"><span class="app-glyph photo-glyph"><img class="jacopo-app-logo" src="assets/icons/apps/photos.svg" alt="Photos" loading="lazy" decoding="async"></span></button>
-        <button class="dock-app" data-app="music" title="Musique"><span class="app-glyph music-glyph"><img class="jacopo-app-logo" src="assets/icons/apps/music.svg" alt="Musique" loading="lazy" decoding="async"></span></button>
-        <button class="dock-app" data-app="browser" title="Navigateur"><span class="app-glyph browser-glyph"><img class="jacopo-app-logo" src="assets/icons/apps/browser.svg" alt="Navigateur" loading="lazy" decoding="async"></span></button>
-        <button class="dock-app" data-app="settings" title="Réglages"><span class="app-glyph settings-glyph"><img class="jacopo-app-logo" src="assets/icons/apps/settings.svg" alt="Réglages" loading="lazy" decoding="async"></span></button>
-        <button class="dock-system" id="mission-control-open" title="Mission Control" aria-label="Mission Control"><span class="system-glyph mission-glyph"></span></button>
-        <button class="dock-system" id="launchpad-open" title="Applications" aria-label="Applications"><span class="system-glyph launch-glyph"></span></button>
-        <span class="dock-divider"></span>
-        <div id="dock-minimized" class="dock-minimized" aria-label="Fenêtres réduites"></div>
-        <button class="dock-app trash-app" id="dock-trash" title="Corbeille"><span class="system-glyph trash-glyph"><img class="jacopo-system-logo" src="assets/icons/apps/trash.svg" alt="Corbeille" loading="lazy" decoding="async"></span></button>
-      </nav>
-    </section>
-  </div>
-  <input id="file-picker" type="file" multiple hidden>
-  <input id="wallpaper-picker-v5" type="file" accept="image/*" hidden>
-  <audio id="audio-player" preload="metadata"></audio>
-  <script src="assets/gg-wallpaper.js?v=39.0" defer></script>
-  <script src="assets/gg-window-drag.js?v=39.0" defer></script>
-  <script type="module" src="app.js?v=40.0"></script>
+  <div id="boot" role="status" aria-label="Démarrage de Jacopo OS"><img src="assets/icons/jacopo-mark.svg" alt="" width="84" height="84"><span><i></i></span></div>
+  <noscript>Jacopo OS a besoin de JavaScript.</noscript>
+  <script type="module" src="os/main.js"></script>
 </body>
 </html>
